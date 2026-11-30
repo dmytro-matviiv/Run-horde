@@ -44,11 +44,31 @@ const SKIN_CLOTH := {"Sword1": Color(0.36, 0.25, 0.16), "Archer1": Color(0.2, 0.
 
 ## Тіло з прихованими ділянками: (стать|ділянки) -> ArrayMesh.
 static var _masked := {}
+## Готові маски шкіри під кожною річчю (tools/bake_skin_masks.tscn):
+## "стать/Річ" -> {"size": трикутників речі, "flags": [позначки на поверхню тіла]}.
+const MASKS_PATH := "res://assets/models/character/skin_masks.res"
+static var _part_cover := {}
+static var _masks_loaded := false
+## Останні вжиті моделі й текстури героя лишаються в пам'яті, щоб повторне
+## одягання не читало їх із диска; найдавніші витісняються.
+const CACHE_SIZE := 40
+static var _cache := {}
+
+static func _cached(path: String) -> Resource:
+	var resource: Resource = _cache.get(path)
+	if resource == null:
+		resource = load(path)
+	else:
+		_cache.erase(path)
+	_cache[path] = resource
+	if _cache.size() > CACHE_SIZE:
+		_cache.erase(_cache.keys()[0])
+	return resource
 
 ## Зібрати персонажа. Повертає корінь із Skeleton3D всередині.
 static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 	var gender: String = look.get("gender", "male")
-	var root: Node3D = load(PEOPLE + BODIES.get(gender, BODIES.male) + ".gltf").instantiate()
+	var root: Node3D = (_cached(PEOPLE + BODIES.get(gender, BODIES.male) + ".gltf") as PackedScene).instantiate()
 	root.name = "Character"
 	var skeleton: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
 
@@ -80,26 +100,17 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 			_tint(mesh as MeshInstance3D, hair_color)
 
 	var prefix := "Female_" if gender == "female" else "Male_"
-	var garments: Array[MeshInstance3D] = []
-	var part_names := []
+	var parts: Array = []  # [[назва, [меші]], ...]
 	for slot: String in gear:
 		var item: Dictionary = gear[slot]
 		var tint: Color = item.get("tint", RARITY_TINTS.get(item.get("rarity", "common"), Color.WHITE))
 		for part: String in item.get("parts", []):
 			var path := OUTFITS + prefix + _gender_part(part, gender) + ".gltf"
 			if ResourceLoader.exists(path):
-				garments.append_array(_attach(path, skeleton, tint, item.get("rarity", "common"), String(item.get("skin", ""))))
-				part_names.append(part)
+				parts.append([part, _attach(path, skeleton, tint, item.get("rarity", "common"), String(item.get("skin", "")))])
 	# Шкіра під одягом ховається (інакше м'язисте тіло проступає крізь нього).
-	if body != null and not garments.is_empty():
-		part_names.sort()
-		# Чоботи: стопа вся всередині — шкіру стоп ховаємо повністю (інакше
-		# пальці визирають крізь носок чобота).
-		var boots := false
-		for part: String in part_names:
-			if part.contains("Feet") or part.contains("Boots"):
-				boots = true
-		body.mesh = _masked_body(gender + "|" + ",".join(part_names), body, skeleton, garments, boots)
+	if body != null and not parts.is_empty():
+		body.mesh = _masked_body(gender, parts, body, skeleton)
 	return root
 
 ## Деякі частини в чоловічому й жіночому варіанті звуться трохи інакше.
@@ -109,7 +120,7 @@ static func _gender_part(part: String, gender: String) -> String:
 	return part
 
 static func _attach(path: String, skeleton: Skeleton3D, tint: Color, rarity: String = "", skin: String = "") -> Array[MeshInstance3D]:
-	var scene: Node3D = load(path).instantiate()
+	var scene: Node3D = (_cached(path) as PackedScene).instantiate()
 	var added: Array[MeshInstance3D] = []
 	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		mesh.owner = null
@@ -128,6 +139,10 @@ static func _attach(path: String, skeleton: Skeleton3D, tint: Color, rarity: Str
 ## кістка не кисть і не пальці, переносимо в окрему поверхню кольору тканини.
 static func _cloth_over_skin(mesh: MeshInstance3D, skeleton: Skeleton3D, cloth_color: Color) -> void:
 	var source := mesh.mesh
+	var cache_key := StringName("cloth_" + cloth_color.to_html(false))
+	if source.has_meta(cache_key):
+		mesh.mesh = source.get_meta(cache_key)
+		return
 	var result := ArrayMesh.new()
 	var cloth_mat := StandardMaterial3D.new()
 	cloth_mat.albedo_color = cloth_color
@@ -183,6 +198,7 @@ static func _cloth_over_skin(mesh: MeshInstance3D, skeleton: Skeleton3D, cloth_c
 		changed = true
 	if changed:
 		mesh.mesh = result
+		source.set_meta(cache_key, result)
 
 ## Перефарбувати всі матеріали меша (копії — оригінал спільний).
 ## skin — свій атлас сету (T_<skin>_Ranger / T_<skin>_Peasant): той самий
@@ -192,17 +208,18 @@ static func _tint(mesh: MeshInstance3D, tint: Color, rarity: String = "", skin: 
 		var source := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 		if source == null:
 			continue
-		var material: BaseMaterial3D = source.duplicate()
 		var name := source.resource_name.to_lower()
 		# Шкіру на одязі (руки, ноги в шортах) фарбує колір шкіри, не рідкості.
 		if name.contains("regular") or name.contains("skin") or name.contains("superhero"):
-			mesh.set_surface_override_material(surface, material)
+			mesh.set_surface_override_material(surface, _variant(source, "plain"))
 			continue
+		var key := "%s|%s|%s" % [tint.to_html(), rarity, skin]
+		var material := _variant(source, key)
 		if skin != "":
 			var family := "Peasant" if name.contains("peasant") else ("Ranger" if name.contains("ranger") else "")
 			var atlas := OUTFITS + "T_%s_%s.png" % [skin, family]
 			if family != "" and ResourceLoader.exists(atlas):
-				material.albedo_texture = load(atlas)
+				material.albedo_texture = _cached(atlas) as Texture2D
 		material.albedo_color = source.albedo_color * tint
 		if rarity == "legendary":
 			material.emission_enabled = true
@@ -219,9 +236,23 @@ static func _paint_skin(mesh: MeshInstance3D, tone: Color) -> void:
 		var source := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 		if source == null:
 			continue
-		var material: BaseMaterial3D = source.duplicate()
+		var material := _variant(source, "skin|" + tone.to_html())
 		material.albedo_color = source.albedo_color * tone
 		mesh.set_surface_override_material(surface, material)
+
+## Копія матеріалу під перефарбування — одна на (оригінал, ключ). Живе разом з
+## оригіналом: не створюється й не звільняється щоразу, як героя переодягають
+## (звільнення на спільній сітці дає помилку "material is null").
+static func _variant(source: BaseMaterial3D, key: String) -> BaseMaterial3D:
+	var variants: Dictionary = source.get_meta(&"variants", {})
+	if variants.has(key):
+		return variants[key]
+	var material: BaseMaterial3D = source.duplicate()
+	if material.has_meta(&"variants"):
+		material.remove_meta(&"variants")  # duplicate() копіює й мету
+	variants[key] = material
+	source.set_meta(&"variants", variants)
+	return material
 
 ## Наскільки близько до одягу має бути шкіра, щоб сховатись (метри).
 ## Шкіра ховається, лише коли вона ПРЯМО під/над одягом (проєкція на
@@ -319,9 +350,51 @@ static func _over_triangle(p: Vector3, a: Vector3, b: Vector3, c: Vector3) -> bo
 	var q := p - n * ((p - a).dot(n) / n.length_squared())
 	return (b - a).cross(q - a).dot(n) >= 0.0 and (c - b).cross(q - b).dot(n) >= 0.0 and (a - c).cross(q - c).dot(n) >= 0.0
 
-static func _masked_body(key: String, mesh: MeshInstance3D, skeleton: Skeleton3D, garments: Array[MeshInstance3D], boots := false) -> ArrayMesh:
+static func _masked_body(gender: String, parts: Array, mesh: MeshInstance3D, skeleton: Skeleton3D) -> Mesh:
+	var names := PackedStringArray()
+	for part: Array in parts:
+		names.append(part[0])
+	names.sort()
+	var key := gender + "|" + ",".join(names)
 	if _masked.has(key):
 		return _masked[key]
+	var covers: Array = []
+	for part: Array in parts:
+		covers.append(_cover_for(gender, part[0], part[1], mesh, skeleton))
+	var result := _apply_cover(mesh.mesh, covers)
+	_masked[key] = result
+	return result
+
+## Яку шкіру ховає одна річ: з готового файлу, а якщо її там немає (чи
+## модель змінили) — рахуємо тут (повільно: тоді перезапусти
+## tools/bake_skin_masks.tscn).
+static func _cover_for(gender: String, part: String, meshes: Array[MeshInstance3D], body: MeshInstance3D, skeleton: Skeleton3D) -> Array:
+	if not _masks_loaded:
+		_masks_loaded = true
+		if ResourceLoader.exists(MASKS_PATH):
+			_part_cover = (load(MASKS_PATH) as Resource).get_meta(&"masks", {}).duplicate()
+	var key := gender + "/" + part
+	var size := _triangle_count(meshes)
+	var entry: Dictionary = _part_cover.get(key, {})
+	if int(entry.get("size", -1)) == size:
+		return entry.flags
+	var boots := part.contains("Feet") or part.contains("Boots")
+	var flags := _compute_cover(body, skeleton, meshes, boots)
+	_part_cover[key] = {"size": size, "flags": flags}
+	return flags
+
+static func _triangle_count(meshes: Array[MeshInstance3D]) -> int:
+	var count := 0
+	for garment in meshes:
+		var mesh := garment.mesh as ArrayMesh
+		for surface in mesh.get_surface_count():
+			count += mesh.surface_get_array_index_len(surface)
+	return count
+
+## Позначки по вершинах тіла (0 — видно, 1 — накрита, 2 — пахва) для
+## кожної поверхні тіла. Чоботи ховають усю стопу (інакше пальці визирають
+## крізь носок).
+static func _compute_cover(mesh: MeshInstance3D, skeleton: Skeleton3D, garments: Array[MeshInstance3D], boots: bool) -> Array:
 	# Трикутники одягу в позі спокою, розкладені по клітинках простору.
 	var grid := {}
 	var tris := PackedVector3Array()
@@ -373,15 +446,10 @@ static func _masked_body(key: String, mesh: MeshInstance3D, skeleton: Skeleton3D
 							var list: PackedInt32Array = grid[cell]
 							list.append(id)
 							grid[cell] = list
+	var result: Array = []
 	var source := mesh.mesh
-	var result := ArrayMesh.new()
-	# Морф-цілі обличчя (у жіночого тіла) мусять бути й у новій сітці.
-	result.blend_shape_mode = (source as ArrayMesh).blend_shape_mode if source is ArrayMesh else Mesh.BLEND_SHAPE_MODE_NORMALIZED
-	for shape in source.get_blend_shape_count():
-		result.add_blend_shape(source.get_blend_shape_name(shape))
 	for surface in source.get_surface_count():
 		var arrays := source.surface_get_arrays(surface)
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var points := _rest_points(arrays, mesh.skin, skeleton)
 		var covered := PackedByteArray()
 		covered.resize(points.size())
@@ -450,6 +518,25 @@ static func _masked_body(key: String, mesh: MeshInstance3D, skeleton: Skeleton3D
 			for v in points.size():
 				if feet[v]:
 					covered[v] = 1
+		result.append(covered)
+	return result
+
+## Тіло без схованих трикутників: позначки всіх речей разом.
+static func _apply_cover(source: Mesh, covers: Array) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	# Морф-цілі обличчя (у жіночого тіла) мусять бути й у новій сітці.
+	result.blend_shape_mode = (source as ArrayMesh).blend_shape_mode if source is ArrayMesh else Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	for shape in source.get_blend_shape_count():
+		result.add_blend_shape(source.get_blend_shape_name(shape))
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var covered: PackedByteArray = (covers[0][surface] as PackedByteArray).duplicate()
+		for k in range(1, covers.size()):
+			var other: PackedByteArray = covers[k][surface]
+			for v in covered.size():
+				if other[v] > covered[v]:
+					covered[v] = other[v]
 		var kept := PackedInt32Array()
 		for t in range(0, indices.size(), 3):
 			if covered[indices[t]] and covered[indices[t + 1]] and covered[indices[t + 2]]:
@@ -471,7 +558,6 @@ static func _masked_body(key: String, mesh: MeshInstance3D, skeleton: Skeleton3D
 			shape[Mesh.ARRAY_INDEX] = null
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, shapes, {}, flags)
 		result.surface_set_material(surface, source.surface_get_material(surface))
-	_masked[key] = result
 	return result
 
 ## Вершини меша в позі спокою скелета (як їх і малює гра без анімації).
