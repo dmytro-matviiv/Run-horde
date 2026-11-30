@@ -353,14 +353,14 @@ const BASES := {
 		"set": "tank_uncommon", "rarity": "uncommon", "base": {"armor": 8, "hp": 14}},
 	"tank_uncommon_boots": {"slot": "boots", "title": "Чоботи Залізної Стіни", "parts": ["Tank2_Feet"], "class": "tank",
 		"set": "tank_uncommon", "rarity": "uncommon", "base": {"armor": 5, "hp": 6}},
-	"tank_rare_helmet": {"slot": "helmet", "title": "Шолом Кам'яного Бастіону", "parts": ["Ranger_Head_Hood"], "class": "tank",
-		"set": "tank_rare", "rarity": "rare", "tint": Color(0.85, 0.82, 0.75), "base": {"armor": 5, "hp": 12}},
-	"tank_rare_chest": {"slot": "chest", "title": "Нагрудник Кам'яного Бастіону", "parts": ["Ranger_Body", "Ranger_Arms", "Ranger_Acc_Pauldron"], "class": "tank",
-		"set": "tank_rare", "rarity": "rare", "tint": Color(0.85, 0.82, 0.75), "base": {"armor": 12, "hp": 24}},
-	"tank_rare_legs": {"slot": "legs", "title": "Поножі Кам'яного Бастіону", "parts": ["Ranger_Legs"], "class": "tank",
-		"set": "tank_rare", "rarity": "rare", "tint": Color(0.85, 0.82, 0.75), "base": {"armor": 8, "hp": 14}},
-	"tank_rare_boots": {"slot": "boots", "title": "Чоботи Кам'яного Бастіону", "parts": ["Ranger_Feet_Boots"], "class": "tank",
-		"set": "tank_rare", "rarity": "rare", "tint": Color(0.85, 0.82, 0.75), "base": {"armor": 5, "hp": 6}},
+	"tank_rare_helmet": {"slot": "helmet", "title": "Шолом Кам'яного Бастіону", "parts": ["Tank3_Head"], "class": "tank",
+		"set": "tank_rare", "rarity": "rare", "base": {"armor": 5, "hp": 12}},
+	"tank_rare_chest": {"slot": "chest", "title": "Нагрудник Кам'яного Бастіону", "parts": ["Tank3_Body"], "class": "tank",
+		"set": "tank_rare", "rarity": "rare", "base": {"armor": 12, "hp": 24}},
+	"tank_rare_legs": {"slot": "legs", "title": "Поножі Кам'яного Бастіону", "parts": ["Tank3_Legs"], "class": "tank",
+		"set": "tank_rare", "rarity": "rare", "base": {"armor": 8, "hp": 14}},
+	"tank_rare_boots": {"slot": "boots", "title": "Чоботи Кам'яного Бастіону", "parts": ["Tank3_Feet"], "class": "tank",
+		"set": "tank_rare", "rarity": "rare", "base": {"armor": 5, "hp": 6}},
 	"tank_epic_helmet": {"slot": "helmet", "title": "Шолом Гірського Велетня", "parts": ["Ranger_Head_Hood"], "class": "tank",
 		"set": "tank_epic", "rarity": "epic", "tint": Color(0.75, 0.9, 1.15), "base": {"armor": 5, "hp": 12}},
 	"tank_epic_chest": {"slot": "chest", "title": "Нагрудник Гірського Велетня", "parts": ["Ranger_Body", "Ranger_Arms", "Ranger_Acc_Pauldron"], "class": "tank",
@@ -641,7 +641,7 @@ static func gear_look(items: Dictionary = {}) -> Dictionary:
 
 ## Частини з власними моделями й текстурами (сети мечника й танка).
 static func _is_own_model(part: String) -> bool:
-	return part.begins_with("Sword") or part.begins_with("Tank2")
+	return part.begins_with("Sword") or part.begins_with("Tank2") or part.begins_with("Tank3")
 
 ## Сума характеристик усіх надітих речей.
 static func total_stats(items: Dictionary = {}) -> Dictionary:
