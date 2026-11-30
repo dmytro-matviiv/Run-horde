@@ -345,14 +345,14 @@ const BASES := {
 		"set": "knight_legendary", "rarity": "legendary", "tint": Color(1.2, 1.05, 0.7), "base": {"armor": 5, "hp": 8}},
 	"knight_legendary_boots": {"slot": "boots", "title": "Чоботи Короля Клинків", "parts": ["Sword5_Feet"], "class": "knight",
 		"set": "knight_legendary", "rarity": "legendary", "tint": Color(1.2, 1.05, 0.7), "base": {"armor": 3, "move_speed": 2, "attack_speed": 2}},
-	"tank_uncommon_helmet": {"slot": "helmet", "title": "Шолом Залізної Стіни", "parts": ["Ranger_Head_Hood"], "class": "tank",
-		"set": "tank_uncommon", "rarity": "uncommon", "tint": Color(0.8, 0.85, 0.95), "base": {"armor": 5, "hp": 12}},
-	"tank_uncommon_chest": {"slot": "chest", "title": "Нагрудник Залізної Стіни", "parts": ["Ranger_Body", "Ranger_Arms", "Ranger_Acc_Pauldron"], "class": "tank",
-		"set": "tank_uncommon", "rarity": "uncommon", "tint": Color(0.8, 0.85, 0.95), "base": {"armor": 12, "hp": 24}},
-	"tank_uncommon_legs": {"slot": "legs", "title": "Поножі Залізної Стіни", "parts": ["Ranger_Legs"], "class": "tank",
-		"set": "tank_uncommon", "rarity": "uncommon", "tint": Color(0.8, 0.85, 0.95), "base": {"armor": 8, "hp": 14}},
-	"tank_uncommon_boots": {"slot": "boots", "title": "Чоботи Залізної Стіни", "parts": ["Ranger_Feet_Boots"], "class": "tank",
-		"set": "tank_uncommon", "rarity": "uncommon", "tint": Color(0.8, 0.85, 0.95), "base": {"armor": 5, "hp": 6}},
+	"tank_uncommon_helmet": {"slot": "helmet", "title": "Шолом Залізної Стіни", "parts": ["Tank2_Head"], "class": "tank",
+		"set": "tank_uncommon", "rarity": "uncommon", "base": {"armor": 5, "hp": 12}},
+	"tank_uncommon_chest": {"slot": "chest", "title": "Нагрудник Залізної Стіни", "parts": ["Tank2_Body"], "class": "tank",
+		"set": "tank_uncommon", "rarity": "uncommon", "base": {"armor": 12, "hp": 24}},
+	"tank_uncommon_legs": {"slot": "legs", "title": "Поножі Залізної Стіни", "parts": ["Tank2_Legs"], "class": "tank",
+		"set": "tank_uncommon", "rarity": "uncommon", "base": {"armor": 8, "hp": 14}},
+	"tank_uncommon_boots": {"slot": "boots", "title": "Чоботи Залізної Стіни", "parts": ["Tank2_Feet"], "class": "tank",
+		"set": "tank_uncommon", "rarity": "uncommon", "base": {"armor": 5, "hp": 6}},
 	"tank_rare_helmet": {"slot": "helmet", "title": "Шолом Кам'яного Бастіону", "parts": ["Ranger_Head_Hood"], "class": "tank",
 		"set": "tank_rare", "rarity": "rare", "tint": Color(0.85, 0.82, 0.75), "base": {"armor": 5, "hp": 12}},
 	"tank_rare_chest": {"slot": "chest", "title": "Нагрудник Кам'яного Бастіону", "parts": ["Ranger_Body", "Ranger_Arms", "Ranger_Acc_Pauldron"], "class": "tank",
@@ -627,9 +627,9 @@ static func gear_look(items: Dictionary = {}) -> Dictionary:
 		var base := base_of(items[slot])
 		if base.has("parts"):
 			gear[slot] = {"parts": base.parts, "rarity": items[slot].rarity}
-			# Власні моделі мечника (Sword*) мають свої кольори: без тону й
-			# ефектів рідкості (вони спотворювали броню).
-			if (base.parts as Array).any(func(part: String) -> bool: return part.begins_with("Sword")):
+			# Власні моделі сетів мають свої кольори: без тону й ефектів
+			# рідкості (вони спотворювали броню).
+			if (base.parts as Array).any(_is_own_model):
 				gear[slot]["rarity"] = ""
 				gear[slot]["tint"] = Color.WHITE
 			elif base.has("skin"):
@@ -638,6 +638,10 @@ static func gear_look(items: Dictionary = {}) -> Dictionary:
 			elif base.has("tint"):
 				gear[slot]["tint"] = (base.tint as Color) * CharacterBuilder.RARITY_TINTS.get(items[slot].rarity, Color.WHITE)
 	return gear
+
+## Частини з власними моделями й текстурами (сети мечника й танка).
+static func _is_own_model(part: String) -> bool:
+	return part.begins_with("Sword") or part.begins_with("Tank2")
 
 ## Сума характеристик усіх надітих речей.
 static func total_stats(items: Dictionary = {}) -> Dictionary:
