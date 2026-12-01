@@ -361,22 +361,22 @@ const BASES := {
 		"set": "tank_rare", "rarity": "rare", "base": {"armor": 8, "hp": 14}},
 	"tank_rare_boots": {"slot": "boots", "title": "Чоботи Кам'яного Бастіону", "parts": ["Tank3_Feet"], "class": "tank",
 		"set": "tank_rare", "rarity": "rare", "base": {"armor": 5, "hp": 6}},
-	"tank_epic_helmet": {"slot": "helmet", "title": "Шолом Гірського Велетня", "parts": ["Ranger_Head_Hood"], "class": "tank",
-		"set": "tank_epic", "rarity": "epic", "tint": Color(0.75, 0.9, 1.15), "base": {"armor": 5, "hp": 12}},
-	"tank_epic_chest": {"slot": "chest", "title": "Нагрудник Гірського Велетня", "parts": ["Ranger_Body", "Ranger_Arms", "Ranger_Acc_Pauldron"], "class": "tank",
-		"set": "tank_epic", "rarity": "epic", "tint": Color(0.75, 0.9, 1.15), "base": {"armor": 12, "hp": 24}},
-	"tank_epic_legs": {"slot": "legs", "title": "Поножі Гірського Велетня", "parts": ["Ranger_Legs"], "class": "tank",
-		"set": "tank_epic", "rarity": "epic", "tint": Color(0.75, 0.9, 1.15), "base": {"armor": 8, "hp": 14}},
-	"tank_epic_boots": {"slot": "boots", "title": "Чоботи Гірського Велетня", "parts": ["Ranger_Feet_Boots"], "class": "tank",
-		"set": "tank_epic", "rarity": "epic", "tint": Color(0.75, 0.9, 1.15), "base": {"armor": 5, "hp": 6}},
-	"tank_legendary_helmet": {"slot": "helmet", "title": "Шолом Невмирущого Титана", "parts": ["Ranger_Head_Hood"], "class": "tank",
-		"set": "tank_legendary", "rarity": "legendary", "tint": Color(1.15, 0.95, 0.7), "base": {"armor": 5, "hp": 12}},
-	"tank_legendary_chest": {"slot": "chest", "title": "Нагрудник Невмирущого Титана", "parts": ["Ranger_Body", "Ranger_Arms", "Ranger_Acc_Pauldron"], "class": "tank",
-		"set": "tank_legendary", "rarity": "legendary", "tint": Color(1.15, 0.95, 0.7), "base": {"armor": 12, "hp": 24}},
-	"tank_legendary_legs": {"slot": "legs", "title": "Поножі Невмирущого Титана", "parts": ["Ranger_Legs"], "class": "tank",
-		"set": "tank_legendary", "rarity": "legendary", "tint": Color(1.15, 0.95, 0.7), "base": {"armor": 8, "hp": 14}},
-	"tank_legendary_boots": {"slot": "boots", "title": "Чоботи Невмирущого Титана", "parts": ["Ranger_Feet_Boots"], "class": "tank",
-		"set": "tank_legendary", "rarity": "legendary", "tint": Color(1.15, 0.95, 0.7), "base": {"armor": 5, "hp": 6}},
+	"tank_epic_helmet": {"slot": "helmet", "title": "Шолом Гірського Велетня", "parts": ["Tank4_Head"], "class": "tank",
+		"set": "tank_epic", "rarity": "epic", "base": {"armor": 5, "hp": 12}},
+	"tank_epic_chest": {"slot": "chest", "title": "Нагрудник Гірського Велетня", "parts": ["Tank4_Body"], "class": "tank",
+		"set": "tank_epic", "rarity": "epic", "base": {"armor": 12, "hp": 24}},
+	"tank_epic_legs": {"slot": "legs", "title": "Поножі Гірського Велетня", "parts": ["Tank4_Legs"], "class": "tank",
+		"set": "tank_epic", "rarity": "epic", "base": {"armor": 8, "hp": 14}},
+	"tank_epic_boots": {"slot": "boots", "title": "Чоботи Гірського Велетня", "parts": ["Tank4_Feet"], "class": "tank",
+		"set": "tank_epic", "rarity": "epic", "base": {"armor": 5, "hp": 6}},
+	"tank_legendary_helmet": {"slot": "helmet", "title": "Шолом Невмирущого Титана", "parts": ["Tank5_Head"], "class": "tank",
+		"set": "tank_legendary", "rarity": "legendary", "base": {"armor": 5, "hp": 12}},
+	"tank_legendary_chest": {"slot": "chest", "title": "Нагрудник Невмирущого Титана", "parts": ["Tank5_Body"], "class": "tank",
+		"set": "tank_legendary", "rarity": "legendary", "base": {"armor": 12, "hp": 24}},
+	"tank_legendary_legs": {"slot": "legs", "title": "Поножі Невмирущого Титана", "parts": ["Tank5_Legs"], "class": "tank",
+		"set": "tank_legendary", "rarity": "legendary", "base": {"armor": 8, "hp": 14}},
+	"tank_legendary_boots": {"slot": "boots", "title": "Чоботи Невмирущого Титана", "parts": ["Tank5_Feet"], "class": "tank",
+		"set": "tank_legendary", "rarity": "legendary", "base": {"armor": 5, "hp": 6}},
 	"mage_uncommon_helmet": {"slot": "helmet", "title": "Шолом Зоряного Адепта", "parts": ["Ranger_Head_Hood"], "class": "mage",
 		"set": "mage_uncommon", "rarity": "uncommon", "tint": Color(0.6, 0.75, 1.15), "base": {"armor": 2, "mana": 14, "cooldown": 2}},
 	"mage_uncommon_chest": {"slot": "chest", "title": "Нагрудник Зоряного Адепта", "parts": ["Peasant_Body", "Ranger_Arms"], "class": "mage",
@@ -641,7 +641,7 @@ static func gear_look(items: Dictionary = {}) -> Dictionary:
 
 ## Частини з власними моделями й текстурами (сети мечника й танка).
 static func _is_own_model(part: String) -> bool:
-	return part.begins_with("Sword") or part.begins_with("Tank2") or part.begins_with("Tank3")
+	return part.begins_with("Sword") or (part.begins_with("Tank") and not part.begins_with("Tank1"))
 
 ## Сума характеристик усіх надітих речей.
 static func total_stats(items: Dictionary = {}) -> Dictionary:
