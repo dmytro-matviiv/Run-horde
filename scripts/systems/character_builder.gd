@@ -379,14 +379,11 @@ static func _cover_for(gender: String, part: String, meshes: Array[MeshInstance3
 	if int(entry.get("size", -1)) == size:
 		return entry.flags
 	var boots := part.contains("Feet") or part.contains("Boots")
-	# Нагрудники й мантії ноги не ховають: під полами їх видно, коли поножів
-	# немає. Капелюх і капюшони мага відкриті — обличчя лишається.
-	var flags := _compute_cover(body, skeleton, meshes, boots, part.contains("Body"), _is_open_head(part))
+	# Мантії мага ноги не ховають: під полами їх видно, коли поножів немає.
+	var robe := part.ends_with("_Body") and part.begins_with("Mage") and not part.begins_with("Mage1")
+	var flags := _compute_cover(body, skeleton, meshes, boots, robe)
 	_part_cover[key] = {"size": size, "flags": flags}
 	return flags
-
-static func _is_open_head(part: String) -> bool:
-	return part in ["Mage2_Head", "Mage3_Head", "Mage5_Head"]
 
 static func _triangle_count(meshes: Array[MeshInstance3D]) -> int:
 	var count := 0
@@ -400,7 +397,7 @@ static func _triangle_count(meshes: Array[MeshInstance3D]) -> int:
 ## кожної поверхні тіла. Чоботи ховають усю стопу (інакше пальці визирають
 ## крізь носок).
 static func _compute_cover(mesh: MeshInstance3D, skeleton: Skeleton3D, garments: Array[MeshInstance3D], boots: bool,
-		keep_legs: bool = false, keep_face: bool = false) -> Array:
+		keep_legs: bool = false) -> Array:
 	# Трикутники одягу в позі спокою, розкладені по клітинках простору.
 	var grid := {}
 	var tris := PackedVector3Array()
@@ -523,17 +520,6 @@ static func _compute_cover(mesh: MeshInstance3D, skeleton: Skeleton3D, garments:
 			var legs := _bone_vertices(arrays, mesh.skin, skeleton, ["thigh", "calf"])
 			for v in points.size():
 				if legs[v]:
-					covered[v] = 0
-		if keep_face:
-			var head := _bone_vertices(arrays, mesh.skin, skeleton, ["Head"])
-			var back := INF
-			var front := -INF
-			for v in points.size():
-				if head[v]:
-					back = minf(back, points[v].z)
-					front = maxf(front, points[v].z)
-			for v in points.size():
-				if head[v] and points[v].z > (back + front) * 0.5 - 0.01:
 					covered[v] = 0
 		if boots:
 			var feet := _bone_vertices(arrays, mesh.skin, skeleton, ["foot", "ball"])
