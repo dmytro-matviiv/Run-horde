@@ -377,7 +377,6 @@ func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> 
 		if ItemDb.can_equip(item):
 			dialog.add_button("Вдягти", true, func() -> void:
 				ItemDb.equip(item.uid)
-				_preview.play_character_anim("Yes")
 				dialog.close(), 200.0)
 		if _stash_mode:
 			dialog.add_button("У скриню", false, func() -> void:

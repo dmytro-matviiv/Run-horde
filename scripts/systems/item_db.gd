@@ -537,6 +537,10 @@ static func weapon_def(item: Dictionary) -> WeaponDef:
 					def.upright_3d = true
 				if def.style_3d == "staff":
 					def.muzzle_offset = Vector3(0, _model_top(def.model_scene) * 0.95, 0)
+				# Обчислений хват: поворот леза навколо руків'я (tools/grip_calibrate).
+				var grip := grip_data(key)
+				if grip.has("roll"):
+					def.grip_rotation_deg = Vector3(0, float(grip.roll), 0)
 		if base.has("offhand"):
 			var shield := WEAPON_ITEM_DIR + String(base.offhand) + ".scn"
 			if not ResourceLoader.exists(shield):
@@ -545,8 +549,29 @@ static func weapon_def(item: Dictionary) -> WeaponDef:
 				def.offhand_model = load(shield)
 				def.offhand_rotation_deg = Vector3(0, -90, 0)
 				def.offhand_scale = 1.0
+				var shield_grip := grip_data(key)
+				if shield_grip.has("shield_rot"):
+					var r: Array = shield_grip.shield_rot
+					var o: Array = shield_grip.shield_off
+					def.offhand_rotation_deg = Vector3(r[0], r[1], r[2])
+					def.offhand_offset = Vector3(o[0], o[1], o[2])
+					def.offhand_scale = float(shield_grip.shield_scale)
 	_weapon_defs[key] = def
 	return def
+
+## Хват зброї, порахований наперед: data/weapon_grips.json.
+static var _grips := {}
+static var _grips_loaded := false
+
+static func grip_data(id: String) -> Dictionary:
+	if not _grips_loaded:
+		_grips_loaded = true
+		var path := "res://data/weapon_grips.json"
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary:
+				_grips = parsed
+	return _grips.get(id, {})
 
 ## Верхня точка моделі (м) — звідки летять чари посоха.
 static func _model_top(scene: PackedScene) -> float:
