@@ -381,7 +381,7 @@ static func _cover_for(gender: String, part: String, meshes: Array[MeshInstance3
 	var boots := part.contains("Feet") or part.contains("Boots")
 	# Мантії мага й куртки лучника з полами ноги не ховають: під полами їх
 	# видно, коли поножів немає.
-	var skirted := part.ends_with("_Body") and (part.begins_with("Mage") or part.begins_with("Archer")) \
+	var skirted := part.ends_with("_Body") and (part.begins_with("Mage") or part.begins_with("Archer") or part.begins_with("Druid")) \
 			and not part.get_slice("_", 0).ends_with("1")
 	var flags := _compute_cover(body, skeleton, meshes, boots, skirted)
 	_part_cover[key] = {"size": size, "flags": flags}
