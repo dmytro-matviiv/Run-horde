@@ -1313,7 +1313,7 @@
 		},
 		{
 			"mesh":0,
-			"name":"ArmorHead",
+			"name":"ArmorPiece",
 			"skin":0
 		},
 		{
@@ -1326,7 +1326,8 @@
 	],
 	"materials":[
 		{
-			"name":"Material_0",
+			"doubleSided":true,
+			"name":"Female_Tank1_Head",
 			"normalTexture":{
 				"index":0
 			},
@@ -1342,17 +1343,18 @@
 	],
 	"meshes":[
 		{
-			"name":"Mesh_0",
+			"name":"p_lo",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":0,
 						"NORMAL":1,
 						"TEXCOORD_0":2,
-						"JOINTS_0":3,
-						"WEIGHTS_0":4
+						"TANGENT":3,
+						"JOINTS_0":4,
+						"WEIGHTS_0":5
 					},
-					"indices":5,
+					"indices":6,
 					"material":0
 				}
 			]
@@ -1391,7 +1393,7 @@
 	],
 	"skins":[
 		{
-			"inverseBindMatrices":6,
+			"inverseBindMatrices":7,
 			"joints":[
 				64,
 				63,
@@ -1466,51 +1468,57 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":3508,
+			"count":3465,
 			"max":[
-				0.10959554463624954,
-				1.7903530597686768,
-				0.11069575697183609
+				0.14785678684711456,
+				1.8446435928344727,
+				0.19410261511802673
 			],
 			"min":[
-				-0.10952658951282501,
-				1.5507817268371582,
-				-0.13206255435943604
+				-0.14919419586658478,
+				1.5025137662887573,
+				-0.17127589881420135
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":3508,
+			"count":3465,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":3508,
+			"count":3465,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
-			"componentType":5121,
-			"count":3508,
+			"componentType":5126,
+			"count":3465,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
-			"componentType":5126,
-			"count":3508,
+			"componentType":5121,
+			"count":3465,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
-			"componentType":5123,
-			"count":10497,
-			"type":"SCALAR"
+			"componentType":5126,
+			"count":3465,
+			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
+			"componentType":5123,
+			"count":14778,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":7,
 			"componentType":5126,
 			"count":65,
 			"type":"MAT4"
@@ -1519,44 +1527,50 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":42096,
+			"byteLength":41580,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":42096,
-			"byteOffset":42096,
+			"byteLength":41580,
+			"byteOffset":41580,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":28064,
-			"byteOffset":84192,
+			"byteLength":27720,
+			"byteOffset":83160,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":14032,
-			"byteOffset":112256,
+			"byteLength":55440,
+			"byteOffset":110880,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":56128,
-			"byteOffset":126288,
+			"byteLength":13860,
+			"byteOffset":166320,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":20994,
-			"byteOffset":182416,
+			"byteLength":55440,
+			"byteOffset":180180,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":29556,
+			"byteOffset":235620,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":203412
+			"byteOffset":265176
 		}
 	],
 	"samplers":[
@@ -1567,7 +1581,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":207572,
+			"byteLength":269336,
 			"uri":"Female_Tank1_Head.bin"
 		}
 	]

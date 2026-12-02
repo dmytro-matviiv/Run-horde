@@ -108,10 +108,70 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 			var path := OUTFITS + prefix + _gender_part(part, gender) + ".gltf"
 			if ResourceLoader.exists(path):
 				parts.append([part, _attach(path, skeleton, tint, item.get("rarity", "common"), String(item.get("skin", "")))])
+	_trim_legs_under_robe(parts, skeleton, gender)
 	# Шкіра під одягом ховається (інакше м'язисте тіло проступає крізь нього).
 	if body != null and not parts.is_empty():
 		body.mesh = _masked_body(gender, parts, body, skeleton)
 	return root
+
+## Нагрудник із полами (мантія, куртка лучника, сети друїда).
+static func _is_skirted_body(part: String) -> bool:
+	return part.ends_with("_Body") and (part.begins_with("Mage") or part.begins_with("Archer") or part.begins_with("Druid")) \
+			and not part.get_slice("_", 0).ends_with("1")
+
+## Поли закривають верх штанів: чужі штани з об'ємними пластинами інакше
+## пробивали б їх. Трикутники штанів, що цілком вище подолу полів, ховаємо.
+static var _trimmed := {}
+
+static func _trim_legs_under_robe(parts: Array, skeleton: Skeleton3D, gender: String) -> void:
+	var hem := INF
+	for part: Array in parts:
+		if _is_skirted_body(part[0]):
+			for mi: MeshInstance3D in part[1]:
+				hem = minf(hem, _lowest_point(mi, skeleton))
+	if hem == INF:
+		return
+	var limit := hem + 0.04
+	for part: Array in parts:
+		if not String(part[0]).ends_with("_Legs"):
+			continue
+		for mi: MeshInstance3D in part[1]:
+			var source := mi.mesh as ArrayMesh
+			if source == null:
+				continue
+			var key := "%s|%s|%d|%d" % [gender, part[0], roundi(limit * 100.0), source.get_rid().get_id()]
+			if not _trimmed.has(key):
+				_trimmed[key] = _cut_above(source, mi.skin, skeleton, limit)
+			mi.mesh = _trimmed[key]
+
+static func _lowest_point(mi: MeshInstance3D, skeleton: Skeleton3D) -> float:
+	var low := INF
+	var mesh := mi.mesh
+	for surface in mesh.get_surface_count():
+		for p: Vector3 in _rest_points(mesh.surface_get_arrays(surface), mi.skin, skeleton):
+			low = minf(low, p.y)
+	return low
+
+static func _cut_above(source: ArrayMesh, skin: Skin, skeleton: Skeleton3D, limit: float) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points := _rest_points(arrays, skin, skeleton)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var kept := PackedInt32Array()
+		for t in range(0, indices.size(), 3):
+			if points[indices[t]].y > limit and points[indices[t + 1]].y > limit and points[indices[t + 2]].y > limit:
+				continue
+			kept.append(indices[t])
+			kept.append(indices[t + 1])
+			kept.append(indices[t + 2])
+		arrays[Mesh.ARRAY_INDEX] = kept
+		for channel in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+			arrays[channel] = null
+		var flags: int = source.call("surface_get_format", surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		result.surface_set_material(result.get_surface_count() - 1, source.surface_get_material(surface))
+	return result
 
 ## Деякі частини в чоловічому й жіночому варіанті звуться трохи інакше.
 static func _gender_part(part: String, gender: String) -> String:
@@ -381,8 +441,7 @@ static func _cover_for(gender: String, part: String, meshes: Array[MeshInstance3
 	var boots := part.contains("Feet") or part.contains("Boots")
 	# Мантії мага й куртки лучника з полами ноги не ховають: під полами їх
 	# видно, коли поножів немає.
-	var skirted := part.ends_with("_Body") and (part.begins_with("Mage") or part.begins_with("Archer") or part.begins_with("Druid")) \
-			and not part.get_slice("_", 0).ends_with("1")
+	var skirted := _is_skirted_body(part)
 	var flags := _compute_cover(body, skeleton, meshes, boots, skirted)
 	_part_cover[key] = {"size": size, "flags": flags}
 	return flags

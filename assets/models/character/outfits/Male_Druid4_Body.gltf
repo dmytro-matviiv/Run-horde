@@ -1493,14 +1493,14 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":14348,
+			"count":14152,
 			"max":[
-				0.32386165857315063,
-				1.6817409992218018,
-				0.23417098820209503
+				0.3284946084022522,
+				1.6819101572036743,
+				0.2094816416501999
 			],
 			"min":[
-				-0.33275070786476135,
+				-0.3314646780490875,
 				0.8135247826576233,
 				-0.24745741486549377
 			],
@@ -1509,58 +1509,58 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":14348,
+			"count":14152,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":14348,
+			"count":14152,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":14348,
+			"count":14152,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5121,
-			"count":14348,
+			"count":14152,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5123,
-			"count":14348,
+			"count":14152,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
 			"componentType":5123,
-			"count":14348,
+			"count":14152,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":7,
 			"componentType":5121,
-			"count":14348,
+			"count":14152,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":8,
 			"componentType":5126,
-			"count":14348,
+			"count":14152,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":9,
 			"componentType":5123,
-			"count":49278,
+			"count":48402,
 			"type":"SCALAR"
 		},
 		{
@@ -1573,68 +1573,68 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":172176,
+			"byteLength":169824,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":172176,
-			"byteOffset":172176,
+			"byteLength":169824,
+			"byteOffset":169824,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":114784,
-			"byteOffset":344352,
+			"byteLength":113216,
+			"byteOffset":339648,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":229568,
-			"byteOffset":459136,
+			"byteLength":226432,
+			"byteOffset":452864,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":57392,
-			"byteOffset":688704,
+			"byteLength":56608,
+			"byteOffset":679296,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":114784,
-			"byteOffset":746096,
+			"byteLength":113216,
+			"byteOffset":735904,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":114784,
-			"byteOffset":860880,
+			"byteLength":113216,
+			"byteOffset":849120,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":57392,
-			"byteOffset":975664,
+			"byteLength":56608,
+			"byteOffset":962336,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":229568,
-			"byteOffset":1033056,
+			"byteLength":226432,
+			"byteOffset":1018944,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":98556,
-			"byteOffset":1262624,
+			"byteLength":96804,
+			"byteOffset":1245376,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":1361180
+			"byteOffset":1342180
 		}
 	],
 	"samplers":[
@@ -1645,7 +1645,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1365340,
+			"byteLength":1346340,
 			"uri":"Male_Druid4_Body.bin"
 		}
 	]

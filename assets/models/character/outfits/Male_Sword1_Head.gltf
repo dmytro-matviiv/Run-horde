@@ -1318,7 +1318,7 @@
 		},
 		{
 			"mesh":0,
-			"name":"ArmorHead",
+			"name":"ArmorPiece",
 			"skin":0
 		},
 		{
@@ -1331,7 +1331,8 @@
 	],
 	"materials":[
 		{
-			"name":"Material_0",
+			"doubleSided":true,
+			"name":"Male_Sword1_Head",
 			"normalTexture":{
 				"index":0
 			},
@@ -1347,17 +1348,18 @@
 	],
 	"meshes":[
 		{
-			"name":"Mesh_0",
+			"name":"p_lo",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":0,
 						"NORMAL":1,
 						"TEXCOORD_0":2,
-						"JOINTS_0":3,
-						"WEIGHTS_0":4
+						"TANGENT":3,
+						"JOINTS_0":4,
+						"WEIGHTS_0":5
 					},
-					"indices":5,
+					"indices":6,
 					"material":0
 				}
 			]
@@ -1396,7 +1398,7 @@
 	],
 	"skins":[
 		{
-			"inverseBindMatrices":6,
+			"inverseBindMatrices":7,
 			"joints":[
 				64,
 				63,
@@ -1471,51 +1473,57 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":2984,
+			"count":2370,
 			"max":[
-				0.11231512576341629,
-				1.8338230848312378,
-				0.11414629220962524
+				0.14769423007965088,
+				1.8726916313171387,
+				0.1961306482553482
 			],
 			"min":[
-				-0.11203940212726593,
-				1.6077253818511963,
-				-0.12538960576057434
+				-0.14926376938819885,
+				1.5424591302871704,
+				-0.16213476657867432
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":2984,
+			"count":2370,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":2984,
+			"count":2370,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
-			"componentType":5121,
-			"count":2984,
+			"componentType":5126,
+			"count":2370,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
-			"componentType":5126,
-			"count":2984,
+			"componentType":5121,
+			"count":2370,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
-			"componentType":5123,
-			"count":10497,
-			"type":"SCALAR"
+			"componentType":5126,
+			"count":2370,
+			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
+			"componentType":5123,
+			"count":10080,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":7,
 			"componentType":5126,
 			"count":65,
 			"type":"MAT4"
@@ -1524,44 +1532,50 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":35808,
+			"byteLength":28440,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":35808,
-			"byteOffset":35808,
+			"byteLength":28440,
+			"byteOffset":28440,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":23872,
-			"byteOffset":71616,
+			"byteLength":18960,
+			"byteOffset":56880,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":11936,
-			"byteOffset":95488,
+			"byteLength":37920,
+			"byteOffset":75840,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":47744,
-			"byteOffset":107424,
+			"byteLength":9480,
+			"byteOffset":113760,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":20994,
-			"byteOffset":155168,
+			"byteLength":37920,
+			"byteOffset":123240,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":20160,
+			"byteOffset":161160,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":176164
+			"byteOffset":181320
 		}
 	],
 	"samplers":[
@@ -1572,7 +1586,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":180324,
+			"byteLength":185480,
 			"uri":"Male_Sword1_Head.bin"
 		}
 	]

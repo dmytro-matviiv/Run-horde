@@ -1313,7 +1313,7 @@
 		},
 		{
 			"mesh":0,
-			"name":"ArmorBody",
+			"name":"ArmorPiece",
 			"skin":0
 		},
 		{
@@ -1336,29 +1336,33 @@
 				"index":0
 			},
 			"name":"Female_Mage4_Feet",
+			"normalTexture":{
+				"index":1
+			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":1
+					"index":2
 				},
 				"metallicRoughnessTexture":{
-					"index":2
+					"index":3
 				}
 			}
 		}
 	],
 	"meshes":[
 		{
-			"name":"shoe",
+			"name":"p_lo",
 			"primitives":[
 				{
 					"attributes":{
 						"POSITION":0,
 						"NORMAL":1,
 						"TEXCOORD_0":2,
-						"JOINTS_0":3,
-						"WEIGHTS_0":4
+						"TANGENT":3,
+						"JOINTS_0":4,
+						"WEIGHTS_0":5
 					},
-					"indices":5,
+					"indices":6,
 					"material":0
 				}
 			]
@@ -1376,6 +1380,10 @@
 		{
 			"sampler":0,
 			"source":2
+		},
+		{
+			"sampler":0,
+			"source":3
 		}
 	],
 	"images":[
@@ -1383,6 +1391,11 @@
 			"mimeType":"image/jpeg",
 			"name":"Female_Mage4_Feet_emit",
 			"uri":"Female_Mage4_Feet_emit.jpg"
+		},
+		{
+			"mimeType":"image/jpeg",
+			"name":"Female_Mage4_Feet_normal",
+			"uri":"Female_Mage4_Feet_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
@@ -1397,7 +1410,7 @@
 	],
 	"skins":[
 		{
-			"inverseBindMatrices":6,
+			"inverseBindMatrices":7,
 			"joints":[
 				64,
 				63,
@@ -1472,51 +1485,57 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":6570,
+			"count":4906,
 			"max":[
-				0.21101196110248566,
-				0.2840997576713562,
-				0.15733709931373596
+				0.2305600494146347,
+				0.3351089358329773,
+				0.1561749428510666
 			],
 			"min":[
-				-0.21089012920856476,
-				-0.007000000216066837,
-				-0.18799127638339996
+				-0.23064003884792328,
+				-0.017693882808089256,
+				-0.1901683807373047
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":6570,
+			"count":4906,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":6570,
+			"count":4906,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
-			"componentType":5121,
-			"count":6570,
+			"componentType":5126,
+			"count":4906,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
-			"componentType":5126,
-			"count":6570,
+			"componentType":5121,
+			"count":4906,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
-			"componentType":5123,
-			"count":17700,
-			"type":"SCALAR"
+			"componentType":5126,
+			"count":4906,
+			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
+			"componentType":5123,
+			"count":22188,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":7,
 			"componentType":5126,
 			"count":65,
 			"type":"MAT4"
@@ -1525,44 +1544,50 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":78840,
+			"byteLength":58872,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":78840,
-			"byteOffset":78840,
+			"byteLength":58872,
+			"byteOffset":58872,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":52560,
-			"byteOffset":157680,
+			"byteLength":39248,
+			"byteOffset":117744,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":26280,
-			"byteOffset":210240,
+			"byteLength":78496,
+			"byteOffset":156992,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":105120,
-			"byteOffset":236520,
+			"byteLength":19624,
+			"byteOffset":235488,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":35400,
-			"byteOffset":341640,
+			"byteLength":78496,
+			"byteOffset":255112,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":44376,
+			"byteOffset":333608,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":377040
+			"byteOffset":377984
 		}
 	],
 	"samplers":[
@@ -1573,7 +1598,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":381200,
+			"byteLength":382144,
 			"uri":"Female_Mage4_Feet.bin"
 		}
 	]
