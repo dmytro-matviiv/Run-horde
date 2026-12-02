@@ -1327,24 +1327,16 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"emissiveFactor":[
-				1,
-				1,
-				1
-			],
-			"emissiveTexture":{
-				"index":0
-			},
 			"name":"Female_Mage4_Legs",
 			"normalTexture":{
-				"index":1
+				"index":0
 			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":2
+					"index":1
 				},
 				"metallicRoughnessTexture":{
-					"index":3
+					"index":2
 				}
 			}
 		}
@@ -1384,18 +1376,9 @@
 		{
 			"sampler":0,
 			"source":2
-		},
-		{
-			"sampler":0,
-			"source":3
 		}
 	],
 	"images":[
-		{
-			"mimeType":"image/jpeg",
-			"name":"Female_Mage4_Legs_emit",
-			"uri":"Female_Mage4_Legs_emit.jpg"
-		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"Female_Mage4_Legs_normal",
@@ -1489,81 +1472,81 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":4645,
+			"count":4589,
 			"max":[
-				0.2347777932882309,
+				0.23410417139530182,
 				1.0736331939697266,
-				0.14130330085754395
+				0.1413964182138443
 			],
 			"min":[
-				-0.2347853183746338,
+				-0.23463095724582672,
 				0.10016671568155289,
-				-0.2117038369178772
+				-0.21171724796295166
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":4645,
+			"count":4589,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":4645,
+			"count":4589,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":4645,
+			"count":4589,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5121,
-			"count":4645,
+			"count":4589,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5123,
-			"count":4645,
+			"count":4589,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
 			"componentType":5123,
-			"count":4645,
+			"count":4589,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":7,
 			"componentType":5123,
-			"count":4645,
+			"count":4589,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":8,
 			"componentType":5121,
-			"count":4645,
+			"count":4589,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":9,
 			"componentType":5126,
-			"count":4645,
+			"count":4589,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":10,
 			"componentType":5123,
-			"count":19821,
+			"count":19605,
 			"type":"SCALAR"
 		},
 		{
@@ -1576,74 +1559,74 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":55740,
+			"byteLength":55068,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":55740,
-			"byteOffset":55740,
+			"byteLength":55068,
+			"byteOffset":55068,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":37160,
-			"byteOffset":111480,
+			"byteLength":36712,
+			"byteOffset":110136,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":74320,
-			"byteOffset":148640,
+			"byteLength":73424,
+			"byteOffset":146848,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":18580,
-			"byteOffset":222960,
+			"byteLength":18356,
+			"byteOffset":220272,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":37160,
-			"byteOffset":241540,
+			"byteLength":36712,
+			"byteOffset":238628,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":37160,
-			"byteOffset":278700,
+			"byteLength":36712,
+			"byteOffset":275340,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":37160,
-			"byteOffset":315860,
+			"byteLength":36712,
+			"byteOffset":312052,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":18580,
-			"byteOffset":353020,
+			"byteLength":18356,
+			"byteOffset":348764,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":74320,
-			"byteOffset":371600,
+			"byteLength":73424,
+			"byteOffset":367120,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":39642,
-			"byteOffset":445920,
+			"byteLength":39210,
+			"byteOffset":440544,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":485564
+			"byteOffset":479756
 		}
 	],
 	"samplers":[
@@ -1654,7 +1637,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":489724,
+			"byteLength":483916,
 			"uri":"Female_Mage4_Legs.bin"
 		}
 	]

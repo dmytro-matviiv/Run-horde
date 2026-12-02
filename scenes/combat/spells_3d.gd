@@ -58,7 +58,8 @@ static func cast(player: Node, weapon: WeaponDef, origin: Vector3, direction: Ve
 		"cards":
 			_cards(player, weapon, origin, direction, target)
 		_:
-			_bolts(player, "arcane", ARCANE_COLOR, origin, direction, target, weapon.spell_speed,
+			# Колір снаряда — від самого посоха (у Посоха Безодні вони вогняні).
+			_bolts(player, "arcane", weapon.color, origin, direction, target, weapon.spell_speed,
 				ARCANE_HOMING * player.spell_power(), arcane_hit.bind(player))
 	CombatVfx.muzzle_flash(player.get_parent(), origin, direction, weapon.color, false)
 

@@ -1332,24 +1332,16 @@
 	"materials":[
 		{
 			"doubleSided":true,
-			"emissiveFactor":[
-				1,
-				1,
-				1
-			],
-			"emissiveTexture":{
-				"index":0
-			},
 			"name":"Male_Mage4_Feet",
 			"normalTexture":{
-				"index":1
+				"index":0
 			},
 			"pbrMetallicRoughness":{
 				"baseColorTexture":{
-					"index":2
+					"index":1
 				},
 				"metallicRoughnessTexture":{
-					"index":3
+					"index":2
 				}
 			}
 		}
@@ -1385,18 +1377,9 @@
 		{
 			"sampler":0,
 			"source":2
-		},
-		{
-			"sampler":0,
-			"source":3
 		}
 	],
 	"images":[
-		{
-			"mimeType":"image/jpeg",
-			"name":"Male_Mage4_Feet_emit",
-			"uri":"Male_Mage4_Feet_emit.jpg"
-		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"Male_Mage4_Feet_normal",
@@ -1490,47 +1473,47 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":4897,
+			"count":4899,
 			"max":[
-				0.23317508399486542,
+				0.23340944945812225,
 				0.35090890526771545,
-				0.15418267250061035
+				0.15411318838596344
 			],
 			"min":[
-				-0.23362748324871063,
-				-0.01468566246330738,
-				-0.18813848495483398
+				-0.2335267812013626,
+				-0.014484066516160965,
+				-0.1880955696105957
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":4897,
+			"count":4899,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":4897,
+			"count":4899,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":4897,
+			"count":4899,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5121,
-			"count":4897,
+			"count":4899,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5126,
-			"count":4897,
+			"count":4899,
 			"type":"VEC4"
 		},
 		{
@@ -1549,50 +1532,50 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":58764,
+			"byteLength":58788,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":58764,
-			"byteOffset":58764,
+			"byteLength":58788,
+			"byteOffset":58788,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":39176,
-			"byteOffset":117528,
+			"byteLength":39192,
+			"byteOffset":117576,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":78352,
-			"byteOffset":156704,
+			"byteLength":78384,
+			"byteOffset":156768,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":19588,
-			"byteOffset":235056,
+			"byteLength":19596,
+			"byteOffset":235152,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":78352,
-			"byteOffset":254644,
+			"byteLength":78384,
+			"byteOffset":254748,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":44520,
-			"byteOffset":332996,
+			"byteOffset":333132,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":377516
+			"byteOffset":377652
 		}
 	],
 	"samplers":[
@@ -1603,7 +1586,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":381676,
+			"byteLength":381812,
 			"uri":"Male_Mage4_Feet.bin"
 		}
 	]

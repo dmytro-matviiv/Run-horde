@@ -238,6 +238,9 @@ const BASES := {
 	"venom_staff": {"slot": "weapon", "title": "Посох трясовини", "weapon": "venom_staff", "model": "venom_staff_m", "class": "mage",
 		"rarity": "epic", "base": {"damage": 13, "mana": 18}, "unique": {"overload": 1},
 		"unique_text": "Кожне п'яте закляття вилітає подвійним."},
+	"inferno_staff": {"slot": "weapon", "title": "Посох Безодні", "weapon": "arcane_staff", "model": "inferno_staff", "class": "mage",
+		"color": Color(1.0, 0.45, 0.12), "rarity": "epic", "base": {"damage": 14, "mana": 18}, "unique": {"crit_damage": 30},
+		"unique_text": "Стріли з живого полум'я; критичні чари сильніші на 30%."},
 	"moon_staff": {"slot": "weapon", "title": "Місячний посох", "weapon": "moon_staff", "model": "moon_staff_m", "class": "mage",
 		"rarity": "legendary", "base": {"damage": 16, "mana": 24}, "unique": {"chain_lightning": 12, "crit_damage": 30},
 		"unique_text": "Ланцюгова блискавка 12%, критичні чари сильніші на 30%."},
@@ -524,6 +527,8 @@ static func weapon_def(item: Dictionary) -> WeaponDef:
 	var def := template
 	if base.has("model") or base.has("offhand"):
 		def = template.duplicate() as WeaponDef
+		if base.has("color"):
+			def.color = base.color
 		if base.has("model"):
 			var path := WEAPON_ITEM_DIR + String(base.model) + ".scn"
 			if ResourceLoader.exists(path):
