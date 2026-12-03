@@ -2,10 +2,15 @@ extends Node
 ## Рахує наперед, яку шкіру ховає кожна річ (щоб одягання було миттєвим).
 ## Запускати після змін моделей броні:
 ##   godot --headless res://tools/bake_skin_masks.tscn
+## Лише деякі речі (швидше): … -- Ranger,Peasant
 
 func _ready() -> void:
 	CharacterBuilder._masks_loaded = true   # рахуємо все заново
 	CharacterBuilder._part_cover = {}
+	var only := OS.get_cmdline_user_args()
+	var filters := only[0].split(",") if not only.is_empty() else PackedStringArray()
+	if not filters.is_empty():
+		CharacterBuilder._part_cover = (load(CharacterBuilder.MASKS_PATH) as Resource).get_meta(&"masks").duplicate()
 	var parts := {}
 	for base: Dictionary in ItemDb.BASES.values():
 		for part: String in base.get("parts", []):
@@ -17,6 +22,10 @@ func _ready() -> void:
 			var path := CharacterBuilder.OUTFITS + prefix + CharacterBuilder._gender_part(part, gender) + ".gltf"
 			if not ResourceLoader.exists(path):
 				continue
+			if not filters.is_empty():
+				if not Array(filters).any(func(f: String) -> bool: return part.contains(f)):
+					continue
+				CharacterBuilder._part_cover.erase(gender + "/" + part)
 			var person := CharacterBuilder.build({"gender": gender, "skin": 1, "hair": 1}, {})
 			var skeleton: Skeleton3D = person.find_children("*", "Skeleton3D", true, false)[0]
 			var body: MeshInstance3D = null

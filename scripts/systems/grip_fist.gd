@@ -19,10 +19,22 @@ static var MIRROR := Vector4(1, -1, -1, 1)
 var side := "_r"
 var wrist_tilt := 0.0
 var torch_arm := false
-## Рука тримає вертикальний посох (UprightGrip): кисть доповертаємо так,
-## щоб вісь кулака (уздовж руків'я, +Z кисті) йшла рівно вгору — тоді
-## пальці справді обхоплюють держак, а не встромлені в нього.
+## Рука тримає вертикальний посох (UprightGrip): лікоть трохи вперед і вбік,
+## передпліччя зігнуте, кисть доповернута так, щоб вісь руків'я в кулаці
+## (grip_axis) збіглася з віссю посоха (staff_axis) — тоді пальці справді
+## обхоплюють держак, а не встромлені в нього.
 var staff_upright := false
+## Вісь руків'я в кулаці, у локальних координатах кисті (від мізинця до
+## великого пальця).
+var grip_axis := Vector3(0, 0, 1)
+## Куди дивиться верхівка посоха, у світі (задає UprightGrip).
+var staff_axis := Vector3.UP
+## Передпліччя не опускається нижче цього кута від прямовисної, градуси.
+const MIN_BEND := 78.0
+## Плече: найменша частка напрямку вперед і вбік від тіла.
+const UPPER_FORWARD := 0.06
+const UPPER_OUT := 0.3
+const FORE_OUT := 0.08
 
 ## Сторона -> {кістка: поворот} (кулак) і рука смолоскипа (лише ліва).
 static var _fists := {}
@@ -92,14 +104,57 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var q := skeleton.get_bone_pose_rotation(_hand)
 		skeleton.set_bone_pose_rotation(_hand, q * Quaternion(Vector3.RIGHT, deg_to_rad(wrist_tilt)))
 	if staff_upright and _hand >= 0:
-		var parent := skeleton.get_bone_parent(_hand)
-		var gp := skeleton.get_bone_global_pose(_hand)
-		var axis := (gp.basis * Vector3(0, 0, 1)).normalized()
-		var up := (skeleton.global_transform.basis.inverse() * Vector3.UP).normalized()
-		if axis.dot(up) < 0.0:
-			axis = -axis
-		var turn := Quaternion(axis, up)
-		var target := Basis(turn) * gp.basis.orthonormalized()
-		var pg := skeleton.get_bone_global_pose(parent) if parent >= 0 else Transform3D.IDENTITY
-		var local := (pg.basis.orthonormalized().inverse() * target).get_rotation_quaternion()
-		skeleton.set_bone_pose_rotation(_hand, local)
+		_hold_staff(skeleton)
+
+func _hold_staff(skeleton: Skeleton3D) -> void:
+	var lower := skeleton.get_bone_parent(_hand)
+	var upper := skeleton.get_bone_parent(lower) if lower >= 0 else -1
+	if upper < 0:
+		return
+	var inv := skeleton.global_transform.basis.orthonormalized().inverse()
+	var up := (inv * Vector3.UP).normalized()
+	var right_hand := skeleton.get_bone_global_rest(skeleton.find_bone("hand_r")).origin
+	var left_hand := skeleton.get_bone_global_rest(skeleton.find_bone("hand_l")).origin
+	var right := right_hand - left_hand
+	right = (right - up * right.dot(up)).normalized()
+	var forward := up.cross(right).normalized()
+	var outward := -right if side == "_l" else right
+	# Плече: лікоть не заходить за спину й не притискається до тулуба.
+	var d := _direction(skeleton, upper, lower)
+	var want := d
+	want += forward * maxf(UPPER_FORWARD - want.dot(forward), 0.0)
+	want += outward * maxf(UPPER_OUT - want.dot(outward), 0.0)
+	_turn(skeleton, upper, Quaternion(d, want.normalized()))
+	# Передпліччя: опущену руку згинаємо вперед, як із посохом-ціпком.
+	d = _direction(skeleton, lower, _hand)
+	var angle := d.angle_to(-up)
+	if angle < deg_to_rad(MIN_BEND) or d.dot(forward) < 0.35:
+		var bend := maxf(angle, deg_to_rad(MIN_BEND))
+		var ahead := (forward + outward * 0.25).normalized()
+		want = -up * cos(bend) + ahead * sin(bend)
+		_turn(skeleton, lower, Quaternion(d, want.normalized()))
+	# І не заходить перед грудьми досередини — інакше держак перед обличчям.
+	d = _direction(skeleton, lower, _hand)
+	if d.dot(outward) < FORE_OUT:
+		want = d + outward * (FORE_OUT - d.dot(outward))
+		_turn(skeleton, lower, Quaternion(d, want.normalized()))
+	var axis := (inv * staff_axis).normalized()
+	# Скрут передпліччя (поворот долоні), щоб кисть доверталась якнайменше.
+	d = _direction(skeleton, lower, _hand)
+	var now := skeleton.get_bone_global_pose(_hand).basis.orthonormalized() * grip_axis
+	var from := now - d * now.dot(d)
+	var to := axis - d * axis.dot(d)
+	if from.length() > 0.05 and to.length() > 0.05:
+		_turn(skeleton, lower, Quaternion(d, from.normalized().signed_angle_to(to.normalized(), d)))
+	now = (skeleton.get_bone_global_pose(_hand).basis.orthonormalized() * grip_axis).normalized()
+	_turn(skeleton, _hand, Quaternion(now, axis))
+
+static func _direction(skeleton: Skeleton3D, from: int, to: int) -> Vector3:
+	return (skeleton.get_bone_global_pose(to).origin - skeleton.get_bone_global_pose(from).origin).normalized()
+
+## Доповернути кістку на q (у координатах скелета) разом із усім, що нижче.
+static func _turn(skeleton: Skeleton3D, bone: int, q: Quaternion) -> void:
+	var parent := skeleton.get_bone_parent(bone)
+	var gp := skeleton.get_bone_global_pose(bone).basis.orthonormalized()
+	var pg := skeleton.get_bone_global_pose(parent).basis.orthonormalized() if parent >= 0 else Basis.IDENTITY
+	skeleton.set_bone_pose_rotation(bone, (pg.inverse() * (Basis(q) * gp)).get_rotation_quaternion())

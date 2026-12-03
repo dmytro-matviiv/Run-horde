@@ -25,10 +25,11 @@ var body: Node3D
 var scale_ratio := 1.0
 ## Точка хвату в координатах моделі посоха (на її довгій осі Y).
 var hold_point := Vector3.ZERO
-## Посох — крізь кулак: на стільки метрів від зап'ястя вздовж пальців
-## (0 — у зап'ясті, як у старих героїв).
-var fingers := 0.0
-var _finger_bones: Array[int] = []
+## Свій герой: точка хвату посеред кулака, у локальних координатах кисті
+## (та сама, що в мечів). INF — старі герої, посох у зап'ясті.
+var palm := Vector3.INF
+## Та сама точка в координатах скелета — з пози ПІСЛЯ кулака (GripFist).
+var _palm_posed := Vector3.INF
 
 ## Обгортає вже зібрану модель посоха.
 static func wrap(staff: Node3D, model_root: Node3D, ratio: float) -> UprightGrip:
@@ -43,6 +44,15 @@ static func wrap(staff: Node3D, model_root: Node3D, ratio: float) -> UprightGrip
 func _ready() -> void:
 	top_level = true
 	process_priority = 100   # після анімації (кістки вже на місці)
+	var attachment := get_parent() as BoneAttachment3D
+	if palm != Vector3.INF and attachment != null and attachment.get_parent() is Skeleton3D:
+		# Модифікатори (кулак, поворот кисті) видно лише в цю мить.
+		var skeleton := attachment.get_parent() as Skeleton3D
+		skeleton.skeleton_updated.connect(_on_pose.bind(skeleton, attachment))
+	_place()
+
+func _on_pose(skeleton: Skeleton3D, attachment: BoneAttachment3D) -> void:
+	_palm_posed = skeleton.get_bone_global_pose(attachment.bone_idx) * palm
 	_place()
 
 func _process(_delta: float) -> void:
@@ -63,37 +73,31 @@ func _place() -> void:
 		var skeleton := attachment.get_parent() as Skeleton3D
 		var pose := skeleton.get_bone_global_pose(attachment.bone_idx)
 		at = skeleton.global_transform * pose.origin
-		if fingers != 0.0:
-			# Свій герой: центр кільця пальців (середнє суглобів пальців) —
-			# посох іде саме крізь кулак.
-			if _finger_bones.is_empty():
-				var suffix := String(skeleton.get_bone_name(attachment.bone_idx)).right(2)
-				for f in ["index_01", "middle_01", "ring_01", "pinky_01", "index_03", "middle_03", "ring_03", "pinky_03", "thumb_03"]:
-					var b := skeleton.find_bone(f + suffix)
-					if b >= 0:
-						_finger_bones.append(b)
-			if not _finger_bones.is_empty():
-				var center := Vector3.ZERO
-				for b: int in _finger_bones:
-					center += skeleton.get_bone_global_pose(b).origin
-				at = skeleton.global_transform * (center / _finger_bones.size())
+		if palm != Vector3.INF:
+			# Свій герой: посох точно крізь кулак; від тіла його тримає поза
+			# руки (GripFist), тож нікуди не відсуваємо.
+			var posed := _palm_posed if _palm_posed != Vector3.INF else pose * palm
+			global_transform = Transform3D(scaled, skeleton.global_transform * posed - scaled * hold_point)
+			var side := String(skeleton.get_bone_name(attachment.bone_idx)).right(2)
+			var fist := skeleton.get_node_or_null("GripFist" + side) as GripFist
+			if fist != null:
+				fist.staff_axis = basis.y
+			return
 	# Відстань від осі тіла (по горизонталі). Замало — відсуваємо назовні,
 	# змішуючи напрямок руки з правим боком героя.
 	var axis := body.global_position
 	var flat := Vector3(at.x - axis.x, 0.0, at.z - axis.z)
-	# Свій герой тримає посох опущеною рукою збоку — відступ менший.
-	var min_side := MIN_SIDE if fingers == 0.0 else 0.2
-	if flat.length() < min_side:
+	if flat.length() < MIN_SIDE:
 		# Відсуваємо в бік руки, що тримає (а не на праву: посох у лівій
 		# опинявся за спиною).
 		var right := -yaw.x
 		var outward := flat.normalized() if flat.length() > 0.05 else right
-		if fingers == 0.0:
-			outward = outward.lerp(right, 0.5).normalized()
-		at = Vector3(axis.x, at.y, axis.z) + outward * min_side
+		outward = outward.lerp(right, 0.5).normalized()
+		at = Vector3(axis.x, at.y, axis.z) + outward * MIN_SIDE
 	global_transform = Transform3D(scaled, at - scaled * hold_point)
 
-## Точка хвату: на осі посоха (Y моделі) на HOLD_AT довжини від низу.
+## Точка хвату. Моделі з items/ уже мають її в початку координат (вісь
+## древка — Y); для решти — на осі посоха на HOLD_AT довжини від низу.
 static func _hold_point(staff: Node3D) -> Vector3:
 	var box := AABB()
 	var first := true
@@ -105,6 +109,8 @@ static func _hold_point(staff: Node3D) -> Vector3:
 		box = local if first else box.merge(local)
 		first = false
 	if first:
+		return Vector3.ZERO
+	if box.position.y < -0.1 and box.end.y > 0.1:
 		return Vector3.ZERO
 	var center := box.get_center()
 	return Vector3(center.x, box.position.y + box.size.y * HOLD_AT, center.z)

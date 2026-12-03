@@ -1473,53 +1473,53 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":3496,
+			"count":3026,
 			"max":[
-				0.1496652513742447,
-				1.888076901435852,
-				0.19638752937316895
+				0.1123834177851677,
+				1.8450767993927002,
+				0.1278727948665619
 			],
 			"min":[
-				-0.1513514369726181,
-				1.5424591302871704,
-				-0.1645163893699646
+				-0.11231616884469986,
+				1.5492804050445557,
+				-0.13081784546375275
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":3496,
+			"count":3026,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":3496,
+			"count":3026,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":3496,
+			"count":3026,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5121,
-			"count":3496,
+			"count":3026,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5126,
-			"count":3496,
+			"count":3026,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
 			"componentType":5123,
-			"count":14916,
+			"count":12540,
 			"type":"SCALAR"
 		},
 		{
@@ -1532,50 +1532,50 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":41952,
+			"byteLength":36312,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":41952,
-			"byteOffset":41952,
+			"byteLength":36312,
+			"byteOffset":36312,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":27968,
-			"byteOffset":83904,
+			"byteLength":24208,
+			"byteOffset":72624,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":55936,
-			"byteOffset":111872,
+			"byteLength":48416,
+			"byteOffset":96832,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":13984,
-			"byteOffset":167808,
+			"byteLength":12104,
+			"byteOffset":145248,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":55936,
-			"byteOffset":181792,
+			"byteLength":48416,
+			"byteOffset":157352,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":29832,
-			"byteOffset":237728,
+			"byteLength":25080,
+			"byteOffset":205768,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":267560
+			"byteOffset":230848
 		}
 	],
 	"samplers":[
@@ -1586,7 +1586,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":271720,
+			"byteLength":235008,
 			"uri":"Male_Tank1_Head.bin"
 		}
 	]

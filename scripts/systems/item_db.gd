@@ -261,7 +261,7 @@ const BASES := {
 	# Друїд.
 	"grove_staff": {"slot": "weapon", "title": "Посох гаю", "weapon": "druid_staff", "model": "grove_staff", "class": "druid",
 		"rarity": "common", "base": {"damage": 7, "hp": 8, "mana": 10}},
-	"druid_staff": {"slot": "weapon", "title": "Посох друїда", "weapon": "druid_staff", "model": "venom_staff_m", "class": "druid",
+	"druid_staff": {"slot": "weapon", "title": "Посох друїда", "weapon": "druid_staff", "model": "druid_staff", "class": "druid",
 		"rarity": "uncommon", "base": {"damage": 8, "hp": 10, "mana": 12}},
 	"thorn_staff": {"slot": "weapon", "title": "Терновий посох", "weapon": "druid_staff", "model": "thorn_staff", "class": "druid",
 		"rarity": "rare", "base": {"damage": 10, "hp": 14, "mana": 14}, "unique": {"beast_spirit": 10},

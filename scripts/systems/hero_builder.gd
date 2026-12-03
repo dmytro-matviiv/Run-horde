@@ -119,7 +119,15 @@ static func attach_weapon(model: Node3D, hero: HeroDef, weapon: WeaponDef, bone_
 			var left_bone := skeleton.find_bone(String(offhand_override if offhand_override != &"" else hero.offhand_bone))
 			if left_bone >= 0:
 				hold_bone = left_bone
-				holder.fingers = 0.075
+		# Свій герой: кулак і точка хвату — ті самі, що в мечів.
+		if bone_override != &"":
+			var frame := CHARACTER_GRIP_FIX
+			if hold_bone != bone:
+				frame = _mirrored_grip(skeleton, bone, hold_bone, CHARACTER_GRIP_FIX)
+			var side := "_l" if hold_bone != bone else "_r"
+			holder.palm = frame.origin
+			_add_fist(skeleton, side)
+			(skeleton.get_node("GripFist" + side) as GripFist).grip_axis = frame.basis.y.normalized()
 		_hold(skeleton, hold_bone, holder, Transform3D.IDENTITY)
 		return holder.get_child(0) as Node3D
 	# Зброя в лівій руці (посох): той самий хват, віддзеркалений.

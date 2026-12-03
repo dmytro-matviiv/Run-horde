@@ -1468,53 +1468,53 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":2340,
+			"count":2032,
 			"max":[
-				0.145941823720932,
-				1.8294774293899536,
-				0.1924343705177307
+				0.10972258448600769,
+				1.7924494743347168,
+				0.12428899109363556
 			],
 			"min":[
-				-0.14796364307403564,
-				1.5025137662887573,
-				-0.1688837856054306
+				-0.10973331332206726,
+				1.5093433856964111,
+				-0.13408105075359344
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":2340,
+			"count":2032,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":2340,
+			"count":2032,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":2340,
+			"count":2032,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5121,
-			"count":2340,
+			"count":2032,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5126,
-			"count":2340,
+			"count":2032,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
 			"componentType":5123,
-			"count":9942,
+			"count":8388,
 			"type":"SCALAR"
 		},
 		{
@@ -1527,50 +1527,50 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":28080,
+			"byteLength":24384,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":28080,
-			"byteOffset":28080,
+			"byteLength":24384,
+			"byteOffset":24384,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":18720,
-			"byteOffset":56160,
+			"byteLength":16256,
+			"byteOffset":48768,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":37440,
-			"byteOffset":74880,
+			"byteLength":32512,
+			"byteOffset":65024,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":9360,
-			"byteOffset":112320,
+			"byteLength":8128,
+			"byteOffset":97536,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":37440,
-			"byteOffset":121680,
+			"byteLength":32512,
+			"byteOffset":105664,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":19884,
-			"byteOffset":159120,
+			"byteLength":16776,
+			"byteOffset":138176,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":179004
+			"byteOffset":154952
 		}
 	],
 	"samplers":[
@@ -1581,7 +1581,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":183164,
+			"byteLength":159112,
 			"uri":"Female_Sword1_Head.bin"
 		}
 	]

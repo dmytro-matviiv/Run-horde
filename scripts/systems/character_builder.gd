@@ -421,7 +421,7 @@ static func _masked_body(gender: String, parts: Array, mesh: MeshInstance3D, ske
 	var covers: Array = []
 	for part: Array in parts:
 		covers.append(_cover_for(gender, part[0], part[1], mesh, skeleton))
-	var result := _apply_cover(mesh.mesh, covers)
+	var result := _apply_cover(mesh.mesh, covers, skeleton, mesh.skin)
 	_masked[key] = result
 	return result
 
@@ -436,14 +436,16 @@ static func _cover_for(gender: String, part: String, meshes: Array[MeshInstance3
 	var key := gender + "/" + part
 	var size := _triangle_count(meshes)
 	var entry: Dictionary = _part_cover.get(key, {})
-	if int(entry.get("size", -1)) == size:
+	if int(entry.get("size", -1)) == size and int(entry.get("ver", 1)) == MASK_VERSION:
 		return entry.flags
 	var boots := part.contains("Feet") or part.contains("Boots")
 	# Мантії мага й куртки лучника з полами ноги не ховають: під полами їх
 	# видно, коли поножів немає.
 	var skirted := _is_skirted_body(part)
-	var flags := _compute_cover(body, skeleton, meshes, boots, skirted)
-	_part_cover[key] = {"size": size, "flags": flags}
+	# Стартовий жилет і рукави: біля них уся шкіра торса йде під «білизну».
+	var snug := 0.1 if part.contains("Ranger_Arms") else (0.08 if part == "Ranger_Body" or part == "Peasant_Body" else 0.0)
+	var flags := _compute_cover(body, skeleton, meshes, boots, skirted, snug)
+	_part_cover[key] = {"size": size, "ver": MASK_VERSION, "flags": flags}
 	return flags
 
 static func _triangle_count(meshes: Array[MeshInstance3D]) -> int:
@@ -454,11 +456,20 @@ static func _triangle_count(meshes: Array[MeshInstance3D]) -> int:
 			count += mesh.surface_get_array_index_len(surface)
 	return count
 
+## Байт маски: молодші 2 біти — позначка, решта — на скільки міліметрів
+## річ пройшла ПІД шкіру в цій точці (глибше за неї ховається підкладка).
+const MASK_VERSION := 2
+const SUNK_LIMIT := 0.04
+## Тулуб і стегна м'язисті: тонка безрукавка чи штани можуть лежати значно
+## глибше за шкіру, і та стирчить клаптями.
+const SUNK_TORSO := 0.062
+const SUNK_CALF := 0.05
+
 ## Позначки по вершинах тіла (0 — видно, 1 — накрита, 2 — пахва) для
 ## кожної поверхні тіла. Чоботи ховають усю стопу (інакше пальці визирають
 ## крізь носок).
 static func _compute_cover(mesh: MeshInstance3D, skeleton: Skeleton3D, garments: Array[MeshInstance3D], boots: bool,
-		keep_legs: bool = false) -> Array:
+		keep_legs: bool = false, snug: float = 0.0) -> Array:
 	# Трикутники одягу в позі спокою, розкладені по клітинках простору.
 	var grid := {}
 	var tris := PackedVector3Array()
@@ -558,8 +569,30 @@ static func _compute_cover(mesh: MeshInstance3D, skeleton: Skeleton3D, garments:
 		# краще видно плече, ніж дірку наскрізь (безрукавка, край чобота).
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var rest_normals := _rest_normals(normals, arrays, mesh.skin, skeleton)
+		var torso := _bone_vertices(arrays, mesh.skin, skeleton, ["spine", "clavicle", "pelvis", "thigh"])
+		var calves := _bone_vertices(arrays, mesh.skin, skeleton, ["calf"])
+		# Спершу — де річ ПІД шкірою і наскільки глибоко.
+		var sunk := PackedInt32Array()
+		sunk.resize(points.size())
 		for v in points.size():
-			if covered[v] == 0:
+			var p := points[v]
+			var cell := Vector3i(floori(p.x / HASH_CELL), floori(p.y / HASH_CELL), floori(p.z / HASH_CELL))
+			var dir := rest_normals[v]
+			var limit := SUNK_TORSO if torso[v] else (SUNK_CALF if calves[v] else SUNK_LIMIT)
+			var deepest := 0.0
+			for id: int in grid.get(cell, PackedInt32Array()):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(p + dir * 0.002, -dir, tris[id * 3], tris[id * 3 + 1], tris[id * 3 + 2])
+				if hit != null:
+					var below := (p - (hit as Vector3)).dot(dir)
+					if below < limit:
+						deepest = maxf(deepest, below)
+			if deepest > 0.0:
+				sunk[v] = ceili(deepest * 1000.0)
+				# Клапоть тулуба чи ноги прорізав річ наскрізь — ховаємо.
+				if (torso[v] or calves[v]) and armpit[v] != 2:
+					covered[v] = maxi(covered[v], 1)
+		for v in points.size():
+			if covered[v] == 0 or ((torso[v] or calves[v]) and sunk[v] > 0):
 				continue
 			var p := points[v]
 			var cell := Vector3i(floori(p.x / HASH_CELL), floori(p.y / HASH_CELL), floori(p.z / HASH_CELL))
@@ -587,12 +620,128 @@ static func _compute_cover(mesh: MeshInstance3D, skeleton: Skeleton3D, garments:
 			for v in points.size():
 				if feet[v]:
 					covered[v] = 1
+		# Стартовий одяг шитий під худіше тіло: біля пахв і боків шкіра
+		# йде під «білизну», інакше стирчать клапті між жилетом і рукавом.
+		if snug > 0.0:
+			var chest := _bone_vertices(arrays, mesh.skin, skeleton, ["spine", "clavicle"])
+			var bone := skeleton.find_bone("upperarm_l")
+			var below := (skeleton.get_bone_global_rest(bone).origin.y if bone >= 0 else 1.45) - 0.02
+			# Лікті: на згині шкіра вилазить крізь рукав.
+			var joint := skeleton.find_bone("lowerarm_l")
+			var elbow := absf(skeleton.get_bone_global_rest(joint).origin.x) if joint >= 0 else 0.43
+			var arm := _bone_vertices(arrays, mesh.skin, skeleton, ["upperarm", "lowerarm"])
+			for v in points.size():
+				var p := points[v]
+				if covered[v] == 2 or armpit[v] == 2:
+					continue
+				var bend := snug >= 0.1 and arm[v] == 1 and absf(absf(p.x) - elbow) < 0.1
+				if not bend and (p.y > below or p.y < 0.95 or (armpit[v] == 0 and chest[v] == 0)):
+					continue
+				var cell := Vector3i(floori(p.x / HASH_CELL), floori(p.y / HASH_CELL), floori(p.z / HASH_CELL))
+				for id: int in grid.get(cell, PackedInt32Array()):
+					if p.distance_squared_to(_closest_on_triangle(p, tris[id * 3], tris[id * 3 + 1], tris[id * 3 + 2])) < snug * snug:
+						covered[v] = 2
+						break
+		for v in points.size():
+			if sunk[v] > 0:
+				covered[v] = covered[v] | (mini(sunk[v], 63) << 2)
 		result.append(covered)
 	return result
 
+## Підкладка: на стільки метрів сховане тіло втиснуте всередину.
+const UNDER_DEPTH := 0.014
+static var _under_material: StandardMaterial3D
+
+## Темна «білизна» під речами: крізь щілину між речами (пахва, пояс, пах)
+## видно тінь під одягом, а не наскрізь.
+static func _under_cloth() -> StandardMaterial3D:
+	if _under_material == null:
+		_under_material = StandardMaterial3D.new()
+		_under_material.resource_name = "Undersuit"
+		_under_material.albedo_color = Color(0.17, 0.115, 0.075)
+		_under_material.roughness = 1.0
+		_under_material.metallic_specular = 0.1
+		# двобічна: крізь шпарину на краю шкіри видно темну стінку, а не тло
+		_under_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _under_material
+
+## Схована частина поверхні тіла окремою поверхнею, втиснутою всередину.
+## Повертає [масиви, морф-цілі, прапорці] або порожньо.
+static func _undersuit(arrays: Array, shapes: Array, removed: PackedInt32Array, skip: PackedByteArray, sunk: PackedByteArray, flags: int) -> Array:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var remap := PackedInt32Array()
+	remap.resize(vertices.size())
+	remap.fill(-1)
+	var used := PackedInt32Array()
+	var indices := PackedInt32Array()
+	for t in range(0, removed.size(), 3):
+		# Стопи в чоботах не потрібні: тонкі пальці вивернулись би назовні.
+		if skip[removed[t]] or skip[removed[t + 1]] or skip[removed[t + 2]]:
+			continue
+		for k in 3:
+			var v := removed[t + k]
+			if remap[v] < 0:
+				remap[v] = used.size()
+				used.append(v)
+			indices.append(remap[v])
+	if indices.is_empty():
+		return []
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	# Сусідні точки теж трохи глибше, щоб трикутник між ними не випирав.
+	var spread := sunk.duplicate()
+	for t in range(0, removed.size(), 3):
+		var most := maxi(sunk[removed[t]], maxi(sunk[removed[t + 1]], sunk[removed[t + 2]]))
+		for k in 3:
+			spread[removed[t + k]] = maxi(spread[removed[t + k]], most - 8)
+	var insets := PackedFloat32Array()
+	insets.resize(used.size())
+	for i in used.size():
+		var mm := spread[used[i]]
+		insets[i] = maxf(UNDER_DEPTH, mm * 0.001 + 0.007) if mm > 0 else UNDER_DEPTH
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+		var data: Variant = arrays[channel]
+		if data == null or data.size() == 0:
+			continue
+		var per: int = data.size() / vertices.size()
+		var picked: Variant = data.duplicate()
+		picked.resize(used.size() * per)
+		for i in used.size():
+			for k in per:
+				picked[i * per + k] = data[used[i] * per + k]
+		out[channel] = picked
+	var points: PackedVector3Array = out[Mesh.ARRAY_VERTEX]
+	for i in used.size():
+		points[i] -= normals[used[i]].normalized() * insets[i]
+	out[Mesh.ARRAY_VERTEX] = points
+	out[Mesh.ARRAY_INDEX] = indices
+	var out_shapes := []
+	for shape: Array in shapes:
+		var morph := []
+		morph.resize(shape.size())
+		for channel in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
+			var data: Variant = shape[channel]
+			if data == null or data.size() == 0:
+				continue
+			var per: int = data.size() / vertices.size()
+			var picked: Variant = data.duplicate()
+			picked.resize(used.size() * per)
+			for i in used.size():
+				for k in per:
+					picked[i * per + k] = data[used[i] * per + k]
+			morph[channel] = picked
+		var moved: PackedVector3Array = morph[Mesh.ARRAY_VERTEX]
+		for i in used.size():
+			moved[i] -= normals[used[i]].normalized() * insets[i]
+		morph[Mesh.ARRAY_VERTEX] = moved
+		out_shapes.append(morph)
+	return [out, out_shapes, flags]
+
 ## Тіло без схованих трикутників: позначки всіх речей разом.
-static func _apply_cover(source: Mesh, covers: Array) -> ArrayMesh:
+static func _apply_cover(source: Mesh, covers: Array, skeleton: Skeleton3D, skin: Skin) -> ArrayMesh:
 	var result := ArrayMesh.new()
+	var under := []
 	# Морф-цілі обличчя (у жіночого тіла) мусять бути й у новій сітці.
 	result.blend_shape_mode = (source as ArrayMesh).blend_shape_mode if source is ArrayMesh else Mesh.BLEND_SHAPE_MODE_NORMALIZED
 	for shape in source.get_blend_shape_count():
@@ -600,22 +749,33 @@ static func _apply_cover(source: Mesh, covers: Array) -> ArrayMesh:
 	for surface in source.get_surface_count():
 		var arrays := source.surface_get_arrays(surface)
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		var covered: PackedByteArray = (covers[0][surface] as PackedByteArray).duplicate()
-		for k in range(1, covers.size()):
-			var other: PackedByteArray = covers[k][surface]
-			for v in covered.size():
-				if other[v] > covered[v]:
-					covered[v] = other[v]
+		var count := (covers[0][surface] as PackedByteArray).size()
+		var covered := PackedByteArray()
+		var sunk := PackedByteArray()
+		covered.resize(count)
+		sunk.resize(count)
+		for cover: Array in covers:
+			var other: PackedByteArray = cover[surface]
+			for v in count:
+				covered[v] = maxi(covered[v], other[v] & 3)
+				sunk[v] = maxi(sunk[v], other[v] >> 2)
 		var kept := PackedInt32Array()
+		var removed := PackedInt32Array()
 		for t in range(0, indices.size(), 3):
-			if covered[indices[t]] and covered[indices[t + 1]] and covered[indices[t + 2]]:
-				continue
+			var hide := covered[indices[t]] > 0 and covered[indices[t + 1]] > 0 and covered[indices[t + 2]] > 0
 			# Пахва: досить однієї схованої вершини.
 			if covered[indices[t]] == 2 or covered[indices[t + 1]] == 2 or covered[indices[t + 2]] == 2:
-				continue
-			kept.append(indices[t])
-			kept.append(indices[t + 1])
-			kept.append(indices[t + 2])
+				hide = true
+			if hide:
+				removed.append(indices[t])
+				removed.append(indices[t + 1])
+				removed.append(indices[t + 2])
+			else:
+				kept.append(indices[t])
+				kept.append(indices[t + 1])
+				kept.append(indices[t + 2])
+		# Стопи й пальці тонкі: підкладка в них вивернулась би назовні.
+		var thin := _bone_vertices(arrays, skin, skeleton, ["foot", "ball", "hand", "thumb", "index", "middle", "ring", "pinky"])
 		arrays[Mesh.ARRAY_INDEX] = kept
 		# Додаткові канали (custom) тілу не потрібні, а без їхнього формату
 		# сітка не створюється.
@@ -625,8 +785,16 @@ static func _apply_cover(source: Mesh, covers: Array) -> ArrayMesh:
 		var shapes: Array = source.surface_get_blend_shape_arrays(surface) if source is ArrayMesh else []
 		for shape: Array in shapes:
 			shape[Mesh.ARRAY_INDEX] = null
+		if not removed.is_empty():
+			var suit := _undersuit(arrays, shapes, removed, thin, sunk, flags)
+			if not suit.is_empty():
+				under.append(suit)
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, shapes, {}, flags)
 		result.surface_set_material(surface, source.surface_get_material(surface))
+	# Підкладка — після всіх поверхонь тіла, щоб їхні номери не зсунулись.
+	for suit: Array in under:
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, suit[0], suit[1], {}, suit[2])
+		result.surface_set_material(result.get_surface_count() - 1, _under_cloth())
 	return result
 
 ## Вершини меша в позі спокою скелета (як їх і малює гра без анімації).
