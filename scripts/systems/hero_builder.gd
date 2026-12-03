@@ -61,6 +61,8 @@ static var CHARACTER_GRIP_FIX := Transform3D(Basis(Vector3(0.0102, 0.9615, -0.27
 const STAFF_DROP := 0.55
 ## Нахил кисті в спокої (місто, спорядження): клинок і лук — униз-вперед.
 static var WRIST_TILT := -40.0
+## Відведення руки зі зброєю в спокої, щоб руків'я не врізалось у броню.
+const ARM_OUT := 8.0
 
 static func character_left_hand(weapon: WeaponDef) -> bool:
 	return weapon != null and weapon.style_3d == "staff"
@@ -83,6 +85,9 @@ static func setup_character_hands(model: Node3D, weapon: WeaponDef, relaxed: boo
 			fist.staff_upright = true
 		elif fist.side == "_r" and relaxed and not character_left_hand(weapon):
 			fist.wrist_tilt = WRIST_TILT
+			fist.arm_out = ARM_OUT
+		elif fist.side == "_l" and relaxed and weapon != null and weapon.dual_wield:
+			fist.arm_out = ARM_OUT
 
 static func attach_weapon(model: Node3D, hero: HeroDef, weapon: WeaponDef, bone_override: StringName = &"",
 		offhand_override: StringName = &"", grip_fix: Transform3D = Transform3D.IDENTITY, left_hand: bool = false) -> Node3D:
@@ -147,7 +152,11 @@ static func attach_weapon(model: Node3D, hero: HeroDef, weapon: WeaponDef, bone_
 		if hand >= 0:
 			var shield_grip := Transform3D(Basis.from_euler(weapon.offhand_rotation_deg * (PI / 180.0)).scaled(
 				Vector3.ONE * weapon.offhand_scale / maxf(bone_scale, 0.0001)), weapon.offhand_offset / maxf(bone_scale, 0.0001))
-			weapon_node.set_meta(&"shield", _hold(skeleton, hand, weapon.offhand_model.instantiate(), shield_grip))
+			var shield := _hold(skeleton, hand, weapon.offhand_model.instantiate(), shield_grip)
+			weapon_node.set_meta(&"shield", shield)
+			# Свій герой: у бойовій стійці щит не лягає набік разом із рукою.
+			if bone_override != &"":
+				ShieldHold.attach(shield, model, shield_grip)
 	if weapon.dual_wield:
 		var other := skeleton.find_bone(String(offhand_override if offhand_override != &"" else hero.offhand_bone))
 		if other >= 0:

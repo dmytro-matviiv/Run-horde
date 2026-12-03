@@ -18,6 +18,9 @@ static var MIRROR := Vector4(1, -1, -1, 1)
 
 var side := "_r"
 var wrist_tilt := 0.0
+## Руку відведено від тулуба на стільки градусів (щоб зброя в опущеній
+## руці не чіпляла стегно й броню).
+var arm_out := 0.0
 var torch_arm := false
 ## Рука тримає вертикальний посох (UprightGrip): лікоть трохи вперед і вбік,
 ## передпліччя зігнуте, кисть доповернута так, щоб вісь руків'я в кулаці
@@ -103,8 +106,20 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if wrist_tilt != 0.0 and _hand >= 0:
 		var q := skeleton.get_bone_pose_rotation(_hand)
 		skeleton.set_bone_pose_rotation(_hand, q * Quaternion(Vector3.RIGHT, deg_to_rad(wrist_tilt)))
+	if arm_out != 0.0 and _hand >= 0:
+		_open_arm(skeleton)
 	if staff_upright and _hand >= 0:
 		_hold_staff(skeleton)
+
+func _open_arm(skeleton: Skeleton3D) -> void:
+	var upper := skeleton.get_bone_parent(skeleton.get_bone_parent(_hand))
+	if upper < 0:
+		return
+	var right := skeleton.get_bone_global_rest(skeleton.find_bone("hand_r")).origin
+	right -= skeleton.get_bone_global_rest(skeleton.find_bone("hand_l")).origin
+	var outward := right.normalized() * (-1.0 if side == "_l" else 1.0)
+	var d := _direction(skeleton, upper, _hand)
+	_turn(skeleton, upper, Quaternion(d, (d + outward * tan(deg_to_rad(arm_out))).normalized()))
 
 func _hold_staff(skeleton: Skeleton3D) -> void:
 	var lower := skeleton.get_bone_parent(_hand)
