@@ -108,12 +108,14 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 			var path := OUTFITS + prefix + _gender_part(part, gender) + ".gltf"
 			if ResourceLoader.exists(path):
 				parts.append([part, _attach(path, skeleton, tint, item.get("rarity", "common"), String(item.get("skin", "")))])
-	_trim_legs_under_robe(parts, skeleton, gender)
-	_tuck_legs_under_chest(parts, skeleton, gender)
 	# Шкіра під одягом ховається (інакше м'язисте тіло проступає крізь нього).
+	# Рахуємо ДО підрізання: прибраний під мантією верх штанів усе одно
+	# ховає стегно, тож у бігу там тканина, а не гола нога.
 	if body != null and not parts.is_empty():
 		body.mesh = _masked_body(gender, parts, body, skeleton)
 		_colour_undersuit(body, gear)
+	_trim_legs_under_robe(parts, skeleton, gender)
+	_tuck_legs_under_chest(parts, skeleton, gender)
 	return root
 
 ## Підкладка під одягом — у колір тканини сету: у щілині під полами чи біля
@@ -146,17 +148,20 @@ static func _is_skirted_body(part: String) -> bool:
 ## пробивали б їх. Трикутники штанів, що цілком вище подолу полів, ховаємо.
 static var _trimmed := {}
 
+## Свої штани сету лишаємо цілими: інакше в бігу з-під поли визирає голе стегно.
 static func _trim_legs_under_robe(parts: Array, skeleton: Skeleton3D, gender: String) -> void:
 	var hem := INF
+	var robe := ""
 	for part: Array in parts:
 		if _is_skirted_body(part[0]):
+			robe = String(part[0]).get_slice("_", 0)
 			for mi: MeshInstance3D in part[1]:
 				hem = minf(hem, _lowest_point(mi, skeleton))
 	if hem == INF:
 		return
 	var limit := hem + 0.04
 	for part: Array in parts:
-		if not String(part[0]).ends_with("_Legs"):
+		if not String(part[0]).ends_with("_Legs") or String(part[0]).get_slice("_", 0) == robe:
 			continue
 		for mi: MeshInstance3D in part[1]:
 			var source := mi.mesh as ArrayMesh
