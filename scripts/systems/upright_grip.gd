@@ -62,8 +62,16 @@ func _place() -> void:
 	var hand := get_parent() as Node3D
 	if hand == null or body == null or not is_instance_valid(body):
 		return
+	var held_by := hand as BoneAttachment3D
+	var fist: GripFist = null
+	if palm != Vector3.INF and held_by != null and held_by.get_parent() is Skeleton3D:
+		var rig := held_by.get_parent() as Skeleton3D
+		fist = rig.get_node_or_null("GripFist" + String(rig.get_bone_name(held_by.bone_idx)).right(2)) as GripFist
 	var yaw := Basis(Vector3.UP, body.global_rotation.y)
 	var basis := Basis(yaw.x, deg_to_rad(LEAN_DEG)) * yaw
+	if fist != null and fist.bow_pose > 0:
+		# Лук: своя орієнтація (спокій — біля стегна, бій — вертикально).
+		basis = GripFist.bow_frame(fist.bow_pose, Vector3.UP, yaw.z, yaw.x)
 	var world_scale := scale_ratio * hand.global_basis.get_scale().x
 	var scaled := basis.scaled(Vector3.ONE * world_scale)
 	# Кисть — з пози кістки (BoneAttachment може ще не оновитись у цьому кадрі).
@@ -78,8 +86,6 @@ func _place() -> void:
 			# руки (GripFist), тож нікуди не відсуваємо.
 			var posed := _palm_posed if _palm_posed != Vector3.INF else pose * palm
 			global_transform = Transform3D(scaled, skeleton.global_transform * posed - scaled * hold_point)
-			var side := String(skeleton.get_bone_name(attachment.bone_idx)).right(2)
-			var fist := skeleton.get_node_or_null("GripFist" + side) as GripFist
 			if fist != null:
 				fist.staff_axis = basis.y
 			return

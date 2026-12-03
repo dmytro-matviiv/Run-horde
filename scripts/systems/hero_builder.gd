@@ -83,6 +83,8 @@ static func setup_character_hands(model: Node3D, weapon: WeaponDef, relaxed: boo
 		if fist.side == "_l" and character_left_hand(weapon):
 			fist.torch_arm = false
 			fist.staff_upright = true
+		elif fist.side == "_l" and weapon != null and weapon.style_3d == "bow":
+			fist.bow_pose = 1 if relaxed else 2
 		elif fist.side == "_r" and relaxed and not character_left_hand(weapon):
 			fist.wrist_tilt = WRIST_TILT
 			fist.arm_out = ARM_OUT
@@ -116,11 +118,14 @@ static func attach_weapon(model: Node3D, hero: HeroDef, weapon: WeaponDef, bone_
 	var grip := grip_fix * Transform3D(
 		Basis.from_euler(weapon.grip_rotation_deg * (PI / 180.0)).scaled(Vector3.ONE * weapon.model_scale / maxf(bone_scale, 0.0001)),
 		weapon.grip_offset)
-	if weapon.upright_3d:
+	# Лук свого героя — теж «рівна» зброя, і завжди в лівій руці.
+	var bow := weapon.style_3d == "bow" and bone_override != &""
+	if weapon.upright_3d or bow:
 		# Посох чаклуна — рівно вертикально, рука лише тримає (UprightGrip).
-		var holder := UprightGrip.wrap(_make_weapon(scene, weapon), model, weapon.model_scale / maxf(bone_scale, 0.0001))
+		var made := _make_weapon(scene, weapon)
+		var holder := UprightGrip.wrap(made, model, weapon.model_scale / maxf(bone_scale, 0.0001))
 		var hold_bone := bone
-		if left_hand:
+		if left_hand or bow:
 			var left_bone := skeleton.find_bone(String(offhand_override if offhand_override != &"" else hero.offhand_bone))
 			if left_bone >= 0:
 				hold_bone = left_bone
@@ -132,7 +137,14 @@ static func attach_weapon(model: Node3D, hero: HeroDef, weapon: WeaponDef, bone_
 			var side := "_l" if hold_bone != bone else "_r"
 			holder.palm = frame.origin
 			_add_fist(skeleton, side)
-			(skeleton.get_node("GripFist" + side) as GripFist).grip_axis = frame.basis.y.normalized()
+			var fist := skeleton.get_node("GripFist" + side) as GripFist
+			fist.grip_axis = frame.basis.y.normalized()
+			# Лук: у бою права рука тримає тятиву.
+			if bow:
+				fist.bow_palm = frame.origin
+				fist.draw_palm = CHARACTER_GRIP_FIX.origin
+				fist.draw_axis = CHARACTER_GRIP_FIX.basis.y.normalized()
+				fist.string_depth = float(made.get_meta(&"string", 0.16)) * weapon.model_scale
 		_hold(skeleton, hold_bone, holder, Transform3D.IDENTITY)
 		return holder.get_child(0) as Node3D
 	# Зброя в лівій руці (посох): той самий хват, віддзеркалений.
