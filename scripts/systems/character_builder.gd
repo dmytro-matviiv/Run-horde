@@ -109,6 +109,7 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 			if ResourceLoader.exists(path):
 				parts.append([part, _attach(path, skeleton, tint, item.get("rarity", "common"), String(item.get("skin", "")))])
 	_trim_legs_under_robe(parts, skeleton, gender)
+	_tuck_legs_under_chest(parts, skeleton, gender)
 	# Шкіра під одягом ховається (інакше м'язисте тіло проступає крізь нього).
 	if body != null and not parts.is_empty():
 		body.mesh = _masked_body(gender, parts, body, skeleton)
@@ -165,6 +166,169 @@ static func _trim_legs_under_robe(parts: Array, skeleton: Skeleton3D, gender: St
 			if not _trimmed.has(key):
 				_trimmed[key] = _cut_above(source, mi.skin, skeleton, limit)
 			mi.mesh = _trimmed[key]
+
+## Нагрудник і поножі з РІЗНИХ сетів не підігнані одне під одне й пробивають
+## одне одного рваними клаптями. Правило шарів: нагрудник лежить поверх
+## поножів, а м'яку куртку поверх твердих поножів заправляємо під їхній пояс
+## (полу нижче пояса прибираємо). Свій комплект не чіпаємо.
+const TUCK_GAP := 0.009
+const TUCK_MOST := 0.014
+const TUCK_CLOTH := 0.028
+const TUCK_HEM := 0.035
+static var _tucked := {}
+
+static func _tuck_legs_under_chest(parts: Array, skeleton: Skeleton3D, gender: String) -> void:
+	var chests: Array = parts.filter(func(p: Array) -> bool: return String(p[0]).ends_with("_Body"))
+	if chests.is_empty():
+		return
+	var chest: Array = chests[0]
+	for part: Array in parts:
+		var name := String(part[0])
+		if not name.ends_with("_Legs") or name.get_slice("_", 0) == String(chest[0]).get_slice("_", 0):
+			continue
+		var cloth_over_armor := _is_cloth(String(chest[0])) and not _is_cloth(name)
+		var under: Array = chest if cloth_over_armor else part
+		var over: Array = part if cloth_over_armor else chest
+		var hem := -INF
+		if cloth_over_armor:
+			var pelvis := skeleton.get_bone_global_rest(skeleton.find_bone("pelvis")).origin
+			var top := -INF
+			for mi: MeshInstance3D in part[1]:
+				top = maxf(top, _highest_point(mi, skeleton))
+			hem = minf(top, pelvis.y + 0.12) - TUCK_HEM
+		for mi: MeshInstance3D in under[1]:
+			var source := mi.mesh as ArrayMesh
+			if source == null:
+				continue
+			var key := "%s|%s|%s|%d" % [gender, under[0], over[0], source.get_rid().get_id()]
+			if not _tucked.has(key):
+				if cloth_over_armor:
+					var cut := _cut_below(source, mi.skin, skeleton, hem)
+					_tucked[key] = _push_under(cut, mi.skin, skeleton, over[1], TUCK_CLOTH)
+				else:
+					_tucked[key] = _push_under(source, mi.skin, skeleton, over[1], TUCK_MOST)
+			mi.mesh = _tucked[key]
+
+static func _is_cloth(part: String) -> bool:
+	return part.begins_with("Ranger_") or part.begins_with("Peasant_")
+
+static func _highest_point(mi: MeshInstance3D, skeleton: Skeleton3D) -> float:
+	var high := -INF
+	var mesh := mi.mesh
+	for surface in mesh.get_surface_count():
+		for p: Vector3 in _rest_points(mesh.surface_get_arrays(surface), mi.skin, skeleton):
+			high = maxf(high, p.y)
+	return high
+
+## Сітка без трикутників, що цілком нижче limit.
+static func _cut_below(source: ArrayMesh, skin: Skin, skeleton: Skeleton3D, limit: float) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points := _rest_points(arrays, skin, skeleton)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var kept := PackedInt32Array()
+		for t in range(0, indices.size(), 3):
+			if points[indices[t]].y < limit and points[indices[t + 1]].y < limit and points[indices[t + 2]].y < limit:
+				continue
+			kept.append(indices[t])
+			kept.append(indices[t + 1])
+			kept.append(indices[t + 2])
+		# Поверхню не викидаємо: перефарбовані матеріали прив'язані за номером.
+		if kept.is_empty():
+			kept = PackedInt32Array([indices[0], indices[0], indices[0]])
+		arrays[Mesh.ARRAY_INDEX] = kept
+		for channel in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+			arrays[channel] = null
+		var flags: int = source.call("surface_get_format", surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		result.surface_set_material(result.get_surface_count() - 1, source.surface_get_material(surface))
+	return result
+
+static func _push_under(source: ArrayMesh, skin: Skin, skeleton: Skeleton3D, over: Array, most: float) -> ArrayMesh:
+	var pelvis := skeleton.get_bone_global_rest(skeleton.find_bone("pelvis")).origin
+	var low := pelvis.y - 0.1
+	# Трикутники нагрудника в зоні пояса.
+	var tris := PackedVector3Array()
+	var top := -99.0
+	for garment: MeshInstance3D in over:
+		for surface in garment.mesh.get_surface_count():
+			var arrays := garment.mesh.surface_get_arrays(surface)
+			var points := _rest_points(arrays, garment.skin, skeleton)
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for t in range(0, indices.size(), 3):
+				var a := points[indices[t]]
+				var b := points[indices[t + 1]]
+				var c := points[indices[t + 2]]
+				if maxf(a.y, maxf(b.y, c.y)) < low or minf(a.y, minf(b.y, c.y)) > pelvis.y + 0.3:
+					continue
+				top = maxf(top, maxf(a.y, maxf(b.y, c.y)))
+				tris.append(a)
+				tris.append(b)
+				tris.append(c)
+	if tris.is_empty():
+		return source
+	var result := ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points := _rest_points(arrays, skin, skeleton)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var moved := vertices.duplicate()
+		for v in points.size():
+			var p := points[v]
+			if p.y < low or p.y > top:
+				continue
+			# Промінь від осі тулуба назовні крізь цю точку: де проходить нагрудник?
+			var axis := Vector3(0.0, p.y, pelvis.z)
+			var out := p - axis
+			var radius := out.length()
+			if radius < 0.03:
+				continue
+			var dir := out / radius
+			var cover := -1.0
+			for t in range(0, tris.size(), 3):
+				if minf(tris[t].y, minf(tris[t + 1].y, tris[t + 2].y)) > p.y or maxf(tris[t].y, maxf(tris[t + 1].y, tris[t + 2].y)) < p.y:
+					continue
+				var hit: Variant = Geometry3D.ray_intersects_triangle(axis, dir, tris[t], tris[t + 1], tris[t + 2])
+				if hit != null:
+					cover = maxf(cover, axis.distance_to(hit))
+			if cover < 0.0 or radius < cover - TUCK_GAP or radius > cover + most:
+				continue
+			var shift := dir * (cover - TUCK_GAP - radius)
+			# Зсув із пози спокою назад у координати сітки.
+			var basis := _rest_basis(arrays, skin, skeleton, v, points.size())
+			moved[v] = vertices[v] + basis.inverse() * shift
+		arrays[Mesh.ARRAY_VERTEX] = moved
+		for channel in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+			arrays[channel] = null
+		var flags: int = source.call("surface_get_format", surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		result.surface_set_material(result.get_surface_count() - 1, source.surface_get_material(surface))
+	return result
+
+## Поворот і масштаб, якими поза спокою переносить вершину v.
+static func _rest_basis(arrays: Array, skin: Skin, skeleton: Skeleton3D, v: int, count: int) -> Basis:
+	if skin == null or arrays[Mesh.ARRAY_BONES] == null:
+		return Basis.IDENTITY
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var per := bones.size() / maxi(count, 1)
+	var sum := Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
+	var total := 0.0
+	for k in per:
+		var w := weights[v * per + k]
+		if w <= 0.0:
+			continue
+		var bind := bones[v * per + k]
+		var bone := skin.get_bind_bone(bind)
+		if bone < 0:
+			bone = skeleton.find_bone(skin.get_bind_name(bind))
+		var b := (skeleton.get_bone_global_rest(maxi(bone, 0)) * skin.get_bind_pose(bind)).basis
+		sum = Basis(sum.x + b.x * w, sum.y + b.y * w, sum.z + b.z * w)
+		total += w
+	if total <= 0.0 or absf(sum.determinant()) < 1e-12:
+		return Basis.IDENTITY
+	return Basis(sum.x / total, sum.y / total, sum.z / total)
 
 static func _lowest_point(mi: MeshInstance3D, skeleton: Skeleton3D) -> float:
 	var low := INF
