@@ -126,6 +126,10 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if bow_pose > 0 and _hand >= 0:
 		_hold_bow(skeleton)
 
+## Наскільки рука зі зброєю відставлена вбік заради широкого одягу.
+func _spread() -> float:
+	return tan(deg_to_rad(arm_out))
+
 func _open_arm(skeleton: Skeleton3D) -> void:
 	var upper := skeleton.get_bone_parent(skeleton.get_bone_parent(_hand))
 	if upper < 0:
@@ -173,7 +177,7 @@ func _hold_staff(skeleton: Skeleton3D) -> void:
 	var d := _direction(skeleton, upper, lower)
 	var want := d
 	want += forward * maxf(UPPER_FORWARD - want.dot(forward), 0.0)
-	want += outward * maxf(UPPER_OUT - want.dot(outward), 0.0)
+	want += outward * maxf(UPPER_OUT + _spread() - want.dot(outward), 0.0)
 	_turn(skeleton, upper, Quaternion(d, want.normalized()))
 	# Передпліччя: опущену руку згинаємо вперед, як із посохом-ціпком.
 	d = _direction(skeleton, lower, _hand)
@@ -185,8 +189,8 @@ func _hold_staff(skeleton: Skeleton3D) -> void:
 		_turn(skeleton, lower, Quaternion(d, want.normalized()))
 	# І не заходить перед грудьми досередини — інакше держак перед обличчям.
 	d = _direction(skeleton, lower, _hand)
-	if d.dot(outward) < FORE_OUT:
-		want = d + outward * (FORE_OUT - d.dot(outward))
+	if d.dot(outward) < FORE_OUT + _spread() * 0.5:
+		want = d + outward * (FORE_OUT + _spread() * 0.5 - d.dot(outward))
 		_turn(skeleton, lower, Quaternion(d, want.normalized()))
 	var inv := skeleton.global_transform.basis.orthonormalized().inverse()
 	_close_around(skeleton, lower, (inv * staff_axis).normalized())
@@ -208,8 +212,10 @@ func _hold_bow(skeleton: Skeleton3D) -> void:
 	var upper_want: Vector3
 	var lower_want: Vector3
 	if bow_pose == 1:
-		upper_want = -up * 0.94 + forward * 0.05 + outward * 0.34
-		lower_want = -up * 0.45 + forward * 0.88 - outward * 0.12
+		# Пишний одяг: кисть із луком ще й трохи вперед та вище, інакше
+		# нижнє плече лука тоне в полах.
+		upper_want = -up * 0.94 + forward * (0.05 + _spread() * 2.2) + outward * (0.34 + _spread())
+		lower_want = -up * (0.45 - _spread() * 1.3) + forward * 0.88 - outward * (0.12 - _spread() * 0.5)
 	else:
 		upper_want = -up * 0.57 + forward * 0.64 + outward * 0.38
 		lower_want = up * 0.1 + forward * 0.97 - outward * 0.16

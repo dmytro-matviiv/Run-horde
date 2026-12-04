@@ -18,6 +18,8 @@ const FLAT_FULL := 0.7
 var shield: Node3D
 var body: Node3D
 var grip := Transform3D.IDENTITY
+## На скільки метрів рівний щит винесено далі від тіла (пишний одяг).
+var clear := 0.0
 var _pivot := Vector3.ZERO
 ## Положення щита в координатах скелета (разом із героєм рухається й без
 ## нової пози).
@@ -84,7 +86,8 @@ func _on_pose(skeleton: Skeleton3D, attachment: BoneAttachment3D) -> void:
 		var turn := hung.basis.orthonormalized().get_rotation_quaternion().slerp(upright.get_rotation_quaternion(), weight)
 		var basis := Basis(turn).scaled(Vector3.ONE * size)
 		var held := hand.origin - upright.scaled(Vector3.ONE * size) * _pivot
-		result = Transform3D(basis, hung.origin.lerp(held, weight))
+		var away := (forward + left * 0.5).normalized() * clear * weight
+		result = Transform3D(basis, hung.origin.lerp(held, weight) + away)
 	_local = skeleton.global_transform.affine_inverse() * result
 	_skeleton = skeleton
 	_place()

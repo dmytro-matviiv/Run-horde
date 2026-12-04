@@ -63,6 +63,27 @@ const STAFF_DROP := 0.55
 static var WRIST_TILT := -40.0
 ## Відведення руки зі зброєю в спокої, щоб руків'я не врізалось у броню.
 const ARM_OUT := 8.0
+## Пишний одяг ширший: наскільки відставляти руки, щоб зброя й щит не тонули
+## в ньому. Модель -> [меч у місті °, щит у місті °, лук і посох у місті °,
+## зброя в бою °, щит у бою м]. Для змішаного комплекту береться більше.
+const ROOMY := {
+	"Druid2": [17.0, 31.0, 13.0, 8.0, 0.05],
+	"Druid4": [13.0, 0.0, 0.0, 8.0, 0.05],
+	"Druid5": [13.0, 0.0, 0.0, 0.0, 0.0],
+	"Mage2": [8.0, 28.0, 16.0, 0.0, 0.0],
+	"Mage3": [8.0, 28.0, 16.0, 0.0, 0.0],
+	"Mage4": [13.0, 28.0, 16.0, 8.0, 0.05],
+	"Mage5": [13.0, 24.0, 16.0, 0.0, 0.0],
+	"Tank4": [8.0, 0.0, 0.0, 8.0, 0.0],
+}
+
+static func _room(model: Node3D) -> Array:
+	var room := [ARM_OUT, 0.0, 0.0, 0.0, 0.0]
+	for family: String in model.get_meta(&"families", PackedStringArray()):
+		var own: Array = ROOMY.get(family, [])
+		for i in own.size():
+			room[i] = maxf(room[i], own[i])
+	return room
 
 static func character_left_hand(weapon: WeaponDef) -> bool:
 	return weapon != null and weapon.style_3d == "staff"
@@ -77,19 +98,27 @@ static func character_grip(weapon: WeaponDef, _relaxed: bool = false) -> Transfo
 ## Руки свого героя після того, як зброю вдягнено: нахил кисті в спокої,
 ## поза смолоскипа для руки з посохом.
 static func setup_character_hands(model: Node3D, weapon: WeaponDef, relaxed: bool) -> void:
+	var room := _room(model)
+	for hold: ShieldHold in model.find_children("ShieldHold*", "", true, false):
+		hold.clear = room[4]
 	for fist: GripFist in model.find_children("GripFist*", "", true, false):
 		# Посох стоїть сам (UprightGrip) — руку лишаємо анімації, кулак
 		# стиснутий; поза смолоскипа більше не потрібна.
 		if fist.side == "_l" and character_left_hand(weapon):
 			fist.torch_arm = false
 			fist.staff_upright = true
+			fist.arm_out = room[2] if relaxed else 0.0
 		elif fist.side == "_l" and weapon != null and weapon.style_3d == "bow":
 			fist.bow_pose = 1 if relaxed else 2
-		elif fist.side == "_r" and relaxed and not character_left_hand(weapon):
-			fist.wrist_tilt = WRIST_TILT
-			fist.arm_out = ARM_OUT
-		elif fist.side == "_l" and relaxed and weapon != null and weapon.dual_wield:
-			fist.arm_out = ARM_OUT
+			fist.arm_out = room[2] if relaxed else 0.0
+		elif fist.side == "_r" and not character_left_hand(weapon):
+			if relaxed:
+				fist.wrist_tilt = WRIST_TILT
+			fist.arm_out = room[0] if relaxed else room[3]
+		elif fist.side == "_l" and weapon != null and weapon.dual_wield:
+			fist.arm_out = room[0] if relaxed else room[3]
+		elif fist.side == "_l" and weapon != null and weapon.offhand_model != null:
+			fist.arm_out = room[1] if relaxed else 0.0
 
 static func attach_weapon(model: Node3D, hero: HeroDef, weapon: WeaponDef, bone_override: StringName = &"",
 		offhand_override: StringName = &"", grip_fix: Transform3D = Transform3D.IDENTITY, left_hand: bool = false) -> Node3D:

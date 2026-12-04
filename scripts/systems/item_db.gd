@@ -185,7 +185,7 @@ const BASES := {
 	"steel_blade": {"slot": "weapon", "title": "Сталевий клинок", "weapon": "war_blade", "model": "steel_blade", "class": "knight",
 		"rarity": "uncommon", "base": {"damage": 12, "crit": 2}},
 	"talwar": {"slot": "weapon", "title": "Тальвар", "weapon": "talwar", "model": "talwar_blade", "class": "knight",
-		"rarity": "uncommon", "base": {"damage": 12, "attack_speed": 3}},
+		"rarity": "uncommon", "shift": 0.022, "base": {"damage": 12, "attack_speed": 3}},
 	"battle_axe": {"slot": "weapon", "title": "Бойова сокира", "weapon": "battle_axe", "model": "battle_axe_m", "class": "knight",
 		"rarity": "rare", "base": {"damage": 15}, "unique": {"double_strike": 8},
 		"unique_text": "Шанс 8%, що удар влучить двічі."},
@@ -546,6 +546,9 @@ static func weapon_def(item: Dictionary) -> WeaponDef:
 				var grip := grip_data(key)
 				if grip.has("roll"):
 					def.grip_rotation_deg = Vector3(0, float(grip.roll), 0)
+				# Зсув уздовж руків'я (м): широка гарда не заходить у манжету.
+				if base.has("shift"):
+					def.grip_offset = Vector3(0, float(base.shift), 0)
 		if base.has("offhand"):
 			var shield := WEAPON_ITEM_DIR + String(base.offhand) + ".scn"
 			if not ResourceLoader.exists(shield):

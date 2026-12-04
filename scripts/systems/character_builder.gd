@@ -101,6 +101,7 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 
 	var prefix := "Female_" if gender == "female" else "Male_"
 	var parts: Array = []  # [[назва, [меші]], ...]
+	var families := PackedStringArray()  # моделі нагрудника й поножів
 	for slot: String in gear:
 		var item: Dictionary = gear[slot]
 		var tint: Color = item.get("tint", RARITY_TINTS.get(item.get("rarity", "common"), Color.WHITE))
@@ -108,6 +109,11 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 			var path := OUTFITS + prefix + _gender_part(part, gender) + ".gltf"
 			if ResourceLoader.exists(path):
 				parts.append([part, _attach(path, skeleton, tint, item.get("rarity", "common"), String(item.get("skin", "")))])
+	for part: Array in parts:
+		var name := String(part[0])
+		if name.ends_with("_Body") or name.ends_with("_Legs"):
+			families.append(name.get_slice("_", 0))
+	root.set_meta(&"families", families)
 	# Шкіра під одягом ховається (інакше м'язисте тіло проступає крізь нього).
 	# Рахуємо ДО підрізання: прибраний під мантією верх штанів усе одно
 	# ховає стегно, тож у бігу там тканина, а не гола нога.
