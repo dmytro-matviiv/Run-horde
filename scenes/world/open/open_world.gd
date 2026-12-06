@@ -93,6 +93,8 @@ var _offer_index := 0
 var _quest_world: QuestWorld
 var _journal: QuestJournal
 var _journal_button: Button
+var _mini_map: MiniMap
+var _map_view: WorldMapView
 
 # --- підказка «куди йти» ---
 var _guide_marker: Label3D
@@ -568,6 +570,40 @@ func _build_hud() -> void:
 	hud.add_child(journal)
 	_journal_button = journal
 	hud.add_child(menu)
+	# Карта — така ж кругла кнопка під журналом.
+	var map_button := Button.new()
+	map_button.anchor_left = 1.0
+	map_button.anchor_right = 1.0
+	map_button.offset_left = -84.0
+	map_button.offset_right = -16.0
+	map_button.offset_top = 226.0
+	map_button.offset_bottom = 294.0
+	map_button.flat = true
+	map_button.focus_mode = Control.FOCUS_NONE
+	map_button.icon = ArtSlots.kit_icon("menu_map")
+	map_button.expand_icon = true
+	for state: String in ["normal", "hover", "pressed"]:
+		var box := StyleBoxTexture.new()
+		box.texture = load(UiTheme.KIT_DIR + "btn_round.png")
+		box.content_margin_left = 14
+		box.content_margin_right = 14
+		box.content_margin_top = 14
+		box.content_margin_bottom = 14
+		map_button.add_theme_stylebox_override(state, box)
+	map_button.tooltip_text = "Карта світу (M)"
+	map_button.pressed.connect(_open_map)
+	hud.add_child(map_button)
+	# Мінікарта в куті: північ угорі, золоті «!» над жителями із завданнями.
+	_mini_map = MiniMap.new()
+	_mini_map.anchor_left = 1.0
+	_mini_map.anchor_right = 1.0
+	_mini_map.offset_left = -344.0
+	_mini_map.offset_right = -168.0
+	_mini_map.offset_top = 14.0
+	_mini_map.offset_bottom = 190.0
+	hud.add_child(_mini_map)
+	_mini_map.setup(player)
+	_mini_map.pressed.connect(_open_map)
 
 	# Бойові кнопки — лише за межами безпечної зони.
 	_combat_buttons = COMBAT_BUTTONS_SCRIPT.new()
@@ -737,6 +773,23 @@ func _on_journal_closed() -> void:
 	_journal = null
 	_refresh_action()
 
+func _open_map() -> void:
+	if (_map_view != null and is_instance_valid(_map_view)) or (_journal != null and is_instance_valid(_journal)):
+		return
+	if has_screen() or (_select != null and is_instance_valid(_select)):
+		return
+	player.set_move_input(Vector2.ZERO)
+	_dialog.visible = false
+	_map_view = WorldMapView.new()
+	_map_view.setup(player, String(WorldZones.zone_at(player.global_position).name))
+	hud.add_child(_map_view)
+	_map_view.closed.connect(_on_map_closed)
+	_action_button.visible = false
+
+func _on_map_closed() -> void:
+	_map_view = null
+	_refresh_action()
+
 func _on_track_changed(id: String) -> void:
 	GameState.haven["tracked_quest"] = id
 	_guide_wait = 0.0
@@ -775,6 +828,8 @@ func _update_zone(first: bool = false) -> void:
 		_zone_id = String(zone.id)
 		var sub := "тут безпечно: бої заборонені" if zone.id == "town" else "рівень ворогів %d–%d" % [int(zone.lv0), int(zone.lv1)]
 		_show_zone(String(zone.name), sub)
+		if _mini_map != null:
+			_mini_map.set_zone_name(String(zone.name))
 		_prepare_models(at)
 
 ## Моделі ворогів району (та сусідніх) — наперед, фоном.
@@ -1315,9 +1370,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _journal != null and is_instance_valid(_journal):
 		return
+	if _map_view != null and is_instance_valid(_map_view):
+		return
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_J:
 		_open_journal()
+		return
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_M:
+		_open_map()
 		return
 	if event.is_action_pressed("ui_accept") and _action_button.visible:
 		_on_action_pressed()
