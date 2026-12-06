@@ -39,7 +39,7 @@ for sid, a, b, w, ya, yb in L.STAIRS:
     d.polygon(pts, fill=(220, 200, 120), outline=(90, 70, 20))
     d.text(P((ax + bx) / 2, (az + bz) / 2), sid, fill=(0, 0, 0), font=font)
 for w in L.WALLS:
-    d.line([P(w[0], w[1]), P(w[2], w[3])], fill=(60, 60, 60), width=4)
+    d.line([P(w[1], w[2]), P(w[3], w[4])], fill=(60, 60, 60), width=4)
 for name, (cx, cz), yaw, spec in L.HOUSES:
     hw, hd = spec["w"] * 2, spec["d"] * 2          # повні розміри в локальних осях
     a = math.radians(yaw)

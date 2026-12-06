@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "MI_WindowGlass"
+transparency = 4
+cull_mode = 2
+shading_mode = 2
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 0.095454514)
+metallic_specular = 0.3
+roughness = 0.9
+distance_fade_mode = 2
+distance_fade_min_distance = 5.0
+distance_fade_max_distance = 8.5

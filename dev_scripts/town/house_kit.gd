@@ -25,6 +25,7 @@ const ROOFS := {"4x4": "Roof_RoundTiles_4x4", "4x6": "Roof_RoundTiles_4x6", "4x8
 	"8x8": "Roof_RoundTiles_8x8"}
 
 static func build(spec: Dictionary) -> Node3D:
+	shutter_chance = float(spec.get("shutter_chance", 0.7))
 	var root := Node3D.new()
 	root.name = String(spec.get("name", "House"))
 	var w: int = spec.get("w", 2)
@@ -52,7 +53,9 @@ static func build(spec: Dictionary) -> Node3D:
 		# Кути — колони на кожному розі, на всю висоту поверху.
 		for corner: Array in [[Vector3(half_w, y, half_d), 0.0], [Vector3(half_w, y, -half_d), 90.0],
 				[Vector3(-half_w, y, -half_d), 180.0], [Vector3(-half_w, y, half_d), 270.0]]:
-			_put(root, "Corner_Exterior_Brick" if style == "brick" else "Corner_Exterior_Wood", corner[0], corner[1])
+			# Цегляний кут — ~3000 трикутників; у відкритому світі беремо легкий дерев'яний стовп (spec.light_corners).
+			var light: bool = spec.get("light_corners", false)
+			_put(root, "Corner_Exterior_Brick" if style == "brick" and not light else "Corner_Exterior_Wood", corner[0], corner[1])
 		# Перекриття між поверхами (видно крізь вікна).
 		if floor_index > 0:
 			for ix in w:
@@ -84,6 +87,8 @@ static func _cell_kind(spec: Dictionary, side: String, index: int, floor_index: 
 		return "window" if (many or index % 2 == 0) else "plain"
 	return "window" if (many and index % 2 == 0) or (floor_index > 0 and index % 2 == 1) else "plain"
 
+static var shutter_chance := 0.7
+
 static func _wall(root: Node3D, style: String, kind: String, pos: Vector3, yaw: float, rng: RandomNumberGenerator) -> void:
 	var prefix := "Wall_UnevenBrick_" if style == "brick" else "Wall_Plaster_"
 	match kind:
@@ -96,7 +101,7 @@ static func _wall(root: Node3D, style: String, kind: String, pos: Vector3, yaw: 
 			var round := rng.randf() < 0.5
 			_put(root, prefix + ("Window_Wide_Round" if round else "Window_Wide_Flat"), pos, yaw)
 			_put(root, "Window_Wide_Round1" if round else "Window_Wide_Flat1", pos, yaw)
-			if rng.randf() < 0.7:
+			if rng.randf() < shutter_chance:
 				var open := rng.randf() < 0.6
 				_put(root, "WindowShutters_Wide_%s_%s" % ["Round" if round else "Flat", "Open" if open else "Closed"], pos, yaw)
 		_:

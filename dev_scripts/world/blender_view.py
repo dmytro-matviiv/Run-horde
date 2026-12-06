@@ -27,7 +27,24 @@ xs = np.arange(x0, x1 + 1, STEP)
 zs = np.arange(z0, z1 + 1, STEP)
 nx, nz = len(xs), len(zs)
 gx, gz = np.meshgrid(xs, zs)
-gh = H[gz + 256, gx + 256]
+gh = H[gz + 256, gx + 256].astype(np.float64)
+# траншея під сходами (як town_phase.lower_at): вигляд землі нижче рампи, щаблі лежать зверху
+_wj = os.path.join(SRC, "world.json")
+if os.path.exists(_wj) and opts.get("lower", "1") == "1":
+    def _ss(a, b, x):
+        t = np.clip((x - a) / (b - a), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+    drop = np.zeros_like(gh)
+    for st in json.load(open(_wj, encoding="utf-8"))["stairs"]:
+        ax, az = st["a"]; bx, bz = st["b"]; w = st["w"]
+        ln = math.hypot(bx - ax, bz - az); ux, uz = (bx - ax) / ln, (bz - az) / ln
+        t = ((gx - ax) * ux + (gz - az) * uz) / ln
+        lat = np.abs((gx - ax) * (-uz) + (gz - az) * ux)
+        mask = 1.0 - _ss(w * 0.5 - 0.2, w * 0.5 + 0.7, lat)
+        taper = _ss(0.0, 0.12, t) * (1.0 - _ss(0.88, 1.0, t))
+        d = np.where((t >= -0.001) & (t <= 1.001), mask * taper * 0.3, 0.0)
+        drop = np.maximum(drop, d)
+    gh = gh - drop
 verts = np.stack([gx.ravel(), -gz.ravel(), gh.ravel()], 1)
 faces = []
 for j in range(nz - 1):

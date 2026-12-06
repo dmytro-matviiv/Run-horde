@@ -133,6 +133,15 @@ func _build_chunk(cell: Vector2i) -> void:
 			var d := c + 1
 			idx.append_array(PackedInt32Array([a, b, c, b, d, c]))
 			faces.append_array(PackedVector3Array([verts[a], verts[b], verts[c], verts[b], verts[d], verts[c]]))
+	# Вигляд землі під сходами опускаємо (щаблі лежать зверху); колізія (faces) лишається рампою.
+	if _town != null:
+		for j in n + 1:
+			for i in n + 1:
+				var drop: float = _town.lower_at(float(x0 + i * step), float(z0 + j * step))
+				if drop > 0.0:
+					var v := verts[j * w + i]
+					v.y -= drop
+					verts[j * w + i] = v
 	# Спідниці по краях шматка (ховають мікрощілини між шматками різної щільності).
 	var top_count := verts.size()
 	for edge in 4:
@@ -213,5 +222,13 @@ func add_extra(cell: Vector2i, node: Node3D) -> void:
 
 # ------------------------------------------------------------------ фази: рослинність, місто (дописуються окремо)
 
-func _build_all_extras(_args: PackedStringArray) -> void:
-	pass
+const TownPhase = preload("res://dev_scripts/world/town_phase.gd")
+
+## Фаза міста (стоїть у builder, щоб _build_chunk знав про «траншею» під сходами).
+var _town
+
+func _build_all_extras(args: PackedStringArray) -> void:
+	var all := args.is_empty() or args.has("all")
+	if all or args.has("town"):
+		_town = TownPhase.new(self)
+		_town.run()

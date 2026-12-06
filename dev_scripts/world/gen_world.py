@@ -66,10 +66,15 @@ def natural_height():
 
 
 def apply_terraces(H):
+    """Тераса — плоский прямокутник; назовні висота плавно (або круто, RISER) переходить у навколишню.
+    Профіль — добуток двох одновимірних спадів (по x і по z), тому уступ-мур не «тече» за кут."""
     for tid, x0, z0, x1, z1, y, feather in L.TERRACES:
-        sd = sd_rect(X, Z, x0, z0, x1, z1)
-        mask = 1.0 - smoothstep(0.0, feather, sd)
-        mask = np.where(sd <= 0.0, 1.0, mask)
+        fn, fe, fs, fw = feather if isinstance(feather, (tuple, list)) else (feather,) * 4
+        ox = np.maximum(np.maximum(x0 - X, X - x1), 0.0)
+        oz = np.maximum(np.maximum(z0 - Z, Z - z1), 0.0)
+        fx = np.where(X < x0, fw, fe)
+        fz = np.where(Z < z0, fn, fs)
+        mask = (1.0 - smoothstep(0.0, fx, ox)) * (1.0 - smoothstep(0.0, fz, oz))
         H = H * (1 - mask) + y * mask
     return H
 
@@ -284,7 +289,7 @@ def export_world_json(H):
         "size": SIZE, "half": HALF, "grid": NS,
         "terraces": [dict(id=t[0], x0=t[1], z0=t[2], x1=t[3], z1=t[4], y=t[5]) for t in L.TERRACES],
         "stairs": [dict(id=s[0], a=list(s[1]), b=list(s[2]), w=s[3], ya=s[4], yb=s[5]) for s in L.STAIRS],
-        "walls": [dict(a=[w[0], w[1]], b=[w[2], w[3]], y0=w[4], y1=w[5]) for w in L.WALLS],
+        "walls": [dict(id=w[0], a=[w[1], w[2]], b=[w[3], w[4]], n=[w[5], w[6]]) for w in L.WALLS],
         "houses": [dict(name=h[0], pos=list(h[1]), yaw=h[2], spec=h[3], y=gy(*h[1])) for h in L.HOUSES],
         "fountain": dict(pos=list(L.FOUNTAIN), r=L.FOUNTAIN_R, y=gy(*L.FOUNTAIN)),
         "portal": dict(pos=list(L.PORTAL), y=gy(*L.PORTAL)),
@@ -296,9 +301,40 @@ def export_world_json(H):
         "zones": [dict(id=z[0], x=z[1], z=z[2], r=z[3], name=z[4], lv0=z[5], lv1=z[6]) for z in L.ZONES],
         "pads": [dict(id=p[0], x=p[1], z=p[2], r=p[3], y=gy(p[1], p[2])) for p in PADS],
         "fields": [list(f) for f in FIELDS],
+        "town_props": {
+            "anvil": list(L.ANVIL), "cauldron": list(L.CAULDRON), "camp_fire": list(L.CAMP_FIRE),
+            "tavern_tables": [list(t) for t in L.TAVERN_TABLES], "well": list(L.WELL), "lamps": [list(l) for l in L.LAMPS],
+        },
     }
     with open(os.path.join(OUT, "world.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
+    export_layout_gd(H)
+
+
+def export_layout_gd(H):
+    """Те, що потрібне грі під час роботи: станції жителів, портал, місце появи, зони, безпечні прямокутники."""
+    def v3(x, z):
+        return [round(x, 3), round(float(sample(H, x, z)), 3), round(z, 3)]
+
+    d = {
+        "spawn": v3(*L.SPAWN),
+        "portal": v3(*L.PORTAL),
+        "home_chest": v3(*L.HOME_CHEST),
+        "fountain": v3(*L.FOUNTAIN),
+        "anvil": v3(*L.ANVIL),
+        "cauldron": v3(*L.CAULDRON),
+        "camp_fire": v3(*L.CAMP_FIRE),
+        "npcs": {k: {"pos": v3(v[0], v[1]), "yaw": v[2]} for k, v in L.NPCS.items()},
+        "safe_rects": [list(r) for r in L.SAFE_RECTS],
+        "zones": [dict(id=z[0], x=z[1], z=z[2], r=z[3], name=z[4], lv0=z[5], lv1=z[6]) for z in L.ZONES],
+        "pads": {p[0]: v3(p[1], p[2]) for p in PADS},
+    }
+    text = "# АВТОМАТИЧНО: dev_scripts/world/gen_world.py (export_layout_gd). Не правити руками.\n"
+    text += "class_name WorldLayoutData\nextends RefCounted\n\n"
+    text += "const DATA := " + json.dumps(d, ensure_ascii=False, indent=1) + "\n"
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "world", "world_layout_data.gd")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
 
 
 # ------------------------------------------------------------------ ГОЛОВНА
