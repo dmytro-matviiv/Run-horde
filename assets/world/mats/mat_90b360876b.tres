@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Wood_Light"
+shading_mode = 2
+albedo_color = Color(0.6466568, 0.5303227, 0.34488147, 1)
+metallic_specular = 0.3
+roughness = 0.9

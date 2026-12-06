@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Gold"
+shading_mode = 2
+albedo_color = Color(0.653324, 0.5113987, 0.25063244, 1)
+metallic_specular = 0.3
+roughness = 0.9

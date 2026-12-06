@@ -206,7 +206,7 @@ const DATA := {
   ],
   "manor": [
    108,
-   3.183,
+   3.2,
    52
   ],
   "hunter": [
@@ -256,7 +256,7 @@ const DATA := {
   ],
   "crossroads": [
    75,
-   2.946,
+   2.955,
    59
   ],
   "windmill": [
@@ -269,5 +269,21 @@ const DATA := {
    1.314,
    205
   ]
+ },
+ "pad_r": {
+  "farm": 20,
+  "manor": 20,
+  "hunter": 9,
+  "glade": 13,
+  "orc": 15,
+  "minegate": 8,
+  "graveyard": 20,
+  "witch": 9,
+  "bandits": 20,
+  "pass": 14,
+  "den": 11,
+  "crossroads": 7,
+  "windmill": 8,
+  "outpost": 13
  }
 }

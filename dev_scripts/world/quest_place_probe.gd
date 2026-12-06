@@ -239,6 +239,10 @@ func _probe(point: Dictionary, placed: Dictionary) -> void:
 	print("QP:    -> ", point.key, " ", _fixes[String(point.key)])
 
 func _write_spots() -> void:
+	# Раніше знайдені виправлення лишаються, якщо проба не знайшла для них нового місця.
+	for old_key: String in QuestSpots.FIX:
+		if not _fixes.has(old_key):
+			_fixes[old_key] = QuestSpots.FIX[old_key]
 	var keys := _fixes.keys()
 	keys.sort()
 	var text := "class_name QuestSpots\nextends RefCounted\n\n"

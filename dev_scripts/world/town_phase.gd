@@ -15,6 +15,7 @@ const BakeLib = preload("res://dev_scripts/world/bake_lib.gd")
 const GeoLib = preload("res://dev_scripts/world/geo_lib.gd")
 const HouseKitScript = preload("res://dev_scripts/town/house_kit.gd")
 const Dress = preload("res://dev_scripts/world/town_dress.gd")
+const PoiDress = preload("res://dev_scripts/world/poi_dress.gd")
 
 const V := "res://assets/models/haven/village/"
 const P := "res://assets/models/haven/props/"
@@ -32,6 +33,7 @@ var world: Dictionary
 var bake
 var geo
 var dress
+var poi
 var m := {}
 var stairs: Array = []
 var warnings: Array = []
@@ -63,6 +65,8 @@ func run() -> void:
 	_build_portal()
 	dress = Dress.new(self)
 	dress.build()
+	poi = PoiDress.new(self)
+	poi.build()
 	_finish()
 	print("TOWN: геометрії %d трикутників, моделей %d (було %d, стало %d), форм зіткнень %d, за %d мс" % [
 		geo.triangles, bake.totals.instances, bake.totals.source_tris, bake.totals.tris, _shape_count(), Time.get_ticks_msec() - t0])

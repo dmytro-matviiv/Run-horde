@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Stone_Light"
+shading_mode = 2
+albedo_color = Color(0.70424473, 0.706657, 0.66452014, 1)
+metallic_specular = 0.3
+roughness = 0.9

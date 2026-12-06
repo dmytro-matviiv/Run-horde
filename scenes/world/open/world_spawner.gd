@@ -64,12 +64,15 @@ func setup(hero: CharacterBody3D, world_streamer: WorldStreamer) -> void:
 func _plan_camps() -> void:
 	var data := WorldData.shared()
 	var npcs := WorldNpcs.all()
+	# Заборонені місця: [центр, радіус]. Біля споруд на майданчиках (ферма, табори...) випадкових таборів не буває.
 	var blocked: Array = []
-	for pad: Array in (WorldLayoutData.DATA.pads as Dictionary).values():
-		blocked.append(Vector2(float(pad[0]), float(pad[2])))
+	var pad_radius: Dictionary = WorldLayoutData.DATA.get("pad_r", {})
+	for pad_id: String in (WorldLayoutData.DATA.pads as Dictionary):
+		var pad: Array = WorldLayoutData.DATA.pads[pad_id]
+		blocked.append([Vector2(float(pad[0]), float(pad[2])), maxf(16.0, float(pad_radius.get(pad_id, 8)) + 8.0)])
 	for id: StringName in npcs:
 		var at: Vector3 = npcs[id].pos
-		blocked.append(Vector2(at.x, at.z))
+		blocked.append([Vector2(at.x, at.z), 16.0])
 	for zone: Dictionary in WorldLayoutData.DATA.zones:
 		var spec: Dictionary = WorldMobs.ZONES.get(String(zone.id), {})
 		if spec.is_empty():
@@ -95,8 +98,8 @@ func _plan_camps() -> void:
 				if other.distance_to(flat) < MIN_CAMP_GAP:
 					near = true
 					break
-			for spot: Vector2 in blocked:
-				if spot.distance_to(flat) < 16.0:
+			for spot: Array in blocked:
+				if (spot[0] as Vector2).distance_to(flat) < float(spot[1]):
 					near = true
 					break
 			if near:

@@ -219,7 +219,7 @@ def build_control(H):
 
 
 FIELDS = [
-    (-122, 104, -100, 124), (-96, 108, -78, 126), (-122, 72, -108, 90), (-84, 70, -70, 86),
+    (-122, 72, -108, 90), (-127, 104, -114, 124), (-98, 116, -78, 132), (-84, 70, -70, 86),
 ]
 
 
@@ -328,6 +328,7 @@ def export_layout_gd(H):
         "safe_rects": [list(r) for r in L.SAFE_RECTS],
         "zones": [dict(id=z[0], x=z[1], z=z[2], r=z[3], name=z[4], lv0=z[5], lv1=z[6]) for z in L.ZONES],
         "pads": {p[0]: v3(p[1], p[2]) for p in PADS},
+        "pad_r": {p[0]: p[3] for p in PADS},
     }
     text = "# АВТОМАТИЧНО: dev_scripts/world/gen_world.py (export_layout_gd). Не правити руками.\n"
     text += "class_name WorldLayoutData\nextends RefCounted\n\n"

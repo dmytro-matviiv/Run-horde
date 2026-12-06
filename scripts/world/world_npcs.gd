@@ -15,13 +15,13 @@ const EXTRA := {
 	&"shepherd": {"pos": Vector3(-48, 0, 134), "yaw": 0.6},
 	&"farmer": {"pos": Vector3(-99, 0, 99), "yaw": 2.5},
 	&"miller": {"pos": Vector3(-77, 0, 115), "yaw": 1.2},
-	&"lord": {"pos": Vector3(111, 0, 55), "yaw": 3.6},
+	&"lord": {"pos": Vector3(117, 0, 55.5), "yaw": 4.4},
 	&"daughter": {"pos": Vector3(-155, 0, -105), "yaw": 0.5},
 	&"hunter": {"pos": Vector3(-63, 0, 1), "yaw": 1.0},
-	&"druid": {"pos": Vector3(-115, 0, -75), "yaw": 2.0},
+	&"druid": {"pos": Vector3(-121, 0, -76), "yaw": 2.2},
 	&"foreman": {"pos": Vector3(141, 0, -119), "yaw": 3.0},
-	&"gravedigger": {"pos": Vector3(11, 0, -105), "yaw": 4.0},
-	&"witch": {"pos": Vector3(121, 0, 153), "yaw": 5.0},
+	&"gravedigger": {"pos": Vector3(11, 0, -105), "yaw": 1.2},
+	&"witch": {"pos": Vector3(121.5, 0, 150.5), "yaw": 2.6},
 	&"captain": {"pos": Vector3(3, 0, -187), "yaw": 0.0},
 }
 
