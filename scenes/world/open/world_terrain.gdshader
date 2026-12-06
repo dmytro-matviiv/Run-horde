@@ -29,6 +29,13 @@ uniform vec3 snow_color : source_color = vec3(0.9, 0.93, 0.97);
 varying vec3 world_pos;
 varying float slope;
 
+// Насиченість: 1 — як є, більше — яскравіше. На телефоні (Compatibility) налаштування
+// Environment.adjustment не працюють, тому колір «пофарбовано» тут, у самій землі.
+vec3 grade(vec3 c, float sat) {
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	return max(mix(vec3(l), c, sat), vec3(0.0));
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -46,11 +53,11 @@ void fragment() {
 	vec3 grass = texture(grass_tex, p * grass_scale).rgb;
 	vec3 grass2 = texture(grass_tex, vec2(p.y, -p.x) * grass_scale * 0.37 + vec2(0.31, 0.17)).rgb;
 	grass = mix(grass, grass2, 0.3 + 0.35 * n1);
-	float lum = dot(grass, vec3(0.3, 0.59, 0.11));
-	grass = mix(vec3(lum), grass, 0.78) * vec3(0.95, 0.96, 0.84);
+	grass = grade(grass, 1.12) * vec3(1.0, 0.99, 0.8);
 	grass *= 0.84 + 0.32 * n2;
 
 	vec3 dirt = texture(dirt_tex, p * dirt_scale).rgb;
+	dirt = grade(dirt, 1.3) * vec3(1.06, 0.97, 0.82);
 	dirt *= 0.88 + 0.24 * n1;
 
 	// Камінь: на схилі — проєкція збоку, щоб не розтягувалась.
@@ -58,9 +65,10 @@ void fragment() {
 	vec2 rock_top = p * rock_scale;
 	vec2 rock_side = vec2(p.x + p.y, world_pos.y * 1.3) * rock_scale;
 	vec3 rock = texture(rock_tex, mix(rock_top, rock_side, steep)).rgb;
+	rock = grade(rock, 1.6) * vec3(1.14, 1.0, 0.82);
 	rock *= 0.85 + 0.3 * n2;
 
-	vec3 cobble = texture(cobble_tex, p * cobble_scale).rgb;
+	vec3 cobble = grade(texture(cobble_tex, p * cobble_scale).rgb, 1.7) * vec3(1.18, 1.02, 0.78);
 
 	float d = smoothstep(0.4, 0.6, c.r + (n2 - 0.5) * 0.35);
 	float rock_w = max(c.g, smoothstep(0.16, 0.34, slope));

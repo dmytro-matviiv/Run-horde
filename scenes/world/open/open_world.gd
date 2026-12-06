@@ -207,12 +207,12 @@ func _apply_quality() -> void:
 	var env := world_environment.environment
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.8, 0.88, 0.96)
+	env.fog_light_color = Color(0.6, 0.77, 0.95)
 	env.fog_density = 1.0
 	env.fog_sky_affect = 0.0
 	var reach: Array = [60.0, 70.0, 80.0]
 	var far_end: float = reach[quality]
-	env.fog_depth_begin = far_end * 0.42
+	env.fog_depth_begin = far_end * 0.5
 	env.fog_depth_end = far_end
 	env.fog_depth_curve = 1.15
 	camera_rig.camera.far = far_end + 40.0
