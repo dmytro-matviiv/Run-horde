@@ -317,6 +317,12 @@ var _grounded := false
 var _stranded_left := 0.5
 var _path_step := false
 
+## ВІДКРИТИЙ СВІТ (WorldSpawner): землі нерівна, карти прохідності немає — ворог біжить до героя
+## навпростець по землі (фізика обходить дерева й скелі), без героя повертається на своє місце
+## (home) й заліковує рани, а поза мапою данжу не шукає «підлогу».
+var open_world := false
+var home := Vector3.INF
+
 ## Налаштовує ворога за описом із DungeonLevels. Викликати ДО того, як
 ## ворога додано в сцену: від цих чисел залежать смужка здоров'я й
 ## дальність, на якій він зупиняється.
@@ -366,6 +372,7 @@ func configure(source: Dictionary, hp_scale: float, damage_scale: float) -> void
 	if definition.get("tank", false):
 		tank = true
 	attack_range = float(definition.get("attack_range", attack_range))
+	aggro_range = float(definition.get("aggro", aggro_range))
 	phasing = bool(definition.get("phasing", false))
 	if definition.has("projectile"):
 		var shot: Dictionary = definition.projectile
@@ -413,7 +420,7 @@ func setup(player: Node3D, model_scene: PackedScene) -> void:
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		_animation = players[0]
-		_loop(["Idle", "Walk", "Run", "Flying_Idle", "Fast_Flying", "Turn", "Fly", "Spin", "Unlock", "Charge", "Stunned", "Idle_Rage", "Channel", "Down", "Dormant"])
+		_loop(["Idle", "Walk", "Run", "Gallop", "Eating", "Idle_2", "Flying_Idle", "Fast_Flying", "Turn", "Fly", "Spin", "Unlock", "Charge", "Stunned", "Idle_Rage", "Channel", "Down", "Dormant"])
 		# Анімацію крутимо самі (див. _process): так її можна оновлювати
 		# рідше або ставити на паузу, коли ворога не видно.
 		_animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -958,7 +965,7 @@ func _physics_process(delta: float) -> void:
 			_update_pack()
 
 	# Стоїть без діла на підлозі — рухати нічого, фізику не рахуємо.
-	if not _aggro and _grounded and velocity.is_zero_approx() and _knockback.is_zero_approx():
+	if not _aggro and _grounded and velocity.is_zero_approx() and _knockback.is_zero_approx() and not _needs_home():
 		_play("Idle")
 		return
 
@@ -991,7 +998,7 @@ func _physics_process(delta: float) -> void:
 					_process_melee(distance, delta)
 			_:
 				_process_melee(distance, delta)
-	else:
+	elif not _walk_home(delta):
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_play("Idle")
@@ -1000,6 +1007,33 @@ func _physics_process(delta: float) -> void:
 		_move_phasing(delta)
 	else:
 		_move(delta)
+
+## Відкритий світ: чи далеко ворог від свого місця (тоді йому є куди йти).
+func _needs_home() -> bool:
+	if not open_world or home == Vector3.INF:
+		return false
+	var away := Vector2(global_position.x - home.x, global_position.z - home.z).length()
+	return away > 1.6 or current_hp < max_hp
+
+## Повертається на своє місце спокійним кроком і на місці заліковує рани.
+## true — ще в дорозі (рухом керує ця функція).
+func _walk_home(delta: float) -> bool:
+	if not _needs_home():
+		return false
+	var to := home - global_position
+	to.y = 0.0
+	if to.length() <= 1.6:
+		heal(max_hp * 0.5 * delta + 0.01)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_play("Idle")
+		return false
+	var direction := to.normalized()
+	velocity.x = direction.x * move_speed * 0.8
+	velocity.z = direction.z * move_speed * 0.8
+	_face(direction, 8.0)
+	_play("Walk")
+	return true
 
 ## Здібність бере хід, коли ворог вільний, не на перезарядці удару й
 ## бачить героя (що саме потрібно — вирішує сама здібність).
@@ -1203,6 +1237,9 @@ func _process_ranged(distance: float, delta: float) -> void:
 
 ## Іде до героя МАРШРУТОМ по карті прохідності.
 func _move_along_path(delta: float) -> void:
+	if open_world:
+		_chase_direct(delta)
+		return
 	if _repath_left <= 0.0:
 		_repath_left = REPATH_INTERVAL
 		_agent.target_position = _chase_point()
@@ -2051,6 +2088,8 @@ func _tick_frost_aura(delta: float, distance: float) -> void:
 ## Ворог опинився НА чомусь (стіл, саркофаг) — зводимо на найближче
 ## вільне місце на підлозі. Перевірка рідко: раз на пів секунди.
 func _check_stranded(delta: float) -> void:
+	if open_world:
+		return
 	_stranded_left -= delta
 	if _stranded_left > 0.0:
 		return
@@ -2255,7 +2294,7 @@ func _play(wanted: String) -> void:
 	if wanted == "Walk":
 		candidates.append_array(["Fast_Flying", "Run"])
 	if wanted == "Run":
-		candidates.append_array(["Fast_Flying", "Walk"])
+		candidates.append_array(["Fast_Flying", "Gallop", "Walk"])
 	candidates.append_array(["Idle", "Flying_Idle"])
 	var name := _find_animation(candidates)
 	if name != "" and _animation.current_animation != name:

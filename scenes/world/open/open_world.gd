@@ -96,6 +96,12 @@ var _guide_arrow: MeshInstance3D
 var _guide_goal_cache: Array = []
 var _guide_wait := 0.0
 
+# --- бій ---
+var _spawner: WorldSpawner
+var _ticker_gold := 0
+var _ticker_xp := 0
+var _ticker_wait := 0.0
+
 # --- райони й безпека ---
 var _zone_id := ""
 var _safe := true
@@ -125,6 +131,14 @@ func _ready() -> void:
 	camera_rig.snap_to_target()
 	_build_hud()
 	_build_guide()
+	_spawner = WorldSpawner.new()
+	_spawner.name = "Enemies"
+	add_child(_spawner)
+	_spawner.setup(player, streamer)
+	_spawner.enemy_killed.connect(_on_enemy_killed)
+	_spawner.hero_gained.connect(_on_hero_gained)
+	_spawner.loot_gold.connect(_on_gold_collected)
+	_spawner.item_found.connect(func(item: Dictionary) -> void: _show_toast("Знайдено: %s" % ItemDb.title_of(item), ItemDb.color_of(item)))
 	player.died.connect(_on_player_died)
 	GameState.quests_changed.connect(_on_quests_changed)
 	_on_quests_changed()
@@ -673,6 +687,44 @@ func _update_zone(first: bool = false) -> void:
 		_zone_id = String(zone.id)
 		var sub := "тут безпечно: бої заборонені" if zone.id == "town" else "рівень ворогів %d–%d" % [int(zone.lv0), int(zone.lv1)]
 		_show_zone(String(zone.name), sub)
+		_prepare_models(at)
+
+## Моделі ворогів району (та сусідніх) — наперед, фоном.
+func _prepare_models(at: Vector3) -> void:
+	if _spawner == null:
+		return
+	for zone: Dictionary in WorldLayoutData.DATA.zones:
+		var away := Vector2(at.x - float(zone.x), at.z - float(zone.z)).length()
+		if away < float(zone.r) + 50.0:
+			_spawner.prepare(String(zone.id))
+
+## Підсумок здобичі: золото й досвід за кілька вбивств — одним рядком.
+func _flush_ticker() -> void:
+	if _ticker_gold <= 0 and _ticker_xp <= 0:
+		return
+	var parts := PackedStringArray()
+	if _ticker_gold > 0:
+		parts.append("+%d золота" % _ticker_gold)
+	if _ticker_xp > 0:
+		parts.append("+%d досвіду" % _ticker_xp)
+	_show_toast("  ".join(parts), Color(0.9, 0.95, 0.7))
+	_ticker_gold = 0
+	_ticker_xp = 0
+	_refresh_bag()
+
+func _on_enemy_killed(mob_id: String, _level: int, _at: Vector3, _elite: bool) -> void:
+	QuestBook.report("kill", 1, StringName(mob_id))
+
+func _on_gold_collected(amount: int) -> void:
+	_ticker_gold += amount
+	_ticker_wait = maxf(_ticker_wait, 0.8)
+	_gold_badge.set_amount(GameState.gold)
+
+func _on_hero_gained(xp: int, levels: int) -> void:
+	_ticker_xp += xp
+	_ticker_wait = 1.1
+	if levels > 0:
+		_level_up_fanfare()
 
 func _set_safe(safe: bool, announce: bool) -> void:
 	_safe = safe
@@ -681,6 +733,8 @@ func _set_safe(safe: bool, announce: bool) -> void:
 		_combat_buttons.visible = not safe
 	if safe:
 		player.set_attack_held(false)
+	if _spawner != null:
+		_spawner.set_player_safe(safe)
 	if announce:
 		_show_toast("Прихисток: тут безпечно" if safe else "Ти за межею міста — бережись!", UiTheme.GOLD if safe else Color(1.0, 0.7, 0.55))
 
@@ -699,6 +753,10 @@ func _process(delta: float) -> void:
 		_guide_wait = GUIDE_REFRESH
 		_guide_goal_cache = _guide_goal()
 	_update_guide()
+	if _ticker_wait > 0.0:
+		_ticker_wait -= delta
+		if _ticker_wait <= 0.0:
+			_flush_ticker()
 	_zone_wait -= delta
 	if _zone_wait <= 0.0:
 		_zone_wait = ZONE_REFRESH

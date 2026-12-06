@@ -68,7 +68,7 @@ func _ready() -> void:
 	add_child(_instance)
 
 ## Фонтан здобичі: total золота чи досвіду, поділений на pieces шматочків.
-func burst(position: Vector3, kind: int, total: int, pieces: int) -> void:
+func burst(position: Vector3, kind: int, total: int, pieces: int, floor_y: float = FLOOR_Y) -> void:
 	if total <= 0:
 		return
 	pieces = clampi(pieces, 1, total)
@@ -89,6 +89,7 @@ func burst(position: Vector3, kind: int, total: int, pieces: int) -> void:
 			"age": 0.0,
 			"speed": HOMING_SPEED,
 			"spin": randf() * TAU,
+			"floor": floor_y,
 		})
 	_instance.visible = true
 
@@ -116,8 +117,9 @@ func _physics_process(delta: float) -> void:
 			var velocity: Vector3 = piece.velocity
 			velocity.y -= GRAVITY * delta
 			var position: Vector3 = piece.position + velocity * delta
-			if position.y < FLOOR_Y:
-				position.y = FLOOR_Y
+			var floor_level: float = piece.get("floor", FLOOR_Y)
+			if position.y < floor_level:
+				position.y = floor_level
 				velocity.y = absf(velocity.y) * 0.35
 				velocity.x *= 0.6
 				velocity.z *= 0.6
