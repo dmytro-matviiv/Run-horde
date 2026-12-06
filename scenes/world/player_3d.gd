@@ -381,6 +381,8 @@ var max_hp := BASE_MAX_HP
 var current_hp := BASE_MAX_HP
 
 var _input_direction := Vector2.ZERO
+## Рух до точки на землі (тап чи клік, ClickMove): напрямок у СВІТОВИХ координатах, довжина 0..1.
+var world_move := Vector3.ZERO
 var _facing_angle := 0.0
 var _damage := BASE_DAMAGE
 var _speed_bonus := 0.0
@@ -1493,6 +1495,26 @@ func _abort_attacks() -> void:
 func set_move_input(direction: Vector2) -> void:
 	_input_direction = direction
 
+## Герой керований руками (джойстик чи клавіші)? Тоді рух по кліку відступає.
+func has_manual_input() -> bool:
+	return _input_direction.length() > 0.05 or Input.get_vector("ui_left", "ui_right", "ui_down", "ui_up") != Vector2.ZERO
+
+## Прив'язати приціл до ворога (тап по ньому): удари й постріли йдуть у нього.
+func lock_target(enemy: Enemy3D) -> void:
+	if enemy != null and is_instance_valid(enemy) and enemy.is_alive():
+		_target = enemy
+
+## Скільки метрів до ворога треба підійти, щоб почати бити (для руху по кліку).
+func engage_distance() -> float:
+	if form != &"":
+		return 2.0
+	if is_ranged() or is_caster():
+		return LOCK_RANGE - 1.0
+	var combo := _combo()
+	if combo.is_empty():
+		return 2.0
+	return clampf(_reach(combo[0] as Dictionary) * 0.85, 1.5, 3.4)
+
 ## Удар (дотик, клік, кнопка). Якщо герой ще б'є — удар запам'ятовується
 ## й почнеться одразу, щойно закінчиться попередній.
 ## Чи в руках вогнепальна зброя.
@@ -2202,7 +2224,7 @@ func _get_world_direction() -> Vector3:
 	if keyboard != Vector2.ZERO:
 		input = -keyboard if _confused_left > 0.0 else keyboard
 	if input == Vector2.ZERO:
-		return Vector3.ZERO
+		return -world_move if _confused_left > 0.0 else world_move
 	# "Вперед" для камери — це -Z (так влаштований Godot).
 	var camera_yaw := _get_camera_yaw()
 	var forward := Vector3(-sin(camera_yaw), 0.0, -cos(camera_yaw))
@@ -3057,7 +3079,7 @@ func _tick_north_effects(delta: float) -> void:
 	if _bury_left <= 0.0:
 		return
 	# Рух джойстиком — відкопується втричі швидше.
-	_bury_left -= delta * (3.0 if _input_direction.length() > 0.3 or Input.get_vector("ui_left", "ui_right", "ui_down", "ui_up") != Vector2.ZERO else 1.0)
+	_bury_left -= delta * (3.0 if _input_direction.length() > 0.3 or world_move.length() > 0.3 or Input.get_vector("ui_left", "ui_right", "ui_down", "ui_up") != Vector2.ZERO else 1.0)
 	if _bury_mound != null:
 		_bury_mound.scale = Vector3.ONE * clampf(0.5 + _bury_left, 0.5, 1.0)
 	if _bury_left <= 0.0:

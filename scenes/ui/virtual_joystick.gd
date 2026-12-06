@@ -28,6 +28,9 @@ const NUB_TEXTURE := "res://assets/ui/controls/joystick_circle_nub_a.png"
 var _pad: Texture2D
 var _nub: Texture2D
 
+## Лише в куті екрана (відкритий світ): решта екрана віддана дотикам «іти сюди» (ClickMove).
+var zone_only := false
+
 var _touch_index := -1
 var _origin := Vector2.ZERO
 var _knob := Vector2.ZERO
@@ -64,12 +67,18 @@ func _notification(what: int) -> void:
 		direction_changed.emit(Vector2.ZERO)
 		queue_redraw()
 
+## Чи дотик у зоні джойстика (лише в режимі кута): рух по кліку такі дотики не бере.
+func claims(position: Vector2) -> bool:
+	return zone_only and position.distance_to(_idle_center()) <= MAX_RADIUS + 46.0
+
 func _handle_press(index: int, position: Vector2, pressed: bool) -> void:
 	if pressed:
 		if _active or position.x > size.x * 0.5:
 			return   # права половина екрана — не для керування
+		if zone_only and not claims(position):
+			return
 		_touch_index = index
-		_origin = position
+		_origin = _idle_center() if zone_only else position
 		_knob = position
 		_active = true
 		queue_redraw()

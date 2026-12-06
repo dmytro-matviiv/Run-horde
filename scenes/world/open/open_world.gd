@@ -95,6 +95,7 @@ var _journal: QuestJournal
 var _journal_button: Button
 var _mini_map: MiniMap
 var _map_view: WorldMapView
+var _click_move: ClickMove
 
 # --- підказка «куди йти» ---
 var _guide_marker: Label3D
@@ -163,6 +164,15 @@ func _ready() -> void:
 		waited += get_process_delta_time()
 	await get_tree().process_frame
 	SceneLoader.release()
+	_show_click_hint()
+
+## Перші запуски: коротка підказка про керування.
+func _show_click_hint() -> void:
+	var shown := int(GameState.haven.get("click_hint", 0))
+	if shown >= 3:
+		return
+	GameState.haven["click_hint"] = shown + 1
+	_show_toast("Торкнись землі — герой піде туди. Торкнись ворога — вдарить.", UiTheme.GOLD)
 
 # --- де з'являється герой ---
 
@@ -422,14 +432,19 @@ func _make_spray() -> CPUParticles3D:
 # --- інтерфейс ---
 
 func _build_hud() -> void:
+	# Керування як в Albion: тап по землі — іти туди, по ворогу — бити, по жителю — говорити (ClickMove).
+	# Джойстик лишився в куті екрана для тих, хто звик; камера стоїть нерухомо (північ угорі).
 	var joystick: Control = JOYSTICK_SCENE.instantiate()
+	joystick.set("zone_only", true)
 	hud.add_child(joystick)
 	joystick.direction_changed.connect(_on_joystick_moved)
-	var camera_touch: Control = CAMERA_TOUCH_SCENE.instantiate()
-	hud.add_child(camera_touch)
-	camera_touch.rotate_requested.connect(camera_rig.rotate_by)
-	camera_touch.pitch_requested.connect(camera_rig.pitch_by)
-	camera_touch.attack_held_changed.connect(_on_touch_attack)
+	_click_move = ClickMove.new()
+	_click_move.name = "ClickMove"
+	add_child(_click_move)
+	_click_move.setup(player, camera_rig.camera, joystick, {
+		"is_safe": is_safe, "is_blocked": _click_blocked, "near_check": _click_near,
+		"interact": interact_with, "blockers": _click_blockers,
+	})
 
 	# Гаманець, стан героя й квести — ліворуч угорі.
 	var panel := PanelContainer.new()
@@ -964,13 +979,40 @@ func _refresh_action() -> void:
 	_action_button.visible = true
 
 func _on_action_pressed() -> void:
-	var thing := _closest()
+	interact_with(_closest())
+
+## Скористатися жителем чи місцем: кнопка дії або тап по ньому (рух по кліку).
+func interact_with(thing: Object) -> void:
 	if thing is HavenNpc:
 		_talk(thing as HavenNpc)
 	elif thing is HavenSpot:
 		_use_spot(thing as HavenSpot)
 	elif thing == _portal and _portal != null:
 		_open_dungeon_select()
+
+# --- рух по кліку: що знає про світ ---
+
+## Вікна поверх світу (розмова, журнал, карта, вибір данжу) беруть дотики собі.
+func _click_blocked() -> bool:
+	if _select != null and is_instance_valid(_select):
+		return true
+	if _journal != null and is_instance_valid(_journal):
+		return true
+	if _map_view != null and is_instance_valid(_map_view):
+		return true
+	return (_dialog != null and _dialog.visible) or get_tree().paused
+
+func _click_near(thing: Object) -> bool:
+	return _nearby.has(thing)
+
+## Жителі стоять твердо: шлях їх обходить (крім того, до кого йдемо).
+func _click_blockers(except: Node) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for id: StringName in _npcs:
+		var npc: HavenNpc = _npcs[id]
+		if is_instance_valid(npc) and npc != except:
+			points.append(Vector2(npc.global_position.x, npc.global_position.z))
+	return points
 
 func _use_spot(spot: HavenSpot) -> void:
 	if spot.kind == "quest":

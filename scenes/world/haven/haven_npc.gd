@@ -88,6 +88,7 @@ static func create(npc_id: StringName, scene: PackedScene) -> HavenNpc:
 	return npc
 
 func _ready() -> void:
+	add_to_group(&"clickable")
 	name = "Npc_%s" % id
 	_home_yaw = rotation.y
 	_player_anim = _model.find_children("*", "AnimationPlayer", true, false)[0]

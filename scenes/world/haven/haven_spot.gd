@@ -25,6 +25,9 @@ var enabled := true:
 var _player: Node3D
 var _near := false
 
+func _ready() -> void:
+	add_to_group(&"clickable")
+
 func set_player(player: Node3D) -> void:
 	_player = player
 

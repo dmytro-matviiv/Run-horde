@@ -64,6 +64,7 @@ var _near := false
 var with_fires := true
 
 func _ready() -> void:
+	add_to_group(&"clickable")
 	# Поміст, арку й стовпчики ставить будівник (вони нерухомі й пакуються
 	# разом з усією архітектурою); тут — лише те, що рухається й світиться.
 	_build_vortex()
