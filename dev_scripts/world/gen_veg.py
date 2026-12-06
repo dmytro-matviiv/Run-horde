@@ -289,6 +289,172 @@ def floor_cover():
     add(mk(pts, idx, names, None))
 
 
+
+# ------------------------------------------------------------------ сад міста
+# Прикрашаємо Прихисток: дерева-«солітери» на галявинах, кущі під стінами будинків, квіти по боках входів,
+# травинки на газонах. Усе, що сіло на бруківку, дорогу, сходи, мур, у будинок чи реквізит, відсіє
+# Godot-фаза (is_occupied), тому тут важливі лише «людські» відступи: двері, жителі, ліхтарі, фонтан.
+HR = [(h[1][0], h[1][1], math.radians(h[2]), float(h[3]["w"]), float(h[3]["d"])) for h in L.HOUSES]
+GUARD_AT = (3.0, 106.2)
+KEEP = ([(v[0], v[1], 4.0) for v in L.NPCS.values()]
+        + [(GUARD_AT[0], GUARD_AT[1], 3.6), (L.SPAWN[0], L.SPAWN[1], 3.8), (L.HOME_CHEST[0], L.HOME_CHEST[1], 2.6),
+           (L.CAMP_FIRE[0], L.CAMP_FIRE[1], 4.6), (L.WELL[0], L.WELL[1], 3.4), (L.ANVIL[0], L.ANVIL[1], 3.2),
+           (L.CAULDRON[0], L.CAULDRON[1], 3.2), (L.FOUNTAIN[0], L.FOUNTAIN[1], L.FOUNTAIN_R + 4.0), (L.PORTAL[0], L.PORTAL[1], 9.5)]
+        + [(t[0], t[1], 3.2) for t in L.TAVERN_TABLES] + [(p_[0], p_[1], 1.7) for p_ in L.LAMPS])
+
+
+def seg_dist(px, pz, ax, az, bx, bz):
+    dx, dz = bx - ax, bz - az
+    t = 0.0 if dx == 0 and dz == 0 else max(0.0, min(1.0, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz)))
+    return math.hypot(px - (ax + t * dx), pz - (az + t * dz))
+
+
+def house_clear(x, z, side, back, front):
+    """Поза зоною будинків (запас збоку, ззаду й особливо перед фасадом +Z, де двері)."""
+    for cx, cz, yaw, hw, hd in HR:
+        dx, dz = x - cx, z - cz
+        c, s = math.cos(yaw), math.sin(yaw)
+        lx = dx * c - dz * s
+        lz = dx * s + dz * c
+        if -hw - side <= lx <= hw + side and -hd - back <= lz <= hd + front:
+            return False
+    return True
+
+
+def garden_clear(x, z, tree):
+    for kx, kz, kr in KEEP:
+        if math.hypot(x - kx, z - kz) < kr + (1.6 if tree else 0.0):
+            return False
+    for sid, (x0, z0), (x1, z1), w, h0, h1 in L.STAIRS:
+        if seg_dist(x, z, x0, z0, x1, z1) < w * 0.5 + (4.0 if tree else 2.2):
+            return False
+    for wid, x0, z0, x1, z1, nx, nz in L.WALLS:
+        if seg_dist(x, z, x0, z0, x1, z1) < (3.4 if tree else 1.8):
+            return False
+    return True
+
+
+def town_trees():
+    pts = grid_points(8.2, 0.85)
+    x, z = pts[:, 0], pts[:, 1]
+    pts = pts[at(TOWN_TREES, x, z) > 0.6]
+    pts = np.array([p for p in pts if garden_clear(p[0], p[1], True) and house_clear(p[0], p[1], 3.4, 3.4, 6.5)], dtype=np.float64).reshape(-1, 2)
+    if len(pts) == 0:
+        return
+    x, z = pts[:, 0], pts[:, 1]
+    n = NOISE_B[(np.clip(z + HALF, 0, 512)).astype(int), (np.clip(x + HALF, 0, 512)).astype(int)]
+    prob = (0.30 + 0.55 * smoothstep(0.45, 0.7, n)) * tree_ok_garden(x, z)
+    pts = keep(pts, prob)
+    names = ["oak4", "oak5", "oak3"]
+    idx = pick(len(pts), names, [0.4, 0.34, 0.26])
+    add(mk(pts, idx, names, None, extra_scale=lambda x_, z_: RNG.uniform(0.72, 0.95)))
+    print("сад міста: дерев", len(pts))
+
+
+def tree_ok_garden(x, z):
+    slope = smoothstep(0.62, 0.40, at(TAN, x, z))
+    free = (1.0 - at(ROAD_WIDE, x, z)) * (1.0 - at(PADS_TREE, x, z))
+    cob = 1.0 - smoothstep(0.1, 0.4, ctrl_at(2, x, z))
+    return slope * free * cob
+
+
+def town_bushes():
+    """Живопліт-«фундамент»: кущі вздовж бокових і задньої стін будинків, під вікнами."""
+    rows = {"bush": [], "bushf": []}
+    for cx, cz, yaw, hw, hd in HR:
+        c, s = math.cos(yaw), math.sin(yaw)
+
+        def world(lx, lz):
+            return cx + lx * c + lz * s, cz - lx * s + lz * c
+        spots = []
+        off = 1.75
+        n_back = max(1, int((2 * hw - 1.2) / 2.5) + 1)
+        for k in range(n_back):
+            lx = -hw + 0.8 + (2 * hw - 1.6) * (k / max(n_back - 1, 1))
+            spots.append(world(lx, -hd - off))
+        n_side = max(1, int((2 * hd - 1.8) / 2.5) + 1)
+        for k in range(n_side):
+            lz = -hd + 0.9 + (2 * hd - 3.2) * (k / max(n_side - 1, 1))
+            spots.append(world(-hw - off, lz))
+            spots.append(world(hw + off, lz))
+        for px, pz in spots:
+            px += RNG.uniform(-0.25, 0.25)
+            pz += RNG.uniform(-0.25, 0.25)
+            if RNG.random() > 0.82:
+                continue
+            if at(TOWN_TREES, px, pz) < 0.5 or not garden_clear(px, pz, False):
+                continue
+            if ctrl_at(2, px, pz) > 0.3 or at(ROAD_MID, px, pz) > 0.3 or at(TAN, px, pz) > 0.5:
+                continue
+            if not house_clear(px, pz, -0.3, -0.3, -0.3) and False:
+                continue
+            kind = "bushf" if RNG.random() < 0.3 else "bush"
+            rows[kind].append([round(px, 2), round(pz, 2), round(float(RNG.uniform(0, math.tau)), 3), round(float(RNG.uniform(0.75, 1.05)), 3),
+                               round(float(RNG.uniform(-3, 3)), 1), round(float(RNG.uniform(-3, 3)), 1)])
+    for k, v in rows.items():
+        if v:
+            INST.setdefault(k, []).extend(v)
+    print("сад міста: кущів", sum(len(v) for v in rows.values()))
+
+
+def town_flowers():
+    """Клумби по боках входів: куточки квітів перед фасадом біля кутів будинку."""
+    rows3, rows4 = [], []
+    for cx, cz, yaw, hw, hd in HR:
+        c, s = math.cos(yaw), math.sin(yaw)
+        for side in (-1.0, 1.0):
+            lx = side * (hw + 1.45)
+            lz = hd + 1.3
+            bx = cx + lx * c + lz * s
+            bz = cz - lx * s + lz * c
+            if at(TOWN_TREES, bx, bz) < 0.5 or ctrl_at(2, bx, bz) > 0.25 or ctrl_at(0, bx, bz) > 0.4 or at(ROAD_NARROW, bx, bz) > 0.2:
+                continue
+            if not garden_clear(bx, bz, False):
+                continue
+            spec = "flower3" if RNG.random() < 0.5 else "flower4"
+            for _ in range(int(RNG.integers(3, 6))):
+                px = bx + RNG.normal(0, 0.55)
+                pz = bz + RNG.normal(0, 0.55)
+                row = [round(float(px), 2), round(float(pz), 2), round(float(RNG.uniform(0, math.tau)), 3), round(float(RNG.uniform(0.9, 1.3)), 3),
+                       round(float(RNG.uniform(-6, 6)), 1), round(float(RNG.uniform(-6, 6)), 1)]
+                (rows3 if spec == "flower3" else rows4).append(row)
+    if rows3:
+        INST.setdefault("flower3", []).extend(rows3)
+    if rows4:
+        INST.setdefault("flower4", []).extend(rows4)
+    print("сад міста: квітів", len(rows3) + len(rows4))
+
+
+def town_grass():
+    pts = grid_points(2.9, 0.9)
+    x, z = pts[:, 0], pts[:, 1]
+    pts = pts[at(TOWN_TREES, x, z) > 0.5]
+    keep_pts = []
+    for px, pz in pts:
+        if ctrl_at(2, px, pz) > 0.2 or ctrl_at(0, px, pz) > 0.35 or ctrl_at(1, px, pz) > 0.4:
+            continue
+        if at(ROAD_NARROW, px, pz) > 0.2 or at(TAN, px, pz) > 0.5 or not house_clear(px, pz, 1.0, 1.0, 2.2):
+            continue
+        keep_pts.append((px, pz))
+    pts = np.array(keep_pts, dtype=np.float64).reshape(-1, 2)
+    if len(pts) == 0:
+        return
+    x, z = pts[:, 0], pts[:, 1]
+    n = NOISE_C[(np.clip(z + HALF, 0, 512)).astype(int), (np.clip(x + HALF, 0, 512)).astype(int)]
+    pts = keep(pts, 0.34 * (0.5 + 0.9 * n))
+    names = ["grass_t", "grass_w"]
+    idx = pick(len(pts), names, [0.6, 0.4])
+    add(mk(pts, idx, names, None))
+    print("сад міста: трави", len(pts))
+
+
+def town_garden():
+    town_trees()
+    town_bushes()
+    town_flowers()
+    town_grass()
+
+
 # ------------------------------------------------------------------ палітри шматків
 # Скільки видів з групи вживається в одному шматку 32 м: менше різних мешів — менше викликів малювання.
 GROUPS = [
@@ -360,6 +526,7 @@ def main():
     flowers()
     grass()
     floor_cover()
+    town_garden()
     apply_palettes()
     counts = {k: len(v) for k, v in INST.items()}
     print("рослинність:", counts, "разом", sum(counts.values()))
