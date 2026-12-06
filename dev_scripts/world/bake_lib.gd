@@ -21,6 +21,9 @@ var _lod_cache := {}
 var zones := {}
 var totals := {"instances": 0, "source_tris": 0, "tris": 0}
 var fade_near := true
+## Підміна матеріалів за назвою поверхні (для будинків): ім'я -> {"tex": "res://...", "color": Color}.
+## Так одна й та сама модель стіни чи даху виходить у різних кольорах.
+var overrides := {}
 ## Статистика за іменем моделі: ім'я -> [екземплярів, було, стало]
 var stats := {}
 
@@ -32,14 +35,19 @@ func lite_material(source: Material, fade: bool) -> Material:
 	var base := source as BaseMaterial3D
 	if base == null:
 		base = StandardMaterial3D.new()
-	var texture_path := base.albedo_texture.resource_path if base.albedo_texture != null else ""
-	var key := "%s|%s|%d|%d|%.2f|%s|%s" % [texture_path, base.albedo_color.to_html(), base.transparency, base.cull_mode,
+	var ov: Dictionary = overrides.get(String(base.resource_name), {})
+	var texture: Texture2D = base.albedo_texture
+	if ov.has("tex"):
+		texture = load(String(ov.tex)) as Texture2D
+	var color: Color = base.albedo_color * (ov.get("color", Color.WHITE) as Color)
+	var texture_path := texture.resource_path if texture != null else ""
+	var key := "%s|%s|%d|%d|%.2f|%s|%s" % [texture_path, color.to_html(), base.transparency, base.cull_mode,
 		base.alpha_scissor_threshold, base.vertex_color_use_as_albedo, fade]
 	if _materials.has(key):
 		return _materials[key]
 	var lite := StandardMaterial3D.new()
-	lite.albedo_texture = base.albedo_texture
-	lite.albedo_color = base.albedo_color
+	lite.albedo_texture = texture
+	lite.albedo_color = color
 	lite.transparency = base.transparency
 	lite.alpha_scissor_threshold = base.alpha_scissor_threshold
 	lite.cull_mode = base.cull_mode

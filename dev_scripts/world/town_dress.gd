@@ -23,6 +23,7 @@ func _init(phase) -> void:
 func build() -> void:
 	_fountain_ring()
 	_market()
+	_market_west()
 	_smithy()
 	_training_yard()
 	_elder()
@@ -83,6 +84,22 @@ func _market() -> void:
 	put("Bag", mx.x + 1.4, mx.y + 2.0, 0.0)
 	put("Bag", mx.x + 1.8, mx.y + 2.4, 80.0)
 	put("Pouch_Large", mx.x + 0.6, mx.y + 1.8, 30.0)
+
+## Західний ряд ринку: три ятки лицем до фонтана, діжки, ящики й віз із сіном.
+func _market_west() -> void:
+	var goods := ["FarmCrate_Apple", "FarmCrate_Carrot", "Barrel_Apples"]
+	var zs := [58.4, 64.0, 69.6]
+	for k in zs.size():
+		var z: float = zs[k]
+		var stall := put("Stall_Empty", -14.2, z, 90.0, 1.0, "box", {"center": true})
+		if not stall.is_empty():
+			var top: float = ground(-14.2, z) + 0.95
+			on_top(goods[k % 2], -14.2, z - 0.7, top, 0.0)
+			on_top(goods[(k + 1) % 2], -14.2, z + 0.6, top, 20.0)
+		put("Barrel", -16.1, z - 1.2, 0.0, 1.0, "cyl")
+		put("Crate_Wooden", -16.0, z + 1.2, 25.0, 1.0, "box")
+		put("Bag", -15.4, z + 0.2, 70.0)
+	t.prop(V + "Prop_Wagon.gltf", -16.2, 75.2, deg_to_rad(78.0), 1.0, {"collide": "box", "center": true, "shrink": 0.85})
 
 # ------------------------------------------------------------------ кузня
 
@@ -236,8 +253,6 @@ func _tavern() -> void:
 	put("Barrel", 10.1, 103.5, 0.0, 1.0, "cyl")
 	put("Barrel_Apples", 11.0, 103.3, 0.0, 1.0, "cyl")
 	put("Crate_Wooden", 12.0, 103.2, 15.0, 1.0, "box")
-	# віз біля таверни
-	t.prop(V + "Prop_Wagon.gltf", -16.5, 104.5, deg_to_rad(15.0), 1.0, {"collide": "box", "center": true, "shrink": 0.85})
 
 # ------------------------------------------------------------------ дім і вулиця
 
@@ -285,34 +300,39 @@ func _well() -> void:
 # ------------------------------------------------------------------ дрібниці біля дверей будинків
 
 func _door_clutter() -> void:
-	var kinds := ["Barrel", "Crate_Wooden", "Bucket_Wooden_1", "Barrel", "FarmCrate_Empty"]
+	var kinds := ["Barrel", "Crate_Wooden", "Bucket_Wooden_1", "Barrel", "FarmCrate_Empty", "FarmCrate_Apple"]
+	var dirs := [Vector2(0, 1), Vector2(1, 0), Vector2(0, -1), Vector2(-1, 0)]
 	for h: Dictionary in t.world.houses:
-		var name: String = h.name
-		if name.begins_with("gate_") or name == "townhall" or name == "tavern" or name == "smithy":
+		var house_name: String = h.name
+		if house_name.begins_with("gate_") or house_name == "townhall" or house_name == "tavern" or house_name == "smithy":
 			continue
-		if rng.randf() < 0.35:
+		if rng.randf() < 0.3:
 			continue
 		var spec: Dictionary = h.spec
-		var door := int(spec.get("door", 0))
-		if door < 0:
+		var door: Array = spec.get("door", [])
+		if door.size() != 3:
 			continue
-		var hw := float(spec.w)
-		var hd := float(spec.d)
+		var blocks: Array = spec.blocks
+		var main: Dictionary = blocks[0]
+		var ox := (float(main.x) + float(main.w) * 0.5) * 2.0
+		var oz := (float(main.z) + float(main.d) * 0.5) * 2.0
+		var dir: Vector2 = dirs[int(door[2])]
+		# клітинка дверей, на 1.5 м назовні від стіни й на 1.35 м убік від порога
+		var side := 1.0 if rng.randf() < 0.5 else -1.0
+		var along := Vector2(-dir.y, dir.x) * 1.35 * side
+		var local := Vector2((float(door[0]) + 0.5) * 2.0 - ox, (float(door[1]) + 0.5) * 2.0 - oz) + dir * 2.4 + along
 		var yaw := deg_to_rad(float(h.yaw))
-		# клітинка дверей: локально x = -w+1+2*door; ставимо збоку від неї, на 1.0 м від стіни
-		var cell_x := -hw + 1.0 + 2.0 * door
-		var side := 1.0 if cell_x < 0.0 else -1.0
-		var lx := cell_x + side * 1.35
-		var lz := hd + 0.85
-		var basis := Basis(Vector3.UP, yaw)
-		var world_off := basis * Vector3(lx, 0.0, lz)
+		var world_off := Basis(Vector3.UP, yaw) * Vector3(local.x, 0.0, local.y)
 		var px: float = float(h.pos[0]) + world_off.x
 		var pz: float = float(h.pos[1]) + world_off.z
 		var kind: String = kinds[rng.randi() % kinds.size()]
 		var model := P + kind + ".gltf"
-		var collide := "cyl" if kind.begins_with("Barrel") or kind.begins_with("Bucket") else "box"
-		# не ставимо в інші будинки (звірка з прямокутниками) і не на вулицю
-		var bad: String = t.inside_house(px, pz, 0.35)
-		if bad != "" and bad != name:
+		if not ResourceLoader.exists(model):
+			model = P + "Barrel.gltf"
+			kind = "Barrel"
+		var collide := "cyl" if kind.begins_with("Barrel") or kind.begins_with("Bucket") or kind.begins_with("Pot") else "box"
+		# не ставимо в інші будинки й не на вулицю
+		var bad: String = t.inside_house(px, pz, 0.45)
+		if bad != "":
 			continue
 		t.prop(model, px, pz, yaw + rng.randf_range(-0.4, 0.4), 1.0, {"collide": collide})

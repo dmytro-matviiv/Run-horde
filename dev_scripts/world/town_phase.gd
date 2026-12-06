@@ -13,7 +13,8 @@ extends RefCounted
 
 const BakeLib = preload("res://dev_scripts/world/bake_lib.gd")
 const GeoLib = preload("res://dev_scripts/world/geo_lib.gd")
-const HouseKitScript = preload("res://dev_scripts/town/house_kit.gd")
+const HouseKit2 = preload("res://dev_scripts/world/house_kit2.gd")
+const HousePalette = preload("res://dev_scripts/world/house_palette.gd")
 const Dress = preload("res://dev_scripts/world/town_dress.gd")
 const PoiDress = preload("res://dev_scripts/world/poi_dress.gd")
 
@@ -215,26 +216,25 @@ func _build_stairs() -> void:
 func _build_houses() -> void:
 	for h: Dictionary in world.houses:
 		var spec: Dictionary = (h.spec as Dictionary).duplicate()
-		for key in ["w", "d", "floors", "door", "seed"]:
-			if spec.has(key):
-				spec[key] = int(spec[key])
-		spec["name"] = String(h.name)
-		spec["light_corners"] = true
-		spec["shutter_chance"] = 0.3
-		if not ["tavern", "townhall", "library", "smithy"].has(String(h.name)):
-			spec["windows"] = "few"
+		var house_name := String(h.name)
+		spec["name"] = house_name
 		var pos := Vector3(h.pos[0], h.y, h.pos[1])
 		var yaw := deg_to_rad(float(h.yaw))
-		var node: Node3D = HouseKitScript.build(spec)
+		var node: Node3D = HouseKit2.build(spec)
 		node.transform = Transform3D(Basis(Vector3.UP, yaw), pos)
 		var cell: Vector2i = host.cell_of_xz(pos.x, pos.z)
+		# палітра будинку: той самий меш стіни/даху в потрібному кольорі
+		bake.overrides = HousePalette.overrides(spec.get("pal", {}))
 		bake.add_node(node, cell, GeoLib.origin_of(cell), BakeLib.ERROR_HOUSE, true)
+		bake.overrides = {}
+		var boxes: Array = node.get_meta("boxes", [])
 		node.free()
-		var hw: float = float(spec.w)
-		var hd: float = float(spec.d)
-		var size := Vector3(hw * 2.0 + 0.3, 3.0 * int(spec.floors) + 0.8, hd * 2.0 + 0.3)
-		geo.add_box_shape(pos + Vector3(0.0, size.y * 0.5, 0.0), size, yaw)
-		house_boxes.append([Vector2(pos.x, pos.z), Vector2(size.x * 0.5, size.z * 0.5), yaw, String(h.name)])
+		var basis := Basis(Vector3.UP, yaw)
+		for bx: Dictionary in boxes:
+			var wc := pos + basis * Vector3(float(bx.cx), 0.0, float(bx.cz))
+			var size := Vector3(float(bx.hx) * 2.0, float(bx.h), float(bx.hz) * 2.0)
+			geo.add_box_shape(wc + Vector3(0.0, size.y * 0.5, 0.0), size, yaw)
+			house_boxes.append([Vector2(wc.x, wc.z), Vector2(float(bx.hx), float(bx.hz)), yaw, house_name])
 
 # ------------------------------------------------------------------ фонтан
 

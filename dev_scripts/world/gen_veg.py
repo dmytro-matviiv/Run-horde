@@ -294,7 +294,23 @@ def floor_cover():
 # Прикрашаємо Прихисток: дерева-«солітери» на галявинах, кущі під стінами будинків, квіти по боках входів,
 # травинки на газонах. Усе, що сіло на бруківку, дорогу, сходи, мур, у будинок чи реквізит, відсіє
 # Godot-фаза (is_occupied), тому тут важливі лише «людські» відступи: двері, жителі, ліхтарі, фонтан.
-HR = [(h[1][0], h[1][1], math.radians(h[2]), float(h[3]["w"]), float(h[3]["d"])) for h in L.HOUSES]
+def _house_rects():
+    """Прямокутники всіх блоків усіх будинків: (центр x, z, поворот, піввісь x, піввісь z) у метрах."""
+    out = []
+    for name, pos, yaw, spec in L.HOUSES:
+        blocks = spec["blocks"]
+        main = blocks[0]
+        ox = (main["x"] + main["w"] * 0.5) * 2.0
+        oz = (main["z"] + main["d"] * 0.5) * 2.0
+        a = math.radians(yaw)
+        for b in blocks:
+            lx = (b["x"] + b["w"] * 0.5) * 2.0 - ox
+            lz = (b["z"] + b["d"] * 0.5) * 2.0 - oz
+            out.append((pos[0] + lx * math.cos(a) + lz * math.sin(a), pos[1] - lx * math.sin(a) + lz * math.cos(a), a, float(b["w"]), float(b["d"])))
+    return out
+
+
+HR = _house_rects()
 GUARD_AT = (3.0, 106.2)
 KEEP = ([(v[0], v[1], 4.0) for v in L.NPCS.values()]
         + [(GUARD_AT[0], GUARD_AT[1], 3.6), (L.SPAWN[0], L.SPAWN[1], 3.8), (L.HOME_CHEST[0], L.HOME_CHEST[1], 2.6),
@@ -448,8 +464,46 @@ def town_grass():
     print("сад міста: трави", len(pts))
 
 
+def town_street_trees():
+    """Тінисті дерева на майданах і провулках (як у Albion): рідко, з відступом від будинків, сходів і жителів."""
+    zones = [(-18.0, 49.0, 18.0, 81.0), (-45.0, 49.0, -21.0, 73.0), (21.0, 49.0, 45.0, 73.0),
+             (-26.0, 23.0, 26.0, 44.0), (-27.0, 87.0, 27.0, 111.0)]
+    cand = []
+    for (x0, z0, x1, z1) in zones:
+        gx = x0
+        while gx <= x1:
+            gz = z0
+            while gz <= z1:
+                cand.append((gx + RNG.uniform(-1.2, 1.2), gz + RNG.uniform(-1.2, 1.2)))
+                gz += 3.0
+            gx += 3.0
+    order = RNG.permutation(len(cand))
+    chosen = []
+    for i in order:
+        x, z = cand[i]
+        if abs(x) < 7.0 and z < 90.0 and z > 44.0:
+            continue                                   # вісь площі й сходів
+        if not (garden_clear(x, z, True) and house_clear(x, z, 2.6, 2.6, 4.2)):
+            continue
+        if math.hypot(x - L.FOUNTAIN[0], z - L.FOUNTAIN[1]) < 12.5:
+            continue
+        if any(math.hypot(x - cx, z - cz) < 11.0 for cx, cz in chosen):
+            continue
+        if any(math.hypot(x - lx, z - lz) < 2.2 for lx, lz in L.LAMPS):
+            continue
+        chosen.append((x, z))
+    if not chosen:
+        return
+    pts = np.array(chosen, dtype=np.float64)
+    names = ["oak4", "oak5", "oak3"]
+    idx = pick(len(pts), names, [0.4, 0.34, 0.26])
+    add(mk(pts, idx, names, None, extra_scale=lambda x_, z_: RNG.uniform(0.55, 0.75)))
+    print("міські дерева на майданах:", len(pts))
+
+
 def town_garden():
     town_trees()
+    town_street_trees()
     town_bushes()
     town_flowers()
     town_grass()

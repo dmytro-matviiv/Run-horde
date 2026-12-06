@@ -56,6 +56,12 @@ const ROLES := {
 
 const TALK_RADIUS := 3.4
 const TURN_SPEED := 5.0
+## Позначка завдання над головою (як в Albion): золотий «!» — є нове, золоте «?» — можна здати, сріблясте «?» — взято, ще не готово.
+const MARK_GOLD := Color(1.0, 0.8, 0.12)
+const MARK_SILVER := Color(0.78, 0.82, 0.9)
+const MARK_Y := 2.95
+
+static var _glow_tex: Texture2D
 
 var id: StringName
 var info: Dictionary
@@ -64,6 +70,7 @@ var _player_anim: AnimationPlayer
 var _idle_anim := ""
 var _home_yaw := 0.0
 var _mark: Label3D
+var _glow: Sprite3D
 var _player: Node3D
 var _near := false
 ## Супровід: житель іде за героєм, тож сам не повертається до свого місця й не вітається.
@@ -103,18 +110,31 @@ func _ready() -> void:
 	label.visibility_range_end = 18.0
 	add_child(label)
 	_mark = Label3D.new()
-	_mark.font_size = 220
-	_mark.pixel_size = 0.006
+	_mark.font_size = 300
+	_mark.pixel_size = 0.0065
 	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_mark.no_depth_test = true
-	_mark.modulate = Color(1, 0.84, 0.2)
-	_mark.outline_size = 36
-	_mark.outline_modulate = Color(0.25, 0.12, 0, 0.9)
-	_mark.position = Vector3(0, 2.85, 0)
+	_mark.shaded = false
+	_mark.modulate = MARK_GOLD
+	_mark.outline_size = 56
+	_mark.outline_modulate = Color(0.22, 0.1, 0.0, 1.0)
+	_mark.render_priority = 2
+	_mark.outline_render_priority = 1
+	_mark.position = Vector3(0, MARK_Y, 0)
 	add_child(_mark)
+	# м'яке сяйво позаду значка
+	_glow = Sprite3D.new()
+	_glow.texture = _glow_texture()
+	_glow.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_glow.no_depth_test = true
+	_glow.shaded = false
+	_glow.pixel_size = 0.014
+	_glow.render_priority = 0
+	_glow.position = Vector3(0, 0.05, 0)
+	_mark.add_child(_glow)
 	var bob := _mark.create_tween().set_loops()
-	bob.tween_property(_mark, "position:y", 3.0, 0.6).set_trans(Tween.TRANS_SINE)
-	bob.tween_property(_mark, "position:y", 2.85, 0.6).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(_mark, "position:y", MARK_Y + 0.16, 0.6).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(_mark, "position:y", MARK_Y, 0.6).set_trans(Tween.TRANS_SINE)
 	refresh_mark()
 	_on_screen = VisibleOnScreenNotifier3D.new()
 	_on_screen.aabb = AABB(Vector3(-0.9, 0.0, -0.9), Vector3(1.8, 2.3, 1.8))
@@ -123,16 +143,45 @@ func _ready() -> void:
 func set_player(player: Node3D) -> void:
 	_player = player
 
-## "!" — у цього NPC є нове завдання, "?" — є що здати.
+## Радіальна пляма для сяйва (одна на всіх жителів).
+static func _glow_texture() -> Texture2D:
+	if _glow_tex == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1, 1, 1, 0.85))
+		gradient.set_color(1, Color(1, 1, 1, 0.0))
+		var tex := GradientTexture2D.new()
+		tex.gradient = gradient
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(1.0, 0.5)
+		tex.width = 96
+		tex.height = 96
+		_glow_tex = tex
+	return _glow_tex
+
+## «!» — у цього жителя є нове завдання, «?» — є що здати (золоте) або ще не виконано (сріблясте).
 func refresh_mark() -> void:
+	var kind := ""
 	if not QuestBook.ready_for(id).is_empty():
-		_mark.text = "?"
-		_mark.visible = true
+		kind = "ready"
 	elif not QuestBook.available_for(id).is_empty():
-		_mark.text = "!"
-		_mark.visible = true
-	else:
-		_mark.visible = false
+		kind = "new"
+	elif not QuestBook.pending_for(id).is_empty():
+		kind = "wait"
+	_mark.visible = kind != ""
+	match kind:
+		"ready":
+			_mark.text = "?"
+			_mark.modulate = MARK_GOLD
+			_glow.modulate = Color(1.0, 0.75, 0.1, 0.6)
+		"new":
+			_mark.text = "!"
+			_mark.modulate = MARK_GOLD
+			_glow.modulate = Color(1.0, 0.75, 0.1, 0.6)
+		"wait":
+			_mark.text = "?"
+			_mark.modulate = MARK_SILVER
+			_glow.modulate = Color(0.8, 0.85, 1.0, 0.3)
 
 func _process(delta: float) -> void:
 	var visible_now := _on_screen.is_on_screen()
