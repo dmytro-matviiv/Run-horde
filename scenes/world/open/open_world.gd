@@ -1,0 +1,1100 @@
+extends Node3D
+class_name OpenWorld
+
+## ВІДКРИТИЙ СВІТ «Долина Прихистку» — замість старого острова-містечка. Це одна
+## велика карта 512×512 м: місто на терасах, луки, ферма, маєток, ліс, каменярня,
+## цвинтар, болото, табір розбійників, перевал. Місто безпечне; за брамою — бої.
+##
+## Землю, будівлі, дерева й каміння запечено у 256 шматків по 32 м
+## (res://assets/world/chunks, їх робить dev_scripts/world/world_builder.gd);
+## WorldStreamer підвантажує квадрат навколо героя частинами й вивантажує віддалені,
+## тож телефон ніколи не тримає весь світ. Тут — те, що оживає в грі: жителі, портал,
+## вогні, інтерфейс, райони, безпечна зона. Живі речі прив'язано до шматків: шматок
+## з'явився — з'явилися й вони, вивантажився — зникли разом із ним.
+
+const JOYSTICK_SCENE := preload("res://scenes/ui/virtual_joystick.tscn")
+const CAMERA_TOUCH_SCENE := preload("res://scenes/ui/camera_touch.tscn")
+const COMBAT_BUTTONS_SCRIPT := preload("res://scenes/ui/combat_buttons.gd")
+const DUNGEON_SELECT_SCRIPT := preload("res://scenes/ui/dungeon_select.gd")
+const MAIN_MENU_PATH := "res://scenes/ui/main_menu.tscn"
+const DUNGEON_PATH := "res://scenes/dungeon/dungeon.tscn"
+const NPC_DIR := "res://scenes/world/haven/npcs/"
+const MENU_BUTTON_ART := "res://assets/ui/theme/button_menu.png"
+const MENU_BUTTON_WIDTH := 140.0
+const INVENTORY_SCENE := "res://scenes/ui/inventory.tscn"
+const CHEST_MODEL := "res://assets/models/haven/props/Chest_Wood.gltf"
+
+## Куди ведуть дії жителів.
+const ACTION_SCENES := {
+	"heroes": "res://scenes/ui/heroes.tscn",
+	"weapons": "res://scenes/ui/weapons.tscn",
+	"talents": "res://scenes/ui/talent_tree_screen.tscn",
+	"shop": "res://scenes/ui/shop.tscn",
+	"inventory": "res://scenes/ui/inventory.tscn",
+	"kits": "res://scenes/ui/starter_kits.tscn",
+	"forge": "res://scenes/ui/forge.tscn",
+}
+
+## Шар колізії дерев і каміння: герой і вороги його враховують, камера й снаряди — ні.
+const VEG_LAYER := 8
+## Камера, як у Death's Door: високо й далеко, під кутом на північ.
+const CAMERA_DISTANCE := 11.5
+const CAMERA_PITCH := -42.0
+## Як часто перераховувати, куди веде підказка (сама стрілка рухається щокадру).
+const GUIDE_REFRESH := 0.25
+const ZONE_REFRESH := 0.4
+const SCREEN_FADE := 0.16
+## Світ — квадрат ±256 м; за цю межу героя не пускаємо.
+const WORLD_LIMIT := 247.0
+const SAVE_POSITION_EVERY := 20.0
+## Скільки секунд на старті чекаємо, поки підвантажиться квадрат 5×5 шматків.
+const START_WAIT := 8.0
+
+@onready var player: CharacterBody3D = $Player
+@onready var camera_rig: Node3D = $CameraRig
+@onready var hud: CanvasLayer = $HUD
+@onready var streamer: WorldStreamer = $Streamer
+@onready var sun: DirectionalLight3D = $Sun
+@onready var world_environment: WorldEnvironment = $WorldEnvironment
+
+# --- інтерфейс ---
+var _action_button: Button
+var _gold_badge: CurrencyBadge
+var _gems_badge: CurrencyBadge
+var _tracker: VBoxContainer
+var _hint: Label
+var _hint_panel: PanelContainer
+var _toast: Label
+var _dialog: NpcDialog
+var _select: Control
+var _bag: Label
+var _gear_button: Button
+var _health_bar: ProgressBar
+var _health_label: Label
+var _mana_bar: ProgressBar
+var _stamina_bar: ProgressBar
+var _xp_bar: ProgressBar
+var _combat_buttons: Control
+var _zone_title: Label
+var _zone_sub: Label
+var _zone_tween: Tween
+
+# --- жителі, місця, світ ---
+var _npc_defs: Dictionary = {}
+var _cell_items: Dictionary = {}      # Vector2i -> Array[Dictionary]
+var _chunk_nodes: Dictionary = {}     # Vector2i -> Node3D (завантажені шматки)
+var _npcs := {}                       # StringName -> HavenNpc (лише завантажені)
+var _portal: HavenPortal
+var _spots: Array[HavenSpot] = []
+## Що поруч (жителі, місця, портал): найближче — на кнопці дії.
+var _nearby: Array = []
+var _talking: HavenNpc
+
+# --- підказка «куди йти» ---
+var _guide_marker: Label3D
+var _guide_arrow: MeshInstance3D
+var _guide_goal_cache: Array = []
+var _guide_wait := 0.0
+
+# --- райони й безпека ---
+var _zone_id := ""
+var _safe := true
+var _zone_wait := 0.0
+var _save_wait := SAVE_POSITION_EVERY
+var _held := false
+
+# --- екран жителя поверх світу ---
+var _screen_layer: CanvasLayer
+var _screen_loadout := ""
+
+func _ready() -> void:
+	SceneLoader.hold()
+	_npc_defs = WorldNpcs.all()
+	_plan_places()
+	player.set_torch_enabled(false)
+	player.combat_input_enabled = false
+	_setup_camera()
+	_apply_quality()
+	var arrival := _arrival()
+	streamer.focus = player
+	streamer.chunk_added.connect(_on_chunk_added)
+	streamer.chunk_removed.connect(_on_chunk_removed)
+	# Шматки під ногами — одразу (інакше герой впаде крізь ще порожню землю).
+	streamer.preload_blocking(arrival, 1)
+	player.global_position = Vector3(arrival.x, maxf(arrival.y, streamer.height_at(arrival.x, arrival.z)) + 0.1, arrival.z)
+	camera_rig.snap_to_target()
+	_build_hud()
+	_build_guide()
+	player.died.connect(_on_player_died)
+	GameState.quests_changed.connect(_on_quests_changed)
+	_on_quests_changed()
+	GameState.overlay_host = self
+	PerfSettings.quality_changed.connect(_on_quality_changed)
+	_update_zone(true)
+	# Решту квадрата 5×5 дочекаємось за екраном завантаження — не дольше за START_WAIT.
+	var waited := 0.0
+	while not streamer.is_area_ready(player.global_position, 2) and waited < START_WAIT:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	await get_tree().process_frame
+	SceneLoader.release()
+
+# --- де з'являється герой ---
+
+func _arrival() -> Vector3:
+	if GameState.town_return_spot != Vector3.INF:
+		var spot := GameState.town_return_spot
+		GameState.town_return_spot = Vector3.INF
+		return spot
+	var saved: Variant = GameState.haven.get("world_pos")
+	if saved is Array and (saved as Array).size() == 3:
+		var at := Vector3(float(saved[0]), float(saved[1]), float(saved[2]))
+		if absf(at.x) < WORLD_LIMIT and absf(at.z) < WORLD_LIMIT:
+			return at
+	var spawn: Array = WorldLayoutData.DATA.spawn
+	return Vector3(float(spawn[0]), float(spawn[1]), float(spawn[2]))
+
+func _remember_position() -> void:
+	var at := player.global_position
+	GameState.haven["world_pos"] = [snappedf(at.x, 0.1), snappedf(at.y, 0.1), snappedf(at.z, 0.1)]
+
+## Місце перед порталом: сюди повертається герой із данжу.
+func _portal_front() -> Vector3:
+	var p: Array = WorldLayoutData.DATA.portal
+	return Vector3(float(p[0]), float(p[1]) + 0.1, float(p[2]) + 5.5)
+
+# --- довкілля й якість ---
+
+func _setup_camera() -> void:
+	camera_rig.distance = CAMERA_DISTANCE
+	camera_rig.spring_arm.spring_length = CAMERA_DISTANCE
+	camera_rig.set("_pitch", deg_to_rad(CAMERA_PITCH))
+	camera_rig.spring_arm.rotation_degrees.x = CAMERA_PITCH
+	camera_rig.camera.fov = 44.0
+	camera_rig.camera.near = 0.3
+	camera_rig.camera.far = 150.0
+	# Будинки й мури високі: камера пролітає крізь них, а самі вони розчиняються (дизеринг).
+	camera_rig.set_world_collision(false)
+	player.collision_mask = 1 | VEG_LAYER
+
+## Туман ховає край підвантаженої ділянки: що ближче край — то густіший туман.
+func _apply_quality() -> void:
+	var quality: int = PerfSettings.quality
+	sun.shadow_enabled = bool(PerfSettings.get_value("shadows"))
+	var env := world_environment.environment
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color(0.8, 0.88, 0.96)
+	env.fog_density = 1.0
+	env.fog_sky_affect = 0.0
+	var reach: Array = [60.0, 70.0, 80.0]
+	var far_end: float = reach[quality]
+	env.fog_depth_begin = far_end * 0.42
+	env.fog_depth_end = far_end
+	env.fog_depth_curve = 1.15
+	camera_rig.camera.far = far_end + 40.0
+
+func _on_quality_changed(_quality: int) -> void:
+	_apply_quality()
+
+# --- шматки світу: те, що оживає разом із ними ---
+
+## Розкласти, до якого шматка належить кожне місце (жителі, портал, місця підготовки).
+func _plan_places() -> void:
+	for id: StringName in _npc_defs:
+		var def: Dictionary = _npc_defs[id]
+		_add_item(def.pos, {"kind": "npc", "id": id})
+	var portal: Array = WorldLayoutData.DATA.portal
+	_add_item(Vector3(float(portal[0]), float(portal[1]), float(portal[2])), {"kind": "portal"})
+	var boons := {"meal": "camp_fire", "sharp": "anvil", "potion": "cauldron"}
+	for id: String in boons:
+		var p: Array = WorldLayoutData.DATA[boons[id]]
+		_add_item(Vector3(float(p[0]), float(p[1]), float(p[2])), {"kind": "boon", "id": id})
+	var chest: Array = WorldLayoutData.DATA.home_chest
+	_add_item(Vector3(float(chest[0]), float(chest[1]), float(chest[2])), {"kind": "stash", "id": "home"})
+
+func _add_item(pos: Vector3, item: Dictionary) -> void:
+	item["pos"] = pos
+	var cell := WorldStreamer.cell_of(pos)
+	if not _cell_items.has(cell):
+		_cell_items[cell] = []
+	(_cell_items[cell] as Array).append(item)
+
+func _on_chunk_added(cell: Vector2i, chunk: Node3D) -> void:
+	_chunk_nodes[cell] = chunk
+	_start_fx(chunk)
+	for item: Dictionary in _cell_items.get(cell, []):
+		match String(item.kind):
+			"npc":
+				_spawn_npc(item.id, chunk)
+			"portal":
+				_spawn_portal(item.pos, chunk)
+			"boon":
+				_spawn_boon(String(item.id), item.pos, chunk)
+			"stash":
+				_spawn_stash(item.pos, chunk)
+
+func _on_chunk_removed(cell: Vector2i) -> void:
+	# Вузли зникають разом із шматком — прибираємо лише посилання на них.
+	var chunk: Node3D = _chunk_nodes.get(cell)
+	_chunk_nodes.erase(cell)
+	for item: Dictionary in _cell_items.get(cell, []):
+		match String(item.kind):
+			"npc":
+				_npcs.erase(item.id)
+			"portal":
+				_portal = null
+	if chunk == null:
+		return
+	var kept_spots: Array[HavenSpot] = []
+	for spot in _spots:
+		if is_instance_valid(spot) and not chunk.is_ancestor_of(spot):
+			kept_spots.append(spot)
+	_spots = kept_spots
+	var kept_near := []
+	for thing in _nearby:
+		if is_instance_valid(thing) and not chunk.is_ancestor_of(thing):
+			kept_near.append(thing)
+	_nearby = kept_near
+
+func _spawn_npc(id: StringName, chunk: Node3D) -> void:
+	var def: Dictionary = _npc_defs[id]
+	var path := NPC_DIR + String(def.look) + ".scn"
+	if not ResourceLoader.exists(path):
+		return
+	var npc := HavenNpc.create(id, load(path))
+	chunk.add_child(npc)
+	var at: Vector3 = def.pos
+	npc.global_position = Vector3(at.x, at.y if at.y != 0.0 else streamer.height_at(at.x, at.z), at.z)
+	npc.rotation.y = float(def.yaw)
+	npc.set_player(player)
+	npc.player_near.connect(_on_near)
+	npc.player_left.connect(_on_left)
+	_npcs[id] = npc
+	# Тверді: житель не пропускає героя крізь себе.
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	shape.shape = capsule
+	shape.position = Vector3(0, 0.9, 0)
+	body.add_child(shape)
+	npc.add_child(body)
+
+func _spawn_portal(at: Vector3, chunk: Node3D) -> void:
+	_portal = HavenPortal.new()
+	_portal.with_fires = false
+	chunk.add_child(_portal)
+	_portal.global_position = at
+	_portal.set_player(player)
+	_portal.player_near.connect(func() -> void: _on_near(_portal))
+	_portal.player_left.connect(func() -> void: _on_left(_portal))
+
+func _spawn_boon(id: String, at: Vector3, chunk: Node3D) -> void:
+	var spot := HavenSpot.new()
+	spot.id = id
+	spot.kind = "boon"
+	spot.radius = 2.8 if id == "meal" else 2.4
+	chunk.add_child(spot)
+	spot.global_position = at
+	_add_spot(spot)
+	_refresh_spot(spot)
+
+func _spawn_stash(at: Vector3, chunk: Node3D) -> void:
+	var spot := HavenSpot.new()
+	spot.id = "home"
+	spot.kind = "stash"
+	spot.label = "Скриня вдома"
+	spot.radius = 2.2
+	chunk.add_child(spot)
+	spot.global_position = at
+	spot.rotation.y = PI * 0.5
+	var chest: Node3D = (load(CHEST_MODEL) as PackedScene).instantiate()
+	chest.scale = Vector3.ONE * 1.4
+	spot.add_child(chest)
+	_add_spot(spot)
+
+func _add_spot(spot: HavenSpot) -> void:
+	spot.set_player(player)
+	spot.player_near.connect(_on_near)
+	spot.player_left.connect(_on_left)
+	_spots.append(spot)
+
+func _refresh_spot(spot: HavenSpot) -> void:
+	if spot.kind != "boon":
+		return
+	spot.enabled = Boons.is_unlocked(spot.id)
+	spot.label = "%s (%s)" % [Boons.BOONS[spot.id].verb, Boons.cost_text(spot.id)]
+
+func _refresh_spots() -> void:
+	for spot in _spots:
+		if is_instance_valid(spot):
+			_refresh_spot(spot)
+	_refresh_action()
+
+# --- вогні, бризки, світляки: з міток шматка ---
+
+func _start_fx(chunk: Node3D) -> void:
+	var group := chunk.get_node_or_null("Fx")
+	if group == null:
+		return
+	for marker: Node3D in group.get_children():
+		match String(marker.get_meta(&"fx", "")):
+			"fire":
+				marker.add_child(_make_fire(false))
+			"fire_big":
+				marker.add_child(_make_fire(true))
+			"spray":
+				marker.add_child(_make_spray())
+			"glow_green":
+				marker.add_child(_make_glow(Color(0.4, 1.0, 0.55)))
+
+func _make_fire(big: bool) -> CPUParticles3D:
+	var fire := Fx.make_particles("flame_05", Color(1.0, 0.52, 0.18), PerfSettings.scaled_count(24 if big else 16),
+		0.7 if big else 0.55, 1.2 if big else 0.8, true, true)
+	fire.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	fire.emission_sphere_radius = 0.3 if big else 0.16
+	fire.direction = Vector3.UP
+	fire.spread = 10.0
+	fire.initial_velocity_min = 0.5
+	fire.initial_velocity_max = 1.3 if big else 1.1
+	fire.gravity = Vector3(0, 1.3, 0)
+	return fire
+
+func _make_glow(color: Color) -> Node3D:
+	var glow := Fx.make_sprite("circle_05", Color(color, 0.5), false, true)
+	glow.scale = Vector3.ONE * 1.1
+	return glow
+
+## Бризки фонтана: краплі злітають із маківки й падають у чаші.
+func _make_spray() -> CPUParticles3D:
+	var drops := CPUParticles3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.05
+	mesh.height = 0.1
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.75, 0.92, 1.0, 0.85)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh.material = material
+	drops.mesh = mesh
+	drops.amount = PerfSettings.scaled_count(40)
+	drops.lifetime = 1.1
+	drops.direction = Vector3.UP
+	drops.spread = 70.0
+	drops.initial_velocity_min = 1.6
+	drops.initial_velocity_max = 2.4
+	drops.gravity = Vector3(0, -6.0, 0)
+	drops.scale_amount_min = 0.6
+	drops.scale_amount_max = 1.2
+	return drops
+
+# --- інтерфейс ---
+
+func _build_hud() -> void:
+	var joystick: Control = JOYSTICK_SCENE.instantiate()
+	hud.add_child(joystick)
+	joystick.direction_changed.connect(_on_joystick_moved)
+	var camera_touch: Control = CAMERA_TOUCH_SCENE.instantiate()
+	hud.add_child(camera_touch)
+	camera_touch.rotate_requested.connect(camera_rig.rotate_by)
+	camera_touch.pitch_requested.connect(camera_rig.pitch_by)
+	camera_touch.attack_held_changed.connect(_on_touch_attack)
+
+	# Гаманець, стан героя й квести — ліворуч угорі.
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiTheme.hud_box())
+	panel.position = Vector2(12, 12)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	panel.add_child(column)
+	var wallet := HBoxContainer.new()
+	wallet.add_theme_constant_override("separation", 16)
+	column.add_child(wallet)
+	_gold_badge = CurrencyBadge.new(&"gold", 18, false)
+	wallet.add_child(_gold_badge)
+	_gems_badge = CurrencyBadge.new(&"gem", 18, false)
+	wallet.add_child(_gems_badge)
+	_build_bars(column)
+	_bag = Label.new()
+	UiTheme.hud_text(_bag, 15, Color(0.85, 0.95, 0.8))
+	column.add_child(_bag)
+	_tracker = VBoxContainer.new()
+	_tracker.add_theme_constant_override("separation", 2)
+	column.add_child(_tracker)
+	_gold_badge.set_amount(GameState.gold)
+	_gems_badge.set_amount(GameState.gems)
+
+	# Підказка навчання — угорі посередині.
+	_hint_panel = PanelContainer.new()
+	_hint_panel.add_theme_stylebox_override("panel", UiTheme.hud_box())
+	_hint_panel.anchor_left = 0.5
+	_hint_panel.anchor_right = 0.5
+	_hint_panel.offset_top = 14.0
+	_hint_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_hint_panel)
+	_hint = Label.new()
+	UiTheme.hud_text(_hint, 19, UiTheme.GOLD)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_panel.add_child(_hint)
+
+	# Назва району — великим написом під підказкою, коли герой туди заходить.
+	var banner := VBoxContainer.new()
+	banner.anchor_left = 0.5
+	banner.anchor_right = 0.5
+	banner.anchor_top = 0.14
+	banner.offset_left = -320.0
+	banner.offset_right = 320.0
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(banner)
+	_zone_title = Label.new()
+	UiTheme.hud_text(_zone_title, 34, UiTheme.GOLD)
+	_zone_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zone_title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_zone_title.add_theme_constant_override("outline_size", 10)
+	_zone_title.modulate.a = 0.0
+	banner.add_child(_zone_title)
+	_zone_sub = Label.new()
+	UiTheme.hud_text(_zone_sub, 19, UiTheme.TEXT)
+	_zone_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zone_sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_zone_sub.add_theme_constant_override("outline_size", 7)
+	_zone_sub.modulate.a = 0.0
+	banner.add_child(_zone_sub)
+
+	# Короткі повідомлення: "+1 Дерево", "Завдання виконано".
+	_toast = Label.new()
+	UiTheme.hud_text(_toast, 24, UiTheme.TEXT)
+	_toast.anchor_left = 0.5
+	_toast.anchor_right = 0.5
+	_toast.anchor_top = 0.3
+	_toast.anchor_bottom = 0.3
+	_toast.offset_left = -300
+	_toast.offset_right = 300
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_toast.add_theme_constant_override("outline_size", 8)
+	_toast.modulate.a = 0.0
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_toast)
+
+	var menu := Button.new()
+	menu.anchor_left = 1.0
+	menu.anchor_right = 1.0
+	menu.offset_left = -16.0 - MENU_BUTTON_WIDTH
+	menu.offset_right = -16.0
+	menu.offset_top = 16.0
+	menu.offset_bottom = 64.0
+	UiTheme.art_button(menu, MENU_BUTTON_ART, 54, 23, "", 14)
+	menu.pressed.connect(_on_menu_pressed)
+
+	# Спорядження — кругла кнопка під меню.
+	var gear := Button.new()
+	gear.anchor_left = 1.0
+	gear.anchor_right = 1.0
+	gear.offset_left = -84.0
+	gear.offset_right = -16.0
+	gear.offset_top = 74.0
+	gear.offset_bottom = 142.0
+	gear.flat = true
+	gear.focus_mode = Control.FOCUS_NONE
+	gear.icon = ArtSlots.kit_icon("menu_heroes")
+	gear.expand_icon = true
+	for state: String in ["normal", "hover", "pressed"]:
+		var box := StyleBoxTexture.new()
+		box.texture = load(UiTheme.KIT_DIR + "btn_round.png")
+		box.content_margin_left = 14
+		box.content_margin_right = 14
+		box.content_margin_top = 14
+		box.content_margin_bottom = 14
+		gear.add_theme_stylebox_override(state, box)
+	gear.tooltip_text = "Спорядження"
+	gear.pressed.connect(func() -> void: open_screen(INVENTORY_SCENE))
+	hud.add_child(gear)
+	_gear_button = gear
+	hud.add_child(menu)
+
+	# Бойові кнопки — лише за межами безпечної зони.
+	_combat_buttons = COMBAT_BUTTONS_SCRIPT.new()
+	hud.add_child(_combat_buttons)
+	_combat_buttons.setup(player)
+	_combat_buttons.visible = false
+
+	# Кнопка дії (говорити, відкрити, у данж) — унизу посередині.
+	_action_button = Button.new()
+	_action_button.anchor_left = 0.5
+	_action_button.anchor_right = 0.5
+	_action_button.anchor_top = 1.0
+	_action_button.anchor_bottom = 1.0
+	_action_button.offset_left = -150.0
+	_action_button.offset_right = 150.0
+	_action_button.offset_top = -100.0
+	_action_button.offset_bottom = -30.0
+	_action_button.add_theme_font_size_override("font_size", 24)
+	UiTheme.art_primary(_action_button)
+	_action_button.visible = false
+	_action_button.pressed.connect(_on_action_pressed)
+	hud.add_child(_action_button)
+
+	_dialog = NpcDialog.new()
+	_dialog.visible = false
+	_dialog.choice_made.connect(_on_dialog_choice)
+	hud.add_child(_dialog)
+
+## Здоров'я, мана, витривалість і досвід героя — компактні смужки в кутку.
+func _build_bars(column: VBoxContainer) -> void:
+	_health_bar = UiTheme.make_bar(Color(0.74, 0.18, 0.2), Vector2(280, 22))
+	column.add_child(_health_bar)
+	_health_label = Label.new()
+	UiTheme.hud_text(_health_label, 14)
+	_health_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_health_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_health_bar.add_child(_health_label)
+	player.health_changed.connect(_on_health_changed)
+	_on_health_changed(player.current_hp, player.max_hp)
+
+	_mana_bar = UiTheme.make_bar(Color(0.25, 0.5, 1.0), Vector2(280, 14))
+	_mana_bar.visible = player.max_mana > 0.0
+	column.add_child(_mana_bar)
+	player.mana_changed.connect(func(current: float, maximum: float) -> void:
+		_mana_bar.visible = maximum > 0.0
+		_mana_bar.max_value = maxf(maximum, 1.0)
+		_mana_bar.value = current)
+	if player.max_mana > 0.0:
+		_mana_bar.max_value = player.max_mana
+		_mana_bar.value = player.mana
+
+	_stamina_bar = UiTheme.make_bar(Color(0.95, 0.78, 0.25), Vector2(280, 8))
+	_stamina_bar.max_value = player.MAX_STAMINA
+	_stamina_bar.value = player.stamina
+	column.add_child(_stamina_bar)
+	player.stamina_changed.connect(func(current: float, maximum: float) -> void:
+		if current < 0.0:
+			var flash := _stamina_bar.create_tween()
+			flash.tween_property(_stamina_bar, "modulate", Color(1.0, 0.3, 0.3), 0.08)
+			flash.tween_property(_stamina_bar, "modulate", Color.WHITE, 0.25)
+			return
+		_stamina_bar.max_value = maximum
+		_stamina_bar.value = current)
+
+	_xp_bar = UiTheme.make_bar(UiTheme.HEADING, Vector2(280, 6))
+	column.add_child(_xp_bar)
+
+func _on_health_changed(current: float, maximum: float) -> void:
+	if _health_bar == null:
+		return
+	_health_bar.max_value = maxf(maximum, 1.0)
+	_health_bar.value = current
+	_health_label.text = "%d / %d" % [int(ceil(current)), int(maximum)]
+
+func _show_toast(text: String, color: Color = UiTheme.TEXT) -> void:
+	_toast.text = text
+	_toast.add_theme_color_override("font_color", color)
+	var tween := _toast.create_tween()
+	_toast.modulate.a = 1.0
+	_toast.position.y = 0.0
+	tween.tween_property(_toast, "modulate:a", 0.0, 0.6).set_delay(1.4)
+
+## Назва району: з'являється й повільно тане.
+func _show_zone(title: String, sub: String) -> void:
+	_zone_title.text = title
+	_zone_sub.text = sub
+	if _zone_tween != null and _zone_tween.is_valid():
+		_zone_tween.kill()
+	_zone_title.modulate.a = 0.0
+	_zone_sub.modulate.a = 0.0
+	_zone_tween = create_tween().set_parallel()
+	_zone_tween.tween_property(_zone_title, "modulate:a", 1.0, 0.4)
+	_zone_tween.tween_property(_zone_sub, "modulate:a", 1.0, 0.4).set_delay(0.15)
+	_zone_tween.tween_property(_zone_title, "modulate:a", 0.0, 0.9).set_delay(3.0)
+	_zone_tween.tween_property(_zone_sub, "modulate:a", 0.0, 0.9).set_delay(3.0)
+
+## Квести в кутку: що зараз треба зробити.
+func _refresh_tracker() -> void:
+	for child in _tracker.get_children():
+		child.queue_free()
+	var shown := 0
+	for quest: Dictionary in QuestBook.active_quests():
+		if shown >= 2:
+			break
+		shown += 1
+		var title := Label.new()
+		UiTheme.hud_text(title, 16, UiTheme.GOLD)
+		title.text = quest.title
+		_tracker.add_child(title)
+		if QuestBook.state_of(quest.id) == "ready":
+			var line := Label.new()
+			UiTheme.hud_text(line, 15, Color(0.6, 1.0, 0.6))
+			line.text = "✔ Повернись %s" % HavenNpc.ROLES[quest.giver].to
+			_tracker.add_child(line)
+			continue
+		for i in quest.objectives.size():
+			var objective: Dictionary = quest.objectives[i]
+			var have := QuestBook.objective_progress(quest.id, i)
+			var line := Label.new()
+			var done := have >= int(objective.count)
+			UiTheme.hud_text(line, 15, Color(0.6, 1.0, 0.6) if done else UiTheme.TEXT)
+			line.text = ("✔ " if done else "• ") + String(objective.label) + \
+				("" if int(objective.count) == 1 else "  %d/%d" % [have, int(objective.count)])
+			_tracker.add_child(line)
+
+## Торба: рівень героя, досвід, що взято в похід.
+func _refresh_bag() -> void:
+	if _bag == null:
+		return
+	var text := ""
+	if not GameState.character.is_empty():
+		var need := GameState.xp_for(GameState.hero_level)
+		text = "Рівень %d  •  досвід %d/%d%s" % [GameState.hero_level, GameState.hero_xp, need,
+			("  •  очок талантів: %d" % TalentTree.points_free()) if TalentTree.points_free() > 0 else ""]
+		_xp_bar.max_value = maxf(need, 1.0)
+		_xp_bar.value = GameState.hero_xp
+	var ready := Boons.summary()
+	if ready != "":
+		text += ("\n" if text != "" else "") + "У похід: " + ready
+	_bag.text = text
+
+# --- райони, безпека ---
+
+func _update_zone(first: bool = false) -> void:
+	var at := player.global_position
+	var zone := WorldZones.zone_at(at)
+	var safe := WorldZones.is_safe(at)
+	if first or safe != _safe:
+		_set_safe(safe, not first)
+	if String(zone.id) != _zone_id:
+		_zone_id = String(zone.id)
+		var sub := "тут безпечно: бої заборонені" if zone.id == "town" else "рівень ворогів %d–%d" % [int(zone.lv0), int(zone.lv1)]
+		_show_zone(String(zone.name), sub)
+
+func _set_safe(safe: bool, announce: bool) -> void:
+	_safe = safe
+	player.combat_input_enabled = not safe
+	if _combat_buttons != null:
+		_combat_buttons.visible = not safe
+	if safe:
+		player.set_attack_held(false)
+	if announce:
+		_show_toast("Прихисток: тут безпечно" if safe else "Ти за межею міста — бережись!", UiTheme.GOLD if safe else Color(1.0, 0.7, 0.55))
+
+func is_safe() -> bool:
+	return _safe
+
+func _on_touch_attack(held: bool) -> void:
+	if not _safe:
+		player.set_attack_held(held)
+
+# --- кадр ---
+
+func _process(delta: float) -> void:
+	_guide_wait -= delta
+	if _guide_wait <= 0.0:
+		_guide_wait = GUIDE_REFRESH
+		_guide_goal_cache = _guide_goal()
+	_update_guide()
+	_zone_wait -= delta
+	if _zone_wait <= 0.0:
+		_zone_wait = ZONE_REFRESH
+		_update_zone()
+		_guard_player()
+	_save_wait -= delta
+	if _save_wait <= 0.0:
+		_save_wait = SAVE_POSITION_EVERY
+		_remember_position()
+
+## Герой не вибігає за світ, не випереджає завантаження шматків і не провалюється крізь землю.
+func _guard_player() -> void:
+	var at := player.global_position
+	var clamped := Vector3(clampf(at.x, -WORLD_LIMIT, WORLD_LIMIT), at.y, clampf(at.z, -WORLD_LIMIT, WORLD_LIMIT))
+	if clamped != at:
+		player.global_position = clamped
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+	var ready := streamer.is_area_ready(player.global_position, 1)
+	if ready == _held:
+		_held = not ready
+		player.process_mode = Node.PROCESS_MODE_DISABLED if _held else Node.PROCESS_MODE_INHERIT
+	var ground := streamer.height_at(at.x, at.z)
+	if ready and at.y < ground - 6.0:
+		player.global_position = Vector3(at.x, ground + 1.0, at.z)
+		player.velocity = Vector3.ZERO
+
+# --- поруч / кнопка дії ---
+
+func _on_near(thing: Object) -> void:
+	if not _nearby.has(thing):
+		_nearby.append(thing)
+	_refresh_action()
+
+func _on_left(thing: Object) -> void:
+	_nearby.erase(thing)
+	_refresh_action()
+
+func _closest() -> Object:
+	var best: Object = null
+	var best_d := INF
+	for thing in _nearby:
+		if not is_instance_valid(thing):
+			continue
+		var d := (thing as Node3D).global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = thing
+	return best
+
+func _refresh_action() -> void:
+	var thing := _closest()
+	if thing == null or _dialog.visible:
+		_action_button.visible = false
+		return
+	if thing is HavenNpc:
+		_action_button.text = "Говорити"
+	elif thing is HavenSpot:
+		_action_button.text = (thing as HavenSpot).label
+	else:
+		_action_button.text = "У данж"
+	_action_button.visible = true
+
+func _on_action_pressed() -> void:
+	var thing := _closest()
+	if thing is HavenNpc:
+		_talk(thing as HavenNpc)
+	elif thing is HavenSpot:
+		_use_spot(thing as HavenSpot)
+	elif thing == _portal and _portal != null:
+		_open_dungeon_select()
+
+func _use_spot(spot: HavenSpot) -> void:
+	if spot.kind == "stash":
+		GameState.set_meta(&"inventory_stash", true)
+		open_screen(INVENTORY_SCENE)
+		return
+	var boon: Dictionary = Boons.BOONS[spot.id]
+	var problem := Boons.problem(spot.id)
+	if problem != "":
+		_show_toast(problem, Color(1.0, 0.7, 0.55))
+		return
+	Boons.craft(spot.id)
+	player.play_work(spot.global_position)
+	var color := {"meal": Color(1.0, 0.6, 0.25), "sharp": Color(0.8, 0.9, 1.0), "potion": Color(0.45, 1.0, 0.5)}[spot.id] as Color
+	Fx.wave(self, spot.global_position + Vector3.UP * 0.1, 1.8, color, 0.5)
+	Fx.puff(self, spot.global_position + Vector3.UP * 0.8, color, 0.7, 0.2)
+	_show_toast(String(boon.done), UiTheme.GOLD)
+	_refresh_bag()
+
+# --- розмова ---
+
+func _talk(npc: HavenNpc) -> void:
+	_talking = npc
+	QuestBook.report("talk", 1, npc.id)
+	var choices: Array = []
+	var text: String = npc.info.line
+	var ready := QuestBook.ready_for(npc.id)
+	var offer := QuestBook.available_for(npc.id)
+	if not ready.is_empty():
+		text = String(ready.done_text)
+		choices.append(["claim:" + String(ready.id), "Здати (%s)" % QuestBook.reward_text(ready), true])
+	elif not offer.is_empty():
+		text = String(offer.text)
+		choices.append(["accept:" + String(offer.id), "Взяти завдання", true])
+	var action := _npc_action(npc)
+	if action != "":
+		choices.append(["open", String(_npc_button(npc)), choices.is_empty()])
+	choices.append(["bye", "До побачення", false])
+	_dialog.show_line(String(npc.info.name), text, choices, npc.id)
+	_action_button.visible = false
+
+func _on_dialog_choice(choice: String) -> void:
+	var npc := _talking
+	if choice.begins_with("accept:"):
+		var id := choice.get_slice(":", 1)
+		QuestBook.accept(id)
+		_show_toast("Нове завдання: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+		_dialog.visible = false
+	elif choice.begins_with("claim:"):
+		var reward := QuestBook.complete(choice.get_slice(":", 1))
+		_gold_badge.set_amount(GameState.gold)
+		_gems_badge.set_amount(GameState.gems)
+		var boon := String(reward.get("boon", ""))
+		var items: Array = reward.get("items", [])
+		if not items.is_empty():
+			_pulse_gear_button()
+		if int(reward.get("levels", 0)) > 0:
+			_level_up_fanfare()
+		if boon != "":
+			_show_toast("Відкрито: %s — %s" % [Boons.BOONS[boon].title, Boons.BOONS[boon].effect], UiTheme.GOLD)
+		else:
+			_show_toast("Завдання виконано! %s" % QuestBook.reward_text(QuestBook.get_quest(choice.get_slice(":", 1))), UiTheme.GOLD)
+		# Одразу — наступне завдання цього ж жителя, якщо є.
+		if npc != null and is_instance_valid(npc):
+			_talk(npc)
+			return
+	elif choice == "open" and npc != null and is_instance_valid(npc):
+		var path: String = ACTION_SCENES.get(_npc_action(npc), "")
+		if path != "":
+			GameState.open_from_town(path, player.global_position)
+			return
+	else:
+		_dialog.visible = false
+	_refresh_action()
+
+## Власний персонаж: Наставниця веде до спорядження, а стара Збройня (зброя старих
+## героїв) — прихована, поки не з'явиться нова крамниця зброї.
+func _npc_action(npc: HavenNpc) -> String:
+	var action := String(npc.info.action)
+	if not GameState.character.is_empty():
+		if action == "heroes":
+			return "kits"
+		if action == "weapons":
+			return "forge"
+	return action
+
+func _npc_button(npc: HavenNpc) -> String:
+	if _npc_action(npc) == "kits":
+		return "Спорядження класів"
+	if _npc_action(npc) == "forge":
+		return "Кузня"
+	return String(npc.info.button)
+
+func _on_quests_changed() -> void:
+	_guide_wait = 0.0
+	for npc in _npcs.values():
+		if is_instance_valid(npc):
+			(npc as HavenNpc).refresh_mark()
+	_refresh_tracker()
+	_refresh_spots()
+	_refresh_bag()
+	_gold_badge.set_amount(GameState.gold)
+	_gems_badge.set_amount(GameState.gems)
+
+# --- навчання: куди йти ---
+
+func _build_guide() -> void:
+	_guide_marker = Label3D.new()
+	_guide_marker.text = "▼"
+	_guide_marker.font_size = 200
+	_guide_marker.pixel_size = 0.006
+	_guide_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_guide_marker.no_depth_test = true
+	_guide_marker.modulate = Color(0.55, 1.0, 0.6)
+	_guide_marker.outline_size = 30
+	_guide_marker.outline_modulate = Color(0, 0.2, 0.05, 0.9)
+	_guide_marker.visible = false
+	add_child(_guide_marker)
+	# Вказівник під ногами героя — у бік мети.
+	_guide_arrow = MeshInstance3D.new()
+	var arrow := PlaneMesh.new()
+	arrow.size = Vector2(1.6, 1.6)
+	_guide_arrow.mesh = arrow
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_texture = _arrow_texture()
+	material.albedo_color = Color(0.55, 1.0, 0.6, 0.85)
+	_guide_arrow.material_override = material
+	_guide_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_guide_arrow.visible = false
+	add_child(_guide_arrow)
+
+## Стрілка-шеврон (малюється один раз).
+static func _arrow_texture() -> Texture2D:
+	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var u := (x - 32.0) / 32.0
+			var v := (y - 32.0) / 32.0
+			var d := absf(v + absf(u) * 0.9 - 0.1)
+			var a := clampf(1.0 - (d - 0.18) / 0.08, 0.0, 1.0) * float(absf(u) < 0.85)
+			image.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(image)
+
+## Мета підказки: [точка у світі, текст] або порожньо. Точку квесту беремо з його цілі
+## (поле "at" — де це робити), для розмови — зі стоянки жителя.
+func _guide_goal() -> Array:
+	# Є що вдягти в порожній слот — спершу це (новий герой починає голим).
+	for item: Dictionary in GameState.inventory:
+		if ItemDb.can_equip(item) and not GameState.equipment.has(ItemDb.slot_of(item)):
+			return [player.global_position + Vector3.UP * 2.6, "Вдягни нові речі — кнопка спорядження праворуч угорі"]
+	for quest: Dictionary in QuestBook.active_quests():
+		if QuestBook.state_of(quest.id) == "ready":
+			return _npc_goal(quest.giver, "Завдання виконано — повернись %s" % HavenNpc.ROLES[quest.giver].to)
+		for i in quest.objectives.size():
+			var objective: Dictionary = quest.objectives[i]
+			if QuestBook.objective_progress(quest.id, i) >= int(objective.count):
+				continue
+			if objective.has("at"):
+				var at: Vector3 = objective.at
+				return [Vector3(at.x, streamer.height_at(at.x, at.z) + 3.0, at.z), String(objective.label)]
+			if String(objective.kind) == "talk":
+				return _npc_goal(objective.target, String(objective.label))
+			if String(objective.kind) in ["clear", "kill", "potion", "boss"] and _portal != null:
+				return [_portal.global_position + Vector3.UP * 5.5, String(objective.label)]
+	for quest: Dictionary in QuestBook.all_quests():
+		if QuestBook.is_available(quest):
+			return _npc_goal(quest.giver, "Поговори %s — у нього є завдання" % HavenNpc.ROLES[quest.giver].with)
+	return []
+
+func _npc_goal(id: StringName, text: String) -> Array:
+	var def: Dictionary = _npc_defs.get(id, {})
+	if def.is_empty():
+		return []
+	var at: Vector3 = def.pos
+	return [Vector3(at.x, (at.y if at.y != 0.0 else streamer.height_at(at.x, at.z)) + 3.4, at.z), text]
+
+func _update_guide() -> void:
+	var goal := _guide_goal_cache
+	if goal.is_empty() or _dialog.visible:
+		_guide_marker.visible = false
+		_guide_arrow.visible = false
+		_hint_panel.visible = not goal.is_empty() and not _dialog.visible
+		return
+	var target: Vector3 = goal[0]
+	_hint.text = String(goal[1])
+	_hint_panel.visible = true
+	_guide_marker.visible = true
+	var t := Time.get_ticks_msec() / 1000.0
+	_guide_marker.global_position = target + Vector3.UP * (0.25 * sin(t * 3.0))
+	var flat := target - player.global_position
+	flat.y = 0.0
+	_guide_arrow.visible = flat.length() > 5.0
+	if _guide_arrow.visible:
+		var dir := flat.normalized()
+		_guide_arrow.global_position = player.global_position + dir * 1.6 + Vector3.UP * 0.08
+		_guide_arrow.global_rotation = Vector3(0, atan2(dir.x, dir.z), 0)
+
+# --- екрани жителів поверх світу (без завантаження) ---
+
+func has_screen() -> bool:
+	return _screen_layer != null and is_instance_valid(_screen_layer)
+
+func _loadout_key() -> String:
+	return "%s|%s|%s|%s" % [GameState.selected_hero_id, GameState.get_equipped_weapon_id(GameState.selected_hero_id),
+		str(GameState.equipment), str(GameState.character.get("look", {}))]
+
+func open_screen(path: String) -> void:
+	if has_screen():
+		return
+	_screen_loadout = _loadout_key()
+	player.set_move_input(Vector2.ZERO)
+	_dialog.visible = false
+	_screen_layer = CanvasLayer.new()
+	_screen_layer.layer = 40
+	get_tree().root.add_child(_screen_layer)
+	var screen: Control = (load(path) as PackedScene).instantiate()
+	_screen_layer.add_child(screen)
+	# Плавна поява: екран виїжджає трохи знизу й проявляється.
+	screen.modulate.a = 0.0
+	screen.position.y = 24.0
+	var tween := screen.create_tween().set_parallel()
+	tween.tween_property(screen, "modulate:a", 1.0, SCREEN_FADE)
+	tween.tween_property(screen, "position:y", 0.0, SCREEN_FADE * 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# Світ за екраном не малюється й не рахується.
+	tween.chain().tween_callback(func() -> void:
+		if has_screen():
+			visible = false
+			hud.visible = false
+			process_mode = Node.PROCESS_MODE_DISABLED)
+
+func close_screen() -> void:
+	if not has_screen():
+		return
+	var layer := _screen_layer
+	_screen_layer = null
+	visible = true
+	hud.visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
+	if _loadout_key() != _screen_loadout:
+		player.reload_hero()
+	_on_quests_changed()
+	_refresh_action()
+	var screen := layer.get_child(0) as Control
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tween := screen.create_tween().set_parallel()
+	tween.tween_property(screen, "modulate:a", 0.0, SCREEN_FADE)
+	tween.tween_property(screen, "position:y", 24.0, SCREEN_FADE)
+	tween.chain().tween_callback(layer.queue_free)
+
+func _exit_tree() -> void:
+	if GameState.overlay_host == self:
+		GameState.overlay_host = null
+	if has_screen():
+		_screen_layer.queue_free()
+
+## Новий рівень героя: золотий спалах і підказка про таланти.
+func _level_up_fanfare() -> void:
+	Fx.wave(self, player.global_position + Vector3.UP * 0.1, 2.6, Color(1.0, 0.85, 0.35), 0.6)
+	Fx.puff(self, player.global_position + Vector3.UP * 1.0, Color(1.0, 0.85, 0.35), 1.2, 0.1)
+	await get_tree().create_timer(1.6).timeout
+	if is_inside_tree():
+		_show_toast("Рівень %d! Очки талантів чекають у Мудреця" % GameState.hero_level, UiTheme.GOLD)
+
+## Нова річ у торбі — кнопка спорядження "підстрибує".
+func _pulse_gear_button() -> void:
+	if _gear_button == null:
+		return
+	_gear_button.pivot_offset = _gear_button.size * 0.5
+	var tween := _gear_button.create_tween().set_loops(3)
+	tween.tween_property(_gear_button, "scale", Vector2.ONE * 1.25, 0.18)
+	tween.tween_property(_gear_button, "scale", Vector2.ONE, 0.18)
+	_show_toast("Нові речі в торбі! Відкрий спорядження", UiTheme.GOLD)
+
+# --- данж, смерть, меню ---
+
+func _open_dungeon_select() -> void:
+	if _select != null and is_instance_valid(_select):
+		return
+	_select = DUNGEON_SELECT_SCRIPT.new()
+	hud.add_child(_select)
+	_select.level_chosen.connect(_on_level_chosen)
+
+func _on_level_chosen(index: int) -> void:
+	GameState.select_dungeon_level(index)
+	# Із данжу герой повертається до порталу.
+	var front := _portal_front()
+	GameState.haven["world_pos"] = [front.x, front.y, front.z]
+	SceneLoader.change_scene(DUNGEON_PATH, DungeonLevels.get_level(index).title)
+
+## Герой упав: за мить він прокидається біля брами міста.
+func _on_player_died() -> void:
+	_show_toast("Ти втратив свідомість…", Color(1.0, 0.6, 0.5))
+	await get_tree().create_timer(2.2).timeout
+	if not is_inside_tree():
+		return
+	var spawn: Array = WorldLayoutData.DATA.spawn
+	player.global_position = Vector3(float(spawn[0]), float(spawn[1]) + 0.1, float(spawn[2]))
+	player.velocity = Vector3.ZERO
+	player.revive(1.0, 3.0)
+	camera_rig.snap_to_target()
+	_remember_position()
+	_show_toast("Ти опритомнів у Прихистку", UiTheme.GOLD)
+
+func _on_joystick_moved(direction: Vector2) -> void:
+	player.set_move_input(Vector2(direction.x, -direction.y))
+
+func _on_menu_pressed() -> void:
+	_remember_position()
+	SaveManager.save_game()
+	get_tree().change_scene_to_file(MAIN_MENU_PATH)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _select != null and is_instance_valid(_select):
+		return
+	if event.is_action_pressed("ui_accept") and _action_button.visible:
+		_on_action_pressed()
+	elif event.is_action_pressed("ui_cancel"):
+		if _dialog.visible:
+			_dialog.visible = false
+			_refresh_action()
+		else:
+			_on_menu_pressed()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_on_menu_pressed()

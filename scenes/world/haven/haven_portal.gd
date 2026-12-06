@@ -59,13 +59,17 @@ var _shards: Array[Node3D] = []
 var _time := 0.0
 var _player: Node3D
 var _near := false
+## Вогонь на стовпах: у Прихистку його вмикає сам портал, у відкритому світі
+## жаровні стоять у запеченому шматку й мають власні мітки вогню.
+var with_fires := true
 
 func _ready() -> void:
 	# Поміст, арку й стовпчики ставить будівник (вони нерухомі й пакуються
 	# разом з усією архітектурою); тут — лише те, що рухається й світиться.
 	_build_vortex()
 	_build_rune_circle()
-	_build_fires()
+	if with_fires:
+		_build_fires()
 	_build_shards()
 	_build_motes()
 
