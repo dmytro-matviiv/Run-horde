@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/world/open/world_terrain.gdshader" id="1_1noqo"]
+[ext_resource type="Texture2D" path="res://assets/textures/world/cobble.png" id="2_of0we"]
+[ext_resource type="Texture2D" path="res://assets/textures/world/control.png" id="3_4viim"]
+[ext_resource type="Texture2D" path="res://assets/textures/world/detail.png" id="4_vkdou"]
+[ext_resource type="Texture2D" path="res://assets/textures/world/dirt.png" id="5_y4866"]
+[ext_resource type="Texture2D" path="res://assets/textures/world/grass.png" id="6_yb362"]
+[ext_resource type="Texture2D" path="res://assets/textures/world/rock.png" id="7_d3ar1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_1noqo")
+shader_parameter/control_tex = ExtResource("3_4viim")
+shader_parameter/detail_tex = ExtResource("4_vkdou")
+shader_parameter/grass_tex = ExtResource("6_yb362")
+shader_parameter/dirt_tex = ExtResource("5_y4866")
+shader_parameter/rock_tex = ExtResource("7_d3ar1")
+shader_parameter/cobble_tex = ExtResource("2_of0we")
+shader_parameter/world_size = null
+shader_parameter/grass_scale = null
+shader_parameter/dirt_scale = null
+shader_parameter/rock_scale = null
+shader_parameter/cobble_scale = null
+shader_parameter/snow_color = null
