@@ -35,6 +35,10 @@ static func roll_drop(level_index: int, is_boss: bool, is_elite: bool) -> Array:
 		result.append(_item(level_index, "common", "epic"))
 	return result
 
+## Річ-нагорода за завдання: не гірша за min_rarity, рівня місця.
+static func roll_reward(level_index: int, min_rarity: String) -> Dictionary:
+	return _item(level_index, min_rarity)
+
 static func _item(level_index: int, min_rarity: String, max_rarity: String = "legendary") -> Dictionary:
 	var rarity := _pick_rarity(level_index, min_rarity, max_rarity)
 	var base_id := _pick_base(rarity)

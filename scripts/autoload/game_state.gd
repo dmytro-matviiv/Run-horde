@@ -375,6 +375,8 @@ var quests: Dictionary = {}
 ## "caches" (id знайдених загублених скринь).
 var haven: Dictionary = {}
 signal quests_changed
+## Коротке повідомлення про хід завдання («Лисяче хутро: 2/5») — для напису на екрані.
+signal quest_message(text: String, completed: bool)
 
 ## Хто цей персонаж: {"name", "look"} (look — для CharacterBuilder).
 var character: Dictionary = {}
