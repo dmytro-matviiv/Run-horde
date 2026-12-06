@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/haven/village/T_MetalOrnaments_BaseColor.png" id="1_jwget"]
+
+[resource]
+resource_name = "MI_MetalOrnaments"
+cull_mode = 2
+shading_mode = 2
+albedo_texture = ExtResource("1_jwget")
+metallic_specular = 0.3
+roughness = 0.9
+distance_fade_mode = 2
+distance_fade_min_distance = 5.0
+distance_fade_max_distance = 8.5

@@ -38,6 +38,7 @@ var warnings: Array = []
 var fx_nodes := {}
 var live_nodes := {}
 var house_boxes: Array = []        # для перевірки реквізиту: [центр Vector2, піврозміри Vector2, yaw]
+var occupied_circles: Array = []   # зайняте реквізитом: [центр Vector2, радіус] — рослинність сюди не ставимо
 var _scene_cache := {}
 var _fx_count := 0
 
@@ -395,6 +396,7 @@ func prop(path: String, x: float, z: float, yaw: float = 0.0, scale: float = 1.0
 	node.free()
 	var size := box.size * scale
 	var center := origin + yaw_basis * (box.get_center() * scale)
+	occupied_circles.append([Vector2(center.x, center.z), maxf(size.x, size.z) * 0.5])
 	var collide: String = opts.get("collide", "none")
 	var shrink: float = float(opts.get("shrink", 0.92))
 	if collide == "box":
@@ -436,6 +438,33 @@ func npc_yaw(id: String) -> float:
 		if n.id == id:
 			return float(n.yaw)
 	return 0.0
+
+## Чи зайнята точка містом (будинок, реквізит, сходи, мур, фонтан, портал): рослинність туди не ставимо.
+func is_occupied(x: float, z: float, margin: float) -> bool:
+	var p := Vector2(x, z)
+	if inside_house(x, z, margin + 0.4) != "":
+		return true
+	for c: Array in occupied_circles:
+		if p.distance_to(c[0]) < float(c[1]) + margin:
+			return true
+	var fountain: Dictionary = world.fountain
+	if p.distance_to(Vector2(fountain.pos[0], fountain.pos[1])) < 5.4 + margin:
+		return true
+	var portal: Dictionary = world.portal
+	if p.distance_to(Vector2(portal.pos[0], portal.pos[1])) < 5.4 + margin:
+		return true
+	for st: Dictionary in stairs:
+		var d := p - (st.a as Vector2)
+		var t: float = d.dot(st.u)
+		if t > -1.5 and t < float(st.len) + 1.5 and absf(d.dot(st.l)) < float(st.w) * 0.5 + 1.2 + margin:
+			return true
+	for wall: Dictionary in world.walls:
+		var a := Vector2(wall.a[0], wall.a[1])
+		var b := Vector2(wall.b[0], wall.b[1])
+		var closest := Geometry2D.get_closest_point_to_segment(p, a, b)
+		if p.distance_to(closest) < 2.0 + margin:
+			return true
+	return false
 
 ## Чи точка потрапляє в будинок (з запасом) — для попереджень про накладання.
 func inside_house(x: float, z: float, margin: float) -> String:

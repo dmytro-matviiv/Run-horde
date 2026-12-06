@@ -84,6 +84,23 @@ func _tint_at(x: int, z: int) -> Color:
 	var iz := clampi(z + HALF, 0, 511)
 	return _tint.get_pixel(ix, iz)
 
+## Висота ЗОБРАЖЕНОЇ землі (меш шматка), а не карти 1 м: у звичайних шматках сітка 2 м — дерева сидять рівно.
+func surface_y(x: float, z: float) -> float:
+	var step := _step_of(cell_of_xz(x, z))
+	if step == 1:
+		return height_at(x, z)
+	var gx := floori(x / float(step)) * step
+	var gz := floori(z / float(step)) * step
+	var fu := (x - gx) / float(step)
+	var fv := (z - gz) / float(step)
+	var a := _hi(gx, gz)
+	var b := _hi(gx + step, gz)
+	var c := _hi(gx, gz + step)
+	var d := _hi(gx + step, gz + step)
+	if fu + fv <= 1.0:
+		return a + (b - a) * fu + (c - a) * fv
+	return d + (c - d) * (1.0 - fu) + (b - d) * (1.0 - fv)
+
 func height_at(x: float, z: float) -> float:
 	var u := clampf(x + HALF, 0.0, GRID - 1.001)
 	var v := clampf(z + HALF, 0.0, GRID - 1.001)
@@ -223,12 +240,17 @@ func add_extra(cell: Vector2i, node: Node3D) -> void:
 # ------------------------------------------------------------------ фази: рослинність, місто (дописуються окремо)
 
 const TownPhase = preload("res://dev_scripts/world/town_phase.gd")
+const VegPhase = preload("res://dev_scripts/world/veg_phase.gd")
 
 ## Фаза міста (стоїть у builder, щоб _build_chunk знав про «траншею» під сходами).
 var _town
+var _veg
 
 func _build_all_extras(args: PackedStringArray) -> void:
 	var all := args.is_empty() or args.has("all")
-	if all or args.has("town"):
+	if all or args.has("town") or args.has("veg"):
 		_town = TownPhase.new(self)
 		_town.run()
+	if all or args.has("veg"):
+		_veg = VegPhase.new(self, _town)
+		_veg.run()

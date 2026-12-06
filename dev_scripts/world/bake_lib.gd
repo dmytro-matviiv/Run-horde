@@ -60,7 +60,7 @@ func lite_material(source: Material, fade: bool) -> Material:
 		lite.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 		lite.distance_fade_min_distance = 5.0
 		lite.distance_fade_max_distance = 8.5
-	var path := MAT_DIR + "mat_%03d.tres" % _materials.size()
+	var path := MAT_DIR + "mat_" + key.md5_text().substr(0, 10) + ".tres"
 	lite.resource_name = base.resource_name
 	ResourceSaver.save(lite, path)
 	_materials[key] = load(path)

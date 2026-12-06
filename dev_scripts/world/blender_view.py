@@ -250,7 +250,27 @@ if "obj" in opts and os.path.exists(opts["obj"]):
         sc.collection.objects.link(ob2)
         mm = bpy.data.materials.new("m%d" % k)
         mm.use_nodes = True
-        mm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*o.get("col", [0.6, 0.6, 0.6]), 1)
+        bsdf = mm.node_tree.nodes["Principled BSDF"]
+        bsdf.inputs["Base Color"].default_value = (*o.get("col", [0.6, 0.6, 0.6]), 1)
+        if o.get("tex") and os.path.exists(o["tex"]) and "uv" in o:
+            uv = np.array(o["uv"], dtype=np.float32).reshape(-1, 2)
+            layer = m2.uv_layers.new(name="uv")
+            vi = np.zeros(len(m2.loops), dtype=np.int32)
+            m2.loops.foreach_get("vertex_index", vi)
+            full = np.stack([uv[vi, 0], 1.0 - uv[vi, 1]], 1).astype(np.float32)
+            layer.data.foreach_set("uv", full.ravel())
+            timg = bpy.data.images.load(o["tex"])
+            tn = mm.node_tree.nodes.new("ShaderNodeTexImage")
+            tn.image = timg
+            mm.node_tree.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
+            if o.get("clip"):
+                gt = mm.node_tree.nodes.new("ShaderNodeMath")
+                gt.operation = "GREATER_THAN"
+                gt.inputs[1].default_value = 0.5
+                mm.node_tree.links.new(tn.outputs["Alpha"], gt.inputs[0])
+                mm.node_tree.links.new(gt.outputs["Value"], bsdf.inputs["Alpha"])
+                mm.use_backface_culling = False
+        bsdf.inputs["Roughness"].default_value = 0.9
         m2.materials.append(mm)
 
 # ---------- світло, небо, камера
