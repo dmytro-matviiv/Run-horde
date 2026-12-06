@@ -48,3 +48,7 @@ enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/GameAna
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+
+[threading]
+
+worker_pool/low_priority_thread_ratio.pc=1.0
