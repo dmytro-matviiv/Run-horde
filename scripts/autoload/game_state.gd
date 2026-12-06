@@ -145,7 +145,10 @@ func buy_starter_pack(id: StringName) -> bool:
 # повертатись — у місто до тих самих дверей або в головне меню, якщо
 # екран відкрили звідти. Між запусками не зберігається.
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const TOWN_SCENE := "res://scenes/world/haven/haven.tscn"
+## Куди гра веде «у місто»: відкритий світ «Долина Прихистку». Щоб повернути старий острів-містечко,
+## постав OPEN_WORLD = false (старий Прихисток лишився цілим).
+const OPEN_WORLD := true
+const TOWN_SCENE := "res://scenes/world/open/open_world.tscn" if OPEN_WORLD else "res://scenes/world/haven/haven.tscn"
 var ui_return_scene := MAIN_MENU_SCENE
 var town_return_spot := Vector3.INF
 

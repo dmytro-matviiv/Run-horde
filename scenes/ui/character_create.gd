@@ -8,7 +8,6 @@ extends Control
 
 const MODEL_PREVIEW_SCRIPT := preload("res://scenes/ui/model_preview.gd")
 const SELECT_SCENE := "res://scenes/ui/character_select.tscn"
-const HAVEN_SCENE := "res://scenes/world/haven/haven.tscn"
 const PEDESTAL_Y := 0.665
 const NAMES_MALE := ["Ярослав", "Богдан", "Остап", "Тарас", "Мирослав", "Святослав", "Захар", "Назар"]
 const NAMES_FEMALE := ["Дарина", "Мирослава", "Злата", "Оксана", "Леся", "Яромира", "Ольга", "Соломія"]
@@ -242,4 +241,4 @@ func _on_create() -> void:
 	if char_name == "":
 		char_name = _random_name()
 	SaveManager.create_character(char_name, _look.duplicate())
-	SceneLoader.change_scene(HAVEN_SCENE, "Прихисток")
+	SceneLoader.change_scene(GameState.TOWN_SCENE, "Прихисток")

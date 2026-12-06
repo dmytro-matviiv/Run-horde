@@ -42,7 +42,6 @@ const PORTAL_WALL_OFFSET := 0.8
 ## і складність, і запобіжник для слабкого телефона.
 const MAX_SUMMONS := 6
 
-const BASE_SCENE_PATH := "res://scenes/world/haven/haven.tscn"
 const MAIN_MENU_PATH := "res://scenes/ui/main_menu.tscn"
 const DUNGEON_SCENE_PATH := "res://scenes/dungeon/dungeon.tscn"
 ## Воскресіння за відео: частка здоров'я й щит (с). Раз за похід.
@@ -467,7 +466,7 @@ func _open_pause() -> void:
 	_pause_menu.quit_confirmed.connect(func() -> void:
 		_close_pause()
 		_run_over = true
-		SceneLoader.change_scene(BASE_SCENE_PATH, "Прихисток"))
+		SceneLoader.change_scene(GameState.TOWN_SCENE, "Прихисток"))
 
 func _close_pause() -> void:
 	if _pause_menu != null:
@@ -1740,7 +1739,7 @@ func _show_results(victory: bool) -> void:
 	_results = RunResults.new()
 	_results.process_mode = Node.PROCESS_MODE_ALWAYS
 	_results.setup(_results_data(victory))
-	_results.home_pressed.connect(_leave_to.bind(BASE_SCENE_PATH, "Прихисток"))
+	_results.home_pressed.connect(_leave_to.bind(GameState.TOWN_SCENE, "Прихисток"))
 	_results.next_pressed.connect(_on_results_next.bind(victory))
 	_results.double_pressed.connect(_on_double_gold_pressed)
 	hud.add_child(_results)
@@ -1791,7 +1790,7 @@ func _on_double_gold_pressed() -> void:
 func _on_results_next(victory: bool) -> void:
 	var index := GameState.dungeon_level + (1 if victory else 0)
 	if index >= DungeonLevels.get_level_count():
-		_leave_to(BASE_SCENE_PATH, "Прихисток")
+		_leave_to(GameState.TOWN_SCENE, "Прихисток")
 		return
 	GameState.select_dungeon_level(index)
 	_leave_to(DUNGEON_SCENE_PATH, DungeonLevels.get_level(GameState.dungeon_level).title)

@@ -6,6 +6,8 @@ class_name NpcDialog
 ## Хто що каже й які кнопки — вирішує Прихисток (haven.gd).
 
 signal choice_made(id: String)
+## Гравець обрав річ у вікні нагороди (індекс у списку «на вибір»).
+signal pick_changed(index: int)
 
 const BOX_WIDTH := 820.0
 const PORTRAIT_SIZE := 132.0
@@ -16,6 +18,15 @@ var _text: Label
 var _buttons: HFlowContainer
 var _portrait: TextureRect
 var _panel: PanelContainer
+## Яку річ обрано серед нагород «на вибір» (-1 — ще ні).
+var picked := -1
+var _reward_box: VBoxContainer
+var _fixed_row: HFlowContainer
+var _choose_label: Label
+var _choose_row: HFlowContainer
+var _pick_info: Label
+var _pick_buttons: Array[Button] = []
+var _pick_texts: Array[String] = []
 
 ## Портрет жителя (знятий із його ж 3D-моделі) у золотому медальйоні.
 static func portrait_of(npc_id: StringName) -> Texture2D:
@@ -64,6 +75,32 @@ func _init() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size = Vector2(BOX_WIDTH - 60.0 - PORTRAIT_SIZE - 16.0, 0)
 	column.add_child(_text)
+	# Нагорода за завдання: що дадуть і (за потреби) що обрати — іконками.
+	_reward_box = VBoxContainer.new()
+	_reward_box.add_theme_constant_override("separation", 6)
+	_reward_box.visible = false
+	column.add_child(_reward_box)
+	var fixed_label := Label.new()
+	UiTheme.hud_text(fixed_label, 16, UiTheme.GOLD)
+	fixed_label.text = "Нагорода:"
+	_reward_box.add_child(fixed_label)
+	_fixed_row = HFlowContainer.new()
+	_fixed_row.add_theme_constant_override("h_separation", 10)
+	_fixed_row.add_theme_constant_override("v_separation", 6)
+	_reward_box.add_child(_fixed_row)
+	_choose_label = Label.new()
+	UiTheme.hud_text(_choose_label, 16, UiTheme.GOLD)
+	_choose_label.text = "Обери одну річ:"
+	_reward_box.add_child(_choose_label)
+	_choose_row = HFlowContainer.new()
+	_choose_row.add_theme_constant_override("h_separation", 10)
+	_choose_row.add_theme_constant_override("v_separation", 6)
+	_reward_box.add_child(_choose_row)
+	_pick_info = Label.new()
+	UiTheme.hud_text(_pick_info, 15, Color(0.85, 0.95, 0.8))
+	_pick_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pick_info.custom_minimum_size = Vector2(BOX_WIDTH - 60.0 - PORTRAIT_SIZE - 16.0, 0)
+	_reward_box.add_child(_pick_info)
 	# Кнопки переносяться на новий рядок, якщо не влазять (довгі нагороди).
 	_buttons = HFlowContainer.new()
 	_buttons.add_theme_constant_override("h_separation", 14)
@@ -83,6 +120,7 @@ func show_line(speaker: String, text: String, choices: Array, npc_id: StringName
 	_panel.offset_right = width * 0.5
 	var portrait_space := (PORTRAIT_SIZE + 16.0) if _portrait.visible else 0.0
 	_text.custom_minimum_size.x = width - 60.0 - portrait_space
+	clear_rewards()
 	for child in _buttons.get_children():
 		child.queue_free()
 	for choice: Array in choices:
@@ -97,3 +135,149 @@ func show_line(speaker: String, text: String, choices: Array, npc_id: StringName
 		button.pressed.connect(func() -> void: choice_made.emit(String(choice[0])))
 		_buttons.add_child(button)
 	visible = true
+
+## --- Нагорода іконками ---
+
+func clear_rewards() -> void:
+	picked = -1
+	_reward_box.visible = false
+	for child in _fixed_row.get_children():
+		child.queue_free()
+	for child in _choose_row.get_children():
+		child.queue_free()
+	_pick_buttons.clear()
+	_pick_texts.clear()
+	_pick_info.text = ""
+
+## Показати нагороду завдання: entries — QuestBook.reward_entries(). Річ «на вибір» обирається дотиком.
+func show_rewards(entries: Dictionary) -> void:
+	clear_rewards()
+	for entry: Dictionary in entries.get("fixed", []):
+		_fixed_row.add_child(_reward_tile(entry, false, -1))
+	var choose: Array = entries.get("choose", [])
+	_choose_label.visible = not choose.is_empty()
+	_choose_row.visible = not choose.is_empty()
+	_pick_info.visible = not choose.is_empty()
+	var group := ButtonGroup.new()
+	for i in choose.size():
+		var tile := _reward_tile(choose[i], true, i)
+		(tile as Button).button_group = group
+		_choose_row.add_child(tile)
+		_pick_buttons.append(tile as Button)
+	if not choose.is_empty():
+		_pick_info.text = "Торкнись речі, щоб побачити, що вона дає."
+	_reward_box.visible = true
+
+## Одна плитка нагороди: іконка, назва, підпис. selectable — річ на вибір (перемикач).
+func _reward_tile(entry: Dictionary, selectable: bool, index: int) -> Control:
+	var icon: Texture2D = null
+	var title := ""
+	var sub := ""
+	var color := Color(0.8, 0.8, 0.8)
+	var details := ""
+	match String(entry.kind):
+		"gold":
+			icon = ArtSlots.currency_icon(&"gold")
+			title = "%d" % int(entry.amount)
+			sub = "золота"
+			color = UiTheme.currency_color(&"gold")
+		"gems":
+			icon = ArtSlots.currency_icon(&"gems")
+			title = "%d" % int(entry.amount)
+			sub = "гемів"
+			color = UiTheme.currency_color(&"gems")
+		"xp":
+			icon = ArtSlots.kit_icon("meta_start_level")
+			title = "%d" % int(entry.amount)
+			sub = "досвіду"
+			color = Color(0.6, 0.9, 1.0)
+		"random":
+			icon = ArtSlots.kit_icon("menu_chest")
+			title = "Річ"
+			sub = "випадкова (%s+)" % String(ItemDb.RARITY_TITLES.get(entry.rarity, "")).to_lower()
+			color = ItemDb.RARITY_COLORS.get(entry.rarity, color)
+		"boon":
+			icon = ArtSlots.kit_icon("boon_" + String(entry.id))
+			title = "Підготовка"
+			sub = String(Boons.BOONS.get(entry.id, {}).get("title", ""))
+			color = UiTheme.GOLD
+		_:
+			var item := ItemDb.roll(String(entry.base), String(entry.rarity), ItemDb.item_level())
+			icon = ItemDb.icon_of(item)
+			title = ItemDb.title_of(item)
+			var base := ItemDb.base_of(item)
+			sub = String(ItemDb.CLASSES.get(base.get("class", "any"), ""))
+			color = ItemDb.color_of(item)
+			details = _item_details(item)
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(112, 124) if selectable else Vector2(86, 104)
+	button.toggle_mode = selectable
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP if selectable else Control.MOUSE_FILTER_IGNORE
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.1, 0.07, 0.12, 0.85)
+	normal.border_color = color.darkened(0.35)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(8)
+	var selected := normal.duplicate() as StyleBoxFlat
+	selected.bg_color = Color(0.28, 0.2, 0.08, 0.95)
+	selected.border_color = UiTheme.GOLD
+	selected.set_border_width_all(4)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", normal)
+	button.add_theme_stylebox_override("pressed", selected)
+	button.add_theme_stylebox_override("hover_pressed", selected)
+	button.add_theme_stylebox_override("disabled", normal)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 1)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	button.add_child(column)
+	var picture := TextureRect.new()
+	picture.texture = icon
+	picture.custom_minimum_size = Vector2(60, 60) if selectable else Vector2(46, 46)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(picture)
+	var title_label := Label.new()
+	UiTheme.hud_text(title_label, 14 if selectable else 15, color.lerp(Color.WHITE, 0.35))
+	title_label.text = title
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(title_label)
+	if sub != "":
+		var sub_label := Label.new()
+		UiTheme.hud_text(sub_label, 12, Color(0.8, 0.8, 0.85))
+		sub_label.text = sub
+		sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(sub_label)
+	if selectable:
+		_pick_texts.append("%s (%s). %s" % [title, sub, details])
+		button.pressed.connect(func() -> void: _on_pick(index))
+	return button
+
+func _on_pick(index: int) -> void:
+	picked = index
+	if index >= 0 and index < _pick_texts.size():
+		_pick_info.text = _pick_texts[index]
+	pick_changed.emit(index)
+
+## Що дає річ: «Броня 5, Здоров'я 6».
+func _item_details(item: Dictionary) -> String:
+	var parts := PackedStringArray()
+	var stats: Dictionary = item.get("stats", {})
+	for stat: String in stats:
+		var info: Dictionary = ItemDb.STATS.get(stat, {})
+		if info.is_empty():
+			continue
+		parts.append("%s +%d%s" % [String(info.title), int(stats[stat]), String(info.suffix)])
+	var base := ItemDb.base_of(item)
+	var set_id := String(base.get("set", ""))
+	var text := ", ".join(parts)
+	if set_id != "" and ItemDb.SETS.has(set_id):
+		text += ". Частина набору «%s»" % String(ItemDb.SETS[set_id].title)
+	return text

@@ -241,7 +241,8 @@ func _spawn_camp(camp: Dictionary) -> void:
 ## Один ворог (і для таборів, і для подій квестів). boss — це бос із даних данжів.
 func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF, is_boss: bool = false,
 		options: Dictionary = {}) -> Enemy3D:
-	var definition := WorldMobs.definition(id)
+	# options: definition — свій опис (іменні вороги завдань), as — під яким id рахувати вбивство, elite — завжди елітний.
+	var definition: Dictionary = options.get("definition", WorldMobs.definition(id))
 	if definition.is_empty():
 		return null
 	var scale := WorldMobs.scales(level)
@@ -253,7 +254,8 @@ func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF,
 		enemy.configure_boss(definition, float(scale.hp), float(scale.damage))
 	else:
 		enemy.configure(definition, float(scale.hp), float(scale.damage))
-		if not bool(definition.get("no_elite", false)) and not bool(options.get("no_elite", false)) and randf() < ELITE_CHANCE:
+		var forced := bool(options.get("elite", false))
+		if forced or (not bool(definition.get("no_elite", false)) and not bool(options.get("no_elite", false)) and randf() < ELITE_CHANCE):
 			var affixes: Array = EliteAffixes.INFO.keys()
 			affixes.shuffle()
 			enemy.make_elite(affixes.slice(0, 1))
@@ -279,7 +281,7 @@ func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF,
 	if options.get("hunting", false):
 		enemy.hunting = true
 	var no_loot := bool(options.get("no_loot", false)) or definition.has("lifetime") or String(definition.get("kind", "")) == "decoy"
-	enemy.died.connect(_on_enemy_died.bind(enemy.kind, enemy.elite != null, no_loot, id, level))
+	enemy.died.connect(_on_enemy_died.bind(enemy.kind, enemy.elite != null, no_loot, String(options.get("as", id)), level))
 	enemy.spawn_requested.connect(_on_spawn_requested)
 	return enemy
 

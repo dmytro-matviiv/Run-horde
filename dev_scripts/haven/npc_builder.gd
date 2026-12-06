@@ -28,6 +28,7 @@ extends Node
 
 const PEOPLE := "res://assets/models/haven/people/"
 const UAL := "res://incoming/anims/UAL2_Standard.glb"   # лише в test_env; сирці — D:\RuneHorde_work\packs
+const UAL1 := "res://incoming/anims/UAL1_Standard.glb"
 const OUT_DIR := "res://scenes/world/haven/npcs/"
 const ANIM_DIR := "res://assets/animations/npc/"
 
@@ -43,9 +44,36 @@ const LOOKS := {
 		"tint": Color(0.82, 0.72, 1.0), "anim": "Idle_Lantern"},
 	&"merchant": {"outfit": "Female_Peasant", "body": "Superhero_Female_FullBody", "hair": ["Hair_Buns"],
 		"tint": Color(1, 1, 1), "anim": "Idle_Rail"},
+	# Жителі відкритого світу.
+	&"guard": {"outfit": "Male_Ranger", "body": "Superhero_Male_FullBody", "hair": ["Hair_Buzzed"],
+		"tint": Color(0.72, 0.8, 1.0), "anim": "Idle_FoldArms"},
+	&"shepherd": {"outfit": "Male_Peasant", "body": "Superhero_Male_FullBody", "hair": ["Hair_SimpleParted"],
+		"tint": Color(0.95, 0.88, 0.7), "anim": "Idle_Rail"},
+	&"farmer": {"outfit": "Male_Peasant", "body": "Superhero_Male_FullBody", "hair": ["Hair_Buzzed", "Hair_Beard"],
+		"tint": Color(0.8, 1.0, 0.75), "anim": "TreeChopping"},
+	&"miller": {"outfit": "Male_Peasant", "body": "Superhero_Male_FullBody", "hair": ["Hair_Long", "Hair_Beard"],
+		"tint": Color(1.0, 1.0, 0.95), "anim": "Idle_Rail"},
+	&"lord": {"outfit": "Male_Ranger", "body": "Superhero_Male_FullBody", "hair": ["Hair_SimpleParted", "Hair_Beard"],
+		"tint": Color(0.9, 0.55, 0.55), "anim": "Idle_FoldArms"},
+	&"daughter": {"outfit": "Female_Peasant", "body": "Superhero_Female_FullBody", "hair": ["Hair_Long"],
+		"tint": Color(0.75, 0.85, 1.0), "anim": "Crouch_Idle"},
+	&"hunter": {"outfit": "Male_Ranger", "body": "Superhero_Male_FullBody", "hair": ["Hair_Beard"],
+		"tint": Color(0.65, 0.85, 0.55), "anim": "Idle_FoldArms"},
+	&"druid": {"outfit": "Female_Ranger", "body": "Superhero_Female_FullBody", "hair": ["Hair_Long"],
+		"tint": Color(0.7, 1.0, 0.7), "anim": "Idle_Lantern"},
+	&"foreman": {"outfit": "Male_Peasant", "body": "Superhero_Male_FullBody", "hair": ["Hair_Beard"],
+		"tint": Color(0.75, 0.75, 0.8), "anim": "TreeChopping"},
+	&"gravedigger": {"outfit": "Male_Peasant", "body": "Superhero_Male_FullBody", "hair": ["Hair_Buzzed"],
+		"tint": Color(0.6, 0.6, 0.7), "anim": "TreeChopping"},
+	&"witch": {"outfit": "Female_Peasant", "body": "Superhero_Female_FullBody", "hair": ["Hair_Buns"],
+		"tint": Color(0.8, 0.6, 1.0), "anim": "Idle_Lantern"},
+	&"captain": {"outfit": "Male_Ranger", "body": "Superhero_Male_FullBody", "hair": ["Hair_Beard"],
+		"tint": Color(0.6, 0.7, 0.95), "anim": "Idle_FoldArms"},
 }
 ## Рухи, що їх можуть грати жителі (кліпи зберігаються окремо).
 const CLIPS := ["Idle_FoldArms", "TreeChopping", "Idle_Lantern", "Idle_Rail", "Yes", "Idle_No"]
+## Рухи з Universal Animation Library 1 (для тих, хто йде за героєм або стоїть, зіщулившись).
+const CLIPS1 := ["Walk", "Jog_Fwd", "Idle", "Crouch_Idle", "Idle_Talking"]
 ## Яку частку трикутників лишити (з відстані камери більшого не видно).
 const KEEP_RATIO := 0.3
 ## Кістки, яких анімація жителів не рухає: пальці й кінцеві "листки".
@@ -67,9 +95,12 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT_DIR)
 	DirAccess.make_dir_recursive_absolute(ANIM_DIR)
 	var atlas_only := "--atlas" in OS.get_cmdline_user_args()
+	var only := _only_ids()
 	if not atlas_only:
 		_save_clips()
 	for id: StringName in LOOKS:
+		if not only.is_empty() and not only.has(String(id)):
+			continue
 		var npc := _assemble(id, LOOKS[id], atlas_only)
 		if npc == null:
 			continue
@@ -81,10 +112,21 @@ func _ready() -> void:
 		npc.free()
 	get_tree().quit(0)
 
+## --only=guard,farmer — зібрати лише цих (решта лишається як є).
+func _only_ids() -> PackedStringArray:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			return arg.trim_prefix("--only=").split(",", false)
+	return PackedStringArray()
+
 func _save_clips() -> void:
-	var lib_scene: Node = load(UAL).instantiate()
+	_save_clips_from(UAL, CLIPS)
+	_save_clips_from(UAL1, CLIPS1)
+
+func _save_clips_from(source_path: String, names: Array) -> void:
+	var lib_scene: Node = load(source_path).instantiate()
 	var player: AnimationPlayer = lib_scene.find_children("*", "AnimationPlayer", true, false)[0]
-	for clip: String in CLIPS:
+	for clip: String in names:
 		var anim: Animation = player.get_animation(clip).duplicate(true)
 		# Імпорт сам зробив зацикленими ті, що мали суфікс _Loop; "Так" — разовий.
 		if clip == "Yes":
@@ -185,7 +227,7 @@ func _assemble(id: StringName, look: Dictionary, atlas_only: bool) -> Node3D:
 	animation_player.name = "AnimationPlayer"
 	root.add_child(animation_player)
 	var library := AnimationLibrary.new()
-	for clip: String in CLIPS:
+	for clip: String in CLIPS + CLIPS1:
 		library.add_animation(clip, load(ANIM_DIR + clip + ".res"))
 	animation_player.add_animation_library(&"", library)
 	animation_player.autoplay = String(look.anim)

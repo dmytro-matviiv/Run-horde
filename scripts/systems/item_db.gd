@@ -713,6 +713,7 @@ static func equip(uid: String) -> void:
 	GameState.equipment_changed.emit()
 	if slot == "weapon" and String(base_of(item).get("class", "")) != "":
 		QuestBook.report("equip")
+	QuestBook.refresh_worn()
 	SaveManager.save_game()
 
 ## Зняти річ зі слоту в торбу.

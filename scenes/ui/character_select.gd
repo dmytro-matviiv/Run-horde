@@ -8,7 +8,6 @@ extends Control
 const MODEL_PREVIEW_SCRIPT := preload("res://scenes/ui/model_preview.gd")
 const CREATE_SCENE := "res://scenes/ui/character_create.tscn"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
-const HAVEN_SCENE := "res://scenes/world/haven/haven.tscn"
 const PEDESTAL_Y := 0.665
 const MAX_CHARACTERS := 6
 
@@ -142,7 +141,7 @@ func _on_pick(id: String) -> void:
 
 func _on_play() -> void:
 	SaveManager.select_character(_selected)
-	SceneLoader.change_scene(HAVEN_SCENE, "Прихисток")
+	SceneLoader.change_scene(GameState.TOWN_SCENE, "Прихисток")
 
 func _on_delete() -> void:
 	var entry := _entry(_selected)

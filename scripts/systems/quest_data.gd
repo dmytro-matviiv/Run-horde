@@ -10,6 +10,8 @@ extends RefCounted
 ##   min (з якого рівня героя пропонується), after (id або [id…] — що має бути здано раніше),
 ##   objectives, нагорода: gold, gems, xp, items [[база, рідкість]], choose [[база, рідкість]…]
 ##   (обрати одну з іконок), random "рідкість" (випадкова річ не гірша), boon.
+##   spawns — іменні вороги: id, mob (чий опис брати), name, at, scale (розмір), hp і dmg (множники до звичайного ворога
+##   того ж рівня; сам ворог ще й елітний: ×1,8 здоров'я, ×1,25 шкоди), level, tint.
 ##
 ## Ціль (kind):
 ##   talk    — поговорити (target — id жителя);
@@ -97,7 +99,7 @@ const QUESTS := [
 		"objectives": [
 			{"kind": "wear", "count": 3, "label": "Вдягнути отримані речі (кнопка спорядження)"},
 			{"kind": "kill", "targets": ["rust_boar"], "count": 1, "label": "Перемогти Іржавого Кабана", "at": Vector2(48, 178)}],
-		"spawns": [{"id": "rust_boar", "mob": "boar", "name": "Іржавий Кабан", "at": Vector2(48, 178), "scale": 1.45, "hp": 3.2, "level": 2, "tint": Color(0.75, 0.45, 0.3)}],
+		"spawns": [{"id": "rust_boar", "mob": "boar", "name": "Іржавий Кабан", "at": Vector2(48, 178), "scale": 1.45, "hp": 1.0, "dmg": 0.55, "level": 2, "tint": Color(0.75, 0.45, 0.3)}],
 		"gold": 60, "gems": 3, "xp": 140, "choose": PICK_WEAPON},
 
 	# ==================== БРАМА Й ЛУКИ (рівні 1–3) ====================
@@ -246,7 +248,7 @@ const QUESTS := [
 		"wait": "Маєток Ярослава — на сході долини, за перехрестям.",
 		"done_text": "Моя дівчинка вдома, жива! Мандрівнику, я не знаю, чим тебе віддячити. Бери — це найкраще, що в мене є.",
 		"objectives": [{"kind": "talk", "target": &"lord", "count": 1, "label": "Прийти до маєтку Ярослава"}],
-		"gold": 200, "gems": 4, "xp": 300, "choose": [["steel_blade", "uncommon"], ["guard_mace", "uncommon"], ["ash_bow", "uncommon"], ["druid_staff", "uncommon"]]},
+		"gold": 200, "gems": 4, "xp": 300, "choose": [["steel_blade", "uncommon"], ["guard_mace", "uncommon"], ["oak_staff", "uncommon"], ["ash_bow", "uncommon"], ["druid_staff", "uncommon"]]},
 	{"id": "lo_bandits", "giver": &"lord", "after": "ok_1", "lv": 3, "zone": "manor", "min": 2,
 		"title": "Розбійники на дорозі",
 		"text": "Крім дочки, у мене ще біда — розбійники на торговій дорозі. Вчора вкрали віз із зерном, позавчора — теж. Мої люди бояться виходити за браму. Прибери шістьох, і дорога знову стане вільною.",
@@ -285,7 +287,7 @@ const QUESTS := [
 		"wait": "Вожак тримається в хащах на північ від мого табору.",
 		"done_text": "Він упав? Ну ти даєш! Слава про тебе піде по всьому лісі.",
 		"objectives": [{"kind": "kill", "targets": ["boar_king"], "count": 1, "label": "Перемогти Ікластого Вожака", "at": Vector2(-92, -40)}],
-		"spawns": [{"id": "boar_king", "mob": "boar", "name": "Ікластий Вожак", "at": Vector2(-92, -40), "scale": 1.7, "hp": 4.5, "level": 5, "tint": Color(0.55, 0.4, 0.35)}],
+		"spawns": [{"id": "boar_king", "mob": "boar", "name": "Ікластий Вожак", "at": Vector2(-92, -40), "scale": 1.7, "hp": 1.6, "dmg": 0.7, "level": 5, "tint": Color(0.55, 0.4, 0.35)}],
 		"gold": 150, "gems": 4, "xp": 300, "random": "rare"},
 	{"id": "d_mush", "giver": &"druid", "lv": 4, "zone": "forest", "min": 3,
 		"title": "Світні гриби",
@@ -317,7 +319,7 @@ const QUESTS := [
 		"wait": "Ходяче дерево блукає десь на північ від поляни.",
 		"done_text": "Ліс видихнув. Дякую, воїне. Ось, візьми — тобі тепер потрібніше.",
 		"objectives": [{"kind": "kill", "targets": ["snag"], "count": 1, "label": "Заспокоїти поламане дерево", "at": Vector2(-120, -100)}],
-		"spawns": [{"id": "snag", "mob": "snag", "name": "Поламане дерево", "at": Vector2(-120, -100), "scale": 1.2, "hp": 2.4, "level": 6, "tint": Color.WHITE}],
+		"spawns": [{"id": "snag", "mob": "snag", "name": "Поламане дерево", "at": Vector2(-120, -100), "scale": 1.2, "hp": 0.9, "dmg": 0.55, "level": 6, "tint": Color.WHITE}],
 		"gold": 140, "gems": 4, "xp": 320, "random": "rare"},
 
 	# ==================== КАМЕНЯРНЯ Й ШАХТА (рівні 4–8) ====================
@@ -342,7 +344,7 @@ const QUESTS := [
 		"wait": "Голем стоїть на осипах у центрі каменярні. Він повільний, але б'є дуже боляче.",
 		"done_text": "Він упав! Нарешті ми можемо знову працювати. Тримай, ти це заслужив.",
 		"objectives": [{"kind": "kill", "targets": ["quarry_golem"], "count": 1, "label": "Зламати залізного вартового", "at": Vector2(126, -70)}],
-		"spawns": [{"id": "quarry_golem", "mob": "iron_golem", "name": "Залізний вартовий", "at": Vector2(126, -70), "scale": 1.15, "hp": 2.2, "level": 6, "tint": Color.WHITE}],
+		"spawns": [{"id": "quarry_golem", "mob": "iron_golem", "name": "Залізний вартовий", "at": Vector2(126, -70), "scale": 1.15, "hp": 1.2, "dmg": 0.7, "level": 6, "tint": Color.WHITE}],
 		"gold": 200, "gems": 4, "xp": 420, "random": "rare"},
 	{"id": "q_orcs", "giver": &"foreman", "after": "q_gnomes", "lv": 6, "zone": "quarry", "min": 5,
 		"title": "Тотеми орків",
@@ -471,8 +473,8 @@ const QUESTS := [
 		"text": "Із ущелини вийшов велетень. Він проходить крізь наші стріли, як крізь комарів. Якщо він дійде до табору, нам кінець. Зупини його, воїне — ти нашу єдину надію.",
 		"wait": "Велетень блукає ущелиною на північ від табору.",
 		"done_text": "Він упав! Ми врятовані! Ось і найкраща з наших нагород.",
-		"objectives": [{"kind": "kill", "targets": ["pass_giant"], "count": 1, "label": "Перемогти велетня", "at": Vector2(0, -230)}],
-		"spawns": [{"id": "pass_giant", "mob": "giant", "name": "Велетень ущелини", "at": Vector2(0, -230), "scale": 1.15, "hp": 2.0, "level": 11, "tint": Color.WHITE}],
+		"objectives": [{"kind": "kill", "targets": ["pass_giant"], "count": 1, "label": "Перемогти велетня", "at": Vector2(-4, -204)}],
+		"spawns": [{"id": "pass_giant", "mob": "giant", "name": "Велетень ущелини", "at": Vector2(-4, -204), "scale": 1.15, "hp": 1.1, "dmg": 0.7, "level": 11, "tint": Color.WHITE}],
 		"gold": 420, "gems": 7, "xp": 900, "random": "epic"},
 
 	# ==================== ДАВНІ ЗАВДАННЯ ПРИХИСТКУ (портал, данжі, підготовки до походу) ====================
@@ -547,16 +549,26 @@ static func spot_of(objective: Dictionary) -> Vector2:
 
 ## Точки речей у світі для цілі gather/use: або points, або кільце довкола at.
 static func node_points(quest_id: String, index: int, objective: Dictionary) -> Array:
-	if objective.has("points"):
-		return objective.points
-	var center: Vector2 = objective.at
-	var spread: float = float(objective.get("spread", 14.0))
-	var total: int = int(objective.count) + int(objective.get("extra", 2))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(quest_id) + index * 7919
 	var result := []
-	for i in total:
-		var angle := TAU * (float(i) + rng.randf() * 0.6) / float(total)
-		var dist := spread * (0.4 + 0.6 * rng.randf())
-		result.append(center + Vector2(cos(angle), sin(angle)) * dist)
+	if objective.has("points"):
+		result = (objective.points as Array).duplicate()
+	else:
+		var center: Vector2 = objective.at
+		var spread: float = float(objective.get("spread", 14.0))
+		var total: int = int(objective.count) + int(objective.get("extra", 2))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(quest_id) + index * 7919
+		for i in total:
+			var angle := TAU * (float(i) + rng.randf() * 0.6) / float(total)
+			var dist := spread * (0.4 + 0.6 * rng.randf())
+			result.append(center + Vector2(cos(angle), sin(angle)) * dist)
+	# Місця, які перевірка світу пересунула з каменю чи кручі (QuestSpots).
+	for n in result.size():
+		var key := "%s:%d:%d" % [quest_id, index, n]
+		if QuestSpots.FIX.has(key):
+			result[n] = QuestSpots.FIX[key]
 	return result
+
+## Де з'являється іменний ворог завдання (з урахуванням перевірених місць).
+static func spawn_point(spec: Dictionary) -> Vector2:
+	return QuestSpots.FIX.get("mob:" + String(spec.id), spec.at)

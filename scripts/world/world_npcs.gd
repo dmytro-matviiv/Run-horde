@@ -5,10 +5,32 @@ extends RefCounted
 ## gen_world.py разом із будинками); жителі решти світу — нижче (висоту землі в точці
 ## дає WorldStreamer.height_at, тож перебудовувати шматки не треба).
 ##
-## pos — (x, z) у метрах, yaw — куди дивиться. look — яку модель брати (scenes/world/haven/npcs/<look>.scn),
-## якщо вона не збігається з id.
+## pos — (x, y, z) у метрах (y = 0 — взяти висоту землі), yaw — куди дивиться. look — яку модель
+## брати (scenes/world/haven/npcs/<look>.scn); якщо такої ще немає — береться запасна з FALLBACK.
 
-const EXTRA := {}
+const NPC_DIR := "res://scenes/world/haven/npcs/"
+
+const EXTRA := {
+	&"guard": {"pos": Vector3(3.0, 0, 106.2), "yaw": 4.1},
+	&"shepherd": {"pos": Vector3(-48, 0, 134), "yaw": 0.6},
+	&"farmer": {"pos": Vector3(-99, 0, 99), "yaw": 2.5},
+	&"miller": {"pos": Vector3(-77, 0, 115), "yaw": 1.2},
+	&"lord": {"pos": Vector3(111, 0, 55), "yaw": 3.6},
+	&"daughter": {"pos": Vector3(-155, 0, -105), "yaw": 0.5},
+	&"hunter": {"pos": Vector3(-63, 0, 1), "yaw": 1.0},
+	&"druid": {"pos": Vector3(-115, 0, -75), "yaw": 2.0},
+	&"foreman": {"pos": Vector3(141, 0, -119), "yaw": 3.0},
+	&"gravedigger": {"pos": Vector3(11, 0, -105), "yaw": 4.0},
+	&"witch": {"pos": Vector3(121, 0, 153), "yaw": 5.0},
+	&"captain": {"pos": Vector3(3, 0, -187), "yaw": 0.0},
+}
+
+## Поки власної моделі жителя немає — стоїть як хтось із міських.
+const FALLBACK := {
+	&"guard": &"smith", &"shepherd": &"smith", &"farmer": &"smith", &"miller": &"elder", &"lord": &"sage",
+	&"daughter": &"merchant", &"hunter": &"sage", &"druid": &"mentor", &"foreman": &"smith",
+	&"gravedigger": &"smith", &"witch": &"merchant", &"captain": &"sage",
+}
 
 ## Усі жителі: id -> {"pos": Vector3 (y — 0, якщо невідома), "yaw": float, "look": StringName}.
 static func all() -> Dictionary:
@@ -20,5 +42,18 @@ static func all() -> Dictionary:
 		result[StringName(id)] = {"pos": Vector3(float(p[0]), float(p[1]), float(p[2])), "yaw": float(entry.yaw), "look": StringName(id)}
 	for id: StringName in EXTRA:
 		var extra: Dictionary = EXTRA[id]
-		result[id] = {"pos": extra.pos, "yaw": float(extra.get("yaw", 0.0)), "look": StringName(extra.get("look", id))}
+		result[id] = {"pos": extra.pos, "yaw": float(extra.get("yaw", 0.0)), "look": look_of(id, StringName(extra.get("look", id)))}
 	return result
+
+## Яка модель стоятиме: власна, а як її ще немає — запасна.
+static func look_of(id: StringName, wanted: StringName) -> StringName:
+	if ResourceLoader.exists(NPC_DIR + String(wanted) + ".scn"):
+		return wanted
+	return FALLBACK.get(id, &"smith")
+
+## Чи стоїть житель у світі зараз (залежить від завдань).
+static func present(id: StringName) -> bool:
+	if id == &"daughter":
+		# Оксана з'являється в лігві, коли її почали шукати, і зникає, коли герой повів її додому.
+		return QuestBook.state_of("ok_2") != "" and QuestBook.state_of("ok_3") == ""
+	return true

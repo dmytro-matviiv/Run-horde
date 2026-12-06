@@ -89,6 +89,10 @@ var _spots: Array[HavenSpot] = []
 ## Що поруч (жителі, місця, портал): найближче — на кнопці дії.
 var _nearby: Array = []
 var _talking: HavenNpc
+var _offer_index := 0
+var _quest_world: QuestWorld
+var _journal: QuestJournal
+var _journal_button: Button
 
 # --- підказка «куди йти» ---
 var _guide_marker: Label3D
@@ -139,6 +143,11 @@ func _ready() -> void:
 	_spawner.hero_gained.connect(_on_hero_gained)
 	_spawner.loot_gold.connect(_on_gold_collected)
 	_spawner.item_found.connect(func(item: Dictionary) -> void: _show_toast("Знайдено: %s" % ItemDb.title_of(item), ItemDb.color_of(item)))
+	_quest_world = QuestWorld.new()
+	_quest_world.name = "Quests"
+	add_child(_quest_world)
+	_quest_world.setup(player, streamer, _spawner, {"near": _on_near, "left": _on_left, "toast": _show_toast, "npc_position": _npc_position})
+	GameState.quest_message.connect(_on_quest_message)
 	player.died.connect(_on_player_died)
 	GameState.quests_changed.connect(_on_quests_changed)
 	_on_quests_changed()
@@ -272,6 +281,8 @@ func _on_chunk_removed(cell: Vector2i) -> void:
 	_nearby = kept_near
 
 func _spawn_npc(id: StringName, chunk: Node3D) -> void:
+	if not WorldNpcs.present(id):
+		return
 	var def: Dictionary = _npc_defs[id]
 	var path := NPC_DIR + String(def.look) + ".scn"
 	if not ResourceLoader.exists(path):
@@ -532,6 +543,30 @@ func _build_hud() -> void:
 	gear.pressed.connect(func() -> void: open_screen(INVENTORY_SCENE))
 	hud.add_child(gear)
 	_gear_button = gear
+	# Журнал завдань — така ж кругла кнопка нижче.
+	var journal := Button.new()
+	journal.anchor_left = 1.0
+	journal.anchor_right = 1.0
+	journal.offset_left = -84.0
+	journal.offset_right = -16.0
+	journal.offset_top = 150.0
+	journal.offset_bottom = 218.0
+	journal.flat = true
+	journal.focus_mode = Control.FOCUS_NONE
+	journal.icon = ArtSlots.kit_icon("menu_quests")
+	journal.expand_icon = true
+	for state: String in ["normal", "hover", "pressed"]:
+		var box := StyleBoxTexture.new()
+		box.texture = load(UiTheme.KIT_DIR + "btn_round.png")
+		box.content_margin_left = 14
+		box.content_margin_right = 14
+		box.content_margin_top = 14
+		box.content_margin_bottom = 14
+		journal.add_theme_stylebox_override(state, box)
+	journal.tooltip_text = "Журнал завдань (J)"
+	journal.pressed.connect(_open_journal)
+	hud.add_child(journal)
+	_journal_button = journal
 	hud.add_child(menu)
 
 	# Бойові кнопки — лише за межами безпечної зони.
@@ -630,34 +665,87 @@ func _show_zone(title: String, sub: String) -> void:
 	_zone_tween.tween_property(_zone_title, "modulate:a", 0.0, 0.9).set_delay(3.0)
 	_zone_tween.tween_property(_zone_sub, "modulate:a", 0.0, 0.9).set_delay(3.0)
 
+## Взяті завдання: те, за яким стежимо, — першим (стрілка й підказка ведуть до нього).
+func _ordered_actives() -> Array:
+	var tracked := String(GameState.haven.get("tracked_quest", ""))
+	var result: Array = []
+	for quest: Dictionary in QuestBook.active_quests():
+		if String(quest.id) == tracked:
+			result.push_front(quest)
+		else:
+			result.append(quest)
+	return result
+
 ## Квести в кутку: що зараз треба зробити.
 func _refresh_tracker() -> void:
 	for child in _tracker.get_children():
 		child.queue_free()
 	var shown := 0
-	for quest: Dictionary in QuestBook.active_quests():
-		if shown >= 2:
+	for quest: Dictionary in _ordered_actives():
+		if shown >= 3:
 			break
 		shown += 1
 		var title := Label.new()
 		UiTheme.hud_text(title, 16, UiTheme.GOLD)
-		title.text = quest.title
+		title.text = String(quest.title)
 		_tracker.add_child(title)
-		if QuestBook.state_of(quest.id) == "ready":
-			var line := Label.new()
-			UiTheme.hud_text(line, 15, Color(0.6, 1.0, 0.6))
-			line.text = "✔ Повернись %s" % HavenNpc.ROLES[quest.giver].to
-			_tracker.add_child(line)
+		if QuestBook.state_of(String(quest.id)) == "ready":
+			var ready_line := Label.new()
+			UiTheme.hud_text(ready_line, 15, Color(0.6, 1.0, 0.6))
+			ready_line.text = "✔ Повернись %s" % _role_to(QuestBook.turn_of(quest))
+			_tracker.add_child(ready_line)
 			continue
 		for i in quest.objectives.size():
 			var objective: Dictionary = quest.objectives[i]
-			var have := QuestBook.objective_progress(quest.id, i)
+			var have := QuestBook.objective_progress(String(quest.id), i)
+			var need := int(objective.count)
+			var done := have >= need
 			var line := Label.new()
-			var done := have >= int(objective.count)
 			UiTheme.hud_text(line, 15, Color(0.6, 1.0, 0.6) if done else UiTheme.TEXT)
-			line.text = ("✔ " if done else "• ") + String(objective.label) + \
-				("" if int(objective.count) == 1 else "  %d/%d" % [have, int(objective.count)])
+			line.text = ("✔ " if done else "• ") + String(objective.label) + ("" if need == 1 else "  %d/%d" % [have, need])
 			_tracker.add_child(line)
+
+## «до Старійшини Остапа» — для написів про те, куди повернутись.
+func _role_to(id: StringName) -> String:
+	var role: Dictionary = HavenNpc.ROLES.get(id, {})
+	return String(role.get("to", "до жителя"))
+
+## Де зараз стоїть житель (для супроводу): точка або INF, якщо його немає поруч.
+func _npc_position(id: StringName) -> Vector3:
+	var npc: Object = _npcs.get(id)
+	if npc != null and is_instance_valid(npc):
+		return (npc as Node3D).global_position
+	return Vector3.INF
+
+## Хід завдання — коротким написом угорі («Лисяче хутро: 2/5»).
+func _open_journal() -> void:
+	if _journal != null and is_instance_valid(_journal):
+		return
+	if has_screen() or (_select != null and is_instance_valid(_select)):
+		return
+	player.set_move_input(Vector2.ZERO)
+	_dialog.visible = false
+	_journal = QuestJournal.new()
+	_journal.tracked = String(GameState.haven.get("tracked_quest", ""))
+	hud.add_child(_journal)
+	_journal.track_changed.connect(_on_track_changed)
+	_journal.closed.connect(_on_journal_closed)
+	_journal.refresh()
+	_action_button.visible = false
+
+func _on_journal_closed() -> void:
+	_journal = null
+	_refresh_action()
+
+func _on_track_changed(id: String) -> void:
+	GameState.haven["tracked_quest"] = id
+	_guide_wait = 0.0
+	_refresh_tracker()
+	if id != "":
+		_show_toast("Стежу: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+
+func _on_quest_message(text: String, completed: bool) -> void:
+	_show_toast(("✔ " if completed else "") + text, Color(0.75, 1.0, 0.7) if completed else Color(1.0, 0.93, 0.7))
 
 ## Торба: рівень героя, досвід, що взято в похід.
 func _refresh_bag() -> void:
@@ -712,8 +800,8 @@ func _flush_ticker() -> void:
 	_ticker_xp = 0
 	_refresh_bag()
 
-func _on_enemy_killed(mob_id: String, _level: int, _at: Vector3, _elite: bool) -> void:
-	QuestBook.report("kill", 1, StringName(mob_id))
+func _on_enemy_killed(mob_id: String, _level: int, at: Vector3, _elite: bool) -> void:
+	QuestBook.report_kill(mob_id, at)
 
 func _on_gold_collected(amount: int) -> void:
 	_ticker_gold += amount
@@ -830,6 +918,9 @@ func _on_action_pressed() -> void:
 		_open_dungeon_select()
 
 func _use_spot(spot: HavenSpot) -> void:
+	if spot.kind == "quest":
+		_quest_world.interact(spot)
+		return
 	if spot.kind == "stash":
 		GameState.set_meta(&"inventory_stash", true)
 		open_screen(INVENTORY_SCENE)
@@ -854,30 +945,62 @@ func _talk(npc: HavenNpc) -> void:
 	QuestBook.report("talk", 1, npc.id)
 	var choices: Array = []
 	var text: String = npc.info.line
+	var rewards: Dictionary = {}
 	var ready := QuestBook.ready_for(npc.id)
-	var offer := QuestBook.available_for(npc.id)
+	var offers := QuestBook.available_all(npc.id)
+	var pending := QuestBook.pending_for(npc.id)
 	if not ready.is_empty():
 		text = String(ready.done_text)
-		choices.append(["claim:" + String(ready.id), "Здати (%s)" % QuestBook.reward_text(ready), true])
-	elif not offer.is_empty():
-		text = String(offer.text)
-		choices.append(["accept:" + String(offer.id), "Взяти завдання", true])
+		rewards = QuestBook.reward_entries(ready)
+		choices.append(["claim:" + String(ready.id), "Забрати нагороду", true])
+	elif not offers.is_empty():
+		_offer_index = _offer_index % offers.size()
+		var offer: Dictionary = offers[_offer_index]
+		text = "«%s»  (рівень %d)\n%s" % [String(offer.title), int(offer.get("lv", 1)), String(offer.text)]
+		rewards = QuestBook.reward_entries(offer)
+		if QuestBook.active_count() < QuestBook.MAX_ACTIVE:
+			choices.append(["accept:" + String(offer.id), "Взяти завдання", true])
+		else:
+			text += "\n\n(У журналі забагато завдань — заверши якесь із них.)"
+		if offers.size() > 1:
+			choices.append(["next", "Інше завдання (%d)" % (offers.size() - 1), false])
+	elif not pending.is_empty():
+		var current: Dictionary = pending[0]
+		text = String(current.get("wait", npc.info.line))
 	var action := _npc_action(npc)
 	if action != "":
 		choices.append(["open", String(_npc_button(npc)), choices.is_empty()])
 	choices.append(["bye", "До побачення", false])
 	_dialog.show_line(String(npc.info.name), text, choices, npc.id)
+	if not rewards.is_empty():
+		_dialog.show_rewards(rewards)
 	_action_button.visible = false
 
 func _on_dialog_choice(choice: String) -> void:
 	var npc := _talking
 	if choice.begins_with("accept:"):
 		var id := choice.get_slice(":", 1)
-		QuestBook.accept(id)
-		_show_toast("Нове завдання: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+		if QuestBook.accept(id):
+			_show_toast("Нове завдання: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+		# Одразу — решта пропозицій цього ж жителя, якщо є.
+		if npc != null and is_instance_valid(npc) and not QuestBook.available_all(npc.id).is_empty():
+			_talk(npc)
+			return
 		_dialog.visible = false
+	elif choice == "next":
+		_offer_index += 1
+		if npc != null and is_instance_valid(npc):
+			_talk(npc)
+			return
 	elif choice.begins_with("claim:"):
-		var reward := QuestBook.complete(choice.get_slice(":", 1))
+		var id := choice.get_slice(":", 1)
+		var quest := QuestBook.get_quest(id)
+		if quest.has("choose") and _dialog.picked < 0:
+			_show_toast("Обери одну з речей — торкнись її іконки", Color(1.0, 0.85, 0.5))
+			return
+		var reward := QuestBook.complete(id, _dialog.picked)
+		if reward.is_empty():
+			return
 		_gold_badge.set_amount(GameState.gold)
 		_gems_badge.set_amount(GameState.gems)
 		var boon := String(reward.get("boon", ""))
@@ -888,8 +1011,10 @@ func _on_dialog_choice(choice: String) -> void:
 			_level_up_fanfare()
 		if boon != "":
 			_show_toast("Відкрито: %s — %s" % [Boons.BOONS[boon].title, Boons.BOONS[boon].effect], UiTheme.GOLD)
+		elif not items.is_empty():
+			_show_toast("Отримано: %s" % ", ".join(PackedStringArray(items)), UiTheme.GOLD)
 		else:
-			_show_toast("Завдання виконано! %s" % QuestBook.reward_text(QuestBook.get_quest(choice.get_slice(":", 1))), UiTheme.GOLD)
+			_show_toast("Завдання виконано! %s" % QuestBook.reward_text(quest), UiTheme.GOLD)
 		# Одразу — наступне завдання цього ж жителя, якщо є.
 		if npc != null and is_instance_valid(npc):
 			_talk(npc)
@@ -923,6 +1048,7 @@ func _npc_button(npc: HavenNpc) -> String:
 
 func _on_quests_changed() -> void:
 	_guide_wait = 0.0
+	_refresh_npc_presence()
 	for npc in _npcs.values():
 		if is_instance_valid(npc):
 			(npc as HavenNpc).refresh_mark()
@@ -931,6 +1057,22 @@ func _on_quests_changed() -> void:
 	_refresh_bag()
 	_gold_badge.set_amount(GameState.gold)
 	_gems_badge.set_amount(GameState.gems)
+
+## Хто з жителів має стояти у світі за станом завдань: зайвих прибрати, потрібних поставити.
+func _refresh_npc_presence() -> void:
+	for id: StringName in _npc_defs:
+		var npc: Object = _npcs.get(id)
+		var here := npc != null and is_instance_valid(npc)
+		var should := WorldNpcs.present(id)
+		if here and not should:
+			_on_left(npc)
+			(npc as Node).queue_free()
+			_npcs.erase(id)
+		elif should and not here:
+			var def: Dictionary = _npc_defs[id]
+			var chunk: Node3D = _chunk_nodes.get(WorldStreamer.cell_of(def.pos))
+			if chunk != null:
+				_spawn_npc(id, chunk)
 
 # --- навчання: куди йти ---
 
@@ -980,24 +1122,51 @@ func _guide_goal() -> Array:
 	for item: Dictionary in GameState.inventory:
 		if ItemDb.can_equip(item) and not GameState.equipment.has(ItemDb.slot_of(item)):
 			return [player.global_position + Vector3.UP * 2.6, "Вдягни нові речі — кнопка спорядження праворуч угорі"]
-	for quest: Dictionary in QuestBook.active_quests():
-		if QuestBook.state_of(quest.id) == "ready":
-			return _npc_goal(quest.giver, "Завдання виконано — повернись %s" % HavenNpc.ROLES[quest.giver].to)
-		for i in quest.objectives.size():
-			var objective: Dictionary = quest.objectives[i]
-			if QuestBook.objective_progress(quest.id, i) >= int(objective.count):
-				continue
-			if objective.has("at"):
-				var at: Vector3 = objective.at
-				return [Vector3(at.x, streamer.height_at(at.x, at.z) + 3.0, at.z), String(objective.label)]
-			if String(objective.kind) == "talk":
-				return _npc_goal(objective.target, String(objective.label))
-			if String(objective.kind) in ["clear", "kill", "potion", "boss"] and _portal != null:
-				return [_portal.global_position + Vector3.UP * 5.5, String(objective.label)]
+	var actives := _ordered_actives()
+	# Спершу — що можна здати.
+	for quest: Dictionary in actives:
+		if QuestBook.state_of(String(quest.id)) == "ready":
+			var turn := QuestBook.turn_of(quest)
+			var goal := _npc_goal(turn, "Завдання виконано — повернись %s" % _role_to(turn))
+			if not goal.is_empty():
+				return goal
+	# Далі — поточна ціль першого завдання, куди можна вказати.
+	for quest: Dictionary in actives:
+		var index := QuestBook.current_objective(quest)
+		if index < 0:
+			continue
+		var objective: Dictionary = quest.objectives[index]
+		var label := String(objective.label)
+		var kind := String(objective.kind)
+		if kind == "escort":
+			var goal_at: Vector3 = _quest_world.escort_goal() if _quest_world != null else Vector3.INF
+			if goal_at != Vector3.INF:
+				return [goal_at + Vector3.UP * 3.0, label]
+		if kind == "talk":
+			var talk_goal := _npc_goal(StringName(objective.target), label)
+			if not talk_goal.is_empty():
+				return talk_goal
+		elif objective.has("at") and not bool(objective.get("dungeon", false)):
+			var at: Vector2 = objective.at
+			return [Vector3(at.x, streamer.height_at(at.x, at.y) + 3.0, at.y), label]
+		elif _portal != null and kind in ["clear", "kill", "potion", "boss", "loot"]:
+			return [_portal.global_position + Vector3.UP * 5.5, label]
+	# Нічого не взято — до найближчого, хто має завдання.
+	var best: Array = []
+	var best_d := INF
 	for quest: Dictionary in QuestBook.all_quests():
-		if QuestBook.is_available(quest):
-			return _npc_goal(quest.giver, "Поговори %s — у нього є завдання" % HavenNpc.ROLES[quest.giver].with)
-	return []
+		if not QuestBook.is_available(quest) or not WorldNpcs.present(quest.giver):
+			continue
+		var def: Dictionary = _npc_defs.get(quest.giver, {})
+		if def.is_empty():
+			continue
+		var p: Vector3 = def.pos
+		var d := Vector2(p.x - player.global_position.x, p.z - player.global_position.z).length()
+		if d < best_d:
+			best_d = d
+			var role: Dictionary = HavenNpc.ROLES.get(quest.giver, {})
+			best = _npc_goal(quest.giver, "Поговори %s — є завдання" % String(role.get("with", "з жителем")))
+	return best
 
 func _npc_goal(id: StringName, text: String) -> Array:
 	var def: Dictionary = _npc_defs.get(id, {})
@@ -1143,6 +1312,12 @@ func _on_menu_pressed() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _select != null and is_instance_valid(_select):
+		return
+	if _journal != null and is_instance_valid(_journal):
+		return
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_J:
+		_open_journal()
 		return
 	if event.is_action_pressed("ui_accept") and _action_button.visible:
 		_on_action_pressed()
