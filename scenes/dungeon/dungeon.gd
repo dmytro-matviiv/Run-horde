@@ -177,7 +177,6 @@ var _shrine_label: Label
 var _arena_spawns: Array = []
 var _arena_status := ""
 var _banner: Control
-var _mana_bar: ProgressBar
 var _callout: Control
 var _combo: ComboMeter
 var _last_hp := 0.0
@@ -203,8 +202,7 @@ var _boss_gate: BossGate
 var _pending_boss_position := Vector3.ZERO
 var _hud_title: Label
 var _hud_gold: CurrencyBadge
-var _health_bar: ProgressBar
-var _xp_bar: ProgressBar
+var _frame: UnitFrame
 var _pause_menu: Control
 var _run_over := false
 
@@ -330,95 +328,49 @@ func _setup_hud(title: String) -> void:
 		get_tree().create_timer(1.2, false).timeout.connect(func() -> void:
 			_show_banner("Підготовка з Прихистку", ", ".join(boons)))
 
-## Лівий верхній кут — панель у рамці теми (UiTheme): назва рівня й
-## рівень героя, смуги здоров'я й досвіду, під ними золото, вороги й стан
-## виходу. Узяті в поході здібності — плашками одразу під панеллю.
+## Лівий верхній кут — рамка героя (UnitFrame, як в Albion): здоров'я, мана, витривалість, досвід
+## походу кільцем навколо портрета. Під нею дрібно — данж, золото, вороги; квести не показуємо.
 func _style_hud() -> void:
 	var corner := VBoxContainer.new()
-	corner.position = Vector2(12, 12)
+	corner.position = Vector2(10, 8)
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corner.add_theme_constant_override("separation", 6)
+	corner.add_theme_constant_override("separation", 2)
 	hud.add_child(corner)
 	hud.move_child(corner, 0)
 
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.hud_box())
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corner.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 5)
-	panel.add_child(column)
+	_frame = UnitFrame.new()
+	corner.add_child(_frame)
+	_frame.set_title(String(GameState.character.get("name", "Мандрівник")))
+	_frame.refresh_portrait()
+	health_label.visible = false
 
-	_hud_title = Label.new()
-	UiTheme.hud_text(_hud_title, 18, UiTheme.HEADING)
-	column.add_child(_hud_title)
-
-	_health_bar = UiTheme.make_bar(Color(0.74, 0.18, 0.2), Vector2(300, 24))
-	column.add_child(_health_bar)
-	health_label.reparent(_health_bar, false)
-	health_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	health_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UiTheme.hud_text(health_label, 15)
-
-	# Мана — лише в магів і друїда (власний персонаж).
-	_mana_bar = UiTheme.make_bar(Color(0.25, 0.5, 1.0), Vector2(300, 12))
-	_mana_bar.visible = false
-	column.add_child(_mana_bar)
-	player.mana_changed.connect(func(current: float, maximum: float) -> void:
-		_mana_bar.visible = maximum > 0.0
-		_mana_bar.max_value = maxf(maximum, 1.0)
-		_mana_bar.value = current)
-	if player.max_mana > 0.0:
-		_mana_bar.visible = true
-		_mana_bar.max_value = player.max_mana
-		_mana_bar.value = player.mana
-
-	# Підпис на смужці мани — щоб її було видно й зрозуміло.
-	var mana_label := Label.new()
-	UiTheme.hud_text(mana_label, 11)
-	mana_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mana_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mana_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_mana_bar.custom_minimum_size.y = 16
-	_mana_bar.add_child(mana_label)
-	var show_mana := func(current: float, maximum: float) -> void:
-		mana_label.text = "Мана %d / %d" % [int(current), int(maximum)]
-	player.mana_changed.connect(show_mana)
-	show_mana.call(player.mana, player.max_mana)
-
-	# Витривалість — у всіх: перекат її витрачає.
-	var stamina_bar := UiTheme.make_bar(Color(0.95, 0.78, 0.25), Vector2(300, 9))
-	stamina_bar.max_value = player.MAX_STAMINA
-	stamina_bar.value = player.stamina
-	column.add_child(stamina_bar)
+	player.mana_changed.connect(_frame.set_mana)
+	_frame.set_mana(player.mana, player.max_mana)
+	_frame.set_stamina(player.stamina, player.MAX_STAMINA)
 	player.stamina_changed.connect(func(current: float, maximum: float) -> void:
 		if current < 0.0:
-			# Спроба перекату без сил — смужка блимає червоним.
-			var flash := stamina_bar.create_tween()
-			flash.tween_property(stamina_bar, "modulate", Color(1.0, 0.3, 0.3), 0.08)
-			flash.tween_property(stamina_bar, "modulate", Color.WHITE, 0.25)
+			# Спроба перекату без сил — риска блимає червоним.
+			_frame.flash_stamina()
 			return
-		stamina_bar.max_value = maximum
-		stamina_bar.value = current)
+		_frame.set_stamina(current, maximum))
 
-	_xp_bar = UiTheme.make_bar(UiTheme.HEADING, Vector2(300, 7))
-	column.add_child(_xp_bar)
+	_hud_title = Label.new()
+	UiTheme.hud_text(_hud_title, 13, UiTheme.HEADING)
+	corner.add_child(_hud_title)
+
+	var status_row := HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", 8)
+	status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.add_child(status_row)
+	_hud_gold = CurrencyBadge.new(&"gold", 13, false)
+	status_row.add_child(_hud_gold)
+	status_label.reparent(status_row, false)
+	UiTheme.hud_text(status_label, 13, UiTheme.TEXT_DIM.lightened(0.25))
 
 	# Сила святилища, поки діє: назва й скільки секунд лишилось.
 	_shrine_label = Label.new()
 	UiTheme.hud_text(_shrine_label, 15)
 	_shrine_label.visible = false
-
-	# Золото походу — монетою поруч зі станом данжу, не словом у рядку.
-	var status_row := HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", 10)
-	status_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(status_row)
-	_hud_gold = CurrencyBadge.new(&"gold", 15, false)
-	status_row.add_child(_hud_gold)
-	status_label.reparent(status_row, false)
-	UiTheme.hud_text(status_label, 15, UiTheme.TEXT_DIM.lightened(0.25))
 
 	corner.add_child(_shrine_label)
 	# Кнопка навичок походу — замість плашок під панеллю (екран вільніший).
@@ -1675,12 +1627,12 @@ func _update_status(title: String = "") -> void:
 	var state := "бос попереду" if not _boss_defeated else "вихід відчинено"
 	if _arena_status != "":
 		state = _arena_status
-	_hud_title.text = "%s  •  рівень героя %d" % [level_title, _hero_level]
+	_hud_title.text = level_title
+	_frame.set_level(_hero_level)
 	_hud_gold.set_amount(_run_gold)
 	status_label.text = "•   ворогів %d   •   %s" % [_alive_enemies, state]
-	# Смужка досвіду — скільки лишилось до наступного вибору здібності.
-	_xp_bar.max_value = XP_PER_LEVEL * _hero_level
-	_xp_bar.value = _xp
+	# Кільце досвіду — скільки лишилось до наступного вибору здібності.
+	_frame.set_experience(_xp, XP_PER_LEVEL * _hero_level)
 
 ## Герой загинув — це має бути видно, а не виглядати як "застряг".
 ## Герой упав. Раз за похід можна повернутись у бій за відео (80%
@@ -1804,9 +1756,7 @@ func _on_player_health_changed(current: float, maximum: float) -> void:
 	if _combo != null and current < _last_hp - 0.01:
 		_combo.reset()
 	_last_hp = current
-	health_label.text = "%d / %d" % [ceili(current), int(maximum)]
-	_health_bar.max_value = maximum
-	_health_bar.value = current
+	_frame.set_health(current, maximum)
 
 func _on_joystick_moved(direction: Vector2) -> void:
 	player.set_move_input(Vector2(direction.x, -direction.y))

@@ -27,13 +27,26 @@ func _use(player: Node) -> bool:
 		wolf.scale *= 0.6
 		parent.add_child(wolf)
 		wolf.global_position = player.global_position + Vector3(side * 1.4, 0, 0)
-		for anim: AnimationPlayer in wolf.find_children("*", "AnimationPlayer", true, false):
-			if anim.has_animation("Gallop"):
-				anim.play("Gallop")
 		Fx.puff(parent, wolf.global_position + Vector3.UP * 0.4, color, 1.0, 0.0)
-		_wolves.append([wolf, randf() * BITE_GAP])
+		var anim: AnimationPlayer = wolf.find_children("*", "AnimationPlayer", true, false).pop_front()
+		_wolves.append([wolf, randf() * BITE_GAP, anim, 0.0])
+		_animate(_wolves.back(), &"Gallop")
 	_left = LIFE
+	player.play_form_action(&"Howl", 0.8)
 	return true
+
+## Анімація вовка зі зграї: entry = [вовк, до укусу, плеєр, скільки ще кусає].
+func _animate(entry: Array, anim_name: StringName) -> void:
+	var anim: AnimationPlayer = entry[2]
+	if anim != null and anim.has_animation(anim_name) and anim.current_animation != String(anim_name):
+		anim.play(anim_name, 0.15)
+
+## Висота землі під вовком (поле бою горбисте).
+func _ground(player: Node, spot: Vector3) -> float:
+	var from := Vector3(spot.x, player.global_position.y + 2.0, spot.z)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 6.0, 1)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.position.y if not hit.is_empty() else player.global_position.y
 
 func _update(player: Node, delta: float) -> void:
 	if _wolves.is_empty():
@@ -56,13 +69,21 @@ func _update(player: Node, delta: float) -> void:
 		var goal: Vector3 = target.global_position if target != null else player.global_position + Vector3(1.2, 0, 1.2)
 		var to := goal - wolf.global_position
 		to.y = 0.0
-		if to.length() > 1.1:
+		var running := to.length() > 1.1
+		if running:
 			wolf.global_position += to.normalized() * minf(to.length() - 1.0, 11.0 * delta)
+		if to.length() > 0.05:
 			wolf.rotation.y = atan2(to.x, to.z)
+		wolf.global_position.y = _ground(player, wolf.global_position)
 		entry[1] = float(entry[1]) - delta
+		entry[3] = maxf(float(entry[3]) - delta, 0.0)
 		if target != null and best < 1.8 and float(entry[1]) <= 0.0:
 			entry[1] = BITE_GAP
+			entry[3] = 0.45
+			_animate(entry, &"Attack_Bite")
 			player.deal_damage(target, BITE, to.normalized() * 0.8, false, id)
+		elif float(entry[3]) <= 0.0:
+			_animate(entry, &"Gallop" if running else &"Idle")
 
 func _clear() -> void:
 	for entry: Array in _wolves:

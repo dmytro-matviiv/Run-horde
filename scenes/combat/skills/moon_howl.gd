@@ -24,6 +24,6 @@ func _use(player: Node) -> bool:
 	var parent: Node = player.get_parent()
 	CombatVfx.shockwave(parent, player.global_position, RADIUS, color, 0.6)
 	CombatVfx.sky_beam(parent, player.global_position, color)
-	player.play_form_strike(true)
+	player.play_form_action(&"Howl", 1.0, 0.0, true)
 	player.shake_camera(0.12)
 	return true

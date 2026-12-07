@@ -725,8 +725,8 @@ func _apply_talent_effects(stats: Dictionary) -> void:
 
 # --- ФОРМИ ДРУЇДА (Ведмідь, Фенрір) ---
 ## Друїд перетворюється на звіра: людська модель ховається, з'являється
-## модель звіра (assets/models/druid/<форма>.glb, поки її немає — проста
-## заготовка), змінюються числа, удари й кнопки прийомів. Кнопка форми
+## модель звіра (assets/models/druid/<форма>.glb з анімаціями; якщо файлу
+## немає — проста заготовка), змінюються числа, удари й кнопки прийомів. Кнопка форми
 ## лишається — нею ж і повертаються в людину.
 signal skills_changed
 ## Своя модель звіра, якщо є; інакше — вовк (Quaternius, CC0), перефарбований
@@ -765,6 +765,19 @@ var _pre_form := {}
 var _form_stacks := 0
 var _form_stack_left := 0.0
 var _form_strike_left := 0.0
+var _form_strike_total := 0.0
+## Виття при перетворенні: щойно звір побіг, анімація поступається бігу.
+var _form_cancel_on_move := false
+## Важкий прийом (удар з дибки, виття) — звір на мить повільніший.
+var _form_slow_left := 0.0
+var _form_combo := 0
+## Власна швидкість ходи й галопу моделей, м/с — темп анімації підганяється
+## під швидкість героя, щоб лапи не ковзали.
+const FORM_GAIT := {&"bear": {"walk": 0.73, "run": 3.4}, &"fenrir": {"walk": 0.71, "run": 5.29}}
+const FORM_RUN_FROM := 1.7
+## Звичайні удари по черзі: ведмідь — лапами, Фенрір — укус і лапи.
+const FORM_COMBOS := {&"bear": [&"Attack_Swipe", &"Attack_Swipe2"],
+	&"fenrir": [&"Attack_Bite", &"Attack_Swipe", &"Attack_Bite", &"Attack_Swipe2"]}
 
 func toggle_form(kind: StringName) -> void:
 	if form == kind:
@@ -798,7 +811,13 @@ func _enter_form(kind: StringName) -> void:
 	_form_model = _build_form_model(kind)
 	model.add_child(_form_model)
 	_form_anim = _form_model.find_children("*", "AnimationPlayer", true, false).front() if not _form_model.find_children("*", "AnimationPlayer", true, false).is_empty() else null
-	_play_form_anim(["Idle"])
+	_form_strike_left = 0.0
+	_form_slow_left = 0.0
+	_form_combo = 0
+	_form_loop(&"Idle", 1.0)
+	# Ведмідь реве, Фенрір виє — поки не побіг і не вдарив.
+	play_form_action(&"Howl", 0.9)
+	_form_cancel_on_move = true
 	# Кнопки: прийоми форми + та сама кнопка форми (щоб повернутись).
 	_human_skills = _skills.duplicate()
 	var toggle: HeroSkill3D = null
@@ -834,6 +853,8 @@ func _exit_form() -> void:
 		_form_model.queue_free()
 	_form_model = null
 	_form_anim = null
+	_form_strike_left = 0.0
+	_form_slow_left = 0.0
 	if _model_instance != null:
 		_model_instance.visible = true
 	animation_tree.active = true
@@ -848,7 +869,9 @@ func _exit_form() -> void:
 func _build_form_model(kind: StringName) -> Node3D:
 	var path: String = FORM_SCENES[kind]
 	if ResourceLoader.exists(path):
-		return (load(path) as PackedScene).instantiate()
+		var real: Node3D = (load(path) as PackedScene).instantiate()
+		_loop_gaits(real)
+		return real
 	if not ResourceLoader.exists(FORM_FALLBACK):
 		return _placeholder_beast(kind)
 	var look: Dictionary = FORM_LOOK[kind]
@@ -871,13 +894,17 @@ func _build_form_model(kind: StringName) -> Node3D:
 					shape[key] = bones[key]
 			shaper.set("shape", shape)
 			skeleton.add_child(shaper)
-	# Анімації з glTF приходять без повтору — вмикаємо для ходи й стояння.
 	for player: AnimationPlayer in instance.find_children("*", "AnimationPlayer", true, false):
 		player.speed_scale = float(look["gait"])
+	_loop_gaits(instance)
+	return instance
+
+## Анімації з glTF приходять без повтору — вмикаємо для ходи й стояння.
+func _loop_gaits(instance: Node3D) -> void:
+	for player: AnimationPlayer in instance.find_children("*", "AnimationPlayer", true, false):
 		for anim_name: String in player.get_animation_list():
 			if anim_name in ["Idle", "Walk", "Gallop"]:
 				player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
-	return instance
 
 func _recolor_beast(mesh: MeshInstance3D, look: Dictionary) -> void:
 	for i in mesh.mesh.get_surface_count():
@@ -929,23 +956,36 @@ func _placeholder_beast(kind: StringName) -> Node3D:
 	root.add_child(head)
 	return root
 
-## Анімація звіра: перша з назв, що є в моделі (назви в паках різні).
-func _play_form_anim(names: Array, blend := 0.2) -> void:
-	if _form_anim == null:
+## Анімація по колу (стоїть, іде, біжить) з темпом speed.
+func _form_loop(anim: StringName, speed: float) -> void:
+	if _form_anim == null or not _form_anim.has_animation(anim):
 		return
-	for wanted: String in names:
-		for anim_name: String in _form_anim.get_animation_list():
-			if anim_name.to_lower().contains(wanted.to_lower()):
-				if _form_anim.current_animation != anim_name:
-					_form_anim.play(anim_name, blend)
-				return
+	if _form_anim.current_animation != String(anim):
+		_form_anim.play(anim, 0.18)
+	_form_anim.speed_scale = speed
 
-## Удар звіра (звичайна атака або прийом) — анімація атаки.
-func play_form_strike(heavy: bool) -> void:
-	if form == &"":
+## Разова дія звіра (удар, стрибок, виття): кліп anim від секунди from
+## вкладається в seconds; slow — звір на цей час повільніший.
+func play_form_action(anim: StringName, seconds: float, from := 0.0, slow := false) -> void:
+	if form == &"" or _form_anim == null or not _form_anim.has_animation(anim):
 		return
-	_form_strike_left = 0.45
-	_play_form_anim(["Attack_Bite" if form == &"fenrir" and not heavy else "Attack", "Bite", "Attack"], 0.08)
+	var length := maxf(_form_anim.get_animation(anim).length - from, 0.05)
+	_form_anim.speed_scale = 1.0
+	_form_anim.play(anim, 0.08, length / maxf(seconds, 0.05))
+	_form_anim.seek(from)
+	_form_strike_left = seconds
+	_form_strike_total = seconds
+	_form_cancel_on_move = false
+	_form_slow_left = seconds if slow else 0.0
+
+## Ривок: галоп щосили, поки звір летить.
+func play_form_dash(seconds: float) -> void:
+	if form == &"" or _form_anim == null:
+		return
+	_form_loop(&"Gallop", 1.9)
+	_form_strike_left = seconds
+	_form_strike_total = seconds
+	_form_cancel_on_move = false
 
 ## Звичайна атака у формі: ведмідь — розмах лапою по всіх попереду,
 ## Фенрір — укус, і кожен наступний поспіль сильніший (до 5).
@@ -979,25 +1019,46 @@ func _form_attack() -> void:
 	if not bear and hit_any:
 		_form_stacks = mini(_form_stacks + 1, FENRIR_STACKS + int(talent("fenrir_stacks")))
 		_form_stack_left = FENRIR_STACK_TIME
-	play_form_strike(bear)
+	var combo: Array = FORM_COMBOS[form]
+	play_form_action(combo[_form_combo % combo.size()], minf(gap * 0.95, 0.5))
+	_form_combo += 1
 	CombatVfx.slash(get_parent(), global_position + Vector3.UP * (0.8 if bear else 0.6), facing_angle(), reach,
 		110.0 if bear else 70.0, Color(0.85, 0.6, 0.35) if bear else Color(0.45, 0.95, 0.8), false, -0.3, 0.2)
 
-## Анімація звіра щокадру: стоїть / іде / біжить (удар — свій).
+## Анімація звіра щокадру: стоїть / іде / біжить (удари й прийоми — свої).
 func _update_form(delta: float) -> void:
 	_form_stack_left -= delta
 	if _form_stack_left <= 0.0:
 		_form_stacks = 0
-	_form_strike_left -= delta
-	if _form_model == null or _form_strike_left > 0.0:
+	_form_slow_left = maxf(_form_slow_left - delta, 0.0)
+	_form_strike_left = maxf(_form_strike_left - delta, 0.0)
+	if _form_model == null:
 		return
 	var flat := Vector2(velocity.x, velocity.z).length()
-	if flat > 4.0:
-		_play_form_anim(["Gallop", "Run", "Walk"])
-	elif flat > 0.4:
-		_play_form_anim(["Walk", "Run"])
+	if _form_strike_left > 0.0:
+		var yields := _form_cancel_on_move and flat > 0.5
+		# Удар на бігу: щойно лапа пройшла — знову біг, щоб не ковзати.
+		if flat > FORM_RUN_FROM and _lunge_left <= 0.0 and _form_slow_left <= 0.0:
+			yields = yields or _form_strike_left < _form_strike_total * 0.35
+		if not yields:
+			return
+		_form_strike_left = 0.0
+	var gait: Dictionary = FORM_GAIT[form]
+	if flat > FORM_RUN_FROM:
+		_form_loop(&"Gallop", clampf(flat / float(gait["run"]), 0.7, 1.5))
+	elif flat > 0.3:
+		_form_loop(&"Walk", clampf(flat / float(gait["walk"]), 0.6, 2.4))
 	else:
-		_play_form_anim(["Idle"])
+		_form_loop(&"Idle", 1.0)
+
+## Чи тримати морду туди, куди звір б'є (а не туди, куди біжить).
+func _form_holds_facing() -> bool:
+	if _form_strike_left <= 0.0 or _form_cancel_on_move:
+		return false
+	var move := Vector2(velocity.x, velocity.z)
+	if move.length() < 0.6 or _lunge_left > 0.0:
+		return true
+	return move.normalized().dot(Vector2(sin(_facing_angle), cos(_facing_angle))) > -0.3
 
 ## Чи потрібна цьому герою мана (маг, руновод, друїд).
 func uses_mana() -> bool:
@@ -2185,7 +2246,9 @@ func _update_velocity(direction: Vector3, delta: float) -> void:
 		+ (SHRINE_HASTE_SPEED if _has_shrine(&"haste") else 0.0)
 	if _slow_left > 0.0:
 		factor *= _slow_factor
-	if _is_facing_target() and direction.length() > 0.05:
+	if _form_slow_left > 0.0:
+		factor *= ATTACK_MOVE_FACTOR
+	if form == &"" and _is_facing_target() and direction.length() > 0.05:
 		# Задки й убік — повільніше, ніж уперед: так відчувається, що герой
 		# тримає оборону, а не тікає.
 		if _facing_vector().dot(direction.normalized()) < 0.3:
@@ -2622,6 +2685,11 @@ func _update_facing(direction: Vector3, delta: float) -> void:
 		_facing_angle = wrapf(_facing_angle + TAU / _spin_total * delta, -PI, PI)
 	elif _spin_left > 0.0:
 		pass   # оберт є в самій анімації — напрямок тримаємо
+	elif form != &"" and _form_holds_facing():
+		pass
+	elif form != &"" and Vector2(velocity.x, velocity.z).length() > 0.6:
+		# Звір не бігає боком чи задки: куди біжить, туди й дивиться.
+		_facing_angle = rotate_toward(_facing_angle, atan2(velocity.x, velocity.z), ROTATION_SPEED * delta)
 	elif _is_facing_target():
 		var offset := _target.global_position - global_position
 		if Vector2(offset.x, offset.z).length() > 0.05:
@@ -2750,6 +2818,9 @@ func _die() -> void:
 	if _target_marker != null:
 		_target_marker.visible = false
 	animation_tree.set("parameters/Dead/blend_amount", 1.0)
+	if form != &"" and _form_anim != null and _form_anim.has_animation(&"Death"):
+		_form_anim.speed_scale = 1.0
+		_form_anim.play(&"Death", 0.1)
 	died.emit()
 
 ## Збили з ніг: відкидає (push, м/с, гасне) і seconds секунд герой не
@@ -3215,6 +3286,7 @@ func revive(hp_fraction: float, shield_seconds: float) -> void:
 	_roll_left = 0.0
 	velocity = Vector3.ZERO
 	animation_tree.set("parameters/Dead/blend_amount", 0.0)
+	_form_strike_left = 0.0
 	current_hp = max_hp * hp_fraction
 	_dodge_cooldown_left = 0.0
 	_invulnerable_left = maxf(_invulnerable_left, shield_seconds)

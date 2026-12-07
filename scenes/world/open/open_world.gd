@@ -61,7 +61,6 @@ const START_WAIT := 8.0
 var _action_button: Button
 var _gold_badge: CurrencyBadge
 var _gems_badge: CurrencyBadge
-var _tracker: VBoxContainer
 var _hint: Label
 var _hint_panel: PanelContainer
 var _toast: Label
@@ -69,11 +68,7 @@ var _dialog: NpcDialog
 var _select: Control
 var _bag: Label
 var _gear_button: Button
-var _health_bar: ProgressBar
-var _health_label: Label
-var _mana_bar: ProgressBar
-var _stamina_bar: ProgressBar
-var _xp_bar: ProgressBar
+var _frame: UnitFrame
 var _combat_buttons: Control
 var _zone_title: Label
 var _zone_sub: Label
@@ -146,6 +141,10 @@ func _ready() -> void:
 	_spawner.hero_gained.connect(_on_hero_gained)
 	_spawner.loot_gold.connect(_on_gold_collected)
 	_spawner.item_found.connect(func(item: Dictionary) -> void: _show_toast("Знайдено: %s" % ItemDb.title_of(item), ItemDb.color_of(item)))
+	var fauna := WorldFauna.new()
+	fauna.name = "Fauna"
+	add_child(fauna)
+	fauna.setup(player, streamer)
 	_quest_world = QuestWorld.new()
 	_quest_world.name = "Quests"
 	add_child(_quest_world)
@@ -257,6 +256,7 @@ func _add_item(pos: Vector3, item: Dictionary) -> void:
 
 func _on_chunk_added(cell: Vector2i, chunk: Node3D) -> void:
 	_chunk_nodes[cell] = chunk
+	SeeThrough.apply(chunk)
 	_start_fx(chunk)
 	for item: Dictionary in _cell_items.get(cell, []):
 		match String(item.kind):
@@ -446,29 +446,29 @@ func _build_hud() -> void:
 		"interact": interact_with, "blockers": _click_blockers,
 	})
 
-	# Гаманець, стан героя й квести — ліворуч угорі.
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.hud_box())
-	panel.position = Vector2(12, 12)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
-	panel.add_child(column)
+	# Рамка героя ліворуч угорі, як в Albion. Квести — лише в журналі (кнопка з сувоєм).
+	_frame = UnitFrame.new()
+	_frame.position = Vector2(10, 8)
+	hud.add_child(_frame)
+	_frame.set_title(String(GameState.character.get("name", "Мандрівник")))
+	_frame.portrait_pressed.connect(func() -> void: open_screen(INVENTORY_SCENE))
+	_frame.refresh_portrait()
+	_connect_frame()
 	var wallet := HBoxContainer.new()
-	wallet.add_theme_constant_override("separation", 16)
-	column.add_child(wallet)
-	_gold_badge = CurrencyBadge.new(&"gold", 18, false)
+	wallet.position = Vector2(14, 82)
+	wallet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wallet.add_theme_constant_override("separation", 10)
+	hud.add_child(wallet)
+	_gold_badge = CurrencyBadge.new(&"gold", 13, false)
 	wallet.add_child(_gold_badge)
-	_gems_badge = CurrencyBadge.new(&"gem", 18, false)
+	_gems_badge = CurrencyBadge.new(&"gem", 13, false)
 	wallet.add_child(_gems_badge)
-	_build_bars(column)
+	# Що взято в похід — дрібно під гаманцем, лише коли є.
 	_bag = Label.new()
-	UiTheme.hud_text(_bag, 15, Color(0.85, 0.95, 0.8))
-	column.add_child(_bag)
-	_tracker = VBoxContainer.new()
-	_tracker.add_theme_constant_override("separation", 2)
-	column.add_child(_tracker)
+	UiTheme.hud_text(_bag, 12, Color(0.85, 0.95, 0.8))
+	_bag.position = Vector2(14, 106)
+	_bag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_bag)
 	_gold_badge.set_amount(GameState.gold)
 	_gems_badge.set_amount(GameState.gems)
 
@@ -647,52 +647,18 @@ func _build_hud() -> void:
 	_dialog.choice_made.connect(_on_dialog_choice)
 	hud.add_child(_dialog)
 
-## Здоров'я, мана, витривалість і досвід героя — компактні смужки в кутку.
-func _build_bars(column: VBoxContainer) -> void:
-	_health_bar = UiTheme.make_bar(Color(0.74, 0.18, 0.2), Vector2(280, 22))
-	column.add_child(_health_bar)
-	_health_label = Label.new()
-	UiTheme.hud_text(_health_label, 14)
-	_health_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_health_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_health_bar.add_child(_health_label)
-	player.health_changed.connect(_on_health_changed)
-	_on_health_changed(player.current_hp, player.max_hp)
-
-	_mana_bar = UiTheme.make_bar(Color(0.25, 0.5, 1.0), Vector2(280, 14))
-	_mana_bar.visible = player.max_mana > 0.0
-	column.add_child(_mana_bar)
-	player.mana_changed.connect(func(current: float, maximum: float) -> void:
-		_mana_bar.visible = maximum > 0.0
-		_mana_bar.max_value = maxf(maximum, 1.0)
-		_mana_bar.value = current)
-	if player.max_mana > 0.0:
-		_mana_bar.max_value = player.max_mana
-		_mana_bar.value = player.mana
-
-	_stamina_bar = UiTheme.make_bar(Color(0.95, 0.78, 0.25), Vector2(280, 8))
-	_stamina_bar.max_value = player.MAX_STAMINA
-	_stamina_bar.value = player.stamina
-	column.add_child(_stamina_bar)
+## Здоров'я, мана й витривалість героя — у рамку.
+func _connect_frame() -> void:
+	player.health_changed.connect(_frame.set_health)
+	_frame.set_health(player.current_hp, player.max_hp)
+	player.mana_changed.connect(_frame.set_mana)
+	_frame.set_mana(player.mana, player.max_mana)
+	_frame.set_stamina(player.stamina, player.MAX_STAMINA)
 	player.stamina_changed.connect(func(current: float, maximum: float) -> void:
 		if current < 0.0:
-			var flash := _stamina_bar.create_tween()
-			flash.tween_property(_stamina_bar, "modulate", Color(1.0, 0.3, 0.3), 0.08)
-			flash.tween_property(_stamina_bar, "modulate", Color.WHITE, 0.25)
+			_frame.flash_stamina()
 			return
-		_stamina_bar.max_value = maximum
-		_stamina_bar.value = current)
-
-	_xp_bar = UiTheme.make_bar(UiTheme.HEADING, Vector2(280, 6))
-	column.add_child(_xp_bar)
-
-func _on_health_changed(current: float, maximum: float) -> void:
-	if _health_bar == null:
-		return
-	_health_bar.max_value = maxf(maximum, 1.0)
-	_health_bar.value = current
-	_health_label.text = "%d / %d" % [int(ceil(current)), int(maximum)]
+		_frame.set_stamina(current, maximum))
 
 func _show_toast(text: String, color: Color = UiTheme.TEXT) -> void:
 	_toast.text = text
@@ -726,35 +692,6 @@ func _ordered_actives() -> Array:
 		else:
 			result.append(quest)
 	return result
-
-## Квести в кутку: що зараз треба зробити.
-func _refresh_tracker() -> void:
-	for child in _tracker.get_children():
-		child.queue_free()
-	var shown := 0
-	for quest: Dictionary in _ordered_actives():
-		if shown >= 3:
-			break
-		shown += 1
-		var title := Label.new()
-		UiTheme.hud_text(title, 16, UiTheme.GOLD)
-		title.text = String(quest.title)
-		_tracker.add_child(title)
-		if QuestBook.state_of(String(quest.id)) == "ready":
-			var ready_line := Label.new()
-			UiTheme.hud_text(ready_line, 15, Color(0.6, 1.0, 0.6))
-			ready_line.text = "✔ Повернись %s" % _role_to(QuestBook.turn_of(quest))
-			_tracker.add_child(ready_line)
-			continue
-		for i in quest.objectives.size():
-			var objective: Dictionary = quest.objectives[i]
-			var have := QuestBook.objective_progress(String(quest.id), i)
-			var need := int(objective.count)
-			var done := have >= need
-			var line := Label.new()
-			UiTheme.hud_text(line, 15, Color(0.6, 1.0, 0.6) if done else UiTheme.TEXT)
-			line.text = ("✔ " if done else "• ") + String(objective.label) + ("" if need == 1 else "  %d/%d" % [have, need])
-			_tracker.add_child(line)
 
 ## «до Старійшини Остапа» — для написів про те, куди повернутись.
 func _role_to(id: StringName) -> String:
@@ -808,28 +745,22 @@ func _on_map_closed() -> void:
 func _on_track_changed(id: String) -> void:
 	GameState.haven["tracked_quest"] = id
 	_guide_wait = 0.0
-	_refresh_tracker()
 	if id != "":
 		_show_toast("Стежу: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
 
 func _on_quest_message(text: String, completed: bool) -> void:
 	_show_toast(("✔ " if completed else "") + text, Color(0.75, 1.0, 0.7) if completed else Color(1.0, 0.93, 0.7))
 
-## Торба: рівень героя, досвід, що взято в похід.
+## Рамка: рівень, досвід, вільні очки талантів; під гаманцем — що взято в похід.
 func _refresh_bag() -> void:
 	if _bag == null:
 		return
-	var text := ""
 	if not GameState.character.is_empty():
-		var need := GameState.xp_for(GameState.hero_level)
-		text = "Рівень %d  •  досвід %d/%d%s" % [GameState.hero_level, GameState.hero_xp, need,
-			("  •  очок талантів: %d" % TalentTree.points_free()) if TalentTree.points_free() > 0 else ""]
-		_xp_bar.max_value = maxf(need, 1.0)
-		_xp_bar.value = GameState.hero_xp
+		_frame.set_level(GameState.hero_level)
+		_frame.set_experience(GameState.hero_xp, GameState.xp_for(GameState.hero_level))
+		_frame.set_badge(TalentTree.points_free())
 	var ready := Boons.summary()
-	if ready != "":
-		text += ("\n" if text != "" else "") + "У похід: " + ready
-	_bag.text = text
+	_bag.text = "" if ready == "" else "У похід: " + ready
 
 # --- райони, безпека ---
 
@@ -906,6 +837,7 @@ func _on_touch_attack(held: bool) -> void:
 # --- кадр ---
 
 func _process(delta: float) -> void:
+	SeeThrough.update(camera_rig.camera, player)
 	_guide_wait -= delta
 	if _guide_wait <= 0.0:
 		_guide_wait = GUIDE_REFRESH
@@ -1149,7 +1081,6 @@ func _on_quests_changed() -> void:
 	for npc in _npcs.values():
 		if is_instance_valid(npc):
 			(npc as HavenNpc).refresh_mark()
-	_refresh_tracker()
 	_refresh_spots()
 	_refresh_bag()
 	_gold_badge.set_amount(GameState.gold)
@@ -1218,7 +1149,8 @@ func _guide_goal() -> Array:
 	# Є що вдягти в порожній слот — спершу це (новий герой починає голим).
 	for item: Dictionary in GameState.inventory:
 		if ItemDb.can_equip(item) and not GameState.equipment.has(ItemDb.slot_of(item)):
-			return [player.global_position + Vector3.UP * 2.6, "Вдягни нові речі — кнопка спорядження праворуч угорі"]
+			# Третій елемент — це навчальна підказка (не квест): її показуємо написом угорі.
+			return [player.global_position + Vector3.UP * 2.6, "Вдягни нові речі — кнопка спорядження праворуч угорі", true]
 	var actives := _ordered_actives()
 	# Спершу — що можна здати.
 	for quest: Dictionary in actives:
@@ -1277,11 +1209,12 @@ func _update_guide() -> void:
 	if goal.is_empty() or _dialog.visible:
 		_guide_marker.visible = false
 		_guide_arrow.visible = false
-		_hint_panel.visible = not goal.is_empty() and not _dialog.visible
+		_hint_panel.visible = goal.size() > 2 and not _dialog.visible
 		return
 	var target: Vector3 = goal[0]
 	_hint.text = String(goal[1])
-	_hint_panel.visible = true
+	# Цілі квестів — лише стрілкою й позначкою у світі (текст — у журналі).
+	_hint_panel.visible = goal.size() > 2
 	_guide_marker.visible = true
 	var t := Time.get_ticks_msec() / 1000.0
 	_guide_marker.global_position = target + Vector3.UP * (0.25 * sin(t * 3.0))
@@ -1336,6 +1269,7 @@ func close_screen() -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
 	if _loadout_key() != _screen_loadout:
 		player.reload_hero()
+		_frame.refresh_portrait()
 	_on_quests_changed()
 	_refresh_action()
 	var screen := layer.get_child(0) as Control
@@ -1350,6 +1284,7 @@ func _exit_tree() -> void:
 		GameState.overlay_host = null
 	if has_screen():
 		_screen_layer.queue_free()
+	SeeThrough.disable()
 
 ## Новий рівень героя: золотий спалах і підказка про таланти.
 func _level_up_fanfare() -> void:

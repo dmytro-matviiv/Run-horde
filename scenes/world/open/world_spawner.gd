@@ -19,8 +19,11 @@ signal item_found(item: Dictionary)
 const ENEMY_SCRIPT := preload("res://scenes/dungeon/enemy_3d.gd")
 const ACTIVATE := 52.0
 const RELEASE := 86.0
-const RESPAWN := 150.0
+## Перебитий табір оживає лише через стільки секунд.
+const RESPAWN := 90.0
 const CHECK_EVERY := 0.5
+## Спокійний табір далі за стільки (поза кадром) може поступитись місцем ближчому.
+const SPARE_DISTANCE := 34.0
 const ELITE_CHANCE := 0.08
 const ELITE_GOLD := 3
 const GOLD_PER_KILL := 4
@@ -114,6 +117,39 @@ func _plan_camps() -> void:
 		var pos := Vector3(float(pad[0]), float(pad[1]), float(pad[2]))
 		var spec: Dictionary = WorldMobs.PAD_CAMPS[pad_id]
 		_add_camp("pad_" + pad_id, pos, spec.mobs, WorldZones.level_at(pos), String(spec.get("boss", "")))
+	# Сталі табори біля місць квестів: випадкове розкладання могло не поставити там потрібних ворогів.
+	for spec: Dictionary in WorldMobs.QUEST_CAMPS:
+		var pos := _free_spot(spec.at, npcs, data, hash(String(spec.id)))
+		if pos == Vector3.INF:
+			push_warning("WorldSpawner: нема місця для табору %s" % spec.id)
+			continue
+		_add_camp("quest_" + String(spec.id), pos, spec.mobs, WorldZones.level_at(pos), "")
+
+## Придатне місце для табору поблизу точки: поза містом, не на кручі, не впритул до жителів і таборів.
+func _free_spot(at: Vector2, npcs: Dictionary, data: WorldData, seed_value: int) -> Vector3:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in 600:
+		var angle := rng.randf() * TAU
+		var dist := 14.0 + rng.randf() * (16.0 + i * 0.05)
+		var pos := Vector3(at.x + cos(angle) * dist, 0.0, at.y + sin(angle) * dist)
+		if absf(pos.x) > 232.0 or absf(pos.z) > 232.0:
+			continue
+		if WorldZones.is_safe(pos, 14.0) or data.slope_at(pos.x, pos.z) > 0.42:
+			continue
+		var flat := Vector2(pos.x, pos.z)
+		var near := false
+		for id: StringName in npcs:
+			var npc: Vector3 = npcs[id].pos
+			near = near or Vector2(npc.x, npc.z).distance_to(flat) < 14.0
+		for camp in camps:
+			var other: Vector3 = camp.pos
+			near = near or Vector2(other.x, other.z).distance_to(flat) < 13.0
+		if near:
+			continue
+		pos.y = data.height_at(pos.x, pos.z)
+		return pos
+	return Vector3.INF
 
 func _pick_template(templates: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var total := 0.0
@@ -147,34 +183,57 @@ func _tick_camps() -> void:
 	_alive = 0
 	for camp in camps:
 		var alive: Array = camp.alive
+		var had := alive.size()
 		for i in range(alive.size() - 1, -1, -1):
 			if not is_instance_valid(alive[i]) or not (alive[i] as Enemy3D).is_alive():
 				alive.remove_at(i)
+		# Перебили всіх — табір відпочиває, а не оживає одразу ж на тому самому місці.
+		if had > 0 and alive.is_empty():
+			camp.ready_at = _clock + RESPAWN
 		_alive += alive.size()
+	var waiting := []    # [відстань, табір] — готові ожити
+	var spare := []      # [відстань, табір] — живі, але далекі й спокійні
 	for camp in camps:
 		var pos: Vector3 = camp.pos
 		var distance := Vector2(pos.x - here.x, pos.z - here.z).length()
-		var alive: Array = camp.alive
-		if alive.is_empty():
-			if distance < ACTIVATE and not _player_safe and _clock >= float(camp.ready_at) and _alive < cap \
+		if (camp.alive as Array).is_empty():
+			if distance < ACTIVATE and not _player_safe and _clock >= float(camp.ready_at) \
 					and streamer.is_loaded(WorldStreamer.cell_of(pos)):
-				_spawn_camp(camp)
-				_alive += (camp.alive as Array).size()
-		elif distance > RELEASE or _player_safe and distance > 30.0:
-			var fighting := false
-			for enemy: Enemy3D in alive:
-				if enemy.is_aggro():
-					fighting = true
-					break
-			if not fighting:
+				waiting.append([distance, camp])
+		elif not _fighting(camp):
+			if distance > RELEASE or _player_safe and distance > 30.0:
+				_alive -= (camp.alive as Array).size()
 				_release_camp(camp)
+			elif distance > SPARE_DISTANCE:
+				spare.append([distance, camp])
+	# Спершу найближчі; коли межу вичерпано, далекий спокійний табір поступається ближчому.
+	waiting.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	spare.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	for entry: Array in waiting:
+		var next: Dictionary = entry[1]
+		if _alive >= cap:
+			if spare.is_empty() or float(spare[0][0]) < float(entry[0]) + 12.0:
+				break
+			var far: Dictionary = spare.pop_front()[1]
+			_alive -= (far.alive as Array).size()
+			_release_camp(far)
+		_spawn_camp(next)
+		_alive += (next.alive as Array).size()
+
+func _fighting(camp: Dictionary) -> bool:
+	for enemy: Enemy3D in camp.alive:
+		if enemy.is_aggro():
+			return true
+	return false
 
 func _release_camp(camp: Dictionary) -> void:
+	# Частину встигли перебити — повернеться не одразу.
+	var lost := (camp.alive as Array).size() < int(camp.get("spawned", 0))
 	for enemy: Enemy3D in camp.alive:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 	camp.alive = []
-	camp.ready_at = _clock
+	camp.ready_at = _clock + (RESPAWN * 0.5 if lost else 0.0)
 
 ## Далекі вороги анімуються рідше (як у данжі): телефону не треба рахувати кістки, яких не видно.
 func _tick_detail() -> void:
@@ -240,6 +299,7 @@ func _spawn_camp(camp: Dictionary) -> void:
 		if boss != null:
 			made.append(boss)
 	camp.alive = made
+	camp["spawned"] = made.size()
 
 ## Один ворог (і для таборів, і для подій квестів). boss — це бос із даних данжів.
 func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF, is_boss: bool = false,
@@ -271,6 +331,7 @@ func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF,
 	shape.position = Vector3(0, capsule.height * 0.5, 0)
 	enemy.add_child(shape)
 	enemy.shut_out = _player_safe
+	enemy.ground_at = streamer.height_at
 	add_child(enemy)
 	var ground := streamer.height_at(at.x, at.z)
 	enemy.global_position = Vector3(at.x, ground + 0.15, at.z)
@@ -280,7 +341,10 @@ func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF,
 		enemy.queue_free()
 		return null
 	enemy.setup(player, model)
-	enemy.rotation.y = randf() * TAU
+	# Випадковий погляд — лише моделі: код погляду, конуси ударів і підсвітки рахують від осей світу,
+	# тож повернутий вузол ворога бігав би боком і бив спиною.
+	if not definition.has("face_yaw"):
+		enemy.set_facing(randf() * TAU)
 	if options.get("hunting", false):
 		enemy.hunting = true
 	var no_loot := bool(options.get("no_loot", false)) or definition.has("lifetime") or String(definition.get("kind", "")) == "decoy"
@@ -305,6 +369,7 @@ func _on_spawn_requested(position: Vector3, definition: Dictionary, source: Enem
 	shape.position = Vector3(0, capsule.height * 0.5, 0)
 	enemy.add_child(shape)
 	enemy.shut_out = _player_safe
+	enemy.ground_at = streamer.height_at
 	add_child(enemy)
 	enemy.global_position = position + Vector3(0, 0.2, 0)
 	var model := _model(String(definition.model))

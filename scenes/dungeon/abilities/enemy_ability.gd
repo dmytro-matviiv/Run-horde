@@ -87,6 +87,10 @@ func on_shot_hit(_target: Node3D) -> void:
 func on_shot_missed(_position: Vector3) -> void:
 	pass
 
+## Ворог спокійний і стоїть без діла. true — прийом сам веде його (пасеться, тупцяє).
+func on_calm(_delta: float) -> bool:
+	return false
+
 ## Звичайний удар ворога щойно впав (влучив чи ні).
 func on_strike() -> void:
 	pass

@@ -59,6 +59,24 @@ const ZONES := {
 		{"w": 1, "mobs": [["giant", 1]]}, {"w": 1, "mobs": [["frost_troll", 1]]}, {"w": 1, "mobs": [["ice_golem", 1], ["frost_witch", 1]]}]},
 }
 
+## Сталі табори біля місць квестів «переможи» і «здобудь» (перевірка — camp_supply_probe).
+const QUEST_CAMPS := [
+	{"id": "pen_a", "at": Vector2(-48, 134), "mobs": [["wolf", 2]]},
+	{"id": "pen_b", "at": Vector2(-48, 134), "mobs": [["wolf", 2]]},
+	{"id": "mill", "at": Vector2(-80, 112), "mobs": [["wolf", 3]]},
+	{"id": "ravens_a", "at": Vector2(-102, 96), "mobs": [["raven", 1]]},
+	{"id": "ravens_b", "at": Vector2(-102, 96), "mobs": [["raven", 1]]},
+	{"id": "boars", "at": Vector2(-102, 96), "mobs": [["boar", 3]]},
+	{"id": "boars_b", "at": Vector2(-102, 96), "mobs": [["boar", 2]]},
+	{"id": "slimes_a", "at": Vector2(0, 160), "mobs": [["slime", 2]]},
+	{"id": "slimes_b", "at": Vector2(0, 160), "mobs": [["slime", 2]]},
+	{"id": "slimes_c", "at": Vector2(0, 160), "mobs": [["slime", 2]]},
+	{"id": "crypt_mage", "at": Vector2(8, -108), "mobs": [["bone_mage", 1], ["skeleton", 1]]},
+	{"id": "snow_a", "at": Vector2(0, -205), "mobs": [["snow_wolf", 1]]},
+	{"id": "snow_b", "at": Vector2(0, -205), "mobs": [["snow_wolf", 1]]},
+	{"id": "snow_c", "at": Vector2(0, -205), "mobs": [["snow_wolf", 1]]},
+]
+
 ## Таборі на особливих місцях (майданчики карти): лігво вовків, табір орків, вхід у шахту,
 ## цвинтар, хатина відьми, табір розбійників (з ватажком), перевал.
 const PAD_CAMPS := {
@@ -71,20 +89,40 @@ const PAD_CAMPS := {
 	"pass": {"mobs": [["berserk", 2], ["shaman", 1]]},
 }
 
+## Хода звірів: з якою швидкістю (м/с) лапи справді відштовхуються (animal_anim_probe).
+const FOX_GAIT := {"run": "Gallop", "run_speed": 2.4, "walk_speed": 0.7, "walk_max": 1.6}
+const WOLF_GAIT := {"run": "Gallop", "run_speed": 3.1, "walk_speed": 1.0, "walk_max": 2.0}
+const ALPHA_GAIT := {"run": "Gallop", "run_speed": 4.2, "walk_speed": 1.4, "walk_max": 2.4}
+
+## Спільне для звірів: хода, реакція на удар, блукання біля місця й повадки в бою.
+static func _beast(info: Dictionary, gait: Dictionary, habits: Dictionary) -> Dictionary:
+	info["gait"] = gait
+	info["hit_anims"] = ["Idle_HitReact1", "Idle_HitReact2"]
+	info["wander"] = 2.5
+	habits["id"] = "beast"
+	habits["first"] = 0.2
+	info["abilities"] = [habits]
+	return info
+
 ## Власні описи: тварини з набору (assets/models/animals) і ворог, що в данжах був константою.
 static func custom(id: String) -> Dictionary:
 	match id:
 		"wolf":
-			return {"name": "Вовк", "model": ANIMALS + "Wolf.gltf", "kind": "melee", "hp": 24.0, "damage": 6.0, "speed": 4.1,
+			return _beast({"name": "Вовк", "model": ANIMALS + "Wolf.gltf", "kind": "melee", "hp": 24.0, "damage": 6.0, "speed": 4.1,
 				"height": 1.05, "xp": 3, "attack_anims": ["Attack"], "attack_range": 1.7, "aggro": 13.0,
-				"pack": {"radius": 8.0, "count": 2, "attack_speed": 1.15}}
+				"pack": {"radius": 8.0, "count": 2, "attack_speed": 1.15}}, WOLF_GAIT,
+				{"cooldown": 5.0, "pounce_min": 2.8, "pounce_max": 6.5, "damage": 1.3, "circle_chance": 0.5, "circle_radius": 3.0, "howl": true})
 		"alpha_wolf":
-			return {"name": "Вожак зграї", "model": ANIMALS + "Wolf.gltf", "kind": "melee", "hp": 70.0, "damage": 9.0, "speed": 4.3,
+			return _beast({"name": "Вожак зграї", "model": ANIMALS + "Wolf.gltf", "kind": "melee", "hp": 70.0, "damage": 9.0, "speed": 4.3,
 				"height": 1.5, "xp": 10, "attack_anims": ["Attack"], "attack_range": 2.0, "aggro": 15.0, "tint": Color(0.62, 0.6, 0.64),
-				"no_elite": true}
+				"no_elite": true}, ALPHA_GAIT,
+				{"cooldown": 4.5, "pounce_min": 3.0, "pounce_max": 7.0, "damage": 1.4, "bite_radius": 1.7, "height": 0.9, "circle_chance": 0.3,
+				"circle_radius": 3.4, "howl": true})
 		"fox":
-			return {"name": "Руда лисиця", "model": ANIMALS + "Fox.gltf", "kind": "melee", "hp": 14.0, "damage": 4.0, "speed": 4.4,
-				"height": 0.7, "xp": 2, "attack_anims": ["Attack"], "attack_range": 1.4, "aggro": 9.0}
+			return _beast({"name": "Руда лисиця", "model": ANIMALS + "Fox.gltf", "kind": "melee", "hp": 14.0, "damage": 4.0, "speed": 4.4,
+				"height": 0.7, "xp": 2, "attack_anims": ["Attack"], "attack_range": 1.4, "aggro": 9.0}, FOX_GAIT,
+				{"cooldown": 3.5, "pounce_min": 2.2, "pounce_max": 5.5, "damage": 1.2, "bite_radius": 1.1, "height": 0.8, "circle_chance": 0.75,
+				"circle_radius": 2.3, "circle_time": [0.7, 1.4]})
 		"skeleton":
 			return DungeonLevels.BONE_SKELETON.duplicate(true)
 	return {}

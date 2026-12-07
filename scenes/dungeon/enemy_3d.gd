@@ -273,6 +273,14 @@ var _animation_step := 1
 var _animation_frame := 0
 var _animation_time := 0.0
 var _animation_cache: Dictionary = {}
+## Поки триває (с), стійка й хода не перебивають разову анімацію (удар, виття, стрибок).
+var _anim_hold := 0.0
+var _hit_counter := 0
+## Перехід між ходою й бігом ("gait" в описі), с.
+const GAIT_BLEND := 0.15
+
+## Висота землі під точкою (x, z) — у відкритому світі її дає WorldStreamer; у данжі — підлога.
+var ground_at := Callable()
 
 var _knockback := Vector3.ZERO
 ## Розштовхування: вороги не стоять один в одному. Вектор, куди
@@ -420,7 +428,7 @@ func setup(player: Node3D, model_scene: PackedScene) -> void:
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		_animation = players[0]
-		_loop(["Idle", "Walk", "Run", "Gallop", "Eating", "Idle_2", "Flying_Idle", "Fast_Flying", "Turn", "Fly", "Spin", "Unlock", "Charge", "Stunned", "Idle_Rage", "Channel", "Down", "Dormant"])
+		_loop(["Idle", "Walk", "Run", "Gallop", "Eating", "Idle_2", "Idle_2_HeadLow", "Flying_Idle", "Fast_Flying", "Turn", "Fly", "Spin", "Unlock", "Charge", "Stunned", "Idle_Rage", "Channel", "Down", "Dormant"])
 		# Анімацію крутимо самі (див. _process): так її можна оновлювати
 		# рідше або ставити на паузу, коли ворога не видно.
 		_animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -511,6 +519,36 @@ func begin_special(special: String, windup: float, color: Color, radius: float) 
 
 func face_player(speed: float) -> void:
 	_face_player(speed)
+
+## Одразу стати обличчям у бік yaw (радіани, 0 — уздовж +Z). Крутиться модель, не вузол ворога.
+func set_facing(yaw: float) -> void:
+	if _model != null:
+		_model.rotation.y = yaw
+
+## Для прийомів, що самі ведуть ворога: поворот моделі, темп, чи його тримають (оглушення, крига),
+## пауза перед наступним ударом, захист разової анімації й висота землі.
+func face_direction(direction: Vector3, speed: float) -> void:
+	_face(direction, speed)
+
+func model_node() -> Node3D:
+	return _model
+
+func pace() -> float:
+	return _pace()
+
+func is_held() -> bool:
+	return _frozen_left > 0.0 or _stagger_left > 0.2
+
+func rest_attack(seconds: float) -> void:
+	_attack_left = maxf(_attack_left, seconds)
+
+func hold_animation(seconds: float) -> void:
+	_anim_hold = maxf(_anim_hold, seconds)
+
+func floor_y(point: Vector3) -> float:
+	if ground_at.is_valid():
+		return float(ground_at.call(point.x, point.z))
+	return DungeonBuilder.FLOOR_TOP
 
 func face_point(point: Vector3) -> void:
 	var direction := point - global_position
@@ -617,8 +655,10 @@ func _drop_absorb() -> void:
 	if _absorb_bubble != null:
 		_absorb_bubble.visible = false
 
-func play_once(candidates: Array) -> void:
+func play_once(candidates: Array, from_time: float = 0.0) -> void:
 	_play_once(candidates)
+	if from_time > 0.0 and _animation != null:
+		_animation.seek(from_time, true)
 
 ## Зациклена анімація (хода, обертання) — для прийомів, що самі ведуть ворога.
 func play_loop(wanted: String) -> void:
@@ -901,6 +941,7 @@ func _process(delta: float) -> void:
 		return
 	# Сповільнений ворог і рухається повільно, заморожений — застигає.
 	_animation_time += delta * _pace()
+	_anim_hold = maxf(_anim_hold - delta * _pace(), 0.0)
 	# Невидимий ворог анімацію не рахує: час накопичується й "доганяється"
 	# одним кроком, щойно він з'явиться в кадрі.
 	if not _on_screen:
@@ -966,6 +1007,10 @@ func _physics_process(delta: float) -> void:
 
 	# Стоїть без діла на підлозі — рухати нічого, фізику не рахуємо.
 	if not _aggro and _grounded and velocity.is_zero_approx() and _knockback.is_zero_approx() and not _needs_home():
+		# Звірі в спокої пасуться й тупцяють (прийом сам веде анімацію).
+		for ability in abilities:
+			if ability.on_calm(delta):
+				return
 		_play("Idle")
 		return
 
@@ -1013,7 +1058,7 @@ func _needs_home() -> bool:
 	if not open_world or home == Vector3.INF:
 		return false
 	var away := Vector2(global_position.x - home.x, global_position.z - home.z).length()
-	return away > 1.6 or current_hp < max_hp
+	return away > maxf(1.6, float(definition.get("wander", 0.0)) + 0.6) or current_hp < max_hp
 
 ## Повертається на своє місце спокійним кроком і на місці заліковує рани.
 ## true — ще в дорозі (рухом керує ця функція).
@@ -1029,9 +1074,10 @@ func _walk_home(delta: float) -> bool:
 		_play("Idle")
 		return false
 	var direction := to.normalized()
-	velocity.x = direction.x * move_speed * 0.8
-	velocity.z = direction.z * move_speed * 0.8
 	_face(direction, 8.0)
+	var step := _along_nose(direction, move_speed * 0.8) if definition.has("gait") else direction * move_speed * 0.8
+	velocity.x = step.x
+	velocity.z = step.z
 	_play("Walk")
 	return true
 
@@ -1100,10 +1146,17 @@ func _chase_direct(delta: float) -> void:
 		return
 	direction = direction.normalized()
 	var speed := move_toward(Vector2(velocity.x, velocity.z).length(), move_speed * _speed_mul(), 12.0 * delta)
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
 	_face(direction, 10.0)
+	var step := _along_nose(direction, speed) if definition.has("gait") else direction * speed
+	velocity.x = step.x
+	velocity.z = step.z
 	_play("Walk")
+
+## Звірі не їздять боком: ідуть туди, куди дивиться морда, а на крутому розвороті спершу
+## повертаються.
+func _along_nose(way: Vector3, speed: float) -> Vector3:
+	var nose := _model_forward()
+	return nose * speed * clampf(nose.dot(way), 0.0, 1.0)
 
 ## Кістяний щит: тікає час щита й перепочинку; щит скінчився — сфера гасне.
 func _tick_bone_shield(delta: float) -> void:
@@ -2020,7 +2073,14 @@ func take_damage(amount: float, knockback: Vector3 = Vector3.ZERO, crit: bool = 
 	last_hit_source = &""
 
 	if react and _windup_left <= 0.0 and not _wall_stunned:
-		_play_once(["Block", "HitReact"] if blocked else ["HitReact", "HitRecieve"])
+		# Свої анімації болю ("hit_anims") — по черзі; хода їх одразу не перебиває.
+		var hits: Array = definition.get("hit_anims", [])
+		if hits.is_empty() or blocked:
+			_play_once(["Block", "HitReact"] if blocked else ["HitReact", "HitRecieve"])
+		else:
+			_hit_counter += 1
+			_play_once([hits[_hit_counter % hits.size()]])
+			hold_animation(0.35)
 	if current_hp <= 0.0:
 		# Здібність може не дати впасти (Кістяний Володар розсипається й
 		# збирається знову).
@@ -2279,7 +2339,10 @@ func _face(direction: Vector3, speed: float) -> void:
 ## Анімації в різних моделей звуться по-різному, тож шукаємо за
 ## кількома можливими назвами.
 func _play(wanted: String) -> void:
-	if _animation == null:
+	if _animation == null or _anim_hold > 0.0:
+		return
+	if definition.has("gait") and (wanted == "Walk" or wanted == "Run"):
+		_play_gait()
 		return
 	# Летючі не ходять, а ширяють: шукаємо і їхні назви анімацій.
 	var candidates: Array = [wanted]
@@ -2299,6 +2362,19 @@ func _play(wanted: String) -> void:
 	var name := _find_animation(candidates)
 	if name != "" and _animation.current_animation != name:
 		_animation.play(name)
+
+## Хода звіра ("gait" в описі): повільно — Walk, швидко — біг; лапи крутяться в темп руху,
+## а не ковзають по землі.
+func _play_gait() -> void:
+	var gait: Dictionary = definition.gait
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var running := speed > float(gait.get("walk_max", 1.8))
+	var name := _find_animation([String(gait.get("run", "Gallop")) if running else "Walk"])
+	if name == "":
+		return
+	var rate := clampf(speed / float(gait.get("run_speed" if running else "walk_speed", 1.0)), 0.6, 2.2)
+	if _animation.current_animation != name or absf(_animation.get_playing_speed() - rate) > 0.15:
+		_animation.play(name, GAIT_BLEND, rate)
 
 func _play_once(candidates: Array) -> void:
 	if _animation == null:

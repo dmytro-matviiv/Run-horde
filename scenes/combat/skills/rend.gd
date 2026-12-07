@@ -33,7 +33,7 @@ func _use(player: Node) -> bool:
 			player.deal_damage(enemy, BITE_DAMAGE, offset.normalized() * 1.5, true, id)
 			wound(enemy)
 	CombatVfx.flash_model(player.model, color, 0.25)
-	player.play_form_strike(true)
+	player.play_form_action(&"Attack_Bite", 0.45)
 	return true
 
 ## Укус під час Кровотоку — нова рана (Player3D кличе на кожен укус).

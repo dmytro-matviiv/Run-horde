@@ -44,7 +44,8 @@ func _use(player: Node) -> bool:
 	best.stun(STUN + time, true)
 	_hits_left = HITS
 	_next_hit = time
-	player.play_form_strike(true)
+	# Присів — летить — приземляється саме тоді, коли долетів.
+	player.play_form_action(&"Pounce", maxf(time, 0.18) / 0.59, 0.133)
 	return true
 
 func _update(player: Node, delta: float) -> void:
@@ -64,4 +65,8 @@ func _update(player: Node, delta: float) -> void:
 	player.deal_damage(_target, HIT_DAMAGE * (1.8 if last else 1.0), offset.normalized() * (4.0 if last else 0.3), last, id)
 	CombatVfx.slash(player.get_parent(), _target.global_position + Vector3.UP * 0.8, player.facing_angle() + randf_range(-0.6, 0.6),
 		1.4, 90.0, color, false, -0.3, 0.18)
-	player.play_form_strike(last)
+	# Серія: лапами по черзі, останній — укус.
+	if last:
+		player.play_form_action(&"Attack_Bite", 0.42)
+	else:
+		player.play_form_action(&"Attack_Swipe" if _hits_left % 2 == 0 else &"Attack_Swipe2", HIT_GAP + 0.02, 0.15)

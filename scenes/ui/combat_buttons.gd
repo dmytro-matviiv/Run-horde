@@ -19,6 +19,13 @@ const SMALL_RADIUS := 42.0
 const DODGE_RADIUS := 52.0
 const DODGE_HIT_SCALE := 1.35
 const MARGIN := 34.0
+## Місця для 3 і більше кнопок здібностей відносно кнопки удару (зліва направо). Дуга тут не годиться:
+## ліва кнопка з підписом лягала на «Перекат». Перевіряє проба dev_scripts/ui/buttons_probe.
+const SKILL_SLOTS := {
+	3: [Vector2(-196, -108), Vector2(-100, -146), Vector2(4, -162)],
+	4: [Vector2(-272, -26), Vector2(-196, -114), Vector2(-100, -148), Vector2(4, -164)],
+	5: [Vector2(-290, -138), Vector2(-272, -26), Vector2(-196, -114), Vector2(-100, -150), Vector2(4, -166)],
+}
 
 var _player: Node
 var _attack: CombatButton
@@ -92,14 +99,18 @@ func _layout() -> void:
 	var attack_center := area - Vector2(MARGIN + ATTACK_RADIUS, MARGIN + ATTACK_RADIUS + 10.0)
 	_place(_attack, attack_center)
 	_place(_dodge, attack_center + Vector2(-ATTACK_RADIUS - DODGE_RADIUS - 26.0, 18.0))
-	# Здібності лягають дугою над кнопкою удару — скільки б їх не було.
-	# Три кнопки (звір друїда: 2 прийоми + повернення в людину) — щільніша
-	# дуга, що не заходить за правий край екрана.
+	# Одна-дві здібності — дугою над кнопкою удару; три й більше (звір друїда:
+	# 2 прийоми + повернення в людину) — на своїх місцях, щоб нічого не налазило.
 	var count := _skill_buttons.size()
 	for index in count:
-		var angle := deg_to_rad(-118.0 + 46.0 * index) if count <= 2 else deg_to_rad(-154.0 + 37.0 * index)
-		var distance := ATTACK_RADIUS + SMALL_RADIUS + (34.0 if count <= 2 else 42.0)
-		_place(_skill_buttons[index], attack_center + Vector2(cos(angle), sin(angle)) * distance)
+		var offset: Vector2
+		if count <= 2:
+			var angle := deg_to_rad(-118.0 + 46.0 * index)
+			offset = Vector2(cos(angle), sin(angle)) * (ATTACK_RADIUS + SMALL_RADIUS + 44.0)
+		else:
+			var slots: Array = SKILL_SLOTS[mini(count, 5)]
+			offset = slots[index] if index < slots.size() else Vector2(-96.0 * (index - 3), -250.0)
+		_place(_skill_buttons[index], attack_center + offset)
 
 func _place(button: CombatButton, center: Vector2) -> void:
 	button.position = center - button.size * 0.5

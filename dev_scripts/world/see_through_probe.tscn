@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev_scripts/world/see_through_probe.gd" id="1"]
+
+[node name="SeeThroughProbe" type="Node"]
+script = ExtResource("1")
