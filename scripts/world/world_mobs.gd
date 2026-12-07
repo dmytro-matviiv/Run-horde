@@ -61,8 +61,9 @@ const ZONES := {
 
 ## Сталі табори біля місць квестів «переможи» і «здобудь» (перевірка — camp_supply_probe).
 const QUEST_CAMPS := [
-	{"id": "pen_a", "at": Vector2(-48, 134), "mobs": [["wolf", 2]]},
-	{"id": "pen_b", "at": Vector2(-48, 134), "mobs": [["wolf", 2]]},
+	# ring — на якій відстані від точки ставити: x метрів і ще до y.
+	{"id": "pen_a", "at": Vector2(-48, 134), "mobs": [["wolf", 2]], "ring": Vector2(15.0, 4.0)},
+	{"id": "pen_b", "at": Vector2(-48, 134), "mobs": [["wolf", 2]], "ring": Vector2(15.0, 4.0)},
 	{"id": "mill", "at": Vector2(-80, 112), "mobs": [["wolf", 3]]},
 	{"id": "ravens_a", "at": Vector2(-102, 96), "mobs": [["raven", 1]]},
 	{"id": "ravens_b", "at": Vector2(-102, 96), "mobs": [["raven", 1]]},

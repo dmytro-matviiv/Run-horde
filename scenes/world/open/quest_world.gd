@@ -107,6 +107,20 @@ func _toast(text: String, color: Color = Color(1.0, 0.93, 0.7)) -> void:
 
 # --- речі у світі: зібрати й використати ---
 
+## Найближча ще не взята річ цієї цілі (для стрілки) або Vector3.INF.
+func nearest_node(quest_id: String, index: int, objective: Dictionary) -> Vector3:
+	var points: Array = QuestData.node_points(quest_id, index, objective)
+	var best := Vector3.INF
+	var best_d := INF
+	for n in points.size():
+		if _taken.has("%s:%d:%d" % [quest_id, index, n]):
+			continue
+		var d := _dist_to(points[n])
+		if d < best_d:
+			best_d = d
+			best = _ground(points[n])
+	return best
+
 func _tick_nodes() -> void:
 	var wanted := {}
 	for quest: Dictionary in QuestBook.active_quests():

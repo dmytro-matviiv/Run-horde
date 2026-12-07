@@ -120,12 +120,13 @@ func _draw_overlay() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var font: Font = UiTheme.font(800)
 	# мітки: у межах кола — на місці, за межами лише мета (стрілочка на краю)
+	var following := _markers.any(func(m: Dictionary) -> bool: return bool(m.get("tracked", false)))
 	for marker: Dictionary in _markers:
 		var offset: Vector2 = ((marker.pos as Vector2) - here) * scale_px
 		var kind := String(marker.kind)
 		var inside := offset.length() <= radius
 		if not inside:
-			if kind != "goal":
+			if kind != "goal" or (following and not bool(marker.get("tracked", false))):
 				continue
 			offset = offset.normalized() * radius
 		var p := mid + offset

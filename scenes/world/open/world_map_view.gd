@@ -146,6 +146,10 @@ func _draw_marks() -> void:
 	for marker: Dictionary in MapData.goal_markers():
 		var p := _px(marker.pos as Vector2)
 		var bob := 2.0 * sin(_t * 4.0)
+		if bool(marker.get("tracked", false)):
+			# за цим завданням веде стрілка — велике кільце навколо
+			_marks.draw_arc(p, 19.0 + bob, 0.0, TAU, 32, DARK, 6.0)
+			_marks.draw_arc(p, 19.0 + bob, 0.0, TAU, 32, GOAL, 3.0)
 		var diamond := PackedVector2Array([p + Vector2(0, -11 + bob), p + Vector2(8, bob), p + Vector2(0, 11 + bob), p + Vector2(-8, bob)])
 		_marks.draw_colored_polygon(diamond, GOAL)
 		_marks.draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), DARK, 2.0)

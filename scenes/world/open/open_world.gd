@@ -96,6 +96,8 @@ var _click_move: ClickMove
 var _guide_marker: Label3D
 var _guide_arrow: MeshInstance3D
 var _guide_goal_cache: Array = []
+var _pointer: QuestPointer
+var _equip_hint := false
 var _guide_wait := 0.0
 
 # --- бій ---
@@ -715,6 +717,7 @@ func _open_journal() -> void:
 	_dialog.visible = false
 	_journal = QuestJournal.new()
 	_journal.tracked = String(GameState.haven.get("tracked_quest", ""))
+	_journal.where_of = _where_text
 	hud.add_child(_journal)
 	_journal.track_changed.connect(_on_track_changed)
 	_journal.closed.connect(_on_journal_closed)
@@ -746,7 +749,7 @@ func _on_track_changed(id: String) -> void:
 	GameState.haven["tracked_quest"] = id
 	_guide_wait = 0.0
 	if id != "":
-		_show_toast("Стежу: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+		_show_toast("Веду: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
 
 func _on_quest_message(text: String, completed: bool) -> void:
 	_show_toast(("✔ " if completed else "") + text, Color(0.75, 1.0, 0.7) if completed else Color(1.0, 0.93, 0.7))
@@ -841,7 +844,7 @@ func _process(delta: float) -> void:
 	_guide_wait -= delta
 	if _guide_wait <= 0.0:
 		_guide_wait = GUIDE_REFRESH
-		_guide_goal_cache = _guide_goal()
+		_refresh_guide()
 	_update_guide()
 	if _ticker_wait > 0.0:
 		_ticker_wait -= delta
@@ -1010,7 +1013,10 @@ func _on_dialog_choice(choice: String) -> void:
 	if choice.begins_with("accept:"):
 		var id := choice.get_slice(":", 1)
 		if QuestBook.accept(id):
-			_show_toast("Нове завдання: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+			# Стрілка одразу веде до щойно взятого завдання.
+			GameState.haven["tracked_quest"] = id
+			_guide_wait = 0.0
+			_show_toast("Нове завдання: %s — іди за зеленою стрілкою" % QuestBook.get_quest(id).title, UiTheme.GOLD)
 		# Одразу — решта пропозицій цього ж жителя, якщо є.
 		if npc != null and is_instance_valid(npc) and not QuestBook.available_all(npc.id).is_empty():
 			_talk(npc)
@@ -1130,6 +1136,10 @@ func _build_guide() -> void:
 	_guide_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_guide_arrow.visible = false
 	add_child(_guide_arrow)
+	_pointer = QuestPointer.new()
+	hud.add_child(_pointer)
+	hud.move_child(_pointer, 0)
+	_pointer.setup(camera_rig.camera, player)
 
 ## Стрілка-шеврон (малюється один раз).
 static func _arrow_texture() -> Texture2D:
@@ -1143,43 +1153,38 @@ static func _arrow_texture() -> Texture2D:
 			image.set_pixel(x, y, Color(1, 1, 1, a))
 	return ImageTexture.create_from_image(image)
 
-## Мета підказки: [точка у світі, текст] або порожньо. Точку квесту беремо з його цілі
-## (поле "at" — де це робити), для розмови — зі стоянки жителя.
+## Раз на чверть секунди: куди вести, кого позначити, що показати на картах.
+func _refresh_guide() -> void:
+	_equip_hint = _needs_equip()
+	_guide_goal_cache = _guide_goal()
+	if _spawner != null:
+		_spawner.quest_wanted = _wanted_mobs()
+	var live := {}
+	for quest: Dictionary in QuestBook.active_quests():
+		var goal := _quest_goal(quest)
+		if not goal.is_empty():
+			var at: Vector3 = goal[0]
+			live[String(quest.id)] = Vector2(at.x, at.z)
+	MapData.live_goals = live
+
+## Мета стрілки: [точка у світі, підпис, живий ворог або null] або порожньо. Спершу — завдання,
+## за яким стежимо; далі те, що можна здати; далі решта; нема жодного — хто має нове.
 func _guide_goal() -> Array:
-	# Є що вдягти в порожній слот — спершу це (новий герой починає голим).
-	for item: Dictionary in GameState.inventory:
-		if ItemDb.can_equip(item) and not GameState.equipment.has(ItemDb.slot_of(item)):
-			# Третій елемент — це навчальна підказка (не квест): її показуємо написом угорі.
-			return [player.global_position + Vector3.UP * 2.6, "Вдягни нові речі — кнопка спорядження праворуч угорі", true]
 	var actives := _ordered_actives()
-	# Спершу — що можна здати.
+	var tracked := String(GameState.haven.get("tracked_quest", ""))
+	if not actives.is_empty() and String(actives[0].id) == tracked:
+		var wanted := _quest_goal(actives[0])
+		if not wanted.is_empty():
+			return wanted
 	for quest: Dictionary in actives:
 		if QuestBook.state_of(String(quest.id)) == "ready":
-			var turn := QuestBook.turn_of(quest)
-			var goal := _npc_goal(turn, "Завдання виконано — повернись %s" % _role_to(turn))
+			var goal := _quest_goal(quest)
 			if not goal.is_empty():
 				return goal
-	# Далі — поточна ціль першого завдання, куди можна вказати.
 	for quest: Dictionary in actives:
-		var index := QuestBook.current_objective(quest)
-		if index < 0:
-			continue
-		var objective: Dictionary = quest.objectives[index]
-		var label := String(objective.label)
-		var kind := String(objective.kind)
-		if kind == "escort":
-			var goal_at: Vector3 = _quest_world.escort_goal() if _quest_world != null else Vector3.INF
-			if goal_at != Vector3.INF:
-				return [goal_at + Vector3.UP * 3.0, label]
-		if kind == "talk":
-			var talk_goal := _npc_goal(StringName(objective.target), label)
-			if not talk_goal.is_empty():
-				return talk_goal
-		elif objective.has("at") and not bool(objective.get("dungeon", false)):
-			var at: Vector2 = objective.at
-			return [Vector3(at.x, streamer.height_at(at.x, at.y) + 3.0, at.y), label]
-		elif _portal != null and kind in ["clear", "kill", "potion", "boss", "loot"]:
-			return [_portal.global_position + Vector3.UP * 5.5, label]
+		var goal := _quest_goal(quest)
+		if not goal.is_empty():
+			return goal
 	# Нічого не взято — до найближчого, хто має завдання.
 	var best: Array = []
 	var best_d := INF
@@ -1197,25 +1202,107 @@ func _guide_goal() -> Array:
 			best = _npc_goal(quest.giver, "Поговори %s — є завдання" % String(role.get("with", "з жителем")))
 	return best
 
+## Куди йти по одному завданню: за ворогами — туди, де вони справді стоять, за речами —
+## до найближчої невзятої, інакше — до місця з опису цілі.
+func _quest_goal(quest: Dictionary) -> Array:
+	var id := String(quest.id)
+	if QuestBook.state_of(id) == "ready":
+		var turn := QuestBook.turn_of(quest)
+		return _npc_goal(turn, "Завдання виконано — повернись %s" % _role_to(turn))
+	var index := QuestBook.current_objective(quest)
+	if index < 0:
+		return []
+	var objective: Dictionary = quest.objectives[index]
+	var label := String(objective.label)
+	var kind := String(objective.kind)
+	if kind == "escort" and _quest_world != null:
+		var goal_at: Vector3 = _quest_world.escort_goal()
+		if goal_at != Vector3.INF:
+			return [goal_at + Vector3.UP * 3.0, label, null]
+	if kind == "talk":
+		return _npc_goal(StringName(objective.target), label)
+	if objective.has("at") and not bool(objective.get("dungeon", false)):
+		var at: Vector2 = objective.at
+		var spot := Vector3(at.x, streamer.height_at(at.x, at.y), at.y)
+		if (kind == "kill" or kind == "collect") and _spawner != null:
+			var ids: Array = objective.get("targets" if kind == "kill" else "from", [])
+			var found := _spawner.hunt(ids, player.global_position, at, float(objective.get("radius", 90.0)))
+			if not found.is_empty():
+				var seen: Node3D = found.node
+				return [(found.pos as Vector3) + Vector3.UP * 2.6, label, seen]
+		elif (kind == "gather" or kind == "use") and _quest_world != null:
+			var thing: Vector3 = _quest_world.nearest_node(id, index, objective)
+			if thing != Vector3.INF:
+				spot = thing
+		return [spot + Vector3.UP * 3.0, label, null]
+	if _portal != null and kind in ["clear", "kill", "potion", "boss", "loot"]:
+		return [_portal.global_position + Vector3.UP * 5.5, label, null]
+	return []
+
 func _npc_goal(id: StringName, text: String) -> Array:
 	var def: Dictionary = _npc_defs.get(id, {})
 	if def.is_empty():
 		return []
 	var at: Vector3 = def.pos
-	return [Vector3(at.x, (at.y if at.y != 0.0 else streamer.height_at(at.x, at.z)) + 3.4, at.z), text]
+	return [Vector3(at.x, (at.y if at.y != 0.0 else streamer.height_at(at.x, at.z)) + 3.4, at.z), text, null]
+
+## Є що вдягти в порожній слот (новий герой починає голим).
+func _needs_equip() -> bool:
+	for item: Dictionary in GameState.inventory:
+		if ItemDb.can_equip(item) and not GameState.equipment.has(ItemDb.slot_of(item)):
+			return true
+	return false
+
+## Кого треба перемагати за взятими завданнями — над ними світиться значок.
+func _wanted_mobs() -> Array:
+	var wanted: Array = []
+	for quest: Dictionary in QuestBook.active_quests():
+		if QuestBook.state_of(String(quest.id)) != "active":
+			continue
+		for index in (quest.objectives as Array).size():
+			var objective: Dictionary = quest.objectives[index]
+			var kind := String(objective.kind)
+			if (kind != "kill" and kind != "collect") or bool(objective.get("dungeon", false)) \
+					or QuestBook.objective_done(quest, index):
+				continue
+			var ids: Array = objective.get("targets" if kind == "kill" else "from", [])
+			if ids.is_empty():
+				continue
+			var radius := float(objective.get("radius", 90.0 if kind == "collect" else 0.0))
+			wanted.append([ids, objective.get("at", Vector2.ZERO), radius if objective.has("at") else 0.0])
+	return wanted
+
+## Рядок для журналу: далеко чи близько і в який бік (північ — угорі карти).
+func _where_text(quest: Dictionary) -> String:
+	var goal := _quest_goal(quest)
+	if goal.is_empty():
+		return ""
+	var offset: Vector3 = (goal[0] as Vector3) - player.global_position
+	var distance := Vector2(offset.x, offset.z).length()
+	if distance < 12.0:
+		return "Куди: зовсім поряд"
+	const SIDES := ["на північ", "на північний схід", "на схід", "на південний схід", "на південь",
+		"на південний захід", "на захід", "на північний захід"]
+	var turn := fposmod(atan2(offset.x, -offset.z), TAU)
+	return "Куди: %d м %s" % [int(round(distance / 5.0)) * 5, SIDES[int(round(turn / (TAU / 8.0))) % 8]]
 
 func _update_guide() -> void:
+	_hint_panel.visible = _equip_hint and not _dialog.visible
+	if _hint_panel.visible:
+		_hint.text = "Вдягни нові речі — кнопка спорядження праворуч угорі"
 	var goal := _guide_goal_cache
-	if goal.is_empty() or _dialog.visible:
+	if goal.is_empty() or _dialog.visible or has_screen():
 		_guide_marker.visible = false
 		_guide_arrow.visible = false
-		_hint_panel.visible = goal.size() > 2 and not _dialog.visible
+		_pointer.point_to(Vector3.INF)
 		return
 	var target: Vector3 = goal[0]
-	_hint.text = String(goal[1])
-	# Цілі квестів — лише стрілкою й позначкою у світі (текст — у журналі).
-	_hint_panel.visible = goal.size() > 2
-	_guide_marker.visible = true
+	var enemy: Variant = goal[2]
+	var live := is_instance_valid(enemy)
+	if live:
+		target = (enemy as Node3D).global_position + Vector3.UP * 2.6
+	# Над живим ворогом уже світиться його значок — другий знак не потрібен.
+	_guide_marker.visible = not live
 	var t := Time.get_ticks_msec() / 1000.0
 	_guide_marker.global_position = target + Vector3.UP * (0.25 * sin(t * 3.0))
 	var flat := target - player.global_position
@@ -1225,6 +1312,8 @@ func _update_guide() -> void:
 		var dir := flat.normalized()
 		_guide_arrow.global_position = player.global_position + dir * 1.6 + Vector3.UP * 0.08
 		_guide_arrow.global_rotation = Vector3(0, atan2(dir.x, dir.z), 0)
+	var covered := (_journal != null and is_instance_valid(_journal)) or (_map_view != null and is_instance_valid(_map_view))
+	_pointer.point_to(Vector3.INF if covered else target)
 
 # --- екрани жителів поверх світу (без завантаження) ---
 

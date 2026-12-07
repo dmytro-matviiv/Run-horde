@@ -25,15 +25,19 @@ func _init() -> void:
 func _use(player: Node) -> bool:
 	_active_left = DURATION
 	var target: Node = player.get("_target")
+	var bit := false
 	if is_instance_valid(target) and target is Enemy3D:
 		var enemy := target as Enemy3D
 		var offset: Vector3 = enemy.global_position - player.global_position
 		offset.y = 0.0
 		if offset.length() < 3.0:
+			# Кусає того, до кого повернувся мордою, і на мить притримує біг.
+			player.face_direction(offset.normalized())
+			bit = true
 			player.deal_damage(enemy, BITE_DAMAGE, offset.normalized() * 1.5, true, id)
 			wound(enemy)
 	CombatVfx.flash_model(player.model, color, 0.25)
-	player.play_form_action(&"Attack_Bite", 0.45)
+	player.play_form_action(&"Attack_Bite", 0.45, 0.0, bit)
 	return true
 
 ## Укус під час Кровотоку — нова рана (Player3D кличе на кожен укус).

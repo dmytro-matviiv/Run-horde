@@ -395,7 +395,7 @@ func _farm() -> void:
 	put(FM + "Well.fbx", -101.8, 101.8, 0.0, 1.0, "cyl", {"center": true})
 	# курник із вигулом: рампа дивиться на північ, у загін
 	put(FM + "ChickenCoop.fbx", -101.0, 110.9, 180.0, 1.0, "box", {"center": true})
-	fence([Vector2(-103.6, 109.4), Vector2(-103.6, 105.6), Vector2(-98.4, 105.6), Vector2(-98.4, 109.4)], FM + "Fence.fbx", 4.4, 0.75)
+	fence([Vector2(-103.6, 109.4), Vector2(-103.6, 105.6), Vector2(-98.4, 105.6), Vector2(-98.4, 109.4)], FM + "Fence.fbx", 4.4, 0.75, false, true)
 	# віз, діжки й ящики біля воріт комори
 	put(VL + "cart.glb", -94.5, 114.6, 28.0, 2.6, "box", {"center": true, "shrink": 0.8})
 	put("Barrel", -97.6, 104.4, 0.0, 1.0, "cyl")
@@ -444,7 +444,7 @@ func _pen() -> void:
 	# огорожа 16×11 м, ворота (відкриті) із західного боку; пастух стоїть усередині
 	var pts := [Vector2(-56.0, 131.0), Vector2(-56.0, 128.0), Vector2(-40.0, 128.0), Vector2(-40.0, 139.5),
 		Vector2(-56.0, 139.5), Vector2(-56.0, 135.5)]
-	fence(pts, FM + "Fence.fbx", 4.4, 0.75)
+	fence(pts, FM + "Fence.fbx", 4.4, 0.75, false, true)
 	# хатина пастуха: двері на схід, до загону
 	house(-62.5, 133.0, 90.0, {"w": 2, "d": 2, "floors": 1, "base": "plaster", "door": 0, "chimney": true,
 		"windows": "few", "seed": 7}, "shepherd_hut")
@@ -455,7 +455,8 @@ func _pen() -> void:
 	hay_bale(-42.4, 143.2, 0.0)
 	put("Barrel", -57.6, 137.6, 0.0, 1.0, "cyl")
 	put("Bucket_Wooden_1", -58.4, 130.0, 0.0)
-	put("Bench", -58.5, 133.4, 90.0, 0.9, "box", {"center": true, "shrink": 0.85})
+	# лавка біля рогу хатини, а не посеред проходу до воріт
+	put("Bench", -59.8, 136.3, 90.0, 0.9, "box", {"center": true, "shrink": 0.85})
 
 # ------------------------------------------------------------------ перехрестя
 

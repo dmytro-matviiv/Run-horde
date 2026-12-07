@@ -771,6 +771,12 @@ var _form_cancel_on_move := false
 ## Важкий прийом (удар з дибки, виття) — звір на мить повільніший.
 var _form_slow_left := 0.0
 var _form_combo := 0
+## Зараз іде звичайний удар (не прийом): на бігу він не відриває морду від напрямку бігу.
+var _form_basic := false
+## Звір розвертається швидко, але видимо — без миттєвих стрибків, рад/с.
+const FORM_TURN_SPEED := 14.0
+## На бігу звір б'є лише тих, хто попереду (градуси від напрямку бігу): тікаєш — не б'єш, як в Albion.
+const FORM_CHASE_ARC := 60.0
 ## Власна швидкість ходи й галопу моделей, м/с — темп анімації підганяється
 ## під швидкість героя, щоб лапи не ковзали.
 const FORM_GAIT := {&"bear": {"walk": 0.73, "run": 3.4}, &"fenrir": {"walk": 0.71, "run": 5.29}}
@@ -976,6 +982,7 @@ func play_form_action(anim: StringName, seconds: float, from := 0.0, slow := fal
 	_form_strike_left = seconds
 	_form_strike_total = seconds
 	_form_cancel_on_move = false
+	_form_basic = false
 	_form_slow_left = seconds if slow else 0.0
 
 ## Ривок: галоп щосили, поки звір летить.
@@ -986,28 +993,38 @@ func play_form_dash(seconds: float) -> void:
 	_form_strike_left = seconds
 	_form_strike_total = seconds
 	_form_cancel_on_move = false
+	_form_basic = false
 
 ## Звичайна атака у формі: ведмідь — розмах лапою по всіх попереду,
 ## Фенрір — укус, і кожен наступний поспіль сильніший (до 5).
 func _form_attack() -> void:
 	_attack_queued = false
 	var bear := form == &"bear"
-	var gap := (BEAR_STRIKE_GAP if bear else FENRIR_STRIKE_GAP) / maxf(attack_speed(), 0.1)
-	_attack_cooldown_left = gap
+	var reach := 2.6 if bear else 2.1
+	var half_arc := 60.0 if bear else 40.0
+	# Куди б'ємо: у ціль. На бігу — лише якщо вона попереду, інакше звір просто біжить далі.
+	var aim := _facing_angle
 	if _target != null and is_instance_valid(_target):
 		var to := (_target as Node3D).global_position - global_position
-		to.y = 0.0
-		if to.length() > 0.05:
-			face_direction(to.normalized())
-	var forward := facing_vector()
-	var reach := 2.6 if bear else 2.1
+		if Vector2(to.x, to.z).length() > 0.05:
+			aim = atan2(to.x, to.z)
+	var move := _get_world_direction()
+	var running := move.length() > 0.15
+	if running:
+		var heading := atan2(move.x, move.z)
+		if absf(angle_difference(heading, aim)) > deg_to_rad(FORM_CHASE_ARC):
+			if _form_prey(heading, reach, half_arc).is_empty():
+				return
+			aim = heading
+	# Стоїть (чи вперся у ворога) — довертає мордою на ціль.
+	if not running or Vector2(velocity.x, velocity.z).length() < 0.6:
+		_facing_angle = aim
+	var gap := (BEAR_STRIKE_GAP if bear else FENRIR_STRIKE_GAP) / maxf(attack_speed(), 0.1)
+	_attack_cooldown_left = gap
 	var hit_any := false
-	for enemy: Enemy3D in enemies_in_radius(reach + 0.4, false):
+	for enemy: Enemy3D in _form_prey(aim, reach, half_arc):
 		var offset := enemy.global_position - global_position
 		offset.y = 0.0
-		var angle := rad_to_deg(forward.angle_to(offset.normalized())) if offset.length() > 0.2 else 0.0
-		if angle > (60.0 if bear else 40.0):
-			continue
 		var mult := 1.5 if bear else 0.8 * (1.0 + FENRIR_STACK_BONUS * _form_stacks)
 		deal_damage(enemy, mult, offset.normalized() * (3.0 if bear else 0.8), bear, &"form")
 		hit_any = true
@@ -1021,9 +1038,22 @@ func _form_attack() -> void:
 		_form_stack_left = FENRIR_STACK_TIME
 	var combo: Array = FORM_COMBOS[form]
 	play_form_action(combo[_form_combo % combo.size()], minf(gap * 0.95, 0.5))
+	_form_basic = true
 	_form_combo += 1
-	CombatVfx.slash(get_parent(), global_position + Vector3.UP * (0.8 if bear else 0.6), facing_angle(), reach,
+	CombatVfx.slash(get_parent(), global_position + Vector3.UP * (0.8 if bear else 0.6), aim, reach,
 		110.0 if bear else 70.0, Color(0.85, 0.6, 0.35) if bear else Color(0.45, 0.95, 0.8), false, -0.3, 0.2)
+
+## Кого зачепить удар звіра, спрямований під кутом aim.
+func _form_prey(aim: float, reach: float, half_arc: float) -> Array[Enemy3D]:
+	var forward := Vector3(sin(aim), 0.0, cos(aim))
+	var found: Array[Enemy3D] = []
+	for enemy: Enemy3D in enemies_in_radius(reach + 0.4, false):
+		var offset := enemy.global_position - global_position
+		offset.y = 0.0
+		var angle := rad_to_deg(forward.angle_to(offset.normalized())) if offset.length() > 0.2 else 0.0
+		if angle <= half_arc:
+			found.append(enemy)
+	return found
 
 ## Анімація звіра щокадру: стоїть / іде / біжить (удари й прийоми — свої).
 func _update_form(delta: float) -> void:
@@ -1056,8 +1086,10 @@ func _form_holds_facing() -> bool:
 	if _form_strike_left <= 0.0 or _form_cancel_on_move:
 		return false
 	var move := Vector2(velocity.x, velocity.z)
-	if move.length() < 0.6 or _lunge_left > 0.0:
+	if move.length() < 0.6 or _lunge_left > 0.0 or _form_slow_left > 0.0:
 		return true
+	if _form_basic:
+		return false
 	return move.normalized().dot(Vector2(sin(_facing_angle), cos(_facing_angle))) > -0.3
 
 ## Чи потрібна цьому герою мана (маг, руновод, друїд).
@@ -1821,7 +1853,8 @@ func dodge() -> void:
 	_lunge_left = 0.0
 	_abort_attacks()
 	_facing_angle = atan2(_roll_direction.x, _roll_direction.z)
-	model.rotation.y = _facing_angle
+	if form == &"":
+		model.rotation.y = _facing_angle
 	_fire("RollShot")
 	CombatVfx.shockwave(get_parent(), global_position, 1.1, Color(0.85, 0.8, 0.7, 0.7), 0.3)
 
@@ -1978,7 +2011,9 @@ func face_direction(direction: Vector3) -> void:
 	if flat.length() < 0.01:
 		return
 	_facing_angle = atan2(flat.x, flat.z)
-	model.rotation.y = _facing_angle
+	# Звір доверне сам і плавно (_update_facing), а удар уже рахується в новий бік.
+	if form == &"":
+		model.rotation.y = _facing_angle
 
 ## Ривок у заданий бік — ним користується "Ривок Люті".
 func dash(direction: Vector3, speed: float, time: float) -> void:
@@ -2679,6 +2714,8 @@ func _shake_camera(strength: float) -> void:
 
 func _update_facing(direction: Vector3, delta: float) -> void:
 	if _roll_left > 0.0:
+		if form != &"":
+			model.rotation.y = rotate_toward(model.rotation.y, _facing_angle, FORM_TURN_SPEED * 2.0 * delta)
 		return   # напрямок перекату задано на старті
 	if _spin_left > 0.0 and _spin_turns:
 		# Вихор — повний оберт навколо себе.
@@ -2696,7 +2733,10 @@ func _update_facing(direction: Vector3, delta: float) -> void:
 			_facing_angle = rotate_toward(_facing_angle, atan2(offset.x, offset.z), COMBAT_TURN_SPEED * delta)
 	elif direction.length() > 0.05:
 		_facing_angle = rotate_toward(_facing_angle, atan2(direction.x, direction.z), ROTATION_SPEED * delta)
-	model.rotation.y = _facing_angle
+	if form != &"":
+		model.rotation.y = rotate_toward(model.rotation.y, _facing_angle, FORM_TURN_SPEED * delta)
+	else:
+		model.rotation.y = _facing_angle
 
 ## Швидкість у системі координат героя -> положення в просторі рухів:
 ## вперед — біг, назад — біг задки, вбік — біг боком. Проміжні

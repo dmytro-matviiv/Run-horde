@@ -33,6 +33,8 @@ const HEALTH_ORB_ELITE_CHANCE := 0.7
 ## Скільки ворогів одночасно (за якістю): телефон не тягне більше.
 const ALIVE_CAP := [8, 11, 14]
 const MIN_CAMP_GAP := 26.0
+## Табір із ворогами взятого завдання оживає так, ніби він на стільки метрів ближчий.
+const QUEST_PRIORITY := 25.0
 ## Усе, що ближче до безпечної зони, табору не ставимо.
 const SAFE_MARGIN := 20.0
 
@@ -40,6 +42,8 @@ var player: CharacterBody3D
 var streamer: WorldStreamer
 var loot: LootSwarm
 var camps: Array[Dictionary] = []
+## Кого зараз треба перемагати за завданнями: [id ворогів, центр (Vector2), радіус (0 — будь-де)].
+var quest_wanted: Array = []
 
 var _models := {}
 var _pending_models := {}
@@ -119,23 +123,24 @@ func _plan_camps() -> void:
 		_add_camp("pad_" + pad_id, pos, spec.mobs, WorldZones.level_at(pos), String(spec.get("boss", "")))
 	# Сталі табори біля місць квестів: випадкове розкладання могло не поставити там потрібних ворогів.
 	for spec: Dictionary in WorldMobs.QUEST_CAMPS:
-		var pos := _free_spot(spec.at, npcs, data, hash(String(spec.id)))
+		var pos := _free_spot(spec.at, npcs, data, hash(String(spec.id)), spec.get("ring", Vector2(14.0, 16.0)))
 		if pos == Vector3.INF:
 			push_warning("WorldSpawner: нема місця для табору %s" % spec.id)
 			continue
 		_add_camp("quest_" + String(spec.id), pos, spec.mobs, WorldZones.level_at(pos), "")
 
 ## Придатне місце для табору поблизу точки: поза містом, не на кручі, не впритул до жителів і таборів.
-func _free_spot(at: Vector2, npcs: Dictionary, data: WorldData, seed_value: int) -> Vector3:
+func _free_spot(at: Vector2, npcs: Dictionary, data: WorldData, seed_value: int, ring: Vector2) -> Vector3:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	var nav := WorldNav.shared()
 	for i in 600:
 		var angle := rng.randf() * TAU
-		var dist := 14.0 + rng.randf() * (16.0 + i * 0.05)
+		var dist := ring.x + rng.randf() * (ring.y + i * 0.05)
 		var pos := Vector3(at.x + cos(angle) * dist, 0.0, at.y + sin(angle) * dist)
 		if absf(pos.x) > 232.0 or absf(pos.z) > 232.0:
 			continue
-		if WorldZones.is_safe(pos, 14.0) or data.slope_at(pos.x, pos.z) > 0.42:
+		if WorldZones.is_safe(pos, 14.0) or data.slope_at(pos.x, pos.z) > 0.42 or not nav.point_clear(pos.x, pos.z):
 			continue
 		var flat := Vector2(pos.x, pos.z)
 		var near := false
@@ -176,6 +181,7 @@ func _process(delta: float) -> void:
 	_timer = CHECK_EVERY
 	_tick_camps()
 	_tick_detail()
+	_tick_marks()
 
 func _tick_camps() -> void:
 	var here := player.global_position
@@ -199,7 +205,7 @@ func _tick_camps() -> void:
 		if (camp.alive as Array).is_empty():
 			if distance < ACTIVATE and not _player_safe and _clock >= float(camp.ready_at) \
 					and streamer.is_loaded(WorldStreamer.cell_of(pos)):
-				waiting.append([distance, camp])
+				waiting.append([distance - (QUEST_PRIORITY if _camp_wanted(camp) else 0.0), camp])
 		elif not _fighting(camp):
 			if distance > RELEASE or _player_safe and distance > 30.0:
 				_alive -= (camp.alive as Array).size()
@@ -219,6 +225,80 @@ func _tick_camps() -> void:
 			_release_camp(far)
 		_spawn_camp(next)
 		_alive += (next.alive as Array).size()
+
+# --- завдання ---
+
+func _is_wanted(mob_id: String, at: Vector3) -> bool:
+	for entry: Array in quest_wanted:
+		if (entry[0] as Array).has(mob_id) \
+				and (float(entry[2]) <= 0.0 or Vector2(at.x, at.z).distance_to(entry[1]) <= float(entry[2])):
+			return true
+	return false
+
+func _camp_wanted(camp: Dictionary) -> bool:
+	for entry: Array in camp.mobs:
+		if _is_wanted(String(entry[0]), camp.pos):
+			return true
+	return String(camp.boss) != "" and _is_wanted(String(camp.boss), camp.pos)
+
+## Золотий значок над кожним ворогом, якого треба для взятого завдання.
+func _tick_marks() -> void:
+	for node in get_children():
+		var enemy := node as Enemy3D
+		if enemy == null:
+			continue
+		var wanted := enemy.is_alive() and _is_wanted(String(enemy.get_meta(&"mob", "")), enemy.global_position)
+		var mark := enemy.get_node_or_null(^"QuestMark")
+		if wanted and mark == null:
+			var label := Label3D.new()
+			label.name = "QuestMark"
+			label.text = "◆"
+			label.font_size = 96
+			label.pixel_size = 0.005
+			label.outline_size = 22
+			label.modulate = Color(1.0, 0.8, 0.15)
+			label.outline_modulate = Color(0.22, 0.09, 0.0, 0.95)
+			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			label.no_depth_test = true
+			label.position = Vector3.UP * (enemy.target_height + 0.8)
+			enemy.add_child(label)
+		elif not wanted and mark != null:
+			mark.queue_free()
+
+## Куди вести за ворогами завдання: найближчий живий, інакше найближчий табір із такими
+## (спершу — готовий ожити). ids порожній — годиться будь-хто. Повертає {pos, node} або {}.
+func hunt(ids: Array, from: Vector3, center: Vector2, radius: float) -> Dictionary:
+	var best := {}
+	var best_d := INF
+	for child in get_children():
+		var enemy := child as Enemy3D
+		if enemy == null or not enemy.is_alive() or not (ids.is_empty() or ids.has(String(enemy.get_meta(&"mob", "")))):
+			continue
+		var at := enemy.global_position
+		if radius > 0.0 and Vector2(at.x, at.z).distance_to(center) > radius:
+			continue
+		var d := Vector2(at.x - from.x, at.z - from.z).length()
+		if d < best_d:
+			best_d = d
+			best = {"pos": at, "node": enemy}
+	if not best.is_empty():
+		return best
+	for camp in camps:
+		if not (camp.alive as Array).is_empty():
+			continue
+		var pos: Vector3 = camp.pos
+		if radius > 0.0 and Vector2(pos.x, pos.z).distance_to(center) > radius:
+			continue
+		var has := ids.is_empty() or ids.has(String(camp.boss))
+		for entry: Array in camp.mobs:
+			has = has or ids.has(String(entry[0]))
+		if not has:
+			continue
+		var d := Vector2(pos.x - from.x, pos.z - from.z).length() + (0.0 if _clock >= float(camp.ready_at) else 1000.0)
+		if d < best_d:
+			best_d = d
+			best = {"pos": pos, "node": null}
+	return best
 
 func _fighting(camp: Dictionary) -> bool:
 	for enemy: Enemy3D in camp.alive:
@@ -341,6 +421,7 @@ func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF,
 		enemy.queue_free()
 		return null
 	enemy.setup(player, model)
+	enemy.set_meta(&"mob", String(options.get("as", id)))
 	# Випадковий погляд — лише моделі: код погляду, конуси ударів і підсвітки рахують від осей світу,
 	# тож повернутий вузол ворога бігав би боком і бив спиною.
 	if not definition.has("face_yaw"):

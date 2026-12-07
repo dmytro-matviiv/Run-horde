@@ -43,8 +43,8 @@ func _ready() -> void:
 	var cards := journal._list.get_child_count()
 	check(cards >= 6, "у журналі є картки (%d елементів)" % cards)
 	var follow: Array = []
-	_buttons(journal, "Стежити", follow)
-	check(follow.size() == 3, "три кнопки «Стежити» (%d)" % follow.size())
+	_buttons(journal, "Показати шлях", follow)
+	check(follow.size() == 3, "три кнопки «Показати шлях» (%d)" % follow.size())
 	if not follow.is_empty():
 		(follow[follow.size() - 1] as Button).pressed.emit()
 		await get_tree().process_frame

@@ -3,7 +3,7 @@ class_name QuestJournal
 
 ## ЖУРНАЛ ЗАВДАНЬ. Дві частини: «Взято» (цілі з лічильниками, нагорода, кнопки «Стежити»
 ## й «Відмовитись») та «Можна взяти» (у кого, де, за що) — щоб було видно, куди йти далі.
-## Стежити — за яким завданням показує стрілка й підказка зверху.
+## «Показати шлях» — до цього завдання веде зелена стрілка.
 
 signal closed
 signal track_changed(quest_id: String)
@@ -13,6 +13,8 @@ const SMALL_ICON := 30.0
 const OFFER_TEXT_LIMIT := 150
 
 var tracked := ""
+## Дає рядок «Куди: 25 м на захід» для взятого завдання (ставить відкритий світ).
+var where_of := Callable()
 var _list: VBoxContainer
 var _title: Label
 var _armed := ""
@@ -201,6 +203,13 @@ func _card(quest: Dictionary, mode: String) -> Control:
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			line.text = ("✔ " if done else "• ") + String(objective.label) + ("" if need == 1 else "   %d / %d" % [have, need])
 			column.add_child(line)
+		if where_of.is_valid():
+			var way_text := String(where_of.call(quest))
+			if way_text != "":
+				var way := Label.new()
+				UiTheme.hud_text(way, 16, Color(0.55, 1.0, 0.6))
+				way.text = way_text
+				column.add_child(way)
 		var hint := Label.new()
 		UiTheme.hud_text(hint, 14, UiTheme.TEXT_DIM)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -217,10 +226,10 @@ func _card(quest: Dictionary, mode: String) -> Control:
 		follow.custom_minimum_size = Vector2(170, 44)
 		follow.add_theme_font_size_override("font_size", 17)
 		if id == tracked:
-			follow.text = "Стежу ✔"
+			follow.text = "Веду туди ✔"
 			UiTheme.art_primary(follow)
 		else:
-			follow.text = "Стежити"
+			follow.text = "Показати шлях"
 			UiTheme.art_secondary(follow)
 		follow.pressed.connect(func() -> void:
 			tracked = id

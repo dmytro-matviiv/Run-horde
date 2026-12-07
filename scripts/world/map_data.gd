@@ -16,6 +16,8 @@ const PLACE_NAMES := {
 }
 
 static var _texture: Texture2D
+## Де зараз справді мета кожного завдання (вовки, невзята річ) — оновлює відкритий світ.
+static var live_goals := {}
 
 static func texture() -> Texture2D:
 	if _texture == null:
@@ -82,11 +84,14 @@ static func goal_markers() -> Array:
 			var target := StringName(objective.target)
 			if all.has(target):
 				var at: Vector3 = (all[target] as Dictionary).pos
-				result.append({"pos": Vector2(at.x, at.z), "kind": "goal", "label": String(objective.label)})
+				result.append(_goal(quest, Vector2(at.x, at.z), objective))
 		elif objective.has("at") and not bool(objective.get("dungeon", false)):
-			var spot: Vector2 = objective.at
-			result.append({"pos": spot, "kind": "goal", "label": String(objective.label)})
+			result.append(_goal(quest, live_goals.get(String(quest.id), objective.at), objective))
 	return result
+
+static func _goal(quest: Dictionary, pos: Vector2, objective: Dictionary) -> Dictionary:
+	return {"pos": pos, "kind": "goal", "label": String(objective.label),
+		"tracked": String(quest.id) == String(GameState.haven.get("tracked_quest", ""))}
 
 static func portal_pos() -> Vector2:
 	var p: Array = WorldLayoutData.DATA.portal
