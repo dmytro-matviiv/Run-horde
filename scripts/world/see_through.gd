@@ -28,6 +28,7 @@ uniform float roughness_value = 0.9;
 uniform float specular_value = 0.3;
 uniform vec3 emission_color : source_color = vec3(0.0);
 uniform float emission_energy = 0.0;
+uniform sampler2D glow_texture : source_color, hint_default_black, repeat_enable;
 uniform vec2 near_fade = vec2(5.0, 8.5);
 uniform float alpha_threshold = 0.5;
 
@@ -62,7 +63,7 @@ void fragment() {
 	ROUGHNESS = roughness_value;
 	METALLIC = 0.0;
 	SPECULAR = specular_value;
-	EMISSION = emission_color * emission_energy;
+	EMISSION = (emission_color + texture(glow_texture, UV).rgb) * emission_energy;
 %s}
 """
 
@@ -119,7 +120,7 @@ static func convert_material(source: Material) -> ShaderMaterial:
 		near_fade = Vector2(base.distance_fade_min_distance, base.distance_fade_max_distance)
 	var key := var_to_str([texture.get_rid() if texture != null else RID(), base.albedo_color, base.cull_mode, scissor,
 		nearest, base.alpha_scissor_threshold, base.uv1_scale, base.uv1_offset, base.vertex_color_use_as_albedo,
-		base.roughness, base.metallic_specular, glow, energy, near_fade])
+		base.roughness, base.metallic_specular, glow, energy, near_fade, base.emission_texture])
 	if _materials.has(key):
 		return _materials[key]
 	var material := ShaderMaterial.new()
@@ -135,6 +136,8 @@ static func convert_material(source: Material) -> ShaderMaterial:
 	material.set_shader_parameter(&"specular_value", base.metallic_specular)
 	material.set_shader_parameter(&"emission_color", Vector3(glow.r, glow.g, glow.b))
 	material.set_shader_parameter(&"emission_energy", energy)
+	if base.emission_enabled and base.emission_texture != null:
+		material.set_shader_parameter(&"glow_texture", base.emission_texture)
 	material.set_shader_parameter(&"near_fade", near_fade)
 	material.set_shader_parameter(&"alpha_threshold", base.alpha_scissor_threshold)
 	_materials[key] = material

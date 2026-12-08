@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/models/haven/props/T_Trim_Metal_BaseColor.png" id="1_8rgeb"]
 
 [resource]
-resource_name = "MI_Trim_Metal"
+resource_name = "MI_Trim_Metal_Vertex"
 cull_mode = 2
 shading_mode = 2
 vertex_color_use_as_albedo = true

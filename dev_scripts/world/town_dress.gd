@@ -593,7 +593,10 @@ func _hedge_line(a: Vector2, b: Vector2) -> void:
 		if t.inside_house(mid.x, mid.y, 0.6) != "":
 			continue
 		var y := ground(mid.x, mid.y)
-		geo.box(m.town_hedge, Vector3(mid.x, y + 0.42, mid.y), Vector3(p0.distance_to(p1) - 0.12, 0.84, 0.7), yaw)
+		var fit := Basis.from_scale(Vector3((p0.distance_to(p1) - 0.1) / 3.44, 0.85, 0.85))
+		t.bake.overrides = t.bake.POI_LOOK
+		t.prop("res://assets/models/haven/poi/hedge.glb", mid.x, mid.y, yaw, 1.0, {"y": y, "err": 0.006, "basis": Basis(Vector3.UP, yaw) * fit})
+		t.bake.overrides = {}
 		geo.box(m.stone, Vector3(mid.x, y + 0.08, mid.y), Vector3(p0.distance_to(p1) - 0.05, 0.16, 0.84), yaw)
 		geo.add_box_shape(Vector3(mid.x, y + 0.45, mid.y), Vector3(p0.distance_to(p1), 0.9, 0.75), yaw)
 		for k in 2:

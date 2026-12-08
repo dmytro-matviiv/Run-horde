@@ -34,11 +34,21 @@ func run() -> void:
 	var t0 := Time.get_ticks_msec()
 	data = JSON.parse_string(FileAccess.get_file_as_string(SRC))
 	var species: Dictionary = data.species
+	var entries := {}
+	for id: String in data.inst:
+		if (data.inst[id] as Array).is_empty():
+			continue
+		var entry: Dictionary = lib.build(id, species[id])
+		entries[id] = entry
+		print("VEG вид %-8s трикутників за рівнями %s, радіус %.2f, висота %.1f" % [id, entry.tris, entry.radius, entry.height])
 	var per_cell := {}
 	for id: String in data.inst:
 		var def: Dictionary = species[id]
-		var margin := _margin(def)
+		var base_margin := _margin(def)
 		for row: Array in data.inst[id]:
+			var margin := base_margin
+			if String(def.kind) == "rock":
+				margin = maxf(margin, float(entries[id].radius) * float(row[3]) * 0.6 + 0.3)
 			if town != null and town.is_occupied(float(row[0]), float(row[1]), margin):
 				skipped += 1
 				continue
@@ -48,13 +58,6 @@ func run() -> void:
 			if not per_cell[cell].has(id):
 				per_cell[cell][id] = []
 			per_cell[cell][id].append(row)
-	var entries := {}
-	for id: String in data.inst:
-		if (data.inst[id] as Array).is_empty():
-			continue
-		var entry: Dictionary = lib.build(id, species[id])
-		entries[id] = entry
-		print("VEG вид %-8s трикутників за рівнями %s, радіус %.2f, висота %.1f" % [id, entry.tris, entry.radius, entry.height])
 	for cell: Vector2i in per_cell:
 		_build_cell(cell, per_cell[cell], species, entries)
 	print("VEG: екземплярів %d (відкинуто містом %d), вузлів %d, колайдерів %d, за %d мс" % [instance_count, skipped, node_count, shape_count, Time.get_ticks_msec() - t0])
@@ -67,6 +70,8 @@ func _margin(def: Dictionary) -> float:
 			return 1.1
 		"bush":
 			return 0.9
+		"crop":
+			return 0.3
 	return 0.5
 
 func _slope(x: float, z: float) -> float:

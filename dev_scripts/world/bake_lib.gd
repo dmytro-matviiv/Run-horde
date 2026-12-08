@@ -14,6 +14,14 @@ const MAT_DIR := "res://assets/world/mats/"
 const ERROR_HOUSE := 0.4
 const ERROR_PROP := 0.12
 const ERROR_NATURE := 0.35
+## Метал готових наборів без відблисків виходив білим — завжди притемнюємо до заліза.
+const BASE_LOOK := {"MI_Trim_Metal": {"color": Color(0.56, 0.55, 0.58)}}
+## Власні моделі (make_poi_props.py) без картинок усередині: атлас підставляється під час запікання.
+const POI_ATLAS := "res://assets/textures/world/poi_atlas.png"
+const POI_LOOK := {
+	"poi_atlas": {"tex": POI_ATLAS, "color": Color(1.1, 1.1, 1.1)},
+	"poi_glow": {"tex": POI_ATLAS, "color": Color(1.1, 1.1, 1.1), "emit": 1.3},
+}
 
 var _materials := {}
 var _lod_cache := {}
@@ -23,6 +31,7 @@ var totals := {"instances": 0, "source_tris": 0, "tris": 0}
 var fade_near := true
 ## Підміна матеріалів за назвою поверхні (для будинків): ім'я -> {"tex": "res://...", "color": Color}.
 ## Так одна й та сама модель стіни чи даху виходить у різних кольорах.
+## "emit": сила світіння кольором тієї ж текстури (жар, ліхтарі, руни).
 var overrides := {}
 ## Статистика за іменем моделі: ім'я -> [екземплярів, було, стало]
 var stats := {}
@@ -35,7 +44,7 @@ func lite_material(source: Material, fade: bool) -> Material:
 	var base := source as BaseMaterial3D
 	if base == null:
 		base = StandardMaterial3D.new()
-	var ov: Dictionary = overrides.get(String(base.resource_name), {})
+	var ov: Dictionary = overrides.get(String(base.resource_name), BASE_LOOK.get(String(base.resource_name), {}))
 	var texture: Texture2D = base.albedo_texture
 	if ov.has("tex"):
 		texture = load(String(ov.tex)) as Texture2D
@@ -43,6 +52,8 @@ func lite_material(source: Material, fade: bool) -> Material:
 	var texture_path := texture.resource_path if texture != null else ""
 	var key := "%s|%s|%d|%d|%.2f|%s|%s" % [texture_path, color.to_html(), base.transparency, base.cull_mode,
 		base.alpha_scissor_threshold, base.vertex_color_use_as_albedo, fade]
+	if ov.has("emit"):
+		key += "|emit%.2f" % float(ov.emit)
 	if _materials.has(key):
 		return _materials[key]
 	var lite := StandardMaterial3D.new()
@@ -64,6 +75,11 @@ func lite_material(source: Material, fade: bool) -> Material:
 		lite.emission = base.emission
 		lite.emission_energy_multiplier = base.emission_energy_multiplier
 		lite.emission_texture = base.emission_texture
+	if ov.has("emit"):
+		lite.emission_enabled = true
+		lite.emission = Color.BLACK
+		lite.emission_texture = texture
+		lite.emission_energy_multiplier = float(ov.emit)
 	if fade:
 		lite.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 		lite.distance_fade_min_distance = 5.0

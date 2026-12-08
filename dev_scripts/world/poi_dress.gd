@@ -17,6 +17,7 @@ const EN := "res://assets/models/environment/"
 const NT := "res://assets/models/haven/nature/"
 const FR := "res://assets/models/haven/forest/"
 const VL := "res://assets/models/village/"
+const POI := "res://assets/models/haven/poi/"
 const HouseKitScript = preload("res://dev_scripts/town/house_kit.gd")
 const GeoLib = preload("res://dev_scripts/world/geo_lib.gd")
 const BakeLib = preload("res://dev_scripts/world/bake_lib.gd")
@@ -35,25 +36,8 @@ func _init(phase) -> void:
 
 func _materials() -> void:
 	m.wood_dark = geo.material("wood_dark", TEX + "wood_paint.png", Color(0.56, 0.44, 0.34), Vector2(1.6, 0.8))
-	m.hide = geo.material("hide", "", Color(0.7, 0.56, 0.4))
 	m.hide_dark = geo.material("hide_dark", "", Color(0.42, 0.32, 0.24))
-	m.cloth_red = geo.material("cloth_red", "", Color(0.64, 0.15, 0.12))
-	m.cloth_blue = geo.material("cloth_blue", "", Color(0.2, 0.3, 0.56))
-	m.cloth_green = geo.material("cloth_green", "", Color(0.26, 0.46, 0.26))
-	m.cloth_black = geo.material("cloth_black", "", Color(0.13, 0.11, 0.13))
-	m.cloth_white = geo.material("cloth_white", "", Color(0.88, 0.85, 0.76))
-	m.straw = geo.material("straw", "", Color(0.84, 0.7, 0.36))
 	m.dark = geo.material("dark", "", Color(0.05, 0.04, 0.04))
-	m.wheat = geo.material("wheat", "", Color(0.86, 0.7, 0.28))
-	m.cabbage = geo.material("cabbage", "", Color(0.4, 0.64, 0.3))
-	m.greens = geo.material("greens", "", Color(0.3, 0.55, 0.24))
-	m.pumpkin = geo.material("pumpkin", "", Color(0.92, 0.5, 0.14))
-	m.bone = geo.material("bone", "", Color(0.88, 0.84, 0.72))
-	m.menhir = geo.material("menhir", TEX + "rock.png", Color(0.84, 0.86, 0.9), Vector2(2.2, 2.2))
-	m.hedge = geo.material("hedge", "", Color(0.22, 0.42, 0.2))
-	m.dirt = geo.material("dirt_poi", "", Color(0.38, 0.28, 0.2))
-	m.rune = geo.material("rune", "", Color(0.45, 0.85, 1.0), Vector2(1, 1), 1.8)
-	m.ember = geo.material("ember", "", Color(1.0, 0.5, 0.15), Vector2(1, 1), 1.6)
 
 func build() -> void:
 	_farm()
@@ -87,6 +71,15 @@ func put(model: String, x: float, z: float, yaw_deg: float = 0.0, scale: float =
 	if not model.begins_with("res://"):
 		path = PR + model + ".gltf"
 	return t.prop(path, x, z, deg_to_rad(yaw_deg), scale, opts)
+
+## Модель із набору poi. stretch — масштаб (ширина, висота, довжина), y — висота (NAN — по землі).
+func poi(model: String, x: float, z: float, yaw_deg: float = 0.0, stretch: Vector3 = Vector3.ONE, y: float = NAN) -> void:
+	var opts := {"basis": Basis(Vector3.UP, deg_to_rad(yaw_deg)) * Basis.from_scale(stretch), "err": 0.006}
+	if not is_nan(y):
+		opts["y"] = y
+	t.bake.overrides = BakeLib.POI_LOOK
+	t.prop(POI + model + ".glb", x, z, deg_to_rad(yaw_deg), 1.0, opts)
+	t.bake.overrides = {}
 
 func on_top(model: String, x: float, z: float, top_y: float, yaw_deg: float = 0.0, scale: float = 1.0) -> void:
 	var path := model
@@ -179,96 +172,58 @@ func palisade(points: Array, h: float, closed: bool = false, collide: bool = tru
 			geo.add_box_shape(Vector3(mid.x, gm + h * 0.5, mid.y), Vector3(length, h, 0.5), yaw)
 		occupy(mid.x, mid.y, length * 0.5 + 0.5)
 
-## Двосхилий намет (шкіри): w — ширина, l — довжина, h — висота гребеня; вхід дивиться на +Z (yaw_deg).
-func tent(x: float, z: float, yaw_deg: float, w: float = 3.4, l: float = 4.2, h: float = 2.3, mat: Dictionary = {}) -> void:
-	var mt: Dictionary = mat if not mat.is_empty() else m.hide
+## Двосхилий намет: w — ширина, l — довжина, h — висота гребеня; вхід дивиться на +Z (yaw_deg). kind: hide|dark|red|white.
+func tent(x: float, z: float, yaw_deg: float, w: float = 3.4, l: float = 4.2, h: float = 2.3, kind: String = "hide") -> void:
 	var yaw := deg_to_rad(yaw_deg)
 	var b := Basis(Vector3.UP, yaw)
 	var hw := w * 0.5
 	var hl := l * 0.5
 	var gy: float = foot_range(x, z, hw, hl, yaw).y
 	var c := Vector3(x, gy, z)
-	var pa := c + b * Vector3(-hw, -0.1, -hl)
-	var pb := c + b * Vector3(hw, -0.1, -hl)
-	var pc := c + b * Vector3(hw, -0.1, hl)
-	var pd := c + b * Vector3(-hw, -0.1, hl)
-	var rb := c + b * Vector3(0, h, -hl)
-	var rf := c + b * Vector3(0, h, hl)
-	var inside := c + Vector3(0, h * 0.35, 0)
-	geo.quad(mt, pa, rb, rf, pd, inside)
-	geo.quad(mt, pb, rb, rf, pc, inside)
-	geo.tri(mt, pa, pb, rb, inside)
-	geo.tri(mt, pd, pc, rf, inside)
-	# вхід — темний трикутник трохи попереду
-	var dl := c + b * Vector3(-hw * 0.36, 0.0, hl + 0.03)
-	var dr := c + b * Vector3(hw * 0.36, 0.0, hl + 0.03)
-	var da := c + b * Vector3(0, h * 0.62, hl + 0.03)
-	geo.tri(m.dark, dl, dr, da, inside)
-	# жердина гребеня виступає
-	geo.box(m.wood_dark, c + b * Vector3(0, h + 0.1, hl + 0.25), Vector3(0.1, 0.1, 0.7), yaw)
-	geo.add_convex_shape([pa, pb, pc, pd, rb, rf])
+	poi("tent_" + kind, x, z, yaw_deg, Vector3(w / 3.4, h / 2.3, l / 4.2), gy)
+	geo.add_convex_shape([c + b * Vector3(-hw, -0.1, -hl), c + b * Vector3(hw, -0.1, -hl), c + b * Vector3(hw, -0.1, hl),
+		c + b * Vector3(-hw, -0.1, hl), c + b * Vector3(0, h, -hl), c + b * Vector3(0, h, hl)])
 	occupy(x, z, maxf(w, l) * 0.55)
 
-## Круглий намет-юрта (конус): r — радіус основи, h — висота; вхід на +Z.
-func yurt(x: float, z: float, yaw_deg: float, r: float = 2.3, h: float = 3.0, mat: Dictionary = {}) -> void:
-	var mt: Dictionary = mat if not mat.is_empty() else m.hide
+## Кругла юрта: r — радіус основи; вхід на +Z.
+func yurt(x: float, z: float, yaw_deg: float, r: float = 2.9) -> void:
 	var yaw := deg_to_rad(yaw_deg)
 	var gy: float = foot_range(x, z, r * 0.7, r * 0.7, yaw).y
-	geo.cylinder(mt, Vector3(x, gy - 0.1, z), r, 0.14, h + 0.1, 8, yaw, true)
-	var b := Basis(Vector3.UP, yaw)
-	var front := Vector3(x, gy, z) + b * Vector3(0, 0, r * 0.92)
-	var door_w := 0.9
-	var d0 := front + b * Vector3(-door_w * 0.5, 0.0, 0.0)
-	var d1 := front + b * Vector3(door_w * 0.5, 0.0, 0.0)
-	var d2 := front + b * Vector3(door_w * 0.5, 1.7, -0.45)
-	var d3 := front + b * Vector3(-door_w * 0.5, 1.7, -0.45)
-	geo.quad(m.dark, d0, d1, d2, d3, Vector3(x, gy + 1.0, z))
-	geo.box(m.wood_dark, Vector3(x, gy + h + 0.4, z), Vector3(0.1, 0.9, 0.1))
+	var k := r / 2.9
+	poi("yurt", x, z, yaw_deg, Vector3(k, k, k), gy)
 	var pts: Array = []
-	for k in 8:
-		var a := yaw + TAU * k / 8.0
+	for i in 8:
+		var a := yaw + TAU * i / 8.0
 		pts.append(Vector3(x + sin(a) * r, gy, z + cos(a) * r))
-	pts.append(Vector3(x, gy + h, z))
+		pts.append(Vector3(x + sin(a) * r * 0.92, gy + 1.8 * k, z + cos(a) * r * 0.92))
+	pts.append(Vector3(x, gy + 3.45 * k, z))
 	geo.add_convex_shape(pts)
 	occupy(x, z, r + 0.3)
 
 func haystack(x: float, z: float, r: float = 1.3, h: float = 2.0) -> void:
 	var gy := g(x, z)
-	geo.cylinder(m.straw, Vector3(x, gy - 0.05, z), r, r * 0.97, h * 0.55, 10, rng.randf() * TAU, false)
-	geo.cylinder(m.straw, Vector3(x, gy + h * 0.55 - 0.05, z), r * 0.97, 0.08, h * 0.45, 10, rng.randf() * TAU, false)
+	var k := r / 1.36
+	poi("haystack" if rng.randf() < 0.5 else "haystack_b", x, z, rng.randf() * 360.0, Vector3(k, h / 2.1, k), gy)
 	geo.add_cylinder_shape(Vector3(x, gy, z), r * 0.92, h * 0.9)
 	occupy(x, z, r + 0.2)
 
 ## Тюк сіна (прямокутний).
 func hay_bale(x: float, z: float, yaw_deg: float = 0.0, y_add: float = 0.0, collide: bool = true) -> void:
 	var gy := g(x, z) + y_add
-	var c := Vector3(x, gy + 0.3, z)
-	geo.box(m.straw, c, Vector3(1.0, 0.6, 0.6), deg_to_rad(yaw_deg))
+	poi("hay_bale", x, z, yaw_deg, Vector3.ONE, gy)
 	if collide:
-		geo.add_box_shape(c, Vector3(1.0, 0.6, 0.6), deg_to_rad(yaw_deg))
+		geo.add_box_shape(Vector3(x, gy + 0.3, z), Vector3(1.0, 0.6, 0.6), deg_to_rad(yaw_deg))
 
 ## Стос колод (піраміда): довга вісь уздовж yaw.
 func log_pile(x: float, z: float, yaw_deg: float, rows: int = 3, length: float = 1.5) -> void:
-	var yaw := deg_to_rad(yaw_deg)
-	var b := Basis(Vector3.UP, yaw)
 	var gy := g(x, z)
-	for row in rows:
-		var count := rows - row
-		for k in count:
-			var off := (k - (count - 1) * 0.5) * 0.34
-			var p := Vector3(x, gy, z) + b * Vector3(off, 0.16 + row * 0.29, 0.0)
-			geo.box(m.wood_dark, p, Vector3(0.3, 0.28, length), yaw)
-	geo.add_box_shape(Vector3(x, gy + rows * 0.15, z), Vector3(rows * 0.34 + 0.1, rows * 0.3, length), yaw)
+	poi("log_pile4" if rows >= 4 else "log_pile3", x, z, yaw_deg, Vector3(1.0, 1.0, length / 1.6), gy)
+	geo.add_box_shape(Vector3(x, gy + rows * 0.15, z), Vector3(rows * 0.34 + 0.1, rows * 0.3, length), deg_to_rad(yaw_deg))
 	occupy(x, z, length * 0.5 + 0.3)
 
 func campfire(x: float, z: float, seats: int = 3, seat_radius: float = 2.3, seat_start_deg: float = 0.0) -> void:
 	var gy := g(x, z)
-	for k in 8:
-		var a := TAU * k / 8.0
-		geo.box(m.stone, Vector3(x + sin(a) * 0.62, gy + 0.11, z + cos(a) * 0.62), Vector3(0.34, 0.22, 0.3), a)
-	geo.disc_up(m.coal, Vector3(x, gy + 0.1, z), 0.46, 10)
-	geo.box(m.wood_dark, Vector3(x - 0.12, gy + 0.18, z + 0.08), Vector3(0.9, 0.16, 0.16), 0.6)
-	geo.box(m.wood_dark, Vector3(x + 0.1, gy + 0.2, z - 0.06), Vector3(0.9, 0.16, 0.16), -0.7)
+	poi("campfire", x, z, fposmod(x * 37.0 + z * 13.0, 360.0), Vector3.ONE, gy)
 	t.add_fx("fire_big", Vector3(x, gy + 0.3, z))
 	geo.add_cylinder_shape(Vector3(x, gy, z), 0.7, 0.3)
 	for k in seats:
@@ -280,107 +235,44 @@ func campfire(x: float, z: float, seats: int = 3, seat_radius: float = 2.3, seat
 
 func torch(x: float, z: float, h: float = 2.2) -> void:
 	var gy := g(x, z)
-	geo.box(m.wood_dark, Vector3(x, gy + h * 0.5, z), Vector3(0.12, h, 0.12))
-	geo.box(m.iron, Vector3(x, gy + h + 0.03, z), Vector3(0.34, 0.08, 0.34))
-	geo.box(m.iron, Vector3(x, gy + h + 0.14, z), Vector3(0.26, 0.2, 0.26))
-	t.add_fx("fire", Vector3(x, gy + h + 0.3, z))
+	poi("torch", x, z, 0.0, Vector3(1.0, h / 2.2, 1.0), gy)
+	t.add_fx("fire", Vector3(x, gy + h + 0.12, z))
 	geo.add_cylinder_shape(Vector3(x, gy, z), 0.1, h)
 
 func lamp_post(x: float, z: float, h: float = 2.7) -> void:
 	var gy := g(x, z)
-	geo.box(m.wood, Vector3(x, gy + h * 0.5, z), Vector3(0.16, h, 0.16))
-	geo.box(m.iron, Vector3(x, gy + 0.2, z), Vector3(0.28, 0.4, 0.28))
-	geo.box(m.iron, Vector3(x, gy + h + 0.02, z), Vector3(0.5, 0.06, 0.5))
-	geo.box(m.lantern, Vector3(x, gy + h - 0.28, z), Vector3(0.28, 0.4, 0.28))
-	geo.box(m.iron, Vector3(x, gy + h + 0.2, z), Vector3(0.38, 0.12, 0.38))
+	poi("lamp_post", x, z, 0.0, Vector3(1.0, h / 2.7, 1.0), gy)
 	geo.add_cylinder_shape(Vector3(x, gy, z), 0.14, h)
 
-## Стяг на жерді: полотнище (mat_key) висить із поперечки; yaw — куди дивиться площина полотна.
-func banner(x: float, z: float, yaw_deg: float, h: float = 4.0, mat_key: String = "cloth_red", w: float = 0.9, drop: float = 1.7) -> void:
+## Стяг на жердині: yaw — куди дивиться полотнище; mat_key: cloth_red | cloth_blue | cloth_black; w — ширина.
+func banner(x: float, z: float, yaw_deg: float, h: float = 4.0, mat_key: String = "cloth_red", w: float = 0.9) -> void:
 	var gy := g(x, z)
-	var yaw := deg_to_rad(yaw_deg)
-	geo.box(m.wood_dark, Vector3(x, gy + h * 0.5, z), Vector3(0.14, h, 0.14))
-	geo.box(m.wood_dark, Vector3(x, gy + h - 0.1, z), Vector3(w + 0.3, 0.09, 0.09), yaw)
-	geo.box(m[mat_key], Vector3(x, gy + h - 0.15 - drop * 0.5, z), Vector3(w, drop, 0.04), yaw)
+	poi("banner_" + mat_key.trim_prefix("cloth_"), x, z, yaw_deg, Vector3(w, h / 4.0, 1.0), gy)
 	geo.add_cylinder_shape(Vector3(x, gy, z), 0.12, h)
 
 func signpost(x: float, z: float, boards: Array, h: float = 2.7) -> void:
 	# boards: [[кут у градусах (куди вказує стрілка; 0 — на південь), висота від землі], ...]
 	var gy := g(x, z)
-	geo.box(m.wood_dark, Vector3(x, gy + h * 0.5, z), Vector3(0.18, h, 0.18))
+	poi("sign_pole", x, z, 0.0, Vector3(1.0, h / 2.7, 1.0), gy)
 	geo.add_cylinder_shape(Vector3(x, gy, z), 0.16, h)
 	for board: Array in boards:
 		var a := deg_to_rad(float(board[0]))
-		var y := gy + float(board[1])
-		var dir := Vector3(sin(a), 0.0, cos(a))
-		var center := Vector3(x, y, z) + dir * 0.62
-		geo.box(m.wood, center, Vector3(0.1, 0.3, 1.25), a)
+		poi("sign_board", x + sin(a) * 0.62, z + cos(a) * 0.62, float(board[0]), Vector3.ONE, gy + float(board[1]))
 	occupy(x, z, 1.2)
 
 func scarecrow(x: float, z: float, yaw_deg: float = 0.0) -> void:
 	var gy := g(x, z)
-	var yaw := deg_to_rad(yaw_deg)
-	geo.box(m.wood_dark, Vector3(x, gy + 1.05, z), Vector3(0.11, 2.1, 0.11))
-	geo.box(m.wood_dark, Vector3(x, gy + 1.55, z), Vector3(1.5, 0.09, 0.09), yaw)
-	geo.box(m.cloth_blue, Vector3(x, gy + 1.3, z), Vector3(0.62, 0.7, 0.3), yaw)
-	geo.box(m.cloth_blue, Vector3(x, gy + 1.5, z), Vector3(1.3, 0.22, 0.22), yaw)
-	geo.cylinder(m.straw, Vector3(x, gy + 1.62, z), 0.2, 0.16, 0.34, 6)
-	geo.cylinder(m.hide_dark, Vector3(x, gy + 1.9, z), 0.36, 0.04, 0.3, 6)
-	geo.box(m.straw, Vector3(x + sin(yaw) * 0.05, gy + 0.98, z), Vector3(0.08, 0.34, 0.08))
+	poi("scarecrow", x, z, yaw_deg, Vector3.ONE, gy)
 	geo.add_cylinder_shape(Vector3(x, gy, z), 0.15, 2.1)
 
-## Вертикальний моноліт (менгір): конус зі зрізаною верхівкою.
-func menhir(x: float, z: float, h: float, r: float = 0.55, yaw_deg: float = 0.0) -> void:
+## Вертикальний моноліт (менгір); rune — із вирізьбленими рунами, що світяться.
+func menhir(x: float, z: float, h: float, r: float = 0.55, yaw_deg: float = 0.0, rune: bool = false) -> void:
 	var gy := g(x, z)
-	var yaw := deg_to_rad(yaw_deg)
-	geo.cylinder(m.menhir, Vector3(x, gy - 0.3, z), r, r * 0.62, h + 0.3, 5, yaw, false)
-	geo.cylinder(m.menhir, Vector3(x, gy + h, z), r * 0.62, 0.05, r * 0.5, 5, yaw + 0.3, false)
+	var model := "menhir_rune" if rune else ("menhir_a" if int(absf(x * 3.0 + z)) % 2 == 0 else "menhir_b")
+	var k := r / 0.65
+	poi(model, x, z, yaw_deg, Vector3(k, h / 2.62, k), gy)
 	geo.add_cylinder_shape(Vector3(x, gy, z), r * 0.8, h)
 	occupy(x, z, r + 0.5)
-
-## Рядки культури на полі (призми): along_x — рядки йдуть уздовж осі X.
-func crop_field(x0: float, z0: float, x1: float, z1: float, along_x: bool, mat_key: String, row_gap: float = 1.15, height: float = 0.5, width: float = 0.7) -> void:
-	var mat: Dictionary = m[mat_key]
-	var inner0 := Vector2(x0 + 0.8, z0 + 0.8)
-	var inner1 := Vector2(x1 - 0.8, z1 - 0.8)
-	var rows_span: float = (inner1.y - inner0.y) if along_x else (inner1.x - inner0.x)
-	var run_span: float = (inner1.x - inner0.x) if along_x else (inner1.y - inner0.y)
-	var rows := int(floor(rows_span / row_gap)) + 1
-	var sections := maxi(1, int(ceil(run_span / 3.2)))
-	for r in rows:
-		var offset := r * row_gap
-		for s in sections:
-			var t0 := run_span * s / float(sections)
-			var t1 := run_span * (s + 1) / float(sections) - 0.12
-			var a: Vector3
-			var b: Vector3
-			if along_x:
-				a = Vector3(inner0.x + t0, 0.0, inner0.y + offset)
-				b = Vector3(inner0.x + t1, 0.0, inner0.y + offset)
-			else:
-				a = Vector3(inner0.x + offset, 0.0, inner0.y + t0)
-				b = Vector3(inner0.x + offset, 0.0, inner0.y + t1)
-			var h := height * rng.randf_range(0.8, 1.15)
-			_prism(mat, a, b, width, h)
-
-func _prism(mat: Dictionary, a: Vector3, b: Vector3, width: float, h: float) -> void:
-	a.y = g(a.x, a.z) - 0.04
-	b.y = g(b.x, b.z) - 0.04
-	var along := (b - a)
-	along.y = 0.0
-	var dir := along.normalized()
-	var side := Vector3(-dir.z, 0.0, dir.x) * width * 0.5
-	var al := a - side
-	var ar := a + side
-	var bl := b - side
-	var br := b + side
-	var ta := a + Vector3(0, h, 0)
-	var tb := b + Vector3(0, h, 0)
-	var inside := (a + b) * 0.5 + Vector3(0, h * 0.3, 0)
-	geo.quad(mat, al, ta, tb, bl, inside)
-	geo.quad(mat, ar, ta, tb, br, inside)
-	geo.tri(mat, al, ar, ta, inside)
-	geo.tri(mat, bl, br, tb, inside)
 
 # ------------------------------------------------------------------ ферма Гната
 
@@ -414,15 +306,10 @@ func _farm() -> void:
 	put("Axe_Bronze", -105.55, 95.55, 40.0, 1.0, "none", {"dy": 0.62})
 	# лава під вікном і діжка для дощівки
 	put("Bench", -108.0, 105.4, 90.0, 1.0, "box", {"center": true})
-	# пугала на полях
+	# пугала на полях (самі поля — рослинність: gen_veg.crops)
 	scarecrow(-115.0, 81.0, 20.0)
 	scarecrow(-120.0, 114.0, -30.0)
 	scarecrow(-88.0, 124.0, 10.0)
-	# поля: пшениця, капуста, гарбузи
-	crop_field(-122.0, 72.0, -108.0, 90.0, true, "wheat", 1.15, 0.75)
-	crop_field(-127.0, 104.0, -114.0, 124.0, false, "cabbage", 1.15, 0.42)
-	crop_field(-98.0, 116.0, -78.0, 132.0, true, "wheat", 1.15, 0.75)
-	crop_field(-84.0, 70.0, -70.0, 86.0, false, "greens", 1.15, 0.5)
 	# вказівник біля повороту дороги
 	signpost(-93.2, 91.0, [[90.0, 2.4], [-75.0, 2.05]])
 
@@ -495,8 +382,7 @@ func _manor() -> void:
 		var gy := g(px, pz)
 		geo.box(m.stone, Vector3(px, gy + 1.3, pz), Vector3(0.9, 2.6, 0.9))
 		geo.box(m.slate, Vector3(px, gy + 2.7, pz), Vector3(1.1, 0.2, 1.1))
-		geo.box(m.lantern, Vector3(px, gy + 3.05, pz), Vector3(0.36, 0.5, 0.36))
-		geo.box(m.slate, Vector3(px, gy + 3.4, pz), Vector3(0.6, 0.2, 0.6))
+		poi("lantern", px, pz, 0.0, Vector3.ONE, gy + 2.8)
 		geo.add_box_shape(Vector3(px, gy + 1.5, pz), Vector3(0.9, 3.0, 0.9))
 	for side: float in [-1.0, 1.0]:
 		var z0 := 54.0 + side * 3.9
@@ -517,10 +403,11 @@ func _manor() -> void:
 			var hx := 104.5 + k * 3.9
 			var hz := 54.0 - (hx - 100.0) * 0.155 + side * 5.2
 			var gh := g(hx, hz)
-			geo.box(m.hedge, Vector3(hx, gh + 0.5, hz), Vector3(3.4, 1.0, 0.95))
+			poi("hedge", hx, hz, 8.8, Vector3.ONE, gh)
+			geo.add_box_shape(Vector3(hx, gh + 0.5, hz), Vector3(3.4, 1.0, 0.8), deg_to_rad(8.8))
 	# стяги біля дверей
-	banner(121.6, 47.2, 90.0, 4.6, "cloth_red", 0.95, 2.0)
-	banner(121.6, 56.8, 90.0, 4.6, "cloth_red", 0.95, 2.0)
+	banner(121.6, 47.2, 90.0, 4.6, "cloth_red", 0.95)
+	banner(121.6, 56.8, 90.0, 4.6, "cloth_red", 0.95)
 	# колодязь і стайня: сіно, корито, віз
 	put(FM + "Well.fbx", 112.0, 63.0, 0.0, 1.0, "cyl", {"center": true})
 	put(FM + "OpenBarn.fbx", 112.0, 40.5, 90.0, 1.0, "box", {"center": true, "shrink": 0.95})
@@ -551,48 +438,35 @@ func skull_post(x: float, z: float, yaw_deg: float = 0.0, scale: float = 1.0) ->
 	put(GY + "post_skull.glb", x, z, yaw_deg, scale, "none")
 	geo.add_cylinder_shape(Vector3(x, g(x, z), z), 0.25 * scale, 3.2 * scale)
 
-## Жердини з шкурами/зв'язками трав (сушарка): довга вісь уздовж yaw.
-func rack(x: float, z: float, yaw_deg: float, length: float = 3.6, mat_key: String = "hide", count: int = 3) -> void:
+## Сушарка (довга вісь уздовж yaw); kind: hide | hide_dark | herbs | meat — що на ній висить.
+func rack(x: float, z: float, yaw_deg: float, length: float = 3.6, kind: String = "hide", count: int = 3) -> void:
 	var yaw := deg_to_rad(yaw_deg)
 	var b := Basis(Vector3.UP, yaw)
 	var gy := g(x, z)
-	for s: float in [-1.0, 1.0]:
-		var p := Vector3(x, gy, z) + b * Vector3(s * length * 0.5, 0, 0)
-		geo.box(m.wood_dark, p + Vector3(0, 0.95, 0), Vector3(0.12, 1.9, 0.12))
-	geo.box(m.wood_dark, Vector3(x, gy + 1.85, z), Vector3(length + 0.2, 0.1, 0.1), yaw)
+	poi("rack_frame", x, z, yaw_deg, Vector3(length / 3.6, 1.0, 1.0), gy)
 	for k in count:
 		var off := (k - (count - 1) * 0.5) * (length / float(count)) * 0.9
-		var p := Vector3(x, gy + 1.15, z) + b * Vector3(off, 0, 0)
-		geo.box(m[mat_key], p, Vector3(0.62, 1.4, 0.05), yaw + rng.randf_range(-0.15, 0.15))
+		var p := Vector3(x, gy, z) + b * Vector3(off, 0, 0)
+		var item := kind
+		if kind == "meat" and k % 2 == 1:
+			item = "hide_dark"
+		poi("rack_" + item, p.x, p.z, yaw_deg + rng.randf_range(-8.6, 8.6), Vector3.ONE, gy)
 	geo.add_box_shape(Vector3(x, gy + 0.95, z), Vector3(length, 1.9, 0.3), yaw)
 	occupy(x, z, length * 0.5 + 0.4)
 
-## Кам'яна жаровня з вогнем (на жердині: вартові, брама).
+## Кам'яна жаровня з вогнем (вартові, брама).
 func brazier(x: float, z: float) -> void:
 	var gy := g(x, z)
-	geo.cylinder(m.stone, Vector3(x, gy, z), 0.45, 0.35, 0.85, 8, 0.0, true)
-	geo.cylinder(m.iron, Vector3(x, gy + 0.85, z), 0.5, 0.58, 0.22, 8, 0.0, true)
-	geo.disc_up(m.coal, Vector3(x, gy + 1.08, z), 0.42, 8)
+	poi("brazier", x, z, 0.0, Vector3.ONE, gy)
 	t.add_fx("fire_big", Vector3(x, gy + 1.2, z))
 	geo.add_cylinder_shape(Vector3(x, gy, z), 0.5, 1.1)
 
-## Свіжий горбок землі (могила, нора): довга вісь уздовж yaw.
-func mound(x: float, z: float, yaw_deg: float, w: float = 1.2, l: float = 2.4, h: float = 0.35) -> void:
+## Свіжа могила з хрестом: довга вісь уздовж yaw, хрест — на кінці -Z.
+func mound(x: float, z: float, yaw_deg: float, w: float = 1.3, l: float = 2.5) -> void:
 	var gy := g(x, z)
-	var yaw := deg_to_rad(yaw_deg)
-	var b := Basis(Vector3.UP, yaw)
-	var c := Vector3(x, gy, z)
-	var a0 := c + b * Vector3(-w * 0.5, -0.05, -l * 0.5)
-	var a1 := c + b * Vector3(w * 0.5, -0.05, -l * 0.5)
-	var a2 := c + b * Vector3(w * 0.5, -0.05, l * 0.5)
-	var a3 := c + b * Vector3(-w * 0.5, -0.05, l * 0.5)
-	var r0 := c + b * Vector3(0, h, -l * 0.5 + 0.2)
-	var r1 := c + b * Vector3(0, h, l * 0.5 - 0.2)
-	var inside := c + Vector3(0, h * 0.3, 0)
-	geo.quad(m.dirt, a0, r0, r1, a3, inside)
-	geo.quad(m.dirt, a1, r0, r1, a2, inside)
-	geo.tri(m.dirt, a0, a1, r0, inside)
-	geo.tri(m.dirt, a3, a2, r1, inside)
+	poi("mound", x, z, yaw_deg, Vector3(w / 1.3, 1.0, l / 2.5), gy)
+	var head := Vector3(x, gy, z) + Basis(Vector3.UP, deg_to_rad(yaw_deg)) * Vector3(0.0, 0.0, -l * 0.5 + 0.2)
+	geo.add_cylinder_shape(head, 0.15, 1.0)
 
 # ------------------------------------------------------------------ хатина мисливця
 
@@ -626,21 +500,23 @@ func _glade() -> void:
 		if k == 6:
 			continue
 		var p := polar(c, k * 45.0, 4.8)
-		menhir(p.x, p.y, rng.randf_range(2.0, 3.2), rng.randf_range(0.5, 0.65), rng.randf_range(0.0, 72.0))
-	# вівтар у центрі: плита, руни, свічки, світло
+		var mh := rng.randf_range(2.0, 3.2)
+		var mr := rng.randf_range(0.5, 0.65)
+		var turn := (rng.randf_range(0.0, 72.0) - 36.0) * 0.3
+		menhir(p.x, p.y, mh, mr, yaw_to(p, c) + turn, k % 2 == 1)
+	# вівтар у центрі: плита з рунами, свічки по кутах, світло
 	var gy := g(c.x, c.y)
-	geo.box(m.menhir, Vector3(c.x, gy + 0.3, c.y), Vector3(1.9, 0.6, 1.0), 0.4)
+	poi("altar", c.x, c.y, rad_to_deg(0.4), Vector3.ONE, gy)
 	geo.add_box_shape(Vector3(c.x, gy + 0.3, c.y), Vector3(1.9, 0.6, 1.0), 0.4)
-	geo.disc_up(m.rune, Vector3(c.x, gy + 0.62, c.y), 0.38, 8)
 	t.add_fx("glow_green", Vector3(c.x, gy + 1.1, c.y))
-	for k in 4:
-		var p := polar(c, 20.0 + k * 90.0, 1.5)
-		put("Candle_1", p.x, p.y, 0.0, 3.0, "none", {"dy": 0.62})
+	for corner: Vector2 in [Vector2(-0.74, -0.34), Vector2(0.74, -0.34), Vector2(-0.74, 0.34), Vector2(0.74, 0.34)]:
+		var off := Basis(Vector3.UP, 0.4) * Vector3(corner.x, 0.0, corner.y)
+		on_top("Candle_1", c.x + off.x, c.y + off.z, gy + 0.62, 0.0, 2.2)
 	# хатина друїда на південний захід від стежки, двері до неї (на північний схід)
 	house(-127.5, -71.5, 130.0, {"w": 2, "d": 2, "floors": 1, "base": "plaster", "door": 1, "chimney": true,
 		"windows": "few", "seed": 33}, "druid_hut")
 	# сушарка трав, казан над вогнем, пеньки-сидіння
-	rack(-122.0, -66.0, 20.0, 3.4, "cloth_green", 4)
+	rack(-122.0, -66.0, 20.0, 3.4, "herbs", 4)
 	put("Cauldron", -121.5, -81.5, 0.0, 1.0, "cyl", {"center": true, "dy": 0.12})
 	t.add_fx("fire", Vector3(-121.5, g(-121.5, -81.5) + 0.2, -81.5))
 	t.add_fx("glow_green", Vector3(-121.5, g(-121.5, -81.5) + 1.0, -81.5))
@@ -668,7 +544,7 @@ func _den() -> void:
 		boulder(p.x, p.y, rng.randf_range(0.8, 1.15), 2 + (k % 2), rng.randf_range(0.0, 360.0), -0.35)
 	# лігво: соломяна підстилка (низький диск), кістки, череп на жердині
 	var gy := g(c.x - 1.5, c.y - 1.5)
-	geo.cylinder(m.straw, Vector3(c.x - 1.6, gy - 0.05, c.y - 2.4), 2.3, 2.1, 0.14, 9, 0.0, true)
+	poi("nest", c.x - 1.6, c.y - 2.4, 0.0, Vector3.ONE, gy - 0.05)
 	for k in 9:
 		var p := c + Vector2(rng.randf_range(-5.0, 5.0), rng.randf_range(-5.0, 5.0))
 		if p.distance_to(c) < 3.4:
@@ -693,18 +569,19 @@ func _orc_camp() -> void:
 	for deg: float in [100.0, 220.0, 300.0, 321.0, 440.0, 80.0]:
 		var p := polar(c, deg, r)
 		skull_post(p.x, p.y, deg + 180.0, 1.0)
-	# вогнище в центрі табору; казан і їжа осторонь
+	# вогнище в центрі табору з вертелом; казан і їжа осторонь
 	campfire(c.x, c.y, 0, 0.0)
+	poi("spit", c.x, c.y, 35.0)
 	put("Cauldron", polar(c, 205.0, 5.4).x, polar(c, 205.0, 5.4).y, 0.0, 1.2, "cyl", {"center": true, "dy": 0.1})
 	# велика юрта вожака та намети навколо (входи дивляться на вогнище)
 	var yp := polar(c, 128.0, 7.3)
-	yurt(yp.x, yp.y, yaw_to(yp, c), 2.9, 3.7, m.hide_dark)
+	yurt(yp.x, yp.y, yaw_to(yp, c), 2.9)
 	for entry: Array in [[40.0, 7.6, 0], [162.0, 7.0, 1], [248.0, 6.8, 2]]:
 		var p := polar(c, float(entry[0]), float(entry[1]))
-		tent(p.x, p.y, yaw_to(p, c), 3.2, 4.2, 2.3, m.hide if int(entry[2]) % 2 == 0 else m.hide_dark)
+		tent(p.x, p.y, yaw_to(p, c), 3.2, 4.2, 2.3, "hide" if int(entry[2]) % 2 == 0 else "dark")
 	# сушарка м'яса, стійки зі зброєю, ящики
 	var rk := polar(c, 20.0, 9.0)
-	rack(rk.x, rk.y, rad_to_deg(atan2(c.x - rk.x, c.y - rk.y)) + 90.0, 3.2, "hide_dark", 3)
+	rack(rk.x, rk.y, rad_to_deg(atan2(c.x - rk.x, c.y - rk.y)) + 90.0, 3.2, "meat", 3)
 	var ws := polar(c, 95.0, 5.8)
 	put("WeaponStand", ws.x, ws.y, yaw_to(ws, c), 1.0, "box", {"center": true})
 	var wr := polar(c, 190.0, 5.6)
@@ -715,9 +592,9 @@ func _orc_camp() -> void:
 	put("Crate_Wooden", polar(c, 135.0, 9.4).x, polar(c, 135.0, 9.4).y, 40.0, 1.0, "box")
 	# чорно-червоні стяги в проходах
 	var b1 := polar(c, 311.0, r + 0.6)
-	banner(b1.x, b1.y, 311.0 + 90.0, 4.6, "cloth_black", 1.0, 2.0)
+	banner(b1.x, b1.y, 311.0 + 90.0, 4.6, "cloth_black", 1.0)
 	var b2 := polar(c, 230.0, r + 0.6)
-	banner(b2.x, b2.y, 230.0 + 90.0, 4.6, "cloth_red", 1.0, 2.0)
+	banner(b2.x, b2.y, 230.0 + 90.0, 4.6, "cloth_red", 1.0)
 	# кістки біля вогнища
 	for k in 6:
 		var p := polar(c, rng.randf() * 360.0, rng.randf_range(4.2, 6.5))
@@ -772,6 +649,18 @@ func mausoleum(x: float, z: float, yaw_deg: float, w: float = 4.2, d: float = 3.
 	geo.quad(m.slate, a1, r0, r1, a2, inside)
 	geo.tri(m.stone, a0, a1, r0, inside)
 	geo.tri(m.stone, a3, a2, r1, inside)
+	# напівколони по кутах із капітелями, хрест над фронтоном і кругле віконце під ним
+	for cx: float in [-0.5, 0.5]:
+		for cz: float in [-0.5, 0.5]:
+			var post := c + b * Vector3(cx * w, 0.3, cz * d)
+			geo.cylinder(m.stone, post, 0.24, 0.19, h - 0.1, 8, yaw, false)
+			geo.box(m.slate, post + Vector3(0, h - 0.02, 0), Vector3(0.54, 0.18, 0.54), yaw)
+	geo.box(m.stone, r1 + Vector3(0, 0.45, 0), Vector3(0.17, 0.92, 0.15), yaw)
+	geo.box(m.stone, r1 + Vector3(0, 0.6, 0), Vector3(0.6, 0.15, 0.15), yaw)
+	var eye := c + b * Vector3(0, 0, hl + 0.03)
+	eye.y = ya + 0.55
+	t._disc_facing(m.slate, eye, Vector2(sin(yaw), cos(yaw)), 0.42, 14)
+	t._disc_facing(m.dark, eye + b * Vector3(0, 0, 0.02), Vector2(sin(yaw), cos(yaw)), 0.3, 14)
 	# двері: темний проріз із кам'яною рамою, сходинка, дві жаровні-свічки
 	var fz := d * 0.5 + 0.02
 	var door := c + b * Vector3(0, 0, fz)
@@ -838,7 +727,7 @@ func _graveyard() -> void:
 	# мавзолей зі східного боку, двері на захід, до дороги (на північ від центру кладовища)
 	mausoleum(21.0, -121.0, -90.0, 4.4, 3.8, 3.1)
 	# свіжа могила гробаря: горбок, відкрита труна, кирка й лопата-опора біля Гробаря (11,-105)
-	mound(14.4, -103.6, 90.0, 1.3, 2.5, 0.4)
+	mound(14.4, -103.6, 90.0, 1.3, 2.5)
 	put(GY + "coffin_open.glb", 16.9, -101.0, 70.0, 0.65, "box", {"center": true, "shrink": 0.9})
 	put("Pickaxe_Bronze", 13.0, -102.4, 30.0, 1.0, "none", {"dy": 0.45})
 	# свічки на деяких могилах і шматок кісток
@@ -861,7 +750,7 @@ func _witch() -> void:
 	t.add_fx("fire", Vector3(123.8, g(123.8, 146.6) + 0.15, 146.6))
 	t.add_fx("glow_green", Vector3(123.8, g(123.8, 146.6) + 1.2, 146.6))
 	# сушарка трав і кісток із боку хатини, жердини з черепами по колу
-	rack(111.0, 144.0, 90.0, 3.2, "cloth_green", 3)
+	rack(111.0, 144.0, 90.0, 3.2, "herbs", 3)
 	for sk: Array in [[108.5, 152.5, 30.0], [128.5, 151.5, -30.0], [113.0, 157.0, 10.0], [124.0, 157.5, -10.0]]:
 		skull_post(float(sk[0]), float(sk[1]), float(sk[2]), 1.0)
 	# гриби, кістки, пеньки; сухі дерева за хатиною
@@ -903,7 +792,7 @@ func _bandit_camp() -> void:
 	campfire(c.x, c.y, 3, 5.0, 200.0)
 	for tp: Array in [[-3.4, -3.6, 0], [3.6, -3.4, 1], [-4.6, 2.2, 0]]:
 		var q := c + b_xz(yaw, float(tp[0]), float(tp[1]))
-		tent(q.x, q.y, yaw_to(q, c), 2.4, 2.8, 2.0, m.hide_dark if int(tp[2]) == 0 else m.cloth_red)
+		tent(q.x, q.y, yaw_to(q, c), 2.4, 2.8, 2.0, "dark" if int(tp[2]) == 0 else "red")
 	var ws1 := c + b_xz(yaw, 5.4, 0.6)
 	put("WeaponStand", ws1.x, ws1.y, yaw_to(ws1, c), 1.0, "box", {"center": true})
 	var dm1 := c + b_xz(yaw, 5.0, 2.8)
@@ -917,9 +806,9 @@ func _bandit_camp() -> void:
 	put("Crate_Wooden", q1.x, q1.y, yaw_deg + 10.0, 1.0, "box")
 	# зовні: стяги по боках входу, дві дерев'яні дозорні вежі над дорогою, віз і ящики
 	var bn1 := c + b_xz(yaw, -2.9, 8.8)
-	banner(bn1.x, bn1.y, yaw_deg, 4.4, "cloth_red", 1.0, 2.0)
+	banner(bn1.x, bn1.y, yaw_deg, 4.4, "cloth_red", 1.0)
 	var bn2 := c + b_xz(yaw, 2.9, 8.8)
-	banner(bn2.x, bn2.y, yaw_deg, 4.4, "cloth_black", 1.0, 2.0)
+	banner(bn2.x, bn2.y, yaw_deg, 4.4, "cloth_black", 1.0)
 	for sx: float in [-7.0, 7.0]:
 		var q := c + b_xz(yaw, sx, 12.5)
 		put(EN + "Watch Tower.glb", q.x, q.y, yaw_deg, 5.5, "box", {"center": true, "shrink": 0.8})
@@ -952,15 +841,15 @@ func _pass_fort() -> void:
 	# полотнище між вежами на високій поперечці, вогні, стяги
 	var gy := g(0.0, gz)
 	geo.box(m.wood_dark, Vector3(0.0, gy + 6.6, gz), Vector3(9.4, 0.3, 0.3))
-	geo.box(m.cloth_blue, Vector3(0.0, gy + 5.5, gz + 0.1), Vector3(5.0, 1.9, 0.06))
+	_gate_cloth(Vector3(0.0, gy + 6.5, gz + 0.14), 5.0, 1.5)
 	brazier(-4.4, gz + 3.3)
 	brazier(4.4, gz + 3.3)
-	banner(-9.2, gz + 2.6, 0.0, 5.2, "cloth_blue", 1.0, 2.4)
-	banner(9.2, gz + 2.6, 0.0, 5.2, "cloth_blue", 1.0, 2.4)
+	banner(-9.2, gz + 2.6, 0.0, 5.2, "cloth_blue", 1.0)
+	banner(9.2, gz + 2.6, 0.0, 5.2, "cloth_blue", 1.0)
 	# намети з білого полотна навколо, входи до центру
 	for tp: Array in [[-10.0, -187.0], [-10.5, -194.5], [11.0, -183.0], [12.0, -191.5]]:
 		var p := Vector2(float(tp[0]), float(tp[1]))
-		tent(p.x, p.y, yaw_to(p, Vector2(0.0, -190.0)), 3.2, 4.0, 2.4, m.cloth_white)
+		tent(p.x, p.y, yaw_to(p, Vector2(0.0, -190.0)), 3.2, 4.0, 2.4, "white")
 	# вогнище трохи осторонь від дороги й центру
 	campfire(7.2, -189.5, 3, 2.1, 250.0)
 	# штаб: стіл із картою біля капітана (3,-187), стійки зі зброєю, діжки, ящики
@@ -975,6 +864,26 @@ func _pass_fort() -> void:
 	# облогова балиста дивиться на північ, у ущелину
 	put(KC + "siege-ballista.glb", -10.5, -195.2, 90.0, 2.2, "box", {"center": true, "shrink": 0.8})
 	put(KC + "siege-ballista.glb", 10.5, -195.2, 90.0, 2.2, "box", {"center": true, "shrink": 0.8})
+
+## Велике полотнище брами: синє, з золотою облямівкою, зубцями знизу й ромбом-гербом; дивиться на +Z.
+func _gate_cloth(top: Vector3, w: float, h: float) -> void:
+	var back := top + Vector3(0.0, -h * 0.5, -2.0)
+	geo.box(m.banner_blue, top + Vector3(0.0, -h * 0.5, 0.0), Vector3(w, h, 0.06))
+	geo.box(m.gold, top + Vector3(0.0, -0.08, 0.02), Vector3(w + 0.24, 0.16, 0.08))
+	for side: float in [-1.0, 1.0]:
+		geo.box(m.gold, top + Vector3(side * w * 0.5, -h * 0.5, 0.02), Vector3(0.12, h, 0.08))
+	var step := w / 5.0
+	for i in 5:
+		var x0 := top.x - w * 0.5 + i * step
+		var y0 := top.y - h
+		var a := Vector3(x0, y0, top.z + 0.03)
+		var b := Vector3(x0 + step, y0, top.z + 0.03)
+		var tip := Vector3(x0 + step * 0.5, y0 - 0.55, top.z + 0.03)
+		geo.tri(m.banner_blue, a, b, tip, back)
+		geo.tri(m.gold, tip + Vector3(-0.16, 0.18, 0.012), tip + Vector3(0.16, 0.18, 0.012), tip + Vector3(0.0, -0.06, 0.012), back)
+	var c := top + Vector3(0.0, -h * 0.5, 0.05)
+	geo.quad(m.gold, c + Vector3(0.0, 0.55, 0.0), c + Vector3(0.42, 0.0, 0.0), c + Vector3(0.0, -0.55, 0.0), c + Vector3(-0.42, 0.0, 0.0), back)
+	geo.quad(m.banner_blue, c + Vector3(0.0, 0.28, 0.01), c + Vector3(0.21, 0.0, 0.01), c + Vector3(0.0, -0.28, 0.01), c + Vector3(-0.21, 0.0, 0.01), back)
 
 # ------------------------------------------------------------------ форпост (руїни)
 
@@ -995,7 +904,7 @@ func _outpost() -> void:
 	put(KC + "tree-log.glb", -3.6, 199.8, 70.0, 2.0, "box", {"center": true, "shrink": 0.9})
 	log_pile(5.6, 211.0, 80.0, 3, 2.0)
 	# стяг біля сигнального рога, холодне вогнище, діжки
-	banner(0.4, 208.4, 0.0, 4.4, "cloth_blue", 1.0, 2.0)
+	banner(0.4, 208.4, 0.0, 4.4, "cloth_blue", 1.0)
 	put("Barrel", 4.6, 199.0, 0.0, 1.0, "cyl")
 	put("Crate_Wooden", 5.5, 199.5, 25.0, 1.0, "box")
 	put("Bench", -0.5, 205.2, 90.0, 1.0, "box", {"center": true, "shrink": 0.9})

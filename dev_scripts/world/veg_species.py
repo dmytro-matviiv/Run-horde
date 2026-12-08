@@ -84,3 +84,20 @@ SPECIES = {
     "clover": ground("Clover_1", scale=(0.9, 1.4)),
     "mush": ground("Mushroom_Common", scale=(1.0, 1.8), err=0.12),
 }
+
+
+def crop(model, end, far_model="", near=24.0, scale=(0.9, 1.15), tilt=2.0, sink=0.02, look="poi"):
+    """Культури на полях: рядками (gen_veg.crops), без колайдерів; look="poi" — атлас власних моделей."""
+    lods = [dict(leaf=0.0001, other=0.0001, end=near if far_model else end)]
+    if far_model:
+        lods.append(dict(leaf=0.0001, other=0.0001, end=end, model=far_model))
+    return dict(kind="crop", model=model, shadow=False, scale=list(scale), sink=sink, tilt=tilt, look=look,
+                lods=lods, collide=dict(type="none"))
+
+
+SPECIES.update({
+    "crop_wheat": crop("wheat", 48.0, scale=(0.85, 1.12), tilt=5.0, look=""),
+    "crop_cabbage": crop("haven/poi/cabbage.glb", 55.0, far_model="haven/poi/cabbage_far.glb", scale=(0.9, 1.2)),
+    "crop_pumpkin": crop("haven/poi/pumpkin.glb", 55.0, far_model="haven/poi/pumpkin_far.glb", scale=(0.8, 1.15)),
+    "crop_furrow": crop("haven/poi/furrow.glb", 55.0, scale=(1.0, 1.0), tilt=0.0, sink=0.0),
+})

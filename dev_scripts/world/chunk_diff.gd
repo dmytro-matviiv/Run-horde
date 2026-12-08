@@ -76,6 +76,11 @@ func _walk(node: Node, out: PackedStringArray, parent: String) -> void:
 		var multi := (node as MultiMeshInstance3D).multimesh
 		if multi != null:
 			text += " копій %d %d %s" % [multi.instance_count, hash(var_to_bytes(multi.buffer)), multi.mesh.resource_path.get_file()]
+	# рослинність: MultiMesh створюється лише в грі, тож порівнюємо дані вузла
+	var transforms: Variant = node.get("transforms")
+	if transforms is PackedFloat32Array:
+		var plant := node.get("mesh") as Mesh
+		text += " рослини %d %d %s" % [(transforms as PackedFloat32Array).size(), hash(var_to_bytes(transforms)), plant.resource_path.get_file() if plant != null else "-"]
 	for key: StringName in node.get_meta_list():
 		text += " %s=%s" % [key, str(node.get_meta(key))]
 	out.append(parent + "/" + text)

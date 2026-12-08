@@ -515,6 +515,36 @@ def town_garden():
     town_grass()
 
 
+# ------------------------------------------------------------------ поля
+def crops():
+    """Рядки культур на полях ферми з земляною грядкою під кожним рядком (власний генератор випадковості,
+    щоб решта рослинності лишалась на тих самих місцях)."""
+    rng = np.random.default_rng(515)
+    spec = {"wheat": ("crop_wheat", 0.95, 0.7, 0.14), "cabbage": ("crop_cabbage", 1.1, 0.8, 0.07),
+            "pumpkin": ("crop_pumpkin", 1.4, 1.2, 0.28)}
+    for (x0, z0, x1, z1), (culture, along) in zip(G.FIELDS, G.CROPS):
+        name, gap, step, jitter = spec[culture]
+        lo, hi = SPECIES[name]["scale"]
+        tilt = SPECIES[name]["tilt"]
+        across = (z1 - z0 - 1.6) if along == "x" else (x1 - x0 - 1.6)
+        run = (x1 - x0 - 1.6) if along == "x" else (z1 - z0 - 1.6)
+        for r in range(int(across // gap) + 1):
+            off = 0.8 + r * gap
+            for i in range(int(run // step) + 1):
+                t = 0.8 + i * step
+                u, v = (t, off) if along == "x" else (off, t)
+                INST.setdefault(name, []).append([
+                    round(float(x0 + u + rng.uniform(-jitter, jitter)), 2), round(float(z0 + v + rng.uniform(-jitter, jitter)), 2),
+                    round(float(rng.uniform(0, math.tau)), 3), round(float(rng.uniform(lo, hi)), 3),
+                    round(float(rng.uniform(-tilt, tilt)), 1), round(float(rng.uniform(-tilt, tilt)), 1)])
+            pieces = int(math.ceil(run / 1.64))
+            for i in range(pieces):
+                t = 0.8 + (i + 0.5) * run / pieces
+                u, v = (t, off) if along == "x" else (off, t)
+                INST.setdefault("crop_furrow", []).append(
+                    [round(float(x0 + u), 2), round(float(z0 + v), 2), 0.0 if along == "x" else 1.571, 1.0, 0.0, 0.0])
+
+
 # ------------------------------------------------------------------ палітри шматків
 # Скільки видів з групи вживається в одному шматку 32 м: менше різних мешів — менше викликів малювання.
 GROUPS = [
@@ -550,7 +580,7 @@ def apply_palettes():
 
 
 # ------------------------------------------------------------------ вихід
-COLORS = {"tree": (30, 90, 40), "rock": (140, 140, 140), "bush": (70, 140, 60), "ground": (150, 190, 90)}
+COLORS = {"tree": (30, 90, 40), "rock": (140, 140, 140), "bush": (70, 140, 60), "ground": (150, 190, 90), "crop": (214, 178, 70)}
 
 
 def preview():
@@ -588,6 +618,7 @@ def main():
     floor_cover()
     town_garden()
     apply_palettes()
+    crops()
     counts = {k: len(v) for k, v in INST.items()}
     print("рослинність:", counts, "разом", sum(counts.values()))
     data = {"species": SPECIES, "inst": INST, "counts": counts}
