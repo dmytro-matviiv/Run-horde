@@ -183,6 +183,15 @@ func _update_gold_label() -> void:
 	_hero_label.text = hero.title
 	_weapon_label.text = "Зброя: %s" % weapon.title
 	_hero_portrait.texture = ArtSlots.hero_portrait(hero.id)
+	# Власний персонаж — той самий портрет, що й на значку в грі.
+	if not GameState.character.is_empty():
+		var studio := _hero_portrait.get_node_or_null("Studio") as SubViewport
+		if studio == null:
+			studio = UnitFrame.studio(192)
+			studio.name = "Studio"
+			_hero_portrait.add_child(studio)
+		UnitFrame.shoot(studio, 1.1)
+		_hero_portrait.texture = studio.get_texture()
 	_hero_portrait.visible = _hero_portrait.texture != null
 
 ## Синя кнопка з арту гравця, за потреби — з іконкою зліва від напису.

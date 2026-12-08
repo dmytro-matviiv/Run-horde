@@ -46,6 +46,8 @@ const LOOKS := {
 		"tint": Color(1, 1, 1), "anim": "Idle_Rail"},
 	&"auctioneer": {"outfit": "Male_Ranger", "body": "Superhero_Male_FullBody", "hair": ["Hair_SimpleParted", "Hair_Beard"],
 		"tint": Color(1.0, 0.72, 0.42), "anim": "Idle_Rail"},
+	&"alchemist": {"outfit": "Female_Peasant", "body": "Superhero_Female_FullBody", "hair": ["Hair_Long"],
+		"tint": Color(0.62, 1.0, 0.82), "anim": "Idle_Rail"},
 	# Городяни: ходять і стоять по місту (townsfolk.gd).
 	&"folk_a": {"outfit": "Male_Peasant", "body": "Superhero_Male_FullBody", "hair": ["Hair_SimpleParted"],
 		"tint": Color(0.95, 0.74, 0.55), "anim": "Idle"},

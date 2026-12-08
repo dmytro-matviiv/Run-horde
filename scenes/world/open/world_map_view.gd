@@ -145,6 +145,11 @@ func _draw_marks() -> void:
 	_marks.draw_arc(portal, 11.0 * pulse, 0.0, TAU, 28, PORTAL, 3.0)
 	for marker: Dictionary in MapData.goal_markers():
 		var p := _px(marker.pos as Vector2)
+		if marker.has("radius"):
+			var size := _px((marker.pos as Vector2) + Vector2(float(marker.radius), 0.0)).x - p.x
+			_marks.draw_circle(p, size, Color(1.0, 0.55, 0.08, 0.32))
+			_marks.draw_arc(p, size, 0.0, TAU, 48, Color(1.0, 0.55, 0.08, 0.95), 3.0 if bool(marker.get("tracked", false)) else 2.0)
+			continue
 		var bob := 2.0 * sin(_t * 4.0)
 		if bool(marker.get("tracked", false)):
 			# за цим завданням веде стрілка — велике кільце навколо

@@ -125,6 +125,10 @@ func _draw_overlay() -> void:
 		var offset: Vector2 = ((marker.pos as Vector2) - here) * scale_px
 		var kind := String(marker.kind)
 		var inside := offset.length() <= radius
+		# ділянка пошуку: прозоре помаранчеве коло замість точки
+		if marker.has("radius") and offset.length() - float(marker.radius) * scale_px < radius - 6.0:
+			_draw_area(mid, mid + offset, float(marker.radius) * scale_px, radius)
+			continue
 		if not inside:
 			if kind != "goal" or (following and not bool(marker.get("tracked", false))):
 				continue
@@ -155,3 +159,16 @@ func _draw_overlay() -> void:
 	_overlay.draw_colored_polygon(PackedVector2Array([mid + tip, mid + left, mid + notch, mid + right]), Color(1.0, 0.96, 0.7))
 	# північ (маленька літера на ободі)
 	_overlay.draw_string(font, Vector2(mid.x - 5.0, 15.0), "Пн", HORIZONTAL_ALIGNMENT_CENTER, 14.0, 12, Color(1, 0.95, 0.8, 0.9))
+
+## Коло «шукай тут», обрізане краєм мінікарти.
+func _draw_area(mid: Vector2, at: Vector2, size: float, limit: float) -> void:
+	var circle := PackedVector2Array()
+	var disc := PackedVector2Array()
+	for i in 40:
+		var step := Vector2.from_angle(TAU * i / 40.0)
+		circle.append(at + step * size)
+		disc.append(mid + step * limit)
+	for part: PackedVector2Array in Geometry2D.intersect_polygons(circle, disc):
+		_overlay.draw_colored_polygon(part, Color(1.0, 0.55, 0.08, 0.32))
+		part.append(part[0])
+		_overlay.draw_polyline(part, Color(1.0, 0.55, 0.08, 0.95), 2.0)

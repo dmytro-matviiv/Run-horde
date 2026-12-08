@@ -63,12 +63,12 @@ func _ready() -> void:
 			other += 1
 	_check(other == 0, "на інших ворогах значків немає")
 	var goal: Array = _world._guide_goal()
-	_check(goal.size() == 3 and goal[2] is Enemy3D and String(goal[2].get_meta(&"mob", "")) == "wolf",
-		"стрілка веде на живого вовка (%s)" % [goal])
+	_check(goal.size() >= 4 and Vector2(goal[0].x, goal[0].z).distance_to(PEN) < 24.0 and float(goal[3]) > 0.0,
+		"стрілка веде в околицю вовків, а не на звіра (%s)" % [goal])
 	var where: String = _world._where_text(QuestBook.get_quest("sh_wolves"))
 	_check(where.begins_with("Куди:"), "журнал каже куди: «%s»" % where)
 	var spot: Vector2 = MapData.live_goals.get("sh_wolves", Vector2.ZERO)
-	_check(spot != PEN and spot.distance_to(PEN) < 70.0, "на карті мітка там, де вовки (%s)" % spot)
+	_check(spot.distance_to(PEN) < 24.0, "на карті мітка в околиці вовків (%s)" % spot)
 	# стрілка на краю — коли вовки далеко за кадром
 	_teleport(Vector2(0, 100))
 	await _frames(120)

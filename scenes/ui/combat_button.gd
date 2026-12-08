@@ -64,7 +64,18 @@ var cooldown_ratio := 0.0:
 var cooldown_seconds := 0.0
 
 ## Напис усередині кнопки (набої "24 / 30"). Порожньо — нічого не малюємо.
-var inner_text := ""
+var inner_text := "":
+	set(value):
+		if value != inner_text:
+			inner_text = value
+			queue_redraw()
+
+## Яке зілля намалювати (кнопка з icon_kind "potion"); порожньо — комірка порожня.
+var potion_id := "":
+	set(value):
+		if value != potion_id:
+			potion_id = value
+			queue_redraw()
 
 var _touch_index := -1
 var _down := false
@@ -333,7 +344,15 @@ func _draw_face(center: Vector2, is_ready: bool) -> void:
 	else:
 		draw_circle(center, radius - 4.0, Color(0.05, 0.06, 0.09, 0.8 if not _down else 0.9))
 	var glyph_color := Color(1, 1, 1, 0.95 if is_ready else 0.45)
-	if icon_texture != null:
+	if icon_kind == "potion":
+		var side := radius * 1.5
+		var box := Rect2(center - Vector2(side, side) * 0.5, Vector2(side, side))
+		if not potion_id.is_empty():
+			PotionIcon.paint(self, box, potion_id, 1.0 if is_ready else 0.5)
+		else:
+			draw_rect(Rect2(center - Vector2(radius * 0.07, radius * 0.36), Vector2(radius * 0.14, radius * 0.72)), Color(1, 1, 1, 0.3))
+			draw_rect(Rect2(center - Vector2(radius * 0.36, radius * 0.07), Vector2(radius * 0.72, radius * 0.14)), Color(1, 1, 1, 0.3))
+	elif icon_texture != null:
 		var side := radius * 1.1
 		draw_texture_rect(icon_texture, Rect2(center - Vector2(side, side) * 0.5, Vector2(side, side)),
 			false, Color(1, 1, 1, 0.95 if is_ready else 0.5))

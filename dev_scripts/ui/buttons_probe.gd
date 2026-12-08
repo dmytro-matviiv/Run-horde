@@ -21,6 +21,10 @@ class FakeHero:
 		return skills
 	func get_dodge_cooldown() -> Vector2:
 		return Vector2.ZERO
+	func potion_wait() -> float:
+		return 0.0
+	func drink_potion() -> String:
+		return ""
 
 var _bad := 0
 

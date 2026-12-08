@@ -39,6 +39,7 @@ static func ring(size: float) -> MeshInstance3D:
 ## Золотий самоцвіт, видимий і крізь дерева.
 static func gem_sprite(size: float) -> Sprite3D:
 	var sprite := Sprite3D.new()
+	sprite.add_to_group(&"quest_mark")
 	sprite.texture = texture("gem")
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.no_depth_test = true

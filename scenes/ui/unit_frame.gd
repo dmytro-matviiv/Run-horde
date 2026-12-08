@@ -29,7 +29,6 @@ var _experience := 0.0
 var _experience_max := 1.0
 var _flash := 0.0
 var _viewport: SubViewport
-var _camera: Camera3D
 var _portrait: Texture2D
 var _boxes := {}
 
@@ -108,42 +107,50 @@ func refresh_portrait() -> void:
 	if GameState.character.is_empty():
 		return
 	if _viewport == null:
-		_build_studio()
-	var old := _viewport.get_node_or_null("Hero")
-	if old != null:
-		_viewport.remove_child(old)
-		old.queue_free()
-	var hero := CharacterBuilder.build(GameState.character.get("look", {}), ItemDb.gear_look())
-	hero.name = "Hero"
-	_viewport.add_child(hero)
-	_stand(hero)
-	var head := _head_of(hero)
-	_camera.look_at_from_position(head + Vector3(0.2, 0.08, 0.72), head + Vector3(0.0, 0.04, 0.0))
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		_viewport = studio(PORTRAIT_PIXELS)
+		add_child(_viewport)
+	shoot(_viewport)
 	_portrait = _viewport.get_texture()
 	queue_redraw()
 
-func _build_studio() -> void:
-	_viewport = SubViewport.new()
-	_viewport.size = Vector2i(PORTRAIT_PIXELS, PORTRAIT_PIXELS)
-	_viewport.transparent_bg = true
-	_viewport.own_world_3d = true
-	_viewport.world_3d = World3D.new()
-	_viewport.msaa_3d = Viewport.MSAA_DISABLED
-	add_child(_viewport)
-	_camera = Camera3D.new()
-	_camera.fov = 30.0
-	_viewport.add_child(_camera)
+## «Фотостудія» для портрета: окремий маленький світ із камерою й трьома лампами.
+static func studio(pixels: int) -> SubViewport:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(pixels, pixels)
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.world_3d = World3D.new()
+	viewport.msaa_3d = Viewport.MSAA_DISABLED
+	var camera := Camera3D.new()
+	camera.name = "Camera"
+	camera.fov = 30.0
+	viewport.add_child(camera)
 	for light: Array in [[Vector3(-30, 35, 0), 1.5, Color.WHITE], [Vector3(-10, -60, 0), 0.7, Color(0.8, 0.85, 1.0)],
 			[Vector3(-20, 160, 0), 1.2, Color(1.0, 0.9, 0.75)]]:
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = light[0]
 		sun.light_energy = light[1]
 		sun.light_color = light[2]
-		_viewport.add_child(sun)
+		viewport.add_child(sun)
+	return viewport
+
+## Один кадр власного персонажа (як вдягнений зараз). Студія вже має стояти в дереві.
+static func shoot(viewport: SubViewport, back: float = 1.0) -> void:
+	var old := viewport.get_node_or_null("Hero")
+	if old != null:
+		viewport.remove_child(old)
+		old.queue_free()
+	var hero := CharacterBuilder.build(GameState.character.get("look", {}), ItemDb.gear_look())
+	hero.name = "Hero"
+	viewport.add_child(hero)
+	_stand(hero)
+	var head := _head_of(hero)
+	var camera := viewport.get_node("Camera") as Camera3D
+	camera.look_at_from_position(head + Vector3(0.2, 0.08, 0.72) * back, head + Vector3(0.0, 0.04 - (back - 1.0) * 0.18, 0.0))
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 ## Спокійна стійка замість «літачка» (руки не лізуть у кадр).
-func _stand(hero: Node3D) -> void:
+static func _stand(hero: Node3D) -> void:
 	var path := "res://assets/animations/character/Idle.res"
 	if not ResourceLoader.exists(path):
 		return
@@ -157,7 +164,7 @@ func _stand(hero: Node3D) -> void:
 	player.seek(0.0, true)
 	player.pause()
 
-func _head_of(hero: Node3D) -> Vector3:
+static func _head_of(hero: Node3D) -> Vector3:
 	for node: Node in hero.find_children("*", "Skeleton3D", true, false):
 		var skeleton := node as Skeleton3D
 		var bone := skeleton.find_bone("head")

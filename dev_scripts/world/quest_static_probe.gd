@@ -78,7 +78,7 @@ func _ready() -> void:
 
 func _check_objective(id: String, objective: Dictionary, spawn_ids: Dictionary) -> void:
 	var kind := String(objective.get("kind", ""))
-	if not kind in ["talk", "kill", "collect", "gather", "use", "reach", "escort", "wear", "clear", "potion", "loot", "equip", "chest", "boss"]:
+	if not kind in ["talk", "kill", "collect", "gather", "use", "reach", "escort", "wear", "clear", "potion", "loot", "equip", "chest", "boss", "find", "slot"]:
 		_fail("%s: невідомий вид цілі %s" % [id, kind])
 	if not objective.has("count"):
 		_fail("%s: у цілі %s немає count" % [id, kind])

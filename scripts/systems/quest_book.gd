@@ -146,6 +146,9 @@ static func complete(id: String, choice: int = -1) -> Dictionary:
 		GameState.add_gems(result.gems)
 	if result.boon != "":
 		Boons.grant(result.boon)
+	var brews: Dictionary = quest.get("potions", {})
+	for potion: String in brews:
+		Potions.add(potion, int(brews[potion]))
 	# Речі — у торбу (вдягаються в спорядженні).
 	var made: Array = []
 	for entry: Array in quest.get("items", []):
@@ -186,6 +189,9 @@ static func reward_text(quest: Dictionary) -> String:
 		parts.append("річ на вибір")
 	if quest.has("random"):
 		parts.append("випадкова річ")
+	var brews: Dictionary = quest.get("potions", {})
+	for potion: String in brews:
+		parts.append("%s ×%d" % [Potions.title(potion), int(brews[potion])])
 	return ", ".join(parts)
 
 ## Для вікна нагороди: що саме дадуть. fixed — завжди, choose — на вибір (іконки).
@@ -202,6 +208,9 @@ static func reward_entries(quest: Dictionary) -> Dictionary:
 		fixed.append({"kind": "random", "rarity": String(quest.random)})
 	if String(quest.get("boon", "")) != "":
 		fixed.append({"kind": "boon", "id": String(quest.boon)})
+	var brews: Dictionary = quest.get("potions", {})
+	for potion: String in brews:
+		fixed.append({"kind": "potion", "id": potion, "amount": int(brews[potion])})
 	var choose := []
 	for entry: Array in quest.get("choose", []):
 		choose.append({"kind": "item", "base": String(entry[0]), "rarity": String(entry[1])})
@@ -272,8 +281,15 @@ static func _near(objective: Dictionary, pos: Vector3, default_radius: float = I
 	return Vector2(pos.x - at.x, pos.z - at.y).length() <= radius
 
 ## Прогрес однієї цілі. Повертає true, якщо щось змінилось.
-static func _advance(quest: Dictionary, index: int, amount: int) -> bool:
+## Завданню додали ціль, а в збереженні масив коротший — доповнюємо.
+static func _progress(quest: Dictionary) -> Array:
 	var progress: Array = GameState.quests[quest.id].progress
+	while progress.size() < quest.objectives.size():
+		progress.append(0)
+	return progress
+
+static func _advance(quest: Dictionary, index: int, amount: int) -> bool:
+	var progress := _progress(quest)
 	var objective: Dictionary = quest.objectives[index]
 	var before: int = progress[index]
 	progress[index] = mini(before + amount, int(objective.count))
@@ -320,7 +336,7 @@ static func found_caches() -> Array:
 
 ## Цілі, що залежать від стану, а не від події: «мати вдягнутими N речей».
 static func _sync_state_objectives(quest: Dictionary) -> void:
-	var progress: Array = GameState.quests[quest.id].progress
+	var progress := _progress(quest)
 	for i in quest.objectives.size():
 		var objective: Dictionary = quest.objectives[i]
 		match String(objective.kind):
@@ -363,8 +379,9 @@ static func _check(id: String) -> bool:
 	var entry: Dictionary = GameState.quests[id]
 	if String(entry.get("state", "")) != "active":
 		return false
+	var progress := _progress(quest)
 	for i in quest.objectives.size():
-		if int(entry.progress[i]) < int(quest.objectives[i].count):
+		if int(progress[i]) < int(quest.objectives[i].count):
 			return false
 	entry["state"] = "ready"
 	GameState.quest_message.emit("Завдання виконано: %s" % quest.title, true)

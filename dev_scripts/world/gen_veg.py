@@ -607,6 +607,18 @@ def preview():
     img.save(os.path.join(OUT, "veg_preview.png"))
 
 
+## Бойові галявини іменних ворогів (spawns у QuestData): дерева, кущі й каміння прибираються вже після
+## розстановки (без випадкових чисел), тож решта світу лишається точно такою самою.
+ARENAS = [(48.0, 178.0), (-92.0, -40.0), (-120.0, -100.0), (122.7, -70.9), (-4.0, -204.0)]
+ARENA_R = 7.0
+
+
+def clear_arenas():
+    for name, rows in INST.items():
+        if SPECIES[name]["kind"] in ("tree", "bush", "rock"):
+            INST[name] = [r for r in rows if all(math.hypot(r[0] - x, r[1] - z) > ARENA_R for x, z in ARENAS)]
+
+
 def main():
     forest_trees()
     scatter_trees()
@@ -619,6 +631,7 @@ def main():
     town_garden()
     apply_palettes()
     crops()
+    clear_arenas()
     counts = {k: len(v) for k, v in INST.items()}
     print("рослинність:", counts, "разом", sum(counts.values()))
     data = {"species": SPECIES, "inst": INST, "counts": counts}

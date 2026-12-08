@@ -3,7 +3,8 @@ extends Control
 ## Бойові кнопки в правому нижньому куті, під великим пальцем:
 ##   велика  — удар (утримання б'є серією, поки є ціль);
 ##   ліворуч — перекат;
-##   вище    — здібності ГЕРОЯ, скільки їх у нього є.
+##   вище    — здібності ГЕРОЯ, скільки їх у нього є;
+##   далі ліворуч — кружечок зілля з комірки (Potions).
 ##
 ## Кнопки здібностей будуються з того, кого обрав гравець: у вартової це
 ## "Вихор" і "Лють", у руновода — "Рунна Нова". Код кнопок про героїв
@@ -19,6 +20,7 @@ const SMALL_RADIUS := 42.0
 const DODGE_RADIUS := 52.0
 const DODGE_HIT_SCALE := 1.35
 const MARGIN := 34.0
+const POTION_RADIUS := 36.0
 ## Місця для 3 і більше кнопок здібностей відносно кнопки удару (зліва направо). Дуга тут не годиться:
 ## ліва кнопка з підписом лягала на «Перекат». Перевіряє проба dev_scripts/ui/buttons_probe.
 const SKILL_SLOTS := {
@@ -32,6 +34,9 @@ var _attack: CombatButton
 var _dodge: CombatButton
 var _skill_buttons: Array[CombatButton] = []
 var _skills: Array = []
+var _potion: CombatButton
+var _potion_note: Label
+var _potion_note_left := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -53,10 +58,27 @@ func setup(player: Node) -> void:
 	_attack.pressed_down.connect(func() -> void: _player.set_attack_held(true))
 	_attack.released.connect(func() -> void: _player.set_attack_held(false))
 	_dodge.pressed_down.connect(func() -> void: _player.dodge())
+	_potion = _make_button("potion", POTION_RADIUS, "Зілля", Color(0.55, 0.95, 0.6))
+	_potion.pressed_down.connect(_on_potion_pressed)
+	_potion_note = Label.new()
+	UiTheme.hud_text(_potion_note, 15, Color(1.0, 0.86, 0.6))
+	_potion_note.add_theme_constant_override("outline_size", 6)
+	_potion_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_potion_note.size = Vector2(340, 22)
+	_potion_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_potion_note.visible = false
+	add_child(_potion_note)
 
 	_build_skill_buttons()
 	if _player.has_signal("skills_changed"):
 		_player.skills_changed.connect(_on_skills_changed)
+
+func _on_potion_pressed() -> void:
+	var problem: String = _player.drink_potion()
+	if not problem.is_empty():
+		_potion_note.text = problem
+		_potion_note.visible = true
+		_potion_note_left = 1.8
 
 func _on_skills_changed() -> void:
 	for button in _skill_buttons:
@@ -99,6 +121,10 @@ func _layout() -> void:
 	var attack_center := area - Vector2(MARGIN + ATTACK_RADIUS, MARGIN + ATTACK_RADIUS + 10.0)
 	_place(_attack, attack_center)
 	_place(_dodge, attack_center + Vector2(-ATTACK_RADIUS - DODGE_RADIUS - 26.0, 18.0))
+	# Зілля — ліворуч від перекату; коли прийомів багато, ще далі, щоб не налазило.
+	var potion_at := attack_center + Vector2(-258.0 if _skill_buttons.size() < 4 else -368.0, 30.0)
+	_place(_potion, potion_at)
+	_potion_note.position = potion_at + Vector2(-170.0, -POTION_RADIUS - 28.0)
 	# Одна-дві здібності — дугою над кнопкою удару; три й більше (звір друїда:
 	# 2 прийоми + повернення в людину) — на своїх місцях, щоб нічого не налазило.
 	var count := _skill_buttons.size()
@@ -115,9 +141,19 @@ func _layout() -> void:
 func _place(button: CombatButton, center: Vector2) -> void:
 	button.position = center - button.size * 0.5
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _player == null:
 		return
+	var slot := Potions.slot()
+	var have := Potions.count(slot) if not slot.is_empty() else 0
+	_potion.potion_id = slot if have > 0 else ""
+	_potion.inner_text = "×%d" % have if have > 0 else ""
+	var wait: float = _player.potion_wait()
+	_potion.cooldown_seconds = wait
+	_potion.cooldown_ratio = wait / Potions.COOLDOWN
+	if _potion_note_left > 0.0:
+		_potion_note_left -= delta
+		_potion_note.visible = _potion_note_left > 0.0
 	# Зі стволом кнопка удару показує набої, а під час перезарядки —
 	# скільки лишилось.
 	if _player.is_ranged():

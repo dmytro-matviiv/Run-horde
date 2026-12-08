@@ -27,6 +27,9 @@ const ROLES := {
 	&"auctioneer": {"name": "Аукціоніст Мирон", "with": "з Аукціоністом Мироном", "to": "до Аукціоніста Мирона",
 		"action": "auction", "button": "Аукціон",
 		"line": "Аукціон Прихистку відчинено! Купуй речі від інших, виставляй свої — торгуємо чесно."},
+	&"alchemist": {"name": "Зіллярка Мирослава", "with": "із Зілляркою Мирославою", "to": "до Зіллярки Мирослави",
+		"action": "potions", "button": "Зілля",
+		"line": "Зілля свіжі, щойно з казана! Зцілення, мана, прудкість, сила й кам'яна шкіра — кращі для досвідченіших."},
 	&"merchant": {"name": "Торговка Олеся", "with": "з Торговкою Олесею", "to": "до Торговки Олесі",
 		"action": "shop", "button": "Крамниця",
 		"line": "Геми, скрині, набори — у мене є все, що допоможе в дорозі. Заходь частіше!"},
@@ -62,7 +65,8 @@ const TURN_SPEED := 5.0
 ## Позначка завдання над головою (як в Albion): золотий «!» — є нове, золоте «?» — можна здати, сріблясте «?» — взято, ще не готово.
 const MARK_GOLD := Color(1.0, 0.8, 0.12)
 const MARK_SILVER := Color(0.78, 0.82, 0.9)
-const MARK_Y := 2.95
+## Значок висить НАД іменем жителя (ім'я на 2.25), не поверх нього.
+const MARK_Y := 3.35
 
 static var _glow_tex: Texture2D
 
@@ -114,13 +118,14 @@ func _ready() -> void:
 	label.visibility_range_end = 18.0
 	add_child(label)
 	_mark = Label3D.new()
-	_mark.font_size = 300
+	_mark.add_to_group(&"quest_mark")
+	_mark.font_size = 210
 	_mark.pixel_size = 0.0065
 	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_mark.no_depth_test = true
 	_mark.shaded = false
 	_mark.modulate = MARK_GOLD
-	_mark.outline_size = 56
+	_mark.outline_size = 40
 	_mark.outline_modulate = Color(0.22, 0.1, 0.0, 1.0)
 	_mark.render_priority = 2
 	_mark.outline_render_priority = 1
@@ -132,7 +137,7 @@ func _ready() -> void:
 	_glow.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_glow.no_depth_test = true
 	_glow.shaded = false
-	_glow.pixel_size = 0.014
+	_glow.pixel_size = 0.01
 	_glow.render_priority = 0
 	_glow.position = Vector3(0, 0.05, 0)
 	_mark.add_child(_glow)

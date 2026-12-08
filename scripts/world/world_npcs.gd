@@ -11,6 +11,8 @@ extends RefCounted
 const NPC_DIR := "res://scenes/world/haven/npcs/"
 
 const EXTRA := {
+	# Зіллярка стоїть за ярмарковою яткою з пляшечками біля фонтана.
+	&"alchemist": {"pos": Vector3(-9.05, 0, 82.5), "yaw": 2.3},
 	&"guard": {"pos": Vector3(4.2, 0, 111.6), "yaw": 4.9},
 	&"shepherd": {"pos": Vector3(-48, 0, 134), "yaw": 0.6},
 	&"farmer": {"pos": Vector3(-99, 0, 99), "yaw": 2.5},
@@ -29,7 +31,7 @@ const EXTRA := {
 const FALLBACK := {
 	&"guard": &"smith", &"shepherd": &"smith", &"farmer": &"smith", &"miller": &"elder", &"lord": &"sage",
 	&"daughter": &"merchant", &"hunter": &"sage", &"druid": &"mentor", &"foreman": &"smith",
-	&"gravedigger": &"smith", &"witch": &"merchant", &"captain": &"sage",
+	&"gravedigger": &"smith", &"witch": &"merchant", &"captain": &"sage", &"alchemist": &"merchant",
 }
 
 ## Усі жителі: id -> {"pos": Vector3 (y — 0, якщо невідома), "yaw": float, "look": StringName}.

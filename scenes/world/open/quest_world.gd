@@ -22,6 +22,8 @@ const TRAIL_STEP := 1.2
 const RUN_SPEED := 7.0
 const ARRIVE_R := 7.5
 const LINE_EVERY := 16.0
+## Переможений іменний ворог (Іржавий Кабан…) повертається на своє місце через стільки секунд (7 хв).
+const NAMED_RESPAWN := 420.0
 
 ## Вид речі -> як вона виглядає. mesh — сітка рослинності (assets/world/veg), scene — модель;
 ## size — найбільший розмір у метрах (моделі підганяються самі, бо їхні одиниці різні); glow — колір сяйва.
@@ -277,23 +279,39 @@ func _tick_reach() -> void:
 
 # --- іменні вороги ---
 
+## Кому з іменних зараз місце у світі: тим, на кого чекає взяте завдання, і тим, кого вже колись
+## перемагали (вони повертаються через 7 хвилин і живуть далі самі, з завданням чи без).
+func _named_here() -> Dictionary:
+	var needed := {}
+	var fallen: Dictionary = GameState.haven.get("named_dead", {})
+	var now := Time.get_unix_time_from_system()
+	for quest: Dictionary in QuestData.QUESTS:
+		for spec: Dictionary in quest.get("spawns", []):
+			var id := String(spec.id)
+			if fallen.has(id) and now - float(fallen[id]) < NAMED_RESPAWN:
+				continue
+			var quest_id := String(quest.id)
+			if fallen.has(id) or QuestBook.is_done(quest_id) or QuestBook.state_of(quest_id) == "ready" \
+					or _awaited(quest, id):
+				needed["%s:%s" % [quest_id, id]] = spec
+	return needed
+
+## Чи чекає взяте завдання на цього іменного саме зараз.
+func _awaited(quest: Dictionary, spec_id: String) -> bool:
+	if QuestBook.state_of(String(quest.id)) != "active":
+		return false
+	var current := QuestBook.current_objective(quest)
+	for i in quest.objectives.size():
+		var objective: Dictionary = quest.objectives[i]
+		if String(objective.kind) == "kill" and (objective.get("targets", []) as Array).has(spec_id) \
+				and not QuestBook.objective_done(quest, i) and i <= maxi(current, 0):
+			return true
+	return false
+
 func _tick_spawns() -> void:
 	if spawner == null:
 		return
-	var needed := {}
-	for quest: Dictionary in QuestBook.active_quests():
-		if QuestBook.state_of(String(quest.id)) != "active" or not quest.has("spawns"):
-			continue
-		var current := QuestBook.current_objective(quest)
-		for spec: Dictionary in quest.spawns:
-			var wanted := false
-			for i in quest.objectives.size():
-				var objective: Dictionary = quest.objectives[i]
-				if String(objective.kind) == "kill" and (objective.get("targets", []) as Array).has(spec.id) \
-						and not QuestBook.objective_done(quest, i) and i <= maxi(current, 0):
-					wanted = true
-			if wanted:
-				needed["%s:%s" % [quest.id, spec.id]] = spec
+	var needed := _named_here()
 	for key: String in needed:
 		var spec: Dictionary = needed[key]
 		var existing: Object = _mobs.get(key)
@@ -327,6 +345,15 @@ func _spawn_named(key: String, spec: Dictionary) -> void:
 		{"definition": definition, "as": String(spec.id), "elite": true})
 	if enemy != null:
 		_mobs[key] = enemy
+		enemy.died.connect(_on_named_died.bind(key, String(spec.id)))
+
+## Запам'ятати, коли переможено (і після данжу чи перезапуску гри відлік іде далі).
+func _on_named_died(_at: Vector3, _xp: int, key: String, spec_id: String) -> void:
+	_mobs.erase(key)   # тіло долежить і зникне само
+	var fallen: Dictionary = GameState.haven.get("named_dead", {})
+	fallen[spec_id] = Time.get_unix_time_from_system()
+	GameState.haven["named_dead"] = fallen
+	SaveManager.save_game()
 
 # --- супровід ---
 

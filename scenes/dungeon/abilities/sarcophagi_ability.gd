@@ -1,11 +1,12 @@
 extends EnemyAbility
 
-## ВІДКРИТІ САРКОФАГИ (Хранитель Склепів, фаза 2). Рев — і герой
-## оглушений (зірочки, ні кроку, ні перекату). Бос іде до стіни своєї
-## зали — не тієї, де після бою відкриється портал, — там із підлоги
-## виростають саркофаги; відмикає їх (unlock секунд), і з них вилазять
-## вороги зі списку spawn. Щойно вилізли — оглушення спадає, бій далі.
-## Саркофаги тверді й лишаються до кінця бою.
+## ВІДКРИТІ САРКОФАГИ (Хранитель Склепів, фаза 2). Рев на мить
+## приголомшує ВСІХ — і героя, і слуг (ніхто не б'є безпорадного). Далі
+## герой вільний, а бос під кістяним щитом (майже не бере шкоди) іде до
+## стіни своєї зали — не тієї, де після бою відкриється портал, — там із
+## підлоги виростають саркофаги; відмикає їх (unlock секунд), і з них
+## вилазять вороги зі списку spawn. Саркофаги тверді й лишаються до кінця
+## бою.
 ##
 ## Налаштування: spawn (назви звичайних ворогів рівня), unlock (с),
 ## speed (м/с — хода до стіни).
@@ -17,8 +18,10 @@ const BOX := Vector3(2.1, 1.2, 1.15)
 ## Відстань між саркофагами вздовж стіни й відступ від лиця стіни.
 const SPACING := 2.8
 const WALL_GAP := 1.0
-## Оглушення героя — доки вороги не вилізуть, але не довше за це.
-const STUN_LIMIT := 12.0
+## Скільки триває приголомшення від реву.
+const ROAR_STUN := 1.0
+## Частка шкоди, що пробиває щит, поки бос відмикає саркофаги.
+const SHIELD_FACTOR := 0.1
 
 enum Step {IDLE, WALK, UNLOCK}
 
@@ -27,6 +30,7 @@ var _target := Vector3.ZERO
 var _inward := Vector3.BACK
 var _time_left := 0.0
 var _coffins: Array[Vector3] = []
+var _shield: Node3D
 var _wall_face := Vector3.ZERO
 var _placed := false
 ## Де бос з'явився (середина його зали) — від нього шукаємо стіну.
@@ -49,7 +53,13 @@ func try_use(_distance: float) -> bool:
 	_time_left = WALK_LIMIT
 	var hero := player()
 	if hero != null and hero.has_method("stun"):
-		hero.stun(STUN_LIMIT)
+		hero.stun(ROAR_STUN)
+	for other: Node in enemy.get_parent().get_children():
+		if other != enemy and other is Enemy3D and (other as Enemy3D).is_alive():
+			(other as Enemy3D).stun_for(ROAR_STUN + 0.5)
+	_shield = CombatVfx.make_motes(COLOR, 22, enemy.target_height * 0.55, enemy.target_height, 0.09)
+	enemy.add_child(_shield)
+	_shield.position = Vector3(0, enemy.target_height * 0.2, 0)
 	enemy.play_once(["Roar"])
 	CombatVfx.shockwave(world(), enemy.global_position, 9.0, COLOR, 0.6)
 	return true
@@ -109,6 +119,8 @@ func tick(delta: float) -> void:
 	super.tick(delta)
 	if _home == Vector3.INF:
 		_home = enemy.global_position
+	if _step != Step.IDLE:
+		enemy.apply_ward(SHIELD_FACTOR, 0.25)
 	match _step:
 		Step.WALK:
 			_time_left -= delta
@@ -149,12 +161,12 @@ func _release() -> void:
 		CombatVfx.shockwave(world(), spot, 1.6, Color(0.75, 0.7, 0.62, 0.8), 0.4)
 		enemy.spawn_requested.emit(spot, definition, enemy)
 	AudioManager.play(&"explosion", 0.05)
-	_free_hero()
+	_drop_shield()
 
-func _free_hero() -> void:
-	var hero := player()
-	if hero != null and is_instance_valid(hero) and hero.has_method("end_stun"):
-		hero.end_stun()
+func _drop_shield() -> void:
+	if _shield != null and is_instance_valid(_shield):
+		_shield.queue_free()
+	_shield = null
 
 static func _find(level: Dictionary, name: String) -> Dictionary:
 	for group: Array in level.enemies.values():
@@ -164,6 +176,5 @@ static func _find(level: Dictionary, name: String) -> Dictionary:
 	return {}
 
 func on_death() -> void:
-	if _step != Step.IDLE:
-		_free_hero()
+	_drop_shield()
 	_step = Step.IDLE

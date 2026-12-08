@@ -185,6 +185,26 @@ func _ready() -> void:
 	await _claim("s5_boar", &"mentor", 2)
 	check(not _item_of("apprentice_wand").is_empty(), "обрано жезл учня — у торбі")
 
+	# ---------- відродження Кабана: 7 хвилин, потім живе й без завдання ----------
+	await _go(Vector3(48, 0, 170))
+	await _wait(60)
+	check((GameState.haven.get("named_dead", {}) as Dictionary).has("rust_boar"), "час загибелі Кабана записано")
+	check(not quest_world._mobs.has("s5_boar:rust_boar"), "7 хвилин ще не минуло — Кабана нема")
+	GameState.haven["named_dead"]["rust_boar"] = Time.get_unix_time_from_system() - QuestWorld.NAMED_RESPAWN - 1.0
+	await _wait(60)
+	var again: Object = quest_world._mobs.get("s5_boar:rust_boar")
+	check(again != null and is_instance_valid(again) and (again as Enemy3D).is_alive(), "за 7 хвилин Кабан повернувся")
+
+	# ---------- зілля: Старійшина знайомить із зілляркою перед данжем ----------
+	await _go(Vector3(-9, 0, 22))
+	check(not QuestBook.is_available(QuestBook.get_quest("first_dive")), "у данж іще рано")
+	await _accept("potion_intro", &"elder")
+	await _go(Vector3(-7, 0, 80))
+	await _claim("potion_intro", &"alchemist", -1)
+	check(Potions.count("heal_1") >= 3, "зілляр дала 3 зілля зцілення (%d)" % Potions.count("heal_1"))
+	check(Potions.slot() != "", "зілля стало в комірку (%s)" % Potions.slot())
+	check(QuestBook.is_available(QuestBook.get_quest("first_dive")), "тепер відкрито «Тишу під каплицею»")
+
 	# ---------- ескорт Оксани ----------
 	GameState.hero_level = 5
 	for id in ["ok_1", "ok_2"]:

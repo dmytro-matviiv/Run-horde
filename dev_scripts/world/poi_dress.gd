@@ -55,6 +55,58 @@ func build() -> void:
 	_bandit_camp()
 	_pass_fort()
 	_outpost()
+	_boar_lair()   # останнім: випадкові числа інших місць лишаються тими самими
+
+# ------------------------------------------------------------------ лігво Іржавого Кабана
+
+## Прикраси лише по краях галявини (далі 6 м від місця Кабана), щоб не заважати бою; великі —
+## з північного боку, щоб не затуляли огляд камери.
+func _boar_lair() -> void:
+	var c := Vector2(48.0, 178.0)
+	# лежбище з соломи, кістки та череп невдахи
+	poi("nest", c.x + 5.6, c.y - 5.0, 20.0, Vector3(1.15, 0.9, 1.15), g(c.x + 5.6, c.y - 5.0) - 0.05)
+	put(GY + "skull.glb", c.x + 4.1, c.y - 4.2, 330.0, 0.55)
+	for p: Vector2 in [Vector2(7.0, -3.3), Vector2(3.5, -5.8), Vector2(6.4, 1.4)]:
+		put(GY + "bone.glb", c.x + p.x, c.y + p.y, rng.randf_range(0.0, 360.0), 1.4)
+	# баговиння, де Кабан валяється: суха кірка навколо й мокра середина (лягає по рельєфу)
+	var crust: Dictionary = geo.material("mud_dry", "", Color(0.43, 0.36, 0.22))
+	var wet: Dictionary = geo.material("mud", "", Color(0.3, 0.22, 0.14))
+	wallow(c.x - 5.2, c.y + 2.8, 2.5, crust, 0.025, 0.7)
+	wallow(c.x - 3.9, c.y + 4.6, 1.5, crust, 0.03, 2.9)
+	wallow(c.x - 5.2, c.y + 2.8, 1.75, wet, 0.045, 0.7)
+	wallow(c.x - 3.9, c.y + 4.6, 0.9, wet, 0.05, 2.9)
+	for k in 6:
+		var at := polar(Vector2(c.x - 5.0, c.y + 3.2), 40.0 + 58.0 * k, rng.randf_range(2.1, 2.6))
+		put(NT + "Pebble_Round_%d.gltf" % (1 + k % 5), at.x, at.y, rng.randf_range(0.0, 360.0), rng.randf_range(0.8, 1.3))
+	# повалені колоди й каміння по краях
+	poi("log_pile3", c.x - 7.6, c.y - 0.8, 70.0)
+	geo.add_box_shape(Vector3(c.x - 7.6, g(c.x - 7.6, c.y - 0.8) + 0.45, c.y - 0.8), Vector3(1.5, 0.9, 1.0), deg_to_rad(70.0))
+	boulder(c.x + 7.2, c.y + 4.4, 0.75, 1, 35.0)
+	boulder(c.x + 1.6, c.y + 8.0, 0.9, 2, 120.0)
+	# обдерті мертві дерева (Кабан чухає об них боки)
+	put(NT + "DeadTree_3.gltf", c.x + 7.4, c.y - 1.6, 140.0, 0.7, "cyl", {"center": true, "shrink": 0.25})
+	put(NT + "DeadTree_1.gltf", c.x - 7.0, c.y - 3.6, 20.0, 0.55, "cyl", {"center": true, "shrink": 0.25})
+	for p: Vector2 in [Vector2(-7.0, 4.6), Vector2(-6.6, 1.2), Vector2(6.0, 5.8)]:
+		put(NT + "Mushroom_Common.gltf", c.x + p.x, c.y + p.y, rng.randf_range(0.0, 360.0), 0.9)
+	occupy(c.x, c.y, 6.0)
+
+## Пляма багнюки з плавним нерівним краєм: два кільця, кожна вершина — по землі (lift над нею).
+func wallow(x: float, z: float, r: float, mat: Dictionary, lift: float, phase: float) -> void:
+	var sides := 28
+	var middle := Vector3(x, g(x, z) + lift, z)
+	var inner: Array = []
+	var rim: Array = []
+	for k in sides:
+		var a := TAU * float(k) / float(sides)
+		var reach := r * (1.0 + 0.16 * sin(3.0 * a + phase) + 0.09 * sin(5.0 * a + phase * 2.3))
+		for ring: Array in [[0.55, inner], [1.0, rim]]:
+			var px := x + cos(a) * reach * float(ring[0])
+			var pz := z + sin(a) * reach * float(ring[0])
+			(ring[1] as Array).append(Vector3(px, g(px, pz) + lift, pz))
+	for k in sides:
+		var n := (k + 1) % sides
+		geo.tri(mat, middle, inner[k], inner[n], middle + Vector3.DOWN)
+		geo.quad(mat, inner[k], rim[k], rim[n], inner[n], middle + Vector3.DOWN * 3.0)
 
 # ------------------------------------------------------------------ допоміжне
 

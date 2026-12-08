@@ -155,14 +155,26 @@ func _build_title(victory: bool) -> void:
 	title.name = "Title"
 
 func _build_portrait() -> void:
-	var hero_id: StringName = _data.get("hero_id", &"")
-	var texture := ArtSlots.hero_portrait(hero_id)
+	# Той самий персонаж, що й на значку гравця, — у тому, що зараз на ньому.
+	var texture: Texture2D = null
+	if not GameState.character.is_empty():
+		var studio := UnitFrame.studio(384)
+		add_child(studio)
+		UnitFrame.shoot(studio, 1.25)
+		texture = studio.get_texture()
+	else:
+		texture = ArtSlots.hero_portrait(_data.get("hero_id", &""))
 	if texture == null:
 		return
 	var holder := Control.new()
 	holder.clip_contents = true
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(holder, PORTRAIT)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.16, 0.14, 0.2)
+	backdrop.size = holder.size
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(backdrop)
 	var picture := TextureRect.new()
 	picture.texture = texture
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

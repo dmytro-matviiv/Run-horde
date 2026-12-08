@@ -28,6 +28,7 @@ func _init(phase) -> void:
 	rng.seed = 4242
 
 func build() -> void:
+	_collect_awnings()
 	_paving()
 	_street_life()
 	_shopfronts()
@@ -63,8 +64,40 @@ func put(model: String, x: float, z: float, yaw_deg: float = 0.0, scale: float =
 func on_top(model: String, x: float, z: float, top_y: float, yaw_deg: float = 0.0, scale: float = 1.0) -> Dictionary:
 	return t.prop(model, x, z, deg_to_rad(yaw_deg), scale, {"y": top_y})
 
+## Навіси крамниць: [середина стіни, напрям назовні, вздовж стіни, пів ширини].
+var _awnings: Array = []
+const AWNING_DEPTH := 1.19
+
+func _collect_awnings() -> void:
+	for h: Dictionary in t.world.houses:
+		if not _has_awning(String(h.name)):
+			continue
+		var main: Dictionary = (h.spec.blocks as Array)[0]
+		var yaw := deg_to_rad(float(h.yaw))
+		var front := Vector2(sin(yaw), cos(yaw))
+		var face := Vector2(float(h.pos[0]), float(h.pos[1])) + front * float(main.d)
+		_awnings.append([face, front, Vector2(cos(yaw), -sin(yaw)), float(main.w) - 0.3])
+
+func _has_awning(house_name: String) -> bool:
+	return house_name.begins_with("en_") or house_name.begins_with("al_") or house_name.begins_with("mid_")
+
+## Наскільки відсунути річ, щоб вона вийшла з-під навісу (нуль — і так не під ним): ліхтарі,
+## стовпи гірлянд і вазонії не повинні його пробивати.
+func _awning_push(x: float, z: float, margin: float) -> Vector2:
+	var start := Vector2(x, z)
+	var p := start
+	for a: Array in _awnings:
+		var offset: Vector2 = p - (a[0] as Vector2)
+		var out := offset.dot(a[1])
+		if out > -margin and out < AWNING_DEPTH + margin and absf(offset.dot(a[2])) < float(a[3]) + margin:
+			p += (a[1] as Vector2) * (AWNING_DEPTH + margin - out)
+	return p - start
+
 ## Кам'яна вазонія з кущем у квітах (або деревцем).
-func _planter(x: float, z: float, size: float, plant: String, scale: float, collide: bool = true) -> void:
+func _planter(px: float, pz: float, size: float, plant: String, scale: float, collide: bool = true) -> void:
+	var push := _awning_push(px, pz, size * 0.5 + 0.2)
+	var x := px + push.x
+	var z := pz + push.y
 	var y := ground(x, z)
 	geo.box(m.stone, Vector3(x, y + 0.25, z), Vector3(size, 0.5, size))
 	geo.box(m.marble, Vector3(x, y + 0.52, z), Vector3(size + 0.12, 0.08, size + 0.12))
@@ -88,10 +121,13 @@ func _banner_pole(x: float, z: float, yaw: float, cloth_key: String) -> void:
 func _paving() -> void:
 	var paving: Dictionary = geo.material("paving", "res://assets/textures/world/wall.png", Color(1.08, 1.0, 0.86), Vector2(1.5, 1.5))
 	# широка стежка з великих плит від південної брами через ринок до порталу
-	_runner(Vector2(0.0, 115.0), Vector2(0.0, 82.0), 3.4, paving)
-	_runner(Vector2(0.0, 66.0), Vector2(0.0, 25.4), 3.4, paving)
-	_runner(Vector2(-54.0, 62.0), Vector2(-3.0, 62.0), 2.4, paving)
-	_runner(Vector2(3.0, 62.0), Vector2(54.0, 62.0), 2.4, paving)
+	# (там, де стежка перетинає кільце довкола фонтана, вона лежить поверх нього — інакше кільце її «рве»)
+	_runner(Vector2(0.0, 115.0), Vector2(0.0, 82.0), 3.4, paving, 0.042)
+	_runner(Vector2(0.0, 66.0), Vector2(0.0, 63.2), 3.4, paving, 0.042)
+	_runner(Vector2(0.0, 60.8), Vector2(0.0, 25.4), 3.4, paving)
+	_runner(Vector2(-54.0, 62.0), Vector2(-1.98, 62.0), 2.4, paving)
+	_runner(Vector2(1.98, 62.0), Vector2(54.0, 62.0), 2.4, paving)
+	_strip(paving, Vector2(0.0, 60.8), Vector2(0.0, 63.2), Vector2(1.0, 0.0), -1.98, 1.98, 0.03)
 	_runner(Vector2(0.0, -20.0), Vector2(0.0, -8.0), 3.0, paving)
 	# облямівки вулиць і площі
 	for line: Array in [[-5.0, 86.4, -5.0, 96.4], [-5.0, 103.6, -5.0, 114.0], [5.0, 86.4, 5.0, 90.8], [5.0, 110.2, 5.0, 114.0],
@@ -116,16 +152,16 @@ func _paving() -> void:
 		geo.box(m.portal_rune, mid + Vector3(0, 0.012, 0), Vector3(0.14, 0.012, 0.9), a)
 
 ## Смуга з великих плит із темними краями, шматками по 4 м (кожен — у своєму шматку світу).
-func _runner(a: Vector2, b: Vector2, width: float, mat: Dictionary) -> void:
+func _runner(a: Vector2, b: Vector2, width: float, mat: Dictionary, lift: float = 0.03) -> void:
 	var along := (b - a).normalized()
 	var side := Vector2(-along.y, along.x)
 	var count := maxi(1, ceili(a.distance_to(b) / 4.0))
 	for i in count:
 		var p0 := a.lerp(b, float(i) / count)
 		var p1 := a.lerp(b, float(i + 1) / count)
-		_strip(mat, p0, p1, side, -width * 0.5, width * 0.5, 0.03)
-		_strip(m.slate, p0, p1, side, -width * 0.5 - 0.28, -width * 0.5, 0.038)
-		_strip(m.slate, p0, p1, side, width * 0.5, width * 0.5 + 0.28, 0.038)
+		_strip(mat, p0, p1, side, -width * 0.5, width * 0.5, lift)
+		_strip(m.slate, p0, p1, side, -width * 0.5 - 0.28, -width * 0.5, lift + 0.008)
+		_strip(m.slate, p0, p1, side, width * 0.5, width * 0.5 + 0.28, lift + 0.008)
 
 func _strip(mat: Dictionary, p0: Vector2, p1: Vector2, side: Vector2, from: float, to: float, lift: float) -> void:
 	var pts: Array = []
@@ -149,8 +185,10 @@ func _curb(a: Vector2, b: Vector2) -> void:
 
 func _street_life() -> void:
 	# головна вулиця: вазонії з деревцями й стяги по черзі, вози з крамом
-	for z in [90.4, 108.4]:
-		_planter(-5.5, z, 0.9, "CommonTree_3", 0.22)
+	# (на західному боці тут крамниці з навісами — деревцям там нема місця; випадкові числа все
+	# одно «витрачаємо», щоб решта міста лишилась такою самою)
+	for i in 2:
+		rng.randf_range(0.0, TAU)
 	_planter(5.5, 88.0, 0.9, "CommonTree_3", 0.22)
 	_banner_pole(5.5, 112.4, 0.0, "banner_blue")
 	_banner_pole(-5.5, 112.4, 0.0, "banner_blue")
@@ -175,7 +213,7 @@ func _shopfronts() -> void:
 	var i := 0
 	for h: Dictionary in t.world.houses:
 		var house_name: String = h.name
-		if not (house_name.begins_with("en_") or house_name.begins_with("al_") or house_name.begins_with("mid_")):
+		if not _has_awning(house_name):
 			continue
 		var main: Dictionary = (h.spec.blocks as Array)[0]
 		var yaw := deg_to_rad(float(h.yaw))
@@ -231,7 +269,10 @@ func _festive_strings() -> void:
 	_bunting(sw, nw)
 
 ## Тонкий стовп під гірлянду; повертає точку кріплення.
-func _post(x: float, z: float, height: float) -> Vector3:
+func _post(px: float, pz: float, height: float) -> Vector3:
+	var push := _awning_push(px, pz, 0.3)
+	var x := px + push.x
+	var z := pz + push.y
 	var y := ground(x, z)
 	geo.cylinder(m.wood, Vector3(x, y, z), 0.09, 0.06, height, 8)
 	geo.cylinder(m.gold, Vector3(x, y + height, z), 0.13, 0.02, 0.24, 8)
@@ -607,8 +648,9 @@ func _hedge_line(a: Vector2, b: Vector2) -> void:
 
 func _lamps() -> void:
 	for lp: Array in t.world.town_props.lamps:
-		var x: float = lp[0]
-		var z: float = lp[1]
+		var push := _awning_push(float(lp[0]), float(lp[1]), 0.35)
+		var x := float(lp[0]) + push.x
+		var z := float(lp[1]) + push.y
 		var gy := ground(x, z)
 		geo.cylinder(m.iron, Vector3(x, gy, z), 0.2, 0.11, 0.4, 8)
 		geo.cylinder(m.iron, Vector3(x, gy + 0.4, z), 0.07, 0.055, 2.3, 8)

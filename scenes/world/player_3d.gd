@@ -41,7 +41,7 @@ signal hit_landed(amount: float, crit: bool)
 ## Ворожий удар прилетів у перші миті перекату — ухилився в останню мить.
 signal perfect_dodge
 ## Зілля з Прихистку врятувало героя (див. Boons).
-signal potion_used(left: int)
+signal potion_used(id: String, left: int)
 ## Почалась ланка комбо (index від 0) — для позначок серії на екрані.
 signal combo_step(index: int, total: int)
 
@@ -70,6 +70,9 @@ const ENGAGE_RANGE := 4.5
 ## Скільки секунд після останнього удару (свого чи по собі) герой
 ## вважається "у бою".
 const COMBAT_MEMORY := 2.5
+## Відпочинок: ще стільки без бою — і здоров'я відновлюється саме.
+const REST_AFTER := 2.0
+const REST_REGEN := 0.5
 ## Швидкість задки й убік відносно звичайного бігу.
 const BACKPEDAL_FACTOR := 0.72
 ## Скільки секунд після останнього удару герой ще відступає обличчям до
@@ -395,6 +398,8 @@ var _torch: OmniLight3D
 var _target: Enemy3D
 var _retarget_left := 0.0
 var _combat_left := 0.0
+## Скільки секунд уже без бою (після COMBAT_MEMORY).
+var _calm := 0.0
 var _since_attack := 99.0
 var _target_marker: MeshInstance3D
 
@@ -545,10 +550,39 @@ func _ready() -> void:
 ## Гравець змінив героя чи зброю в Прихистку (екран поверх світу) —
 ## перезбираємо героя на місці, без перезавантаження локації.
 func reload_hero() -> void:
+	# Перевдягання не лікує: частки здоров'я й мани лишаються.
+	var before := vitals()
 	animation_tree.active = false
 	_load_hero()
 	_build_animation_tree()
 	animation_tree.active = true
+	set_vitals(before)
+
+# --- здоров'я й мана між світом і данжами ---
+
+## Частки здоров'я й мани (0..1).
+func vitals() -> Vector2:
+	return Vector2(clampf(current_hp / maxf(max_hp, 1.0), 0.0, 1.0),
+		clampf(mana / max_mana, 0.0, 1.0) if max_mana > 0.0 else 1.0)
+
+func set_vitals(value: Vector2) -> void:
+	current_hp = maxf(max_hp * clampf(value.x, 0.0, 1.0), 1.0)
+	mana = max_mana * clampf(value.y, 0.0, 1.0)
+	_update_health_bar()
+	health_changed.emit(current_hp, max_hp)
+	mana_changed.emit(mana, max_mana)
+
+## Запам'ятати, з чим герой іде далі (перехід у данж чи назад).
+func store_vitals() -> void:
+	if _dead:
+		return
+	var now := vitals()
+	GameState.haven["vitals"] = [snappedf(now.x, 0.001), snappedf(now.y, 0.001)]
+
+func restore_vitals() -> void:
+	var saved: Variant = GameState.haven.get("vitals")
+	if saved is Array and (saved as Array).size() == 2:
+		set_vitals(Vector2(float(saved[0]), float(saved[1])))
 
 ## ВЛАСНИЙ ПЕРСОНАЖ (створений гравцем, CharacterBuilder). Клас — за
 ## зброєю в руці: меч — набір мечника, посох — мага, книга/карти —
@@ -1274,6 +1308,7 @@ static func _ensure_input_actions() -> void:
 		"dodge": [KEY_SHIFT, KEY_K],
 		"skill": [KEY_E, KEY_L],
 		"skill_2": [KEY_Q, KEY_U],
+		"potion": [KEY_R],
 	}
 	for action: String in actions:
 		if InputMap.has_action(action):
@@ -2056,27 +2091,71 @@ func add_attack_speed(multiplier: float, seconds: float) -> void:
 	_apply_attack_speed()
 
 ## Підготовка з Прихистку (Boons.begin_run): вечеря — більше здоров'я,
-## гостре лезо — більше шкоди, зілля — у торбі.
-var _potions := 0
-
-func apply_boons(hp_factor: float, damage_factor: float, potions: int) -> void:
+## гостре лезо — більше шкоди.
+func apply_boons(hp_factor: float, damage_factor: float) -> void:
+	var share := current_hp / maxf(max_hp, 1.0)
 	max_hp *= hp_factor
-	current_hp = max_hp
+	current_hp = max_hp * share
 	_damage *= damage_factor
-	_potions = potions
 	_update_health_bar()
 	health_changed.emit(current_hp, max_hp)
 
-## Здоров'я впало нижче третини — герой сам випиває зілля.
-func _try_potion() -> void:
-	if _sear_left > 0.0 or _potions <= 0 or current_hp <= 0.0 or current_hp > max_hp * Boons.POTION_THRESHOLD:
-		return
-	_potions -= 1
-	Boons.spend_potion()
-	heal(max_hp * Boons.POTION_HEAL * (1.0 + talent("potion_heal") / 100.0))
-	CombatVfx.flash_model(model, Color(0.45, 1.0, 0.5), 0.3)
-	Fx.wave(get_parent(), global_position + Vector3.UP * 0.1, 2.0, Color(0.4, 1.0, 0.5), 0.45)
-	potion_used.emit(_potions)
+# --- зілля з комірки ---
+
+var _potion_wait := 0.0
+var _brew_speed := 0.0
+var _brew_speed_left := 0.0
+var _brew_power := 0.0
+var _brew_power_left := 0.0
+var _brew_guard := 0.0
+var _brew_guard_left := 0.0
+
+## Скільки ще чекати до наступного зілля (для кнопки).
+func potion_wait() -> float:
+	return _potion_wait
+
+## Випити те, що в комірці. Повертає, чому не вийшло (порожній рядок — випив).
+func drink_potion() -> String:
+	var id := Potions.slot()
+	if _dead:
+		return "Не зараз"
+	if id.is_empty() or Potions.count(id) <= 0:
+		return "Комірка порожня — поклади зілля в торбі"
+	if _potion_wait > 0.0:
+		return "Ще %d с" % ceili(_potion_wait)
+	var power := Potions.power(id)
+	match Potions.kind_of(id):
+		"heal":
+			# Опік пекельного пса: рана не гоїться.
+			if _sear_left > 0.0:
+				return "Опік: рана не гоїться"
+			if current_hp >= max_hp - 0.5:
+				return "Здоров'я вже повне"
+			heal(max_hp * power * (1.0 + talent("potion_heal") / 100.0))
+			QuestBook.report("potion")
+		"mana":
+			if max_mana <= 0.0:
+				return "Тобі мана не потрібна"
+			if mana >= max_mana - 0.5:
+				return "Мана вже повна"
+			add_mana(max_mana * power)
+		"speed":
+			_brew_speed = power
+			_brew_speed_left = Potions.duration(id)
+		"power":
+			_brew_power = power
+			_brew_power_left = Potions.duration(id)
+		"stone":
+			_brew_guard = power
+			_brew_guard_left = Potions.duration(id)
+	var color := Potions.color(id)
+	Potions.remove(id)
+	_potion_wait = Potions.COOLDOWN
+	CombatVfx.flash_model(model, color.lerp(Color.WHITE, 0.3), 0.3)
+	Fx.wave(get_parent(), global_position + Vector3.UP * 0.1, 2.0, color, 0.45)
+	AudioManager.play(&"pickup")
+	potion_used.emit(id, Potions.count(id))
+	return ""
 
 func heal(amount: float) -> void:
 	# Опік пекельного пса: рана не гоїться.
@@ -2141,6 +2220,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		dodge()
 	elif event.is_action_pressed("skill"):
 		use_skill(0)
+	elif event.is_action_pressed("potion"):
+		drink_potion()
 	elif event.is_action_pressed("skill_2"):
 		use_skill(1)
 
@@ -2186,8 +2267,10 @@ func _physics_process(delta: float) -> void:
 	if _mana_regen > 0.0 and mana < max_mana and not _dead:
 		mana = minf(mana + _mana_regen * delta, max_mana)
 		mana_changed.emit(mana, max_mana)
-	if _regen_per_second > 0.0 and current_hp < max_hp and _sear_left <= 0.0:
-		current_hp = minf(current_hp + _regen_per_second * delta, max_hp)
+	# Поза боєм здоров'я потроху повертається саме.
+	var regen := _regen_per_second + (REST_REGEN if _calm >= REST_AFTER else 0.0)
+	if regen > 0.0 and current_hp < max_hp and _sear_left <= 0.0 and not _dead:
+		current_hp = minf(current_hp + regen * delta, max_hp)
 		_update_health_bar()
 		health_changed.emit(current_hp, max_hp)
 
@@ -2200,6 +2283,11 @@ func _tick_timers(delta: float) -> void:
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_combat_left = maxf(_combat_left - delta, 0.0)
+	_calm = 0.0 if _combat_left > 0.0 else _calm + delta
+	_potion_wait = maxf(_potion_wait - delta, 0.0)
+	_brew_speed_left = maxf(_brew_speed_left - delta, 0.0)
+	_brew_power_left = maxf(_brew_power_left - delta, 0.0)
+	_brew_guard_left = maxf(_brew_guard_left - delta, 0.0)
 	_attack_speed_left = maxf(_attack_speed_left - delta, 0.0)
 	_shrine_left = maxf(_shrine_left - delta, 0.0)
 	_roll_guard_left = maxf(_roll_guard_left - delta, 0.0)
@@ -2278,7 +2366,7 @@ func _update_velocity(direction: Vector3, delta: float) -> void:
 		return
 
 	var factor := 1.0 + _speed_bonus + (_concealed_speed if _concealed_left > 0.0 else 0.0) \
-		+ (SHRINE_HASTE_SPEED if _has_shrine(&"haste") else 0.0)
+		+ (SHRINE_HASTE_SPEED if _has_shrine(&"haste") else 0.0) + (_brew_speed if _brew_speed_left > 0.0 else 0.0)
 	if _slow_left > 0.0:
 		factor *= _slow_factor
 	if _form_slow_left > 0.0:
@@ -2634,6 +2722,8 @@ func deal_damage(enemy: Enemy3D, multiplier: float, knockback: Vector3, heavy: b
 	var hp_before := enemy.current_hp
 	var crit := randf() < _crit_chance or _perfect_crit_left > 0.0
 	var amount := _damage * multiplier * ((CRIT_MULTIPLIER + _crit_bonus) if crit else 1.0)
+	if _brew_power_left > 0.0:
+		amount *= 1.0 + _brew_power
 	if not _talents.is_empty():
 		if talent("first_strike") > 0.0 and enemy.current_hp >= enemy.max_hp * 0.99:
 			amount *= 1.0 + talent("first_strike") / 100.0
@@ -2763,6 +2853,8 @@ func take_damage(amount: float) -> bool:
 			_on_perfect_dodge()
 		return false
 	amount *= _damage_taken_factor
+	if _brew_guard_left > 0.0:
+		amount *= 1.0 - _brew_guard
 	# Золотий пил (оси Скарбниці): кожен шар — більше шкоди.
 	amount *= 1.0 + GOLD_DUST_STEP * _gold_dust
 	if _armor > 0.0:
@@ -2792,7 +2884,6 @@ func take_damage(amount: float) -> bool:
 	health_changed.emit(current_hp, max_hp)
 	CombatVfx.flash_model(model, Color(1.0, 0.25, 0.2), 0.12)
 	_shake_camera(0.06)
-	_try_potion()
 	if _attack_step < 0 and _roll_left <= 0.0:
 		_fire("HitShot")
 	if current_hp <= 0.0:

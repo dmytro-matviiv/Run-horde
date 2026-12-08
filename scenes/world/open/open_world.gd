@@ -34,6 +34,7 @@ const ACTION_SCENES := {
 	"kits": "res://scenes/ui/starter_kits.tscn",
 	"forge": "res://scenes/ui/forge.tscn",
 	"auction": "res://scenes/ui/auction.tscn",
+	"potions": "res://scenes/ui/potion_shop.tscn",
 }
 
 ## Шар колізії дерев і каміння: герой і вороги його враховують, камера й снаряди — ні.
@@ -99,7 +100,6 @@ var _click_move: ClickMove
 
 # --- підказка «куди йти» ---
 var _guide_marker: Sprite3D
-var _guide_arrow: MeshInstance3D
 var _guide_goal_cache: Array = []
 var _pointer: QuestPointer
 var _equip_hint := false
@@ -139,6 +139,8 @@ func _ready() -> void:
 	player.global_position = Vector3(arrival.x, maxf(arrival.y, streamer.height_at(arrival.x, arrival.z)) + 0.1, arrival.z)
 	camera_rig.snap_to_target()
 	_build_hud()
+	# Здоров'я й мана — з якими вийшов з данжу чи з гри.
+	player.restore_vitals()
 	_build_guide()
 	_spawner = WorldSpawner.new()
 	_spawner.name = "Enemies"
@@ -202,6 +204,7 @@ func _arrival() -> Vector3:
 func _remember_position() -> void:
 	var at := player.global_position
 	GameState.haven["world_pos"] = [snappedf(at.x, 0.1), snappedf(at.y, 0.1), snappedf(at.z, 0.1)]
+	player.store_vitals()
 
 ## Місце перед порталом: сюди повертається герой із данжу.
 func _portal_front() -> Vector3:
@@ -709,7 +712,6 @@ func _show_toast(text: String, color: Color = UiTheme.TEXT) -> void:
 	_toast.add_theme_color_override("font_color", color)
 	var tween := _toast.create_tween()
 	_toast.modulate.a = 1.0
-	_toast.position.y = 0.0
 	tween.tween_property(_toast, "modulate:a", 0.0, 0.6).set_delay(1.4)
 
 ## Назва району: з'являється й повільно тане.
@@ -1187,19 +1189,6 @@ func _build_guide() -> void:
 	_guide_marker.visible = false
 	add_child(_guide_marker)
 	# Вказівник під ногами героя — у бік мети.
-	_guide_arrow = MeshInstance3D.new()
-	var arrow := PlaneMesh.new()
-	arrow.size = Vector2(1.6, 1.6)
-	_guide_arrow.mesh = arrow
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_texture = QuestGlow.texture("chevron")
-	material.albedo_color = Color(1.0, 1.0, 1.0, 0.92)
-	_guide_arrow.material_override = material
-	_guide_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_guide_arrow.visible = false
-	add_child(_guide_arrow)
 	_pointer = QuestPointer.new()
 	hud.add_child(_pointer)
 	hud.move_child(_pointer, 0)
@@ -1273,21 +1262,15 @@ func _quest_goal(quest: Dictionary) -> Array:
 			return [goal_at + Vector3.UP * 3.0, label, null]
 	if kind == "talk":
 		return _npc_goal(StringName(objective.target), label)
+	# переможи, здобудь, збери: ведемо лише в околицю — далі гравець шукає сам (коло на карті)
+	var area := MapData.search_area(quest, index)
+	if not area.is_empty():
+		var c: Vector2 = area.pos
+		return [Vector3(c.x, streamer.height_at(c.x, c.y) + 3.0, c.y), label, null, float(area.radius)]
 	if objective.has("at") and not bool(objective.get("dungeon", false)):
 		var at: Vector2 = objective.at
-		var spot := Vector3(at.x, streamer.height_at(at.x, at.y), at.y)
-		if (kind == "kill" or kind == "collect") and _spawner != null:
-			var ids: Array = objective.get("targets" if kind == "kill" else "from", [])
-			var found := _spawner.hunt(ids, player.global_position, at, float(objective.get("radius", 90.0)))
-			if not found.is_empty():
-				var seen: Node3D = found.node
-				return [(found.pos as Vector3) + Vector3.UP * 2.6, label, seen]
-		elif (kind == "gather" or kind == "use") and _quest_world != null:
-			var thing: Vector3 = _quest_world.nearest_node(id, index, objective)
-			if thing != Vector3.INF:
-				spot = thing
-		return [spot + Vector3.UP * 3.0, label, null]
-	if _portal != null and kind in ["clear", "kill", "potion", "boss", "loot"]:
+		return [Vector3(at.x, streamer.height_at(at.x, at.y) + 3.0, at.y), label, null]
+	if _portal != null and kind in ["clear", "kill", "potion", "boss", "loot", "find"]:
 		return [_portal.global_position + Vector3.UP * 5.5, label, null]
 	return []
 
@@ -1338,14 +1321,22 @@ func _where_text(quest: Dictionary) -> String:
 	var turn := fposmod(atan2(offset.x, -offset.z), TAU)
 	return "Куди: %d м %s" % [int(round(distance / 5.0)) * 5, SIDES[int(round(turn / (TAU / 8.0))) % 8]]
 
+func _has_own_mark(at: Vector3) -> bool:
+	for node in get_tree().get_nodes_in_group(&"quest_mark"):
+		var mark := node as Node3D
+		if mark == _guide_marker or not mark.is_visible_in_tree():
+			continue
+		if Vector2(mark.global_position.x - at.x, mark.global_position.z - at.z).length() < 2.0:
+			return true
+	return false
+
 func _update_guide() -> void:
 	_hint_panel.visible = _equip_hint and not _dialog.visible
 	if _hint_panel.visible:
-		_hint.text = "Вдягни нові речі — кнопка спорядження праворуч угорі"
+		_hint.text = "Вдягни нові речі —\nкнопка спорядження праворуч"
 	var goal := _guide_goal_cache
 	if goal.is_empty() or _dialog.visible or has_screen():
 		_guide_marker.visible = false
-		_guide_arrow.visible = false
 		_pointer.point_to(Vector3.INF)
 		return
 	var target: Vector3 = goal[0]
@@ -1353,18 +1344,16 @@ func _update_guide() -> void:
 	var live := is_instance_valid(enemy)
 	if live:
 		target = (enemy as Node3D).global_position + Vector3.UP * 2.6
-	# Над живим ворогом уже світиться його значок — другий знак не потрібен.
-	_guide_marker.visible = not live
+	# Над метою вже є свій знак («!», «?» чи самоцвіт речі або ворога) — другий не малюємо.
+	_guide_marker.visible = not live and not _has_own_mark(target)
 	var t := Time.get_ticks_msec() / 1000.0
 	_guide_marker.global_position = target + Vector3.UP * (0.25 * sin(t * 3.0))
-	var flat := target - player.global_position
-	flat.y = 0.0
-	_guide_arrow.visible = flat.length() > 5.0
-	if _guide_arrow.visible:
-		var dir := flat.normalized()
-		_guide_arrow.global_position = player.global_position + dir * 1.6 + Vector3.UP * 0.08
-		_guide_arrow.global_rotation = Vector3(0, atan2(dir.x, dir.z), 0)
 	var covered := (_journal != null and is_instance_valid(_journal)) or (_map_view != null and is_instance_valid(_map_view))
+	if goal.size() > 3:
+		# усередині ділянки пошуку стрілка мовчить; значка в порожньому місці немає
+		_guide_marker.visible = false
+		var inside := Vector2(target.x - player.global_position.x, target.z - player.global_position.z).length() < float(goal[3])
+		covered = covered or inside
 	_pointer.point_to(Vector3.INF if covered else target)
 
 # --- екрани жителів поверх світу (без завантаження) ---
@@ -1459,6 +1448,8 @@ func _on_level_chosen(index: int) -> void:
 	# Із данжу герой повертається до порталу.
 	var front := _portal_front()
 	GameState.haven["world_pos"] = [front.x, front.y, front.z]
+	player.store_vitals()
+	SaveManager.save_game()
 	SceneLoader.change_scene(DUNGEON_PATH, DungeonLevels.get_level(index).title)
 
 ## Герой упав: за мить він прокидається біля брами міста.
@@ -1470,7 +1461,8 @@ func _on_player_died() -> void:
 	var spawn: Array = WorldLayoutData.DATA.spawn
 	player.global_position = Vector3(float(spawn[0]), float(spawn[1]) + 0.1, float(spawn[2]))
 	player.velocity = Vector3.ZERO
-	player.revive(1.0, 3.0)
+	# Після поразки сил лише половина — решту поверне відпочинок чи зілля.
+	player.revive(0.5, 3.0)
 	camera_rig.snap_to_target()
 	_remember_position()
 	_show_toast("Ти опритомнів у Прихистку", UiTheme.GOLD)

@@ -151,6 +151,8 @@ var _boss_spot := Vector3.ZERO
 var _run_time := 0.0
 var _revive_used := false
 var _results: RunResults
+## Похід закінчився поразкою.
+var _lost := false
 var _exit_guide: ExitGuide
 var _map_rows: Array = []
 var _chunks: Array = []
@@ -161,7 +163,11 @@ var _level: Dictionary = {}
 var _theme: Dictionary = {}
 var _hp_scale := 1.0
 ## Звичайні вороги (не боси) міцніші: з 1-2 ударів падати не мають.
-const MOB_HP_FACTOR := 1.7
+const MOB_HP_FACTOR := 2.6
+const MOB_DAMAGE_FACTOR := 1.15
+## Боси: бій має тривати, а їхні удари — відчуватись.
+const BOSS_HP_FACTOR := 1.8
+const BOSS_DAMAGE_FACTOR := 1.2
 var _damage_scale := 1.0
 var _gold_scale := 1.0
 var _models: Dictionary = {}
@@ -272,6 +278,7 @@ func _ready() -> void:
 	_spawn_arenas()
 	_spawn_boss_gate()
 	_spawn_throne()
+	_spawn_trace()
 	await _warm_up_rendering()
 	_update_streaming()
 	SceneLoader.release()
@@ -321,8 +328,10 @@ func _setup_hud(title: String) -> void:
 	_update_status(title)
 	# Підготовка в Прихистку: вечеря, гостре лезо, зілля в торбі.
 	var boons := Boons.begin_run(player)
-	player.potion_used.connect(func(left: int) -> void:
-		_show_banner("Зілля!", "здоров'я відновлено" + (", лишилось %d" % left if left > 0 else "")))
+	# Здоров'я й мана — ті, з якими герой зайшов у портал.
+	player.restore_vitals()
+	player.potion_used.connect(func(id: String, _left: int) -> void:
+		_show_banner(Potions.title(id) + "!", Potions.description(id)))
 	_on_player_health_changed(player.current_hp, player.max_hp)
 	if not boons.is_empty():
 		get_tree().create_timer(1.2, false).timeout.connect(func() -> void:
@@ -418,7 +427,7 @@ func _open_pause() -> void:
 	_pause_menu.quit_confirmed.connect(func() -> void:
 		_close_pause()
 		_run_over = true
-		SceneLoader.change_scene(GameState.TOWN_SCENE, "Прихисток"))
+		_leave_to(GameState.TOWN_SCENE, "Прихисток"))
 
 func _close_pause() -> void:
 	if _pause_menu != null:
@@ -1084,9 +1093,9 @@ func _spawn_enemy(position: Vector3, definition: Dictionary, is_boss: bool) -> E
 	enemy.collision_layer = 4
 	enemy.collision_mask = 1
 	if is_boss:
-		enemy.configure_boss(definition, _hp_scale, _damage_scale)
+		enemy.configure_boss(definition, _hp_scale * BOSS_HP_FACTOR, _damage_scale * BOSS_DAMAGE_FACTOR)
 	else:
-		enemy.configure(definition, _hp_scale * MOB_HP_FACTOR, _damage_scale)
+		enemy.configure(definition, _hp_scale * MOB_HP_FACTOR, _damage_scale * MOB_DAMAGE_FACTOR)
 		# Еліта: риси задані в описі ("affixes"), або їх кількість ("elite"),
 		# або випадок (ELITE_CHANCE). "no_elite" — ніколи (дрібнота орди).
 		var affixes: Array = definition.get("affixes", [])
@@ -1210,6 +1219,7 @@ func _on_enemy_died(position: Vector3, xp_reward: int, kind: Enemy3D.Kind, is_el
 		if _darkness:
 			_relight(position)
 		_celebrate_boss(position)
+		_free_mykola()
 		_open_exit()
 		if _boss_gate != null:
 			_boss_gate.open()
@@ -1381,9 +1391,52 @@ func _make_exit_portal() -> Node3D:
 	gate.add_child(glow)
 	return gate
 
+## Те, що завдання просять знайти в перших склепах: лопата гробаря в малій залі
+## на шляху до засідки (її не проминути), а згодом і сам Микола в залі боса.
+const SHOVEL_CELL := Vector2i(16, 22)
+const MYKOLA_CELL := Vector2i(13, 3)
+const TRACE_REACH := 2.8
+var _trace: Node3D
+
+func _spawn_trace() -> void:
+	if _level_index != 0 or QuestBook.state_of("first_dive") != "active":
+		return
+	_trace = QuestTrace.shovel()
+	level_root.add_child(_trace)
+	_trace.global_position = DungeonBuilder.cell_center(SHOVEL_CELL) + Vector3(0, DungeonBuilder.FLOOR_TOP, 0)
+
+func _check_trace() -> void:
+	if _trace == null or player.global_position.distance_to(_trace.global_position) > TRACE_REACH:
+		return
+	QuestBook.report("find", 1, &"mykola_shovel")
+	_show_banner("Лопата гробаря Миколи", "ліхтар ще горить — він пішов глибше")
+	var glow := _trace.get_node_or_null("QuestGlow")
+	if glow != null:
+		glow.queue_free()
+	_trace = null
+
+func _free_mykola() -> void:
+	if _level_index != 0 or QuestBook.state_of("deeper") != "active":
+		return
+	var look := WorldNpcs.look_of(&"gravedigger", &"gravedigger")
+	var mykola := (load(WorldNpcs.NPC_DIR + String(look) + ".scn") as PackedScene).instantiate() as Node3D
+	level_root.add_child(mykola)
+	mykola.global_position = DungeonBuilder.cell_center(MYKOLA_CELL) + Vector3(0, DungeonBuilder.FLOOR_TOP, 0)
+	var players := mykola.find_children("*", "AnimationPlayer", true, false)
+	var idle := String(mykola.get_meta(&"idle_anim", ""))
+	if not players.is_empty() and idle != "":
+		(players[0] as AnimationPlayer).play(idle)
+	var away := player.global_position - mykola.global_position
+	mykola.rotation.y = atan2(away.x, away.z)
+	mykola.add_child(QuestGlow.highlight(2.6))
+	QuestBook.report("find", 1, &"mykola")
+	get_tree().create_timer(2.4, false).timeout.connect(func() -> void:
+		_show_banner("Микола живий!", "«Я ховався в ніші… Дякую тобі!»"))
+
 func _process(delta: float) -> void:
 	if not _run_over:
 		_run_time += delta
+	_check_trace()
 	_update_shrine_label()
 	_update_boss_bar()
 	_stream_left -= delta
@@ -1687,6 +1740,7 @@ func _show_results(victory: bool) -> void:
 	if _results != null:
 		return
 	_run_over = true
+	_lost = not victory
 	get_tree().paused = true
 	_results = RunResults.new()
 	_results.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -1749,6 +1803,12 @@ func _on_results_next(victory: bool) -> void:
 
 func _leave_to(path: String, title: String) -> void:
 	get_tree().paused = false
+	# Із чим герой вийшов, з тим і буде далі; після поразки — половина сил.
+	if _lost:
+		GameState.haven["vitals"] = [0.5, 0.5]
+	else:
+		player.store_vitals()
+	SaveManager.save_game()
 	SceneLoader.change_scene(path, title)
 
 func _on_player_health_changed(current: float, maximum: float) -> void:

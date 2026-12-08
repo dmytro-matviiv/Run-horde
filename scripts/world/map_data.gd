@@ -86,8 +86,38 @@ static func goal_markers() -> Array:
 				var at: Vector3 = (all[target] as Dictionary).pos
 				result.append(_goal(quest, Vector2(at.x, at.z), objective))
 		elif objective.has("at") and not bool(objective.get("dungeon", false)):
-			result.append(_goal(quest, live_goals.get(String(quest.id), objective.at), objective))
+			var area := search_area(quest, index)
+			if area.is_empty():
+				result.append(_goal(quest, live_goals.get(String(quest.id), objective.at), objective))
+			else:
+				var mark := _goal(quest, area.pos, objective)
+				mark["radius"] = area.radius
+				result.append(mark)
 	return result
+
+## Де шукати за ціллю «переможи, здобудь, збери, зроби»: {"pos": центр, "radius": м}.
+## Порожньо — ціль точна (житель, брама), стрілка веде прямо до неї.
+static func search_area(quest: Dictionary, index: int) -> Dictionary:
+	var objective: Dictionary = quest.objectives[index]
+	var kind := String(objective.kind)
+	if not objective.has("at") or bool(objective.get("dungeon", false)) or not (kind in ["kill", "collect", "gather", "use"]):
+		return {}
+	var center: Vector2 = objective.at
+	var radius := clampf(float(objective.get("radius", 24.0)), 16.0, 40.0)
+	if kind == "gather" or kind == "use":
+		var points: Array[Vector2] = []
+		for p: Variant in QuestData.node_points(String(quest.id), index, objective):
+			points.append(p if p is Vector2 else Vector2((p as Vector3).x, (p as Vector3).z))
+		if not points.is_empty():
+			center = Vector2.ZERO
+			for p in points:
+				center += p
+			center /= float(points.size())
+			var reach := 0.0
+			for p in points:
+				reach = maxf(reach, center.distance_to(p))
+			radius = clampf(reach + 5.0, 12.0, 45.0)
+	return {"pos": center, "radius": radius}
 
 static func _goal(quest: Dictionary, pos: Vector2, objective: Dictionary) -> Dictionary:
 	return {"pos": pos, "kind": "goal", "label": String(objective.label),

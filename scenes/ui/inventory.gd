@@ -32,6 +32,7 @@ var _preview: ModelPreview
 var _slot_buttons := {}
 var _stats_box: VBoxContainer
 var _bag_grid: GridContainer
+var _potion_cell: Button
 var _bag_title: Label
 var _gold_badge: CurrencyBadge
 
@@ -115,6 +116,22 @@ func _ready() -> void:
 			caption.add_theme_font_size_override("font_size", 12)
 			column.add_child(caption)
 			_slot_buttons[slot] = button
+		if side == 1:
+			# Комірка зілля: її вміст — на кружечку в бою.
+			_potion_cell = _make_cell(SLOT_SIZE)
+			_potion_cell.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			_potion_cell.pressed.connect(func() -> void:
+				var slotted := Potions.slot()
+				if slotted.is_empty() or Potions.count(slotted) <= 0:
+					_flash_hint("Комірка порожня — обери зілля в торбі")
+				else:
+					_show_potion(slotted))
+			column.add_child(_potion_cell)
+			var potion_caption := Label.new()
+			potion_caption.text = "Зілля"
+			potion_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			potion_caption.add_theme_font_size_override("font_size", 12)
+			column.add_child(potion_caption)
 		row.add_child(column)
 		if side == 0:
 			# Місце під персонажа (він сам — посеред екрана, на постаменті).
@@ -203,6 +220,8 @@ func _refresh() -> void:
 	_preview.show_character(GameState.character.get("look", {}), ItemDb.gear_look(equipped), "", weapon)
 	_fill_stats(equipped)
 	_fill_bag()
+	var slotted := Potions.slot()
+	_dress_potion_cell(_potion_cell, slotted if not slotted.is_empty() and Potions.count(slotted) > 0 else "")
 
 func _fill_stats(equipped: Dictionary) -> void:
 	for child in _stats_box.get_children():
@@ -261,16 +280,23 @@ func _fill_bag() -> void:
 		var ra := ItemDb.RARITIES.find(a.rarity)
 		var rb := ItemDb.RARITIES.find(b.rarity)
 		return ra > rb if ra != rb else ItemDb.slot_of(a) < ItemDb.slot_of(b))
+	# Зілля — першими в торбі.
+	var brews: Array = [] if _show_stash else Potions.owned()
+	for id: String in brews:
+		var potion_cell := _make_cell(CELL_SIZE)
+		_dress_potion_cell(potion_cell, id)
+		potion_cell.pressed.connect(_show_potion.bind(id))
+		_bag_grid.add_child(potion_cell)
 	for item: Dictionary in sorted:
 		var cell := _make_cell(CELL_SIZE)
 		_style_cell(cell, item)
 		cell.pressed.connect(_show_item.bind(item, _show_stash))
 		_bag_grid.add_child(cell)
-	if sorted.is_empty() and not _show_stash:
+	if sorted.is_empty() and brews.is_empty() and not _show_stash:
 		_bag_title.text = "Торба порожня"
 		_bag_title.tooltip_text = "Речі дають жителі за завдання й випадають у данжах"
 	# Порожні клітинки — щоб торба не виглядала голою.
-	for i in maxi(0, BAG_COLUMNS * 5 - sorted.size()):
+	for i in maxi(0, BAG_COLUMNS * 5 - sorted.size() - brews.size()):
 		var empty := _make_cell(CELL_SIZE)
 		_style_cell(empty, {})
 		empty.disabled = true
@@ -389,6 +415,67 @@ func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> 
 			ItemDb.sell(String(item.uid))
 			_saved()
 			dialog.close(), 170.0)
+	add_child(dialog)
+
+## Клітинка зілля: пляшечка, кількість і позначка «в комірці».
+func _dress_potion_cell(button: Button, id: String) -> void:
+	for child: Node in button.get_children():
+		button.remove_child(child)
+		child.queue_free()
+	var tint := Color(0.6, 0.6, 0.62) if id.is_empty() else Potions.color(id).lerp(Color.WHITE, 0.2)
+	for state: String in ["normal", "hover", "focus"]:
+		button.add_theme_stylebox_override(state, UiTheme.slot_box(tint))
+	button.add_theme_stylebox_override("pressed", UiTheme.slot_box(tint * Color(0.8, 0.8, 0.8)))
+	button.tooltip_text = "" if id.is_empty() else Potions.title(id)
+	if id.is_empty():
+		return
+	var icon := PotionIcon.create(id, 0.0)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.offset_left = 7.0
+	icon.offset_top = 6.0
+	icon.offset_right = -7.0
+	icon.offset_bottom = -6.0
+	button.add_child(icon)
+	var amount := Label.new()
+	amount.text = "×%d" % Potions.count(id)
+	amount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiTheme.hud_text(amount, 14, Color.WHITE)
+	amount.add_theme_constant_override("outline_size", 6)
+	amount.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	amount.offset_right = -5.0
+	amount.offset_bottom = -2.0
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	amount.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	button.add_child(amount)
+
+## Картка зілля: у комірку, продати чи викинути.
+func _show_potion(id: String) -> void:
+	var slotted := Potions.slot() == id
+	var dialog := OrnateDialog.new(Potions.title(id), null, Potions.color(id), 560.0,
+		"Зілля ×%d%s" % [Potions.count(id), " • у комірці" if slotted else ""])
+	var icon := PotionIcon.create(id, 84.0)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	dialog.body.add_child(icon)
+	dialog.add_text(Potions.description(id), 17)
+	dialog.add_text("П'ється кружечком у бою; між зіллями — %d с." % int(Potions.COOLDOWN), 14, UiTheme.TEXT_DIM)
+	if slotted:
+		dialog.add_button("Прибрати з комірки", false, func() -> void:
+			Potions.set_slot("")
+			dialog.close()
+			_refresh(), 210.0)
+	else:
+		dialog.add_button("У комірку", true, func() -> void:
+			Potions.set_slot(id)
+			dialog.close()
+			_refresh(), 170.0)
+	dialog.add_button("Продати +%d" % Potions.sell_price(id), false, func() -> void:
+		Potions.sell(id)
+		dialog.close()
+		_refresh(), 150.0)
+	dialog.add_button("Викинути", false, func() -> void:
+		Potions.remove(id)
+		dialog.close()
+		_refresh(), 130.0)
 	add_child(dialog)
 
 func _saved() -> void:

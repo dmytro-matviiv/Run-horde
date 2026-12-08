@@ -276,6 +276,9 @@ func _chip(entry: Dictionary) -> Control:
 			icon = ArtSlots.kit_icon("menu_chest")
 			text = "випадкова річ"
 			color = ItemDb.RARITY_COLORS.get(entry.rarity, color)
+		"potion":
+			text = "%s ×%d" % [Potions.title(String(entry.id)), int(entry.amount)]
+			color = Potions.color(String(entry.id))
 		"boon":
 			icon = ArtSlots.kit_icon("boon_" + String(entry.id))
 			text = String(Boons.BOONS.get(entry.id, {}).get("title", "підготовка"))
@@ -300,12 +303,15 @@ func _chip(entry: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	chip.add_child(row)
-	var picture := TextureRect.new()
-	picture.texture = icon
-	picture.custom_minimum_size = Vector2(28, 28)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(picture)
+	if String(entry.kind) == "potion":
+		row.add_child(PotionIcon.create(String(entry.id), 28.0))
+	else:
+		var picture := TextureRect.new()
+		picture.texture = icon
+		picture.custom_minimum_size = Vector2(28, 28)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(picture)
 	var label := Label.new()
 	UiTheme.hud_text(label, 15, color.lerp(Color.WHITE, 0.35))
 	label.add_theme_constant_override("outline_size", 5)

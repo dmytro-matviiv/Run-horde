@@ -8,7 +8,7 @@ const DungeonSelect = preload("res://scenes/ui/dungeon_select.gd")
 const OUT := "D:/RuneHorde_work/tmp/ui_audit/"
 const SCENES := ["inventory", "forge", "heroes", "weapons", "talent_tree_screen", "shop", "starter_kits",
 	"main_menu", "character_select", "character_create", "meta_upgrades", "results",
-	"pause_menu", "offline_reward", "revive_prompt"]
+	"pause_menu", "offline_reward", "revive_prompt", "potion_shop"]
 
 var _size := Vector2i(1152, 648)
 var _bad := 0
@@ -24,6 +24,8 @@ func _ready() -> void:
 	GameState.hero_level = 14
 	for base: String in ItemDb.BASES.keys().slice(0, 14):
 		ItemDb.give(ItemDb.roll(base, ItemDb.rarity_of_base(base), 5))
+	for brew: String in ["heal_1", "heal_2", "mana_1", "speed_1", "stone_1"]:
+		Potions.add(brew, 3)
 	var taken := 0
 	for quest: Dictionary in QuestBook.all_quests():
 		if taken < 3:
@@ -41,6 +43,8 @@ func _ready() -> void:
 	await _shot("loadout", talents, func() -> void: talents._open_loadout())
 	var bag: Control = (load("res://scenes/ui/inventory.tscn") as PackedScene).instantiate()
 	await _shot("item_dialog", bag, func() -> void: bag._show_item(GameState.inventory[0], true))
+	var satchel: Control = (load("res://scenes/ui/inventory.tscn") as PackedScene).instantiate()
+	await _shot("potion_dialog", satchel, func() -> void: satchel._show_potion("heal_1"))
 	var level_up: Control = (load("res://scenes/ui/level_up_choice.tscn") as PackedScene).instantiate()
 	await _shot("level_up", level_up, func() -> void:
 		var cards: Array = []
