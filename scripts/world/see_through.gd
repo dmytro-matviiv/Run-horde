@@ -63,7 +63,7 @@ void fragment() {
 	ROUGHNESS = roughness_value;
 	METALLIC = 0.0;
 	SPECULAR = specular_value;
-	EMISSION = (emission_color + texture(glow_texture, UV).rgb) * emission_energy;
+	EMISSION = emission_color * emission_energy;
 %s}
 """
 
@@ -125,7 +125,7 @@ static func convert_material(source: Material) -> ShaderMaterial:
 		return _materials[key]
 	var material := ShaderMaterial.new()
 	material.resource_name = title
-	material.shader = _shader(base.cull_mode, scissor, nearest)
+	material.shader = _shader(base.cull_mode, scissor, nearest, base.emission_enabled and base.emission_texture != null)
 	material.set_shader_parameter(&"albedo_color", base.albedo_color)
 	if texture != null:
 		material.set_shader_parameter(&"albedo_texture", texture)
@@ -143,16 +143,19 @@ static func convert_material(source: Material) -> ShaderMaterial:
 	_materials[key] = material
 	return material
 
-static func _shader(cull: BaseMaterial3D.CullMode, scissor: bool, nearest: bool) -> Shader:
+## glowing: другу вибірку текстури (світіння) отримують лише матеріали, що справді світяться — решті не гальмує.
+static func _shader(cull: BaseMaterial3D.CullMode, scissor: bool, nearest: bool, glowing: bool) -> Shader:
 	var cull_mode := "cull_back"
 	if cull == BaseMaterial3D.CULL_DISABLED:
 		cull_mode = "cull_disabled"
 	elif cull == BaseMaterial3D.CULL_FRONT:
 		cull_mode = "cull_front"
-	var key := "%s|%s|%s" % [cull_mode, scissor, nearest]
+	var key := "%s|%s|%s|%s" % [cull_mode, scissor, nearest, glowing]
 	if not _shaders.has(key):
 		var shader := Shader.new()
 		var tail := "\tALPHA = color.a;\n\tALPHA_SCISSOR_THRESHOLD = alpha_threshold;\n" if scissor else ""
+		if glowing:
+			tail += "\tEMISSION += texture(glow_texture, UV).rgb * emission_energy;\n"
 		shader.code = CODE % [cull_mode, "filter_nearest_mipmap" if nearest else "filter_linear_mipmap", tail]
 		_shaders[key] = shader
 	return _shaders[key]

@@ -27,7 +27,11 @@ func _ready() -> void:
 	batch.mesh = mesh
 	batch.instance_count = count
 	batch.buffer = transforms
-	if scaled_by_quality:
+	# колоски — прозорі площини, на слабких телефонах їх теж трохи рідше (але поле не лисе)
+	var wheat := mesh.resource_path.get_file().begins_with("crop_wheat")
+	if scaled_by_quality or wheat:
 		var density: float = PerfSettings.get_value("decor_density")
+		if wheat:
+			density = maxf(density, 0.6)
 		batch.visible_instance_count = clampi(int(round(count * density)), 0, count)
 	multimesh = batch
