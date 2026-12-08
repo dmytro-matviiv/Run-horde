@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/haven/nature/PathRocks_Diffuse.png" id="1_odwh5"]
+
+[resource]
+resource_name = "Mix_PathRocks_Diffuse"
+cull_mode = 2
+shading_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("1_odwh5")
+metallic_specular = 0.25
+roughness = 0.92

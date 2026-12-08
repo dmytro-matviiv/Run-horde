@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/haven/village/T_RockTrim_BaseColor.png" id="1_o5rvq"]
+
+[resource]
+resource_name = "Mix_T_RockTrim_BaseColor"
+cull_mode = 2
+shading_mode = 2
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_color = Color(1.25, 1.25, 1.25, 1)
+albedo_texture = ExtResource("1_o5rvq")
+metallic_specular = 0.25
+roughness = 0.92
+distance_fade_mode = 2
+distance_fade_min_distance = 5.0
+distance_fade_max_distance = 8.5

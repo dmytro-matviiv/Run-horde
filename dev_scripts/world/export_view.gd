@@ -51,9 +51,9 @@ func _ready() -> void:
 				var begin := (node as GeometryInstance3D).visibility_range_begin
 				if (begin > 0.0) != far and (node as GeometryInstance3D).visibility_range_end > 0.0:
 					continue
-				for s in mesh.get_surface_count():
-					var arrays := mesh.surface_get_arrays(s)
-					var mat := mesh.surface_get_material(s)
+				for part: Array in _parts(mesh):
+					var arrays: Array = part[1]
+					var mat: Material = part[0]
 					var color := _color_of(mat)
 					if node.name.begins_with("Water"):
 						color = Color(0.2, 0.55, 0.7)
@@ -102,6 +102,48 @@ func _ready() -> void:
 	f.close()
 	print("EXPORT: матеріалів ", list.size(), " -> ", out)
 	get_tree().quit(0)
+
+## Поверхні меша; злиті (колір у вершинах) — розкладені назад по кольорах, щоб прев'ю не вибілилось.
+func _parts(mesh: Mesh) -> Array:
+	var out: Array = []
+	for s in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var mat := mesh.surface_get_material(s) as BaseMaterial3D
+		var colors: Variant = arrays[Mesh.ARRAY_COLOR]
+		if mat == null or not mat.vertex_color_use_as_albedo or colors == null or (colors as PackedColorArray).is_empty():
+			out.append([mesh.surface_get_material(s), arrays])
+			continue
+		var groups := {}
+		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for t in range(0, idx.size(), 3):
+			var c: Color = (colors as PackedColorArray)[idx[t]]
+			if not groups.has(c):
+				groups[c] = PackedInt32Array()
+			groups[c].append_array(idx.slice(t, t + 3))
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
+		for c: Color in groups:
+			var remap := {}
+			var v := PackedVector3Array()
+			var uv := PackedVector2Array()
+			var i := PackedInt32Array()
+			for index: int in groups[c]:
+				if not remap.has(index):
+					remap[index] = v.size()
+					v.append(verts[index])
+					if uvs != null:
+						uv.append(uvs[index])
+				i.append(remap[index])
+			var part := []
+			part.resize(Mesh.ARRAY_MAX)
+			part[Mesh.ARRAY_VERTEX] = v
+			part[Mesh.ARRAY_TEX_UV] = uv
+			part[Mesh.ARRAY_INDEX] = i
+			var tinted := mat.duplicate() as BaseMaterial3D
+			tinted.resource_name = mat.resource_name
+			tinted.albedo_color = Color(mat.albedo_color.r * c.r, mat.albedo_color.g * c.g, mat.albedo_color.b * c.b, mat.albedo_color.a)
+			out.append([tinted, part])
+	return out
 
 func _color_of(mat: Material) -> Color:
 	var base := mat as BaseMaterial3D

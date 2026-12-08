@@ -638,17 +638,22 @@ func _finish() -> void:
 		cells[cell] = true
 	var heaviest := 0
 	for cell: Vector2i in cells:
-		var mesh: ArrayMesh = bake.build_mesh_for(cell)
-		if mesh != null:
-			var visual := MeshInstance3D.new()
-			visual.name = "Town"
-			visual.mesh = mesh
-			host.add_extra(cell, visual)
+		var small: Node3D = bake.build_tiles_for(cell, "detail")
+		if small != null:
+			small.name = "TownDetail"
+			host.add_extra(cell, small)
+		var town: Node3D = bake.build_tiles_for(cell, "main")
+		if town != null:
+			town.name = "Town"
+			host.add_extra(cell, town)
 			var tris := 0
-			for s in mesh.get_surface_count():
-				tris += floori((mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3.0)
+			var surfaces := 0
+			for visual: MeshInstance3D in town.get_children():
+				for s in visual.mesh.get_surface_count():
+					surfaces += 1
+					tris += floori((visual.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3.0)
 			heaviest = maxi(heaviest, tris)
-			print("TOWN шматок ", cell, ": ", mesh.get_surface_count(), " поверхонь, ", tris, " трикутників")
+			print("TOWN шматок ", cell, ": плиток ", town.get_child_count(), ", поверхонь ", surfaces, ", трикутників ", tris)
 		if geo.shapes.has(cell):
 			var body := StaticBody3D.new()
 			body.name = "TownBodies"

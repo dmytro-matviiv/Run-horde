@@ -24,6 +24,7 @@ uniform sampler2D albedo_texture : source_color, hint_default_white, %s, repeat_
 uniform vec2 uv_scale = vec2(1.0);
 uniform vec2 uv_offset = vec2(0.0);
 uniform bool use_vertex_color = false;
+uniform bool vertex_color_srgb = false;
 uniform float roughness_value = 0.9;
 uniform float specular_value = 0.3;
 uniform vec3 emission_color : source_color = vec3(0.0);
@@ -34,6 +35,13 @@ uniform float alpha_threshold = 0.5;
 
 void vertex() {
 	UV = UV * uv_scale + uv_offset;
+	// Злиті поверхні міста (bake_lib) тримають колір у вершинах так, як його задано (sRGB).
+	// Переводимо лише там, де рушій рахує в лінійному (ПК), — так само, як StandardMaterial3D:
+	// на телефоні (Compatibility) шейдер і так працює в sRGB.
+	if (vertex_color_srgb && !OUTPUT_IS_SRGB) {
+		COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), COLOR.rgb * (1.0 / 12.92),
+				step(COLOR.rgb, vec3(0.04045)));
+	}
 }
 
 void fragment() {
@@ -120,7 +128,7 @@ static func convert_material(source: Material) -> ShaderMaterial:
 		near_fade = Vector2(base.distance_fade_min_distance, base.distance_fade_max_distance)
 	var key := var_to_str([texture.get_rid() if texture != null else RID(), base.albedo_color, base.cull_mode, scissor,
 		nearest, base.alpha_scissor_threshold, base.uv1_scale, base.uv1_offset, base.vertex_color_use_as_albedo,
-		base.roughness, base.metallic_specular, glow, energy, near_fade, base.emission_texture])
+		base.vertex_color_is_srgb, base.roughness, base.metallic_specular, glow, energy, near_fade, base.emission_texture])
 	if _materials.has(key):
 		return _materials[key]
 	var material := ShaderMaterial.new()
@@ -132,6 +140,7 @@ static func convert_material(source: Material) -> ShaderMaterial:
 	material.set_shader_parameter(&"uv_scale", Vector2(base.uv1_scale.x, base.uv1_scale.y))
 	material.set_shader_parameter(&"uv_offset", Vector2(base.uv1_offset.x, base.uv1_offset.y))
 	material.set_shader_parameter(&"use_vertex_color", base.vertex_color_use_as_albedo)
+	material.set_shader_parameter(&"vertex_color_srgb", base.vertex_color_use_as_albedo and base.vertex_color_is_srgb)
 	material.set_shader_parameter(&"roughness_value", base.roughness)
 	material.set_shader_parameter(&"specular_value", base.metallic_specular)
 	material.set_shader_parameter(&"emission_color", Vector3(glow.r, glow.g, glow.b))

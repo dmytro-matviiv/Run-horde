@@ -9,7 +9,7 @@ class_name RewardChest
 
 signal opened(position: Vector3)
 
-const CHEST_SCENE := preload("res://assets/models/dungeon/Chest_Gold.fbx")
+const CHEST_SCENE := preload("res://assets/models/dungeon/lite/chest_gold.scn")
 const OPEN_SCENE := preload("res://assets/models/treasure/chest.glb")
 const GLOW_COLOR := Color(1.0, 0.8, 0.3, 0.85)
 const TOUCH_DISTANCE := 1.8

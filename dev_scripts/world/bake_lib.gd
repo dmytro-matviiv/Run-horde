@@ -14,6 +14,8 @@ const MAT_DIR := "res://assets/world/mats/"
 const ERROR_HOUSE := 0.4
 const ERROR_PROP := 0.12
 const ERROR_NATURE := 0.35
+## Матеріали дрібноти — окремим мешем «TownDetail», на низькій якості не малюється.
+const DETAIL := ["Flowers"]
 ## Метал готових наборів без відблисків виходив білим — завжди притемнюємо до заліза.
 const BASE_LOOK := {"MI_Trim_Metal": {"color": Color(0.56, 0.55, 0.58)}}
 ## Власні моделі (make_poi_props.py) без картинок усередині: атлас підставляється під час запікання.
@@ -24,6 +26,7 @@ const POI_LOOK := {
 }
 
 var _materials := {}
+var _shared := {}
 var _lod_cache := {}
 ## Зони: Vector2i (шматок) -> {ключ матеріалу -> {v, n, uv, idx, material}}
 var zones := {}
@@ -184,23 +187,153 @@ func _add_mesh(visual: MeshInstance3D, xf: Transform3D, cell: Vector2i, origin: 
 				"idx": PackedInt32Array(), "material": lite}
 		append(zones[cell][key], geo, xf, origin)
 
-## Один MeshInstance3D на шматок (кілька поверхонь — по матеріалу).
-func build_mesh_for(cell: Vector2i) -> ArrayMesh:
-	if not zones.has(cell):
+## Один MeshInstance3D на шматок. Поверхні з однаковою текстурою й способом малювання зливаються в
+## одну, а колір кожної записується у вершини — телефону малювати вдвічі менше окремих шматків.
+## part: "" — усе, "main" — без дрібноти, "detail" — лише дрібнота (її слабкий телефон не малює).
+func build_mesh_for(cell: Vector2i, part: String = "") -> ArrayMesh:
+	var merged := _merged_for(cell, part)
+	return null if merged.is_empty() else _mesh_of(merged)
+
+## Те саме, але плитками: вузол із кількома мешами. Відеочип відсікає цілі плитки за кадром (камера
+## бачить лише частину шматка 32 м), тож трикутників у місті втричі менше при тих самих викликах.
+const TILES := 3
+
+func build_tiles_for(cell: Vector2i, part: String = "") -> Node3D:
+	var merged := _merged_for(cell, part)
+	if merged.is_empty():
 		return null
-	var importer := ImporterMesh.new()
+	var size := 32.0 / TILES
+	var tiles := {}   # плитка -> {підпис -> {v, n, uv, c, idx, material}}
+	for signature: String in merged:
+		var group: Dictionary = merged[signature]
+		var v: PackedVector3Array = group.v
+		var idx: PackedInt32Array = group.idx
+		var colored := not (group.c as PackedColorArray).is_empty()
+		var remaps := {}   # плитка -> {стара вершина -> нова}
+		for t in range(0, idx.size(), 3):
+			var mid := (v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3.0
+			var key := Vector2i(clampi(floori(mid.x / size), 0, TILES - 1), clampi(floori(mid.z / size), 0, TILES - 1))
+			if not tiles.has(key):
+				tiles[key] = {}
+			if not tiles[key].has(signature):
+				tiles[key][signature] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(),
+					"c": PackedColorArray(), "idx": PackedInt32Array(), "material": group.material}
+			if not remaps.has(key):
+				remaps[key] = {}
+			var part_: Dictionary = tiles[key][signature]
+			var remap: Dictionary = remaps[key]
+			for k in 3:
+				var old := idx[t + k]
+				if not remap.has(old):
+					remap[old] = (part_.v as PackedVector3Array).size()
+					part_.v.append(v[old])
+					part_.n.append(group.n[old])
+					part_.uv.append(group.uv[old])
+					if colored:
+						part_.c.append(group.c[old])
+				part_.idx.append(remap[old])
+	var holder := Node3D.new()
+	var keys: Array = tiles.keys()
+	keys.sort()
+	for key: Vector2i in keys:
+		var visual := MeshInstance3D.new()
+		visual.name = "T%d%d" % [key.x, key.y]
+		visual.mesh = _mesh_of(tiles[key])
+		holder.add_child(visual)
+	return holder
+
+func _merged_for(cell: Vector2i, part: String) -> Dictionary:
+	var merged := {}   # підпис -> {v, n, uv, c, idx, material}
+	if not zones.has(cell):
+		return merged
 	var keys: Array = zones[cell].keys()
 	keys.sort()
 	for key: String in keys:
 		var bucket: Dictionary = zones[cell][key]
+		var detail := DETAIL.has(_title(bucket.material))
+		if (part == "main" and detail) or (part == "detail" and not detail):
+			continue
+		_merge_into(merged, bucket)
+	return merged
+
+func _mesh_of(merged: Dictionary) -> ArrayMesh:
+	var importer := ImporterMesh.new()
+	var order: Array = merged.keys()
+	order.sort()
+	for signature: String in order:
+		var group: Dictionary = merged[signature]
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = bucket.v
-		arrays[Mesh.ARRAY_NORMAL] = bucket.n
-		arrays[Mesh.ARRAY_TEX_UV] = bucket.uv
-		arrays[Mesh.ARRAY_INDEX] = bucket.idx
-		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, bucket.material)
+		arrays[Mesh.ARRAY_VERTEX] = group.v
+		arrays[Mesh.ARRAY_NORMAL] = group.n
+		arrays[Mesh.ARRAY_TEX_UV] = group.uv
+		arrays[Mesh.ARRAY_INDEX] = group.idx
+		if not (group.c as PackedColorArray).is_empty():
+			arrays[Mesh.ARRAY_COLOR] = group.c
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, group.material)
 	return importer.get_mesh()
+
+static func _title(material: Material) -> String:
+	return material.resource_name if material.resource_name != "" else material.resource_path.get_file()
+
+## Назва з SeeThrough.SOLID (не розчиняється у «вікні» героя) або "".
+static func _solid_name(material: Material) -> String:
+	for solid: String in SeeThrough.SOLID:
+		if _title(material).begins_with(solid):
+			return solid
+	return ""
+
+func _merge_into(merged: Dictionary, bucket: Dictionary) -> void:
+	var source := bucket.material as BaseMaterial3D
+	# світіння й напівпрозорість не зливаються — лишаються своїми поверхнями
+	var plain := source != null and not source.emission_enabled \
+		and (source.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED or source.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR)
+	var signature := "solo|" + (bucket.material as Material).resource_path
+	var shared: Material = bucket.material
+	var color := Color.WHITE
+	if plain:
+		color = source.albedo_color
+		# колір яскравіший за білий у вершину не вміститься — надлишок іде в матеріал
+		var boost := maxf(1.0, snappedf(maxf(color.r, maxf(color.g, color.b)), 0.05))
+		color = Color(color.r / boost, color.g / boost, color.b / boost, 1.0)
+		var texture := source.albedo_texture.resource_path if source.albedo_texture != null else ""
+		signature = "%s|%d|%d|%.2f|%d|%s|%s|%d|%.1f|%.1f|%s|%.2f" % [texture, source.cull_mode, source.transparency,
+			source.alpha_scissor_threshold, source.texture_filter, source.uv1_scale, source.uv1_offset, source.distance_fade_mode,
+			source.distance_fade_min_distance, source.distance_fade_max_distance, _solid_name(source), boost]
+		shared = _shared_material(signature, source, boost)
+	if not merged.has(signature):
+		merged[signature] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(),
+			"c": PackedColorArray(), "idx": PackedInt32Array(), "material": shared}
+	var group: Dictionary = merged[signature]
+	var base: int = (group.v as PackedVector3Array).size()
+	group.v.append_array(bucket.v)
+	group.n.append_array(bucket.n)
+	group.uv.append_array(bucket.uv)
+	if plain:
+		var colors := PackedColorArray()
+		colors.resize((bucket.v as PackedVector3Array).size())
+		colors.fill(color)
+		group.c.append_array(colors)
+	for index: int in bucket.idx:
+		group.idx.append(base + index)
+
+func _shared_material(signature: String, source: BaseMaterial3D, boost: float) -> Material:
+	if _shared.has(signature):
+		return _shared[signature]
+	var material := source.duplicate() as StandardMaterial3D
+	material.albedo_color = Color(boost, boost, boost, 1.0)
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.roughness = 0.92
+	material.metallic = 0.0
+	material.metallic_specular = 0.25
+	var solid := _solid_name(source)
+	var texture := source.albedo_texture.resource_path.get_file().get_basename() if source.albedo_texture != null else "plain"
+	material.resource_name = (solid if solid != "" else "Mix") + "_" + texture
+	var path := MAT_DIR + "mix_%s.tres" % signature.md5_text().substr(0, 10)
+	ResourceSaver.save(material, path)
+	_shared[signature] = load(path)
+	return _shared[signature]
 
 func bounds_of(root: Node3D) -> AABB:
 	var bounds := AABB()

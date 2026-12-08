@@ -23,6 +23,14 @@ const MENU_BUTTON_ART := "res://assets/ui/theme/button_menu.png"
 const MENU_BUTTON_WIDTH := 140.0
 const INVENTORY_SCENE := "res://scenes/ui/inventory.tscn"
 const CHEST_MODEL := "res://assets/models/haven/props/Chest_Wood.gltf"
+## Земля: один матеріал на всі шматки, шейдер — за якістю графіки (PerfSettings "terrain").
+const TERRAIN_MATERIAL := "res://scenes/world/open/terrain_material.tres"
+const TERRAIN_SHADERS := {
+	"lite": "res://scenes/world/open/world_terrain_lite.gdshader",
+	"mid": "res://scenes/world/open/world_terrain_mid.gdshader",
+	"full": "res://scenes/world/open/world_terrain.gdshader",
+}
+const GROUND_PACK := "res://assets/textures/world/ground_pack.png"
 
 ## Куди ведуть дії жителів.
 const ACTION_SCENES := {
@@ -169,9 +177,9 @@ func _ready() -> void:
 	GameState.overlay_host = self
 	PerfSettings.quality_changed.connect(_on_quality_changed)
 	_update_zone(true)
-	# Решту квадрата 5×5 дочекаємось за екраном завантаження — не дольше за START_WAIT.
+	# Решту квадрата шматків дочекаємось за екраном завантаження — не дольше за START_WAIT.
 	var waited := 0.0
-	while not streamer.is_area_ready(player.global_position, 2) and waited < START_WAIT:
+	while not streamer.is_area_ready(player.global_position, streamer.load_radius) and waited < START_WAIT:
 		await get_tree().process_frame
 		waited += get_process_delta_time()
 	await get_tree().process_frame
@@ -241,6 +249,26 @@ func _apply_quality() -> void:
 	env.fog_depth_end = far_end
 	env.fog_depth_curve = 1.15
 	camera_rig.camera.far = far_end + 40.0
+	_apply_terrain()
+	streamer.load_radius = int(PerfSettings.get_value("chunk_radius"))
+	streamer.unload_radius = streamer.load_radius + 1
+	for cell: Vector2i in _chunk_nodes:
+		_apply_chunk_detail(_chunk_nodes[cell])
+
+func _apply_terrain() -> void:
+	var material := load(TERRAIN_MATERIAL) as ShaderMaterial
+	if material == null:
+		return
+	var path: String = TERRAIN_SHADERS[String(PerfSettings.get_value("terrain"))]
+	if material.shader == null or material.shader.resource_path != path:
+		material.shader = load(path) as Shader
+	material.set_shader_parameter(&"pack_tex", load(GROUND_PACK))
+
+## Дрібноту міста (квіти в ящиках тощо) слабкий телефон не малює.
+func _apply_chunk_detail(chunk: Node3D) -> void:
+	var detail := chunk.get_node_or_null("TownDetail") as Node3D
+	if detail != null:
+		detail.visible = bool(PerfSettings.get_value("world_detail"))
 
 func _on_quality_changed(_quality: int) -> void:
 	_apply_quality()
@@ -273,6 +301,7 @@ func _add_item(pos: Vector3, item: Dictionary) -> void:
 
 func _on_chunk_added(cell: Vector2i, chunk: Node3D) -> void:
 	_chunk_nodes[cell] = chunk
+	_apply_chunk_detail(chunk)
 	SeeThrough.apply(chunk)
 	_start_fx(chunk)
 	for node: Node in chunk.get_children():
@@ -919,7 +948,7 @@ func _guard_player() -> void:
 		player.global_position = clamped
 		player.velocity.x = 0.0
 		player.velocity.z = 0.0
-	var ready := streamer.is_area_ready(player.global_position, 1)
+	var ready := streamer.is_ground_ready(player.global_position, 8.0)
 	if ready == _held:
 		_held = not ready
 		player.process_mode = Node.PROCESS_MODE_DISABLED if _held else Node.PROCESS_MODE_INHERIT

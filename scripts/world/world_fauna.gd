@@ -13,7 +13,7 @@ const SPAWN_AT := 46.0      ## ближче цієї відстані до кр�
 const DROP_AT := 60.0       ## далі — зникають
 const ANIMATE_AT := 34.0    ## далі від героя тварина стоїть без анімації
 ## Скільки тварин водночас — за якістю графіки (низька, середня, висока).
-const MAX_ALIVE := [8, 11, 14]
+const MAX_ALIVE := [5, 10, 14]
 const STEP_ASIDE_AT := 1.6  ## домашні поступаються дорогою
 const FLEE_AT := 9.0        ## дичина лякається
 const FLEE_RUN := 10.0      ## як далеко відбігає за раз
@@ -301,6 +301,8 @@ func _tick(animal: Dictionary, herd: Dictionary, hero: Vector2, delta: float) ->
 			(animal.anim as AnimationPlayer).active = animate
 	if not animate:
 		return
+	if animal.anim != null:
+		PerfSettings.animate_half(animal.anim as AnimationPlayer, delta)
 	var shy := bool(herd.get("shy", false))
 	if shy and near < FLEE_AT and animal.state != "flee":
 		_flee(animal, herd, here, hero)

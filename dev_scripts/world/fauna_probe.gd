@@ -32,7 +32,13 @@ func _ready() -> void:
 	PerfSettings.quality = PerfSettings.Quality.HIGH
 	var nav := WorldNav.shared()
 	var palettes := {}
+	var only := ""   # herd=<id> — лише одне стадо
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("herd="):
+			only = arg.get_slice("=", 1)
 	for herd: Dictionary in WorldFauna.HERDS:
+		if only != "" and herd.id != only:
+			continue
 		var spot: Vector2 = herd.at + Vector2(0, float(herd.r) + 13.0)
 		_teleport(spot)
 		await _frames(60)
@@ -94,7 +100,9 @@ func _ready() -> void:
 			var before := at.distance_to(near)
 			await _frames(90)
 			var after := Vector2(first.position.x, first.position.z).distance_to(near)
-			print("FN:   %s герой поруч: було %.1f м, стало %.1f м" % [herd.id, before, after])
+			var hero := Vector2(_player.global_position.x, _player.global_position.z)
+			print("FN:   %s герой поруч: було %.1f м, стало %.1f м (герой зсунувся на %.1f м, стан %s, тварина %s)" % [
+				herd.id, before, after, hero.distance_to(near), _fauna.animals_of(herd.id)[0].state, at])
 			_check(after > before + 0.3, "%s: не відходять від героя" % herd.id)
 	for key in palettes:
 		print("FN: кольори/кліпи %s: %s" % [key, palettes[key]])

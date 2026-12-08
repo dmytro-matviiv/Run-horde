@@ -9,7 +9,7 @@ const NPC_DIR := "res://scenes/world/haven/npcs/"
 const LOOKS := ["folk_a", "folk_b", "folk_c", "folk_d", "folk_e", "folk_f"]
 const SHOW_RADIUS := 30.0
 const HIDE_RADIUS := 34.0
-const MAX_SHOWN := [8, 13, 18]          # низька / середня / висока якість
+const MAX_SHOWN := [5, 11, 18]          # низька / середня / висока якість
 const REFRESH := 0.4
 const WALK_SPEED := 1.15
 const TURN_SPEED := 7.0
@@ -193,6 +193,7 @@ func _play(c: Citizen, clip: String) -> void:
 
 func _live(c: Citizen, delta: float) -> void:
 	c.anim.active = c.notifier.is_on_screen()
+	PerfSettings.animate_half(c.anim, delta)
 	if c.kind != "walk":
 		return
 	if c.wait > 0.0:

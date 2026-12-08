@@ -36,6 +36,7 @@ var _overlay: Control
 var _zone: Label
 var _markers: Array = []
 var _refresh := 0.0
+var _redraw := 0.0
 
 func setup(player: Node3D) -> void:
 	_player = player
@@ -103,7 +104,11 @@ func _process(delta: float) -> void:
 	var at := _player.global_position
 	_material.set_shader_parameter("center", MapData.to_uv(at.x, at.z))
 	_material.set_shader_parameter("span", VIEW_METERS / MapData.WORLD_SIZE)
-	_overlay.queue_redraw()
+	# Мітки й стрілку на слабкому телефоні перемальовуємо рідше (оку не видно, а процесору легше).
+	_redraw -= delta
+	if _redraw <= 0.0:
+		_redraw = float(PerfSettings.get_value("hud_redraw"))
+		_overlay.queue_redraw()
 
 func _facing() -> Vector2:
 	var model: Node3D = _player.get_node_or_null("Model")

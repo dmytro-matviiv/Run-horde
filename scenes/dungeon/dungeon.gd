@@ -1539,7 +1539,7 @@ func _warm_up_rendering() -> void:
 	# Прикраси малюються пакетами (MultiMesh) — у пакета свій варіант
 	# шейдера, тож і прогріваємо пакетом.
 	var batcher := MeshBatcher.new()
-	for scene: PackedScene in DungeonBuilder.all_decor_scenes():
+	for scene: PackedScene in DungeonBuilder.all_decor_scenes(_theme):
 		batcher.add(scene, Transform3D(Basis().scaled(Vector3.ONE * 0.3), center + Vector3(0, -0.8, 0)))
 	batcher.flush(holder)
 
@@ -1659,6 +1659,8 @@ func _update_lights(origin: Vector3, view_distance: float) -> void:
 ## Далекі вороги сплять, середні анімуються рідше, близькі — щокадру.
 func _update_enemies(origin: Vector3) -> void:
 	var awake_distance: float = PerfSettings.get_value("enemy_awake")
+	# На низькій якості — удвічі рідше: орда оновлює багато скелетів одразу.
+	var step := 2 if PerfSettings.quality == PerfSettings.Quality.LOW else 1
 	for enemy in enemies_root.get_children():
 		if not enemy is Enemy3D:
 			continue
@@ -1666,7 +1668,7 @@ func _update_enemies(origin: Vector3) -> void:
 		# Ворог засідки не спить, хоч би як далеко був у великій залі: інакше
 		# частина хвилі завмирала б, і героя змушувало б її шукати.
 		(enemy as Enemy3D).set_sleeping(distance > awake_distance and not (enemy as Enemy3D).hunting)
-		(enemy as Enemy3D).set_animation_step(1 if distance < ENEMY_FULL_DETAIL_DISTANCE else 2)
+		(enemy as Enemy3D).set_animation_step(step if distance < ENEMY_FULL_DETAIL_DISTANCE else step + 1)
 
 ## Якість змінилась (гравець у меню або автоматика) — одразу
 ## перераховуємо світло й дальність, не чекаючи наступної перевірки.
@@ -1699,6 +1701,7 @@ func _on_hero_leveled(level: int) -> void:
 func _exit_tree() -> void:
 	if GameState.hero_leveled.is_connected(_on_hero_leveled):
 		GameState.hero_leveled.disconnect(_on_hero_leveled)
+	DungeonBuilder.release_models()
 
 func _on_player_died() -> void:
 	# Мить на анімацію падіння, а вже тоді вікно.

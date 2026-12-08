@@ -337,12 +337,13 @@ func _release_camp(camp: Dictionary) -> void:
 ## Далекі вороги анімуються рідше (як у данжі): телефону не треба рахувати кістки, яких не видно.
 func _tick_detail() -> void:
 	var here := player.global_position
+	var step_near := 2 if PerfSettings.quality == PerfSettings.Quality.LOW else 1
 	var step_far := 2 if PerfSettings.quality != PerfSettings.Quality.HIGH else 1
 	for camp in camps:
 		for enemy: Enemy3D in camp.alive:
 			if is_instance_valid(enemy):
 				var distance := enemy.global_position.distance_to(here)
-				enemy.set_animation_step(1 if distance < 16.0 else (step_far if distance < 34.0 else step_far + 1))
+				enemy.set_animation_step(step_near if distance < 16.0 else (step_far if distance < 34.0 else step_far + 1))
 
 func set_player_safe(safe: bool) -> void:
 	_player_safe = safe

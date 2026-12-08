@@ -69,97 +69,102 @@ const CHUNK_CELLS := 10
 const LIT_TORCH_EVERY := 2
 const TORCH_EVERY := 4
 
-const FLOOR_SCENE := preload("res://assets/models/dungeon/Floor_Modular.fbx")
-const FLOOR_BRICKS_SCENE := preload("res://assets/models/dungeon/Floor_BricksSeparate.fbx")
-const WALL_SCENE := preload("res://assets/models/dungeon/Wall_Modular.fbx")
-const TORCH_SCENE := preload("res://assets/models/dungeon/Torch.fbx")
-const COLUMN_SCENE := preload("res://assets/models/dungeon/Column.fbx")
+## МОДЕЛІ ЗАПИСАНІ ШЛЯХАМИ, а не preload. DungeonBuilder згадують і вороги у відкритому світі, тож із
+## preload місто тримало в пам'яті моделі всіх підземель. Тепер вантажиться лише набір того данжу,
+## куди зайшов герой (_model, _decor), а на виході він звільняється (release_models).
+## Підлога й стіна — легкі копії набірних FBX (dev_scripts/perf/lite_tiles.gd): ті самі камені,
+## але 122 і 356 трикутників замість 1176 і 1672, стіна — одним викликом замість трьох.
+const FLOOR_SCENE := "res://assets/models/dungeon/lite/floor.scn"
+const FLOOR_BRICKS_SCENE := "res://assets/models/dungeon/Floor_BricksSeparate.fbx"
+const WALL_SCENE := "res://assets/models/dungeon/lite/wall.scn"
+const TORCH_SCENE := "res://assets/models/dungeon/Torch.fbx"
+const COLUMN_SCENE := "res://assets/models/dungeon/Column.fbx"
 ## Гігантський гриб (модель гравця, ~4.7 тис. трикутників, одна текстура
 ## 1024): у грибних нетрях стоїть замість колон, а зменшені копії ростуть
 ## попід стінами. Пластинки світяться власним кольором — без джерел світла.
-const MUSHROOM_GIANT_SCENE := preload("res://assets/models/fungal/mushroom_giant.glb")
+const MUSHROOM_GIANT_SCENE := "res://assets/models/fungal/mushroom_giant.glb"
 ## Частка клітинок попід стінами з грибочками й їхній розмір (від гриба-колони).
 const COVER_CHANCE := 0.16
 ## Набір гравця для Грибних нетрів (DungeonKit, уже під клітинку 2 м).
 ## Плитки підлоги — [модель, частка]: звичайна, з корінням, світна тріщина.
 const FUNGAL_FLOORS := [
-	[preload("res://assets/models/fungal/kit/floor_plain.glb"), 0.6],
-	[preload("res://assets/models/fungal/kit/floor_roots.glb"), 0.3],
-	[preload("res://assets/models/fungal/kit/floor_glow.glb"), 0.1],
+	["res://assets/models/fungal/kit/floor_plain.glb", 0.6],
+	["res://assets/models/fungal/kit/floor_roots.glb", 0.3],
+	["res://assets/models/fungal/kit/floor_glow.glb", 0.1],
 ]
 const FUNGAL_WALLS := [
-	preload("res://assets/models/fungal/kit/wall_plain.glb"), preload("res://assets/models/fungal/kit/wall_plain2.glb"),
-	preload("res://assets/models/fungal/kit/wall_moss.glb"), preload("res://assets/models/fungal/kit/wall_moss2.glb"),
-	preload("res://assets/models/fungal/kit/wall_roots.glb"), preload("res://assets/models/fungal/kit/wall_roots2.glb"),
-	preload("res://assets/models/fungal/kit/wall_shrooms.glb"), preload("res://assets/models/fungal/kit/wall_crack.glb"),
+	"res://assets/models/fungal/kit/wall_plain.glb", "res://assets/models/fungal/kit/wall_plain2.glb",
+	"res://assets/models/fungal/kit/wall_moss.glb", "res://assets/models/fungal/kit/wall_moss2.glb",
+	"res://assets/models/fungal/kit/wall_roots.glb", "res://assets/models/fungal/kit/wall_roots2.glb",
+	"res://assets/models/fungal/kit/wall_shrooms.glb", "res://assets/models/fungal/kit/wall_crack.glb",
 ]
-const FUNGAL_COLUMN_SCENE := preload("res://assets/models/fungal/kit/column.glb")
+const FUNGAL_COLUMN_SCENE := "res://assets/models/fungal/kit/column.glb"
 ## Крижана статуя лицаря (модель гравця, 8.7 тис. трикутників, текстури
 ## 1024, руни світяться власною картою) — Крижана цитадель, рівень 3.
 ## Обличчям до +Z, тобто до камери гри (process_statue.py).
-const ICE_KNIGHT_STATUE_SCENE := preload("res://assets/models/citadel/ice_knight_statue.glb")
+const ICE_KNIGHT_STATUE_SCENE := "res://assets/models/citadel/ice_knight_statue.glb"
 ## Набір IceCitadel (гравця) для Крижаної цитаделі — уже під клітинку 2 м
 ## (process_dungeon_kit.py ice): плити з рунами, засніжені й з крижаним
 ## сяйвом; стіни з рунним поясом і бурульками, з інеєм, з рунною колоною.
-const ICE_FLOOR_RUNES := preload("res://assets/models/citadel/kit/floor_runes.glb")
-const ICE_FLOOR_GLOW := preload("res://assets/models/citadel/kit/floor_glow.glb")
+const ICE_FLOOR_RUNES := "res://assets/models/citadel/kit/floor_runes.glb"
+const ICE_FLOOR_GLOW := "res://assets/models/citadel/kit/floor_glow.glb"
 ## Стіна з рунною колоною — рідше: вона розриває рунний пояс сусідніх.
 const ICE_WALLS := [
-	preload("res://assets/models/citadel/kit/wall_runes.glb"), preload("res://assets/models/citadel/kit/wall_frost.glb"),
-	preload("res://assets/models/citadel/kit/wall_runes.glb"), preload("res://assets/models/citadel/kit/wall_frost.glb"),
-	preload("res://assets/models/citadel/kit/wall_pillar.glb"),
+	"res://assets/models/citadel/kit/wall_runes.glb", "res://assets/models/citadel/kit/wall_frost.glb",
+	"res://assets/models/citadel/kit/wall_runes.glb", "res://assets/models/citadel/kit/wall_frost.glb",
+	"res://assets/models/citadel/kit/wall_pillar.glb",
 ]
 ## Настінний крижаний факел (набір гравця, спрощено 7578 -> 1894
 ## трикутники, optimize_model.py): рунна плита спереду (+Z), кріплення
 ## ззаду на глибині 0.269 м.
-const ICE_TORCH_SCENE := preload("res://assets/models/citadel/ice_torch.glb")
+const ICE_TORCH_SCENE := "res://assets/models/citadel/ice_torch.glb"
 ## Рунна брила (каміння гравця: 58 частин і 8 матеріалів злито в дві сітки
 ## з кольором у вершинах — звичайна й та, що світиться; 14.8 -> 3.9 тис.
 ## трикутників, write_vertex_color_glb.py).
-const RUNE_ROCK_SCENE := preload("res://assets/models/citadel/rune_rock.glb")
+const RUNE_ROCK_SCENE := "res://assets/models/citadel/rune_rock.glb"
 ## Крижані стійка зі зброєю, прапор і припаси (ящики з бочкою) — моделі
 ## гравця, спрощені під телефон (стійка 8.7 -> 2.2 тис. трикутників, прапор
 ## 9.5 -> 2.4, припаси 94 -> 2.9 тис. і 183 частини -> одна сітка).
-const ICE_WEAPON_RACK_SCENE := preload("res://assets/models/citadel/ice_weapon_rack.glb")
-const ICE_BANNER_SCENE := preload("res://assets/models/citadel/ice_banner.glb")
-const ICE_SUPPLIES_SCENE := preload("res://assets/models/citadel/ice_supplies.glb")
-const FUNGAL_RUBBLE_SCENE := preload("res://assets/models/fungal/kit/rubble.glb")
+const ICE_WEAPON_RACK_SCENE := "res://assets/models/citadel/ice_weapon_rack.glb"
+const ICE_BANNER_SCENE := "res://assets/models/citadel/ice_banner.glb"
+const ICE_SUPPLIES_SCENE := "res://assets/models/citadel/ice_supplies.glb"
+const FUNGAL_RUBBLE_SCENE := "res://assets/models/fungal/kit/rubble.glb"
 
 ## Дрібний непотріб попід стінами.
 const CLUTTER_SCENES := [
-	preload("res://assets/models/dungeon/Barrel.fbx"),
-	preload("res://assets/models/dungeon/Barrel2.fbx"),
-	preload("res://assets/models/dungeon/Crate.fbx"),
-	preload("res://assets/models/dungeon/Vase.fbx"),
-	preload("res://assets/models/dungeon/Skull.fbx"),
-	preload("res://assets/models/dungeon/Bucket.fbx"),
-	preload("res://assets/models/dungeon/Bag_Standing.fbx"),
-	preload("res://assets/models/dungeon/Brick.fbx"),
+	"res://assets/models/dungeon/Barrel.fbx",
+	"res://assets/models/dungeon/Barrel2.fbx",
+	"res://assets/models/dungeon/Crate.fbx",
+	"res://assets/models/dungeon/Vase.fbx",
+	"res://assets/models/dungeon/Skull.fbx",
+	"res://assets/models/dungeon/Bucket.fbx",
+	"res://assets/models/dungeon/Bag_Standing.fbx",
+	"res://assets/models/dungeon/Brick.fbx",
 ]
 
 ## Те, що вішається на стіни.
 const WALL_DECOR_SCENES := [
-	preload("res://assets/models/dungeon/Banner_wall.fbx"),
-	preload("res://assets/models/dungeon/Cobweb.fbx"),
-	preload("res://assets/models/dungeon/Cobweb2.fbx"),
-	preload("res://assets/models/dungeon/Sword_WallMount.fbx"),
-	preload("res://assets/models/dungeon/Decorative_Wall.fbx"),
+	"res://assets/models/dungeon/Banner_wall.fbx",
+	"res://assets/models/dungeon/Cobweb.fbx",
+	"res://assets/models/dungeon/Cobweb2.fbx",
+	"res://assets/models/dungeon/Sword_WallMount.fbx",
+	"res://assets/models/dungeon/Decorative_Wall.fbx",
 ]
 
 ## Великі речі посеред залів.
 const FURNITURE_SCENES := [
-	preload("res://assets/models/dungeon/Table_Small.fbx"),
-	preload("res://assets/models/dungeon/Woodfire.fbx"),
-	preload("res://assets/models/dungeon/Pedestal.fbx"),
-	preload("res://assets/models/dungeon/Pedestal2.fbx"),
+	"res://assets/models/dungeon/Table_Small.fbx",
+	"res://assets/models/dungeon/Woodfire.fbx",
+	"res://assets/models/dungeon/Pedestal.fbx",
+	"res://assets/models/dungeon/Pedestal2.fbx",
 ]
 
 ## Скарби й пастки.
 const TREASURE_SCENES := [
-	preload("res://assets/models/dungeon/Chest.fbx"),
-	preload("res://assets/models/dungeon/Chest_Gold.fbx"),
-	preload("res://assets/models/dungeon/Coin_Pile.fbx"),
-	preload("res://assets/models/dungeon/Bag_Coins.fbx"),
+	"res://assets/models/dungeon/Chest.fbx",
+	"res://assets/models/dungeon/lite/chest_gold.scn",
+	"res://assets/models/dungeon/Coin_Pile.fbx",
+	"res://assets/models/dungeon/Bag_Coins.fbx",
 ]
 
 ## ПРИКРАСИ ПІД ТЕМУ РІВНЯ. Склепи захаращені бочками й скринями,
@@ -193,23 +198,23 @@ const DECOR_SETS := {
 		],
 		"cover": MUSHROOM_GIANT_SCENE,
 		"cover_scale": Vector2(0.26, 0.42),
-		"clutter": [preload("res://assets/models/dungeon/Skull.fbx")],
+		"clutter": ["res://assets/models/dungeon/Skull.fbx"],
 		## Черепи — єдиний дрібний мотлох тут, тож рідше, ніж бочки в склепах.
 		"clutter_chance": 0.1,
-		"wall": [preload("res://assets/models/dungeon/Cobweb.fbx"), preload("res://assets/models/dungeon/Cobweb2.fbx")],
+		"wall": ["res://assets/models/dungeon/Cobweb.fbx", "res://assets/models/dungeon/Cobweb2.fbx"],
 		"furniture": [FUNGAL_RUBBLE_SCENE],
-		"treasure": [preload("res://assets/models/dungeon/Coin_Pile.fbx"), preload("res://assets/models/dungeon/Bag_Coins.fbx")],
+		"treasure": ["res://assets/models/dungeon/Coin_Pile.fbx", "res://assets/models/dungeon/Bag_Coins.fbx"],
 	},
 	## Потонулі сади — поки той самий набір, що й у грибних нетрях, але
 	## без грибів: гриби — архітектура саме нетрів.
 	"sunken": {
 		"clutter": [
-			preload("res://assets/models/dungeon/Skull.fbx"), preload("res://assets/models/dungeon/Vase.fbx"), preload("res://assets/models/dungeon/Brick.fbx"),
-			preload("res://assets/models/dungeon/Bucket.fbx"), preload("res://assets/models/dungeon/Skull.fbx"),
+			"res://assets/models/dungeon/Skull.fbx", "res://assets/models/dungeon/Vase.fbx", "res://assets/models/dungeon/Brick.fbx",
+			"res://assets/models/dungeon/Bucket.fbx", "res://assets/models/dungeon/Skull.fbx",
 		],
-		"wall": [preload("res://assets/models/dungeon/Cobweb.fbx"), preload("res://assets/models/dungeon/Cobweb2.fbx"), preload("res://assets/models/dungeon/Decorative_Wall.fbx")],
-		"furniture": [preload("res://assets/models/dungeon/Woodfire.fbx"), preload("res://assets/models/dungeon/Pedestal.fbx")],
-		"treasure": [preload("res://assets/models/dungeon/Coin_Pile.fbx"), preload("res://assets/models/dungeon/Bag_Coins.fbx")],
+		"wall": ["res://assets/models/dungeon/Cobweb.fbx", "res://assets/models/dungeon/Cobweb2.fbx", "res://assets/models/dungeon/Decorative_Wall.fbx"],
+		"furniture": ["res://assets/models/dungeon/Woodfire.fbx", "res://assets/models/dungeon/Pedestal.fbx"],
+		"treasure": ["res://assets/models/dungeon/Coin_Pile.fbx", "res://assets/models/dungeon/Bag_Coins.fbx"],
 	},
 	## Крижана цитадель — уся на арті гравця. Підлога — рунні плити, а плити з
 	## кристалом — під скринями, перед статуями й хаотично по рівню
@@ -237,13 +242,13 @@ const DECOR_SETS := {
 		## Прапори — на північних стінах зал (їх видно з камери), через кожні
 		## every клітинок; низ — так, щоб верх був на висоті top.
 		"banner": {"scene": ICE_BANNER_SCENE, "scale": 0.9, "every": 4, "depth": 0.174, "height": 1.775, "top": 1.95},
-		"chests": [preload("res://assets/models/dungeon/Chest_Gold.fbx"), preload("res://assets/models/dungeon/Chest.fbx")],
+		"chests": ["res://assets/models/dungeon/lite/chest_gold.scn", "res://assets/models/dungeon/Chest.fbx"],
 		"chest_chance": 0.4,
-		"clutter": [preload("res://assets/models/dungeon/Vase.fbx"), preload("res://assets/models/dungeon/Skull.fbx")],
+		"clutter": ["res://assets/models/dungeon/Vase.fbx", "res://assets/models/dungeon/Skull.fbx"],
 		"clutter_chance": 0.08,
 		"wall": [],
 		"furniture": [],
-		"treasure": [preload("res://assets/models/dungeon/Chest_Gold.fbx"), preload("res://assets/models/dungeon/Chest.fbx")],
+		"treasure": ["res://assets/models/dungeon/lite/chest_gold.scn", "res://assets/models/dungeon/Chest.fbx"],
 	},
 	## Нижче — п'ять нових тем (рівні 4-8): моделі з Halloween Bits (Kay
 	## Lousberg), Medieval Village Pack і Ultimate RPG Items Bundle
@@ -251,95 +256,134 @@ const DECOR_SETS := {
 	## крім кузні (CC BY 3.0, є в credits.gd).
 	"graveyard": {
 		"clutter": [
-			preload("res://assets/models/graveyard/skull.glb"), preload("res://assets/models/graveyard/bone.glb"),
-			preload("res://assets/models/graveyard/candle_melted.glb"), preload("res://assets/models/graveyard/grave_marker.glb"),
-			preload("res://assets/models/graveyard/rocks.glb"),
+			"res://assets/models/graveyard/skull.glb", "res://assets/models/graveyard/bone.glb",
+			"res://assets/models/graveyard/candle_melted.glb", "res://assets/models/graveyard/grave_marker.glb",
+			"res://assets/models/graveyard/rocks.glb",
 		],
 		"wall": [
-			preload("res://assets/models/graveyard/candles.glb"), preload("res://assets/models/graveyard/skull_candle.glb"),
-			preload("res://assets/models/graveyard/bone.glb"),
+			"res://assets/models/graveyard/candles.glb", "res://assets/models/graveyard/skull_candle.glb",
+			"res://assets/models/graveyard/bone.glb",
 		],
 		"furniture": [
-			preload("res://assets/models/graveyard/shrine.glb"), preload("res://assets/models/graveyard/coffin.glb"),
-			preload("res://assets/models/graveyard/dead_tree_small.glb"),
+			"res://assets/models/graveyard/shrine.glb", "res://assets/models/graveyard/coffin.glb",
+			"res://assets/models/graveyard/dead_tree_small.glb",
 		],
 		"treasure": [
-			preload("res://assets/models/graveyard/coffin_open.glb"), preload("res://assets/models/graveyard/grave.glb"),
-			preload("res://assets/models/graveyard/gravestone.glb"),
+			"res://assets/models/graveyard/coffin_open.glb", "res://assets/models/graveyard/grave.glb",
+			"res://assets/models/graveyard/gravestone.glb",
 		],
 	},
 	"forge": {
 		"clutter": [
-			preload("res://assets/models/village/crate.glb"), preload("res://assets/models/village/barrel.glb"),
-			preload("res://assets/models/forge/forge_barrel.tscn"), preload("res://assets/models/forge/forge_tub.tscn"),
+			"res://assets/models/village/crate.glb", "res://assets/models/village/barrel.glb",
+			"res://assets/models/forge/forge_barrel.tscn", "res://assets/models/forge/forge_tub.tscn",
 		],
 		"wall": WALL_DECOR_SCENES,
 		"furniture": [
-			preload("res://assets/models/forge/forge_hearth.tscn"), preload("res://assets/models/forge/forge_anvil.tscn"),
-			preload("res://assets/models/forge/forge_bench.tscn"), preload("res://assets/models/forge/forge_cage.tscn"),
-			preload("res://assets/models/forge/forge_grindstone.tscn"),
+			"res://assets/models/forge/forge_hearth.tscn", "res://assets/models/forge/forge_anvil.tscn",
+			"res://assets/models/forge/forge_bench.tscn", "res://assets/models/forge/forge_cage.tscn",
+			"res://assets/models/forge/forge_grindstone.tscn",
 		],
 		"treasure": [
-			preload("res://assets/models/treasure/chest.glb"), preload("res://assets/models/treasure/gold_ingots.glb"),
-			preload("res://assets/models/treasure/sword.glb"),
+			"res://assets/models/treasure/chest.glb", "res://assets/models/treasure/gold_ingots.glb",
+			"res://assets/models/treasure/sword.glb",
 		],
 	},
 	"vault": {
 		"clutter": [
-			preload("res://assets/models/treasure/coin_pouch.glb"), preload("res://assets/models/treasure/mineral.glb"),
-			preload("res://assets/models/treasure/scroll.glb"), preload("res://assets/models/treasure/potion.glb"),
+			"res://assets/models/treasure/coin_pouch.glb", "res://assets/models/treasure/mineral.glb",
+			"res://assets/models/treasure/scroll.glb", "res://assets/models/treasure/potion.glb",
 		],
-		"wall": [preload("res://assets/models/treasure/scroll.glb"), preload("res://assets/models/dungeon/Banner_wall.fbx")],
+		"wall": ["res://assets/models/treasure/scroll.glb", "res://assets/models/dungeon/Banner_wall.fbx"],
 		"furniture": [
-			preload("res://assets/models/treasure/chest.glb"), preload("res://assets/models/treasure/armor_golden.glb"),
-			preload("res://assets/models/graveyard/pillar.glb"),
+			"res://assets/models/treasure/chest.glb", "res://assets/models/treasure/armor_golden.glb",
+			"res://assets/models/graveyard/pillar.glb",
 		],
 		"treasure": [
-			preload("res://assets/models/treasure/chest.glb"), preload("res://assets/models/treasure/gold_ingots.glb"),
-			preload("res://assets/models/treasure/chalice.glb"), preload("res://assets/models/treasure/crown.glb"),
+			"res://assets/models/treasure/chest.glb", "res://assets/models/treasure/gold_ingots.glb",
+			"res://assets/models/treasure/chalice.glb", "res://assets/models/treasure/crown.glb",
 		],
 	},
 	"village": {
 		"clutter": [
-			preload("res://assets/models/village/crate.glb"), preload("res://assets/models/village/barrel.glb"),
-			preload("res://assets/models/village/hay.glb"), preload("res://assets/models/village/bags.glb"),
-			preload("res://assets/models/village/package.glb"),
+			"res://assets/models/village/crate.glb", "res://assets/models/village/barrel.glb",
+			"res://assets/models/village/hay.glb", "res://assets/models/village/bags.glb",
+			"res://assets/models/village/package.glb",
 		],
 		"wall": WALL_DECOR_SCENES,
 		"furniture": [
-			preload("res://assets/models/village/cart.glb"), preload("res://assets/models/village/well.glb"),
-			preload("res://assets/models/village/bonfire.glb"), preload("res://assets/models/village/cauldron.glb"),
+			"res://assets/models/village/cart.glb", "res://assets/models/village/well.glb",
+			"res://assets/models/village/bonfire.glb", "res://assets/models/village/cauldron.glb",
 		],
 		"treasure": [
-			preload("res://assets/models/village/bags.glb"), preload("res://assets/models/treasure/chest.glb"),
-			preload("res://assets/models/treasure/coin_pouch.glb"),
+			"res://assets/models/village/bags.glb", "res://assets/models/treasure/chest.glb",
+			"res://assets/models/treasure/coin_pouch.glb",
 		],
 	},
 	"abyss": {
 		"clutter": [
-			preload("res://assets/models/graveyard/bone.glb"), preload("res://assets/models/graveyard/skull.glb"),
-			preload("res://assets/models/graveyard/ribcage.glb"), preload("res://assets/models/treasure/mineral.glb"),
+			"res://assets/models/graveyard/bone.glb", "res://assets/models/graveyard/skull.glb",
+			"res://assets/models/graveyard/ribcage.glb", "res://assets/models/treasure/mineral.glb",
 		],
-		"wall": [preload("res://assets/models/graveyard/candles.glb"), preload("res://assets/models/graveyard/skull_candle.glb")],
-		"furniture": [preload("res://assets/models/graveyard/shrine.glb"), preload("res://assets/models/treasure/chest.glb")],
+		"wall": ["res://assets/models/graveyard/candles.glb", "res://assets/models/graveyard/skull_candle.glb"],
+		"furniture": ["res://assets/models/graveyard/shrine.glb", "res://assets/models/treasure/chest.glb"],
 		"treasure": [
-			preload("res://assets/models/treasure/chest.glb"), preload("res://assets/models/treasure/gold_ingots.glb"),
-			preload("res://assets/models/treasure/crown.glb"),
+			"res://assets/models/treasure/chest.glb", "res://assets/models/treasure/gold_ingots.glb",
+			"res://assets/models/treasure/crown.glb",
 		],
 	},
 }
 
-## Усі моделі, з яких збирається данж (для прогріву графіки).
-static func all_decor_scenes() -> Array:
-	var scenes: Array = [FLOOR_SCENE, FLOOR_BRICKS_SCENE, WALL_SCENE, TORCH_SCENE, COLUMN_SCENE]
-	for set_name: String in DECOR_SETS:
-		for group: String in DECOR_SETS[set_name]:
-			# Група — список моделей, окрема модель (column, cover) або число
-			# (масштаб) — числа пропускаємо.
-			for scene in _scenes_in(DECOR_SETS[set_name][group]):
-				if not scenes.has(scene):
-					scenes.append(scene)
+## Моделі, з яких збирається цей данж (для прогріву графіки).
+static func all_decor_scenes(theme: Dictionary) -> Array:
+	var scenes: Array = [_model(FLOOR_SCENE), _model(FLOOR_BRICKS_SCENE), _model(WALL_SCENE), _model(TORCH_SCENE),
+		_model(COLUMN_SCENE)]
+	var decor := _decor(theme)
+	for group: String in decor:
+		# Група — список моделей, окрема модель (column, cover) або число
+		# (масштаб) — числа пропускаємо.
+		for scene in _scenes_in(decor[group]):
+			if not scenes.has(scene):
+				scenes.append(scene)
 	return scenes
+
+static var _models := {}       # шлях -> модель
+static var _decor_sets := {}   # назва набору -> набір із моделями замість шляхів
+
+static func _model(path: String) -> PackedScene:
+	if not _models.has(path):
+		_models[path] = load(path)
+	return _models[path]
+
+## Набір прикрас теми з уже завантаженими моделями.
+static func _decor(theme: Dictionary) -> Dictionary:
+	var title: String = theme.get("decor", "crypt")
+	if not DECOR_SETS.has(title):
+		title = "crypt"
+	if not _decor_sets.has(title):
+		_decor_sets[title] = _with_models(DECOR_SETS[title])
+	return _decor_sets[title]
+
+## Копія значення з набору, де шляхи замінені самими моделями.
+static func _with_models(value: Variant) -> Variant:
+	if value is String and (value as String).begins_with("res://"):
+		return _model(value)
+	if value is Array:
+		var items: Array = []
+		for item: Variant in value:
+			items.append(_with_models(item))
+		return items
+	if value is Dictionary:
+		var result := {}
+		for key: Variant in value:
+			result[key] = _with_models(value[key])
+		return result
+	return value
+
+## Вихід із данжу: моделі більше не тримаємо.
+static func release_models() -> void:
+	_models.clear()
+	_decor_sets.clear()
 
 ## Усі моделі в групі набору прикрас: список моделей, окрема модель,
 ## пари [модель, частка] (плитки) чи описи {"scene": ...} (колони).
@@ -401,7 +445,7 @@ static func build_base(map_rows: Array, parent: Node3D, theme: Dictionary = DEFA
 
 	_add_merged_walls(obstacles, wall_runs)
 	_add_floor_collision(obstacles, map_rows)
-	var decor: Dictionary = DECOR_SETS.get(theme.get("decor", "crypt"), DECOR_SETS.crypt)
+	var decor := _decor(theme)
 	if not decor.get("no_columns", false):
 		_add_column_obstacles(obstacles, map_rows, decor)
 	if decor.has("floor_rules"):
@@ -699,7 +743,7 @@ static func build_chunk(map_rows: Array, chunk: Dictionary, decor_density: float
 	var batcher := MeshBatcher.new()
 	var stone: Color = theme.get("stone", Color.WHITE)
 	var floor_color: Color = theme.get("floor", Color.WHITE)
-	var decor: Dictionary = DECOR_SETS.get(theme.get("decor", "crypt"), DECOR_SETS.crypt)
+	var decor := _decor(theme)
 	# Прикраси фарбуємо слабше за камінь: скриня в крижаній цитаделі має
 	# бути ледь інеєва, а не синя.
 	batcher.tint = Color.WHITE.lerp(stone, 0.5)
@@ -812,7 +856,7 @@ const SOLID_SHRINK := 0.78
 ## (_add_layout_obstacles) — їх тут пропускаємо.
 static func add_decor_obstacles(obstacles: StaticBody3D, map_rows: Array, chunks: Array, decor_density: float,
 		theme: Dictionary = DEFAULT_THEME, reserved: Dictionary = {}) -> int:
-	var decor: Dictionary = DECOR_SETS.get(theme.get("decor", "crypt"), DECOR_SETS.crypt)
+	var decor := _decor(theme)
 	var layout: Dictionary = _build_layout(map_rows, decor) if decor.has("floor_rules") else {}
 	var skip := {}
 	for key in ["landmark", "rock", "rack", "supplies", "banner"]:
@@ -970,7 +1014,7 @@ static func _add_column_obstacles(obstacles: StaticBody3D, map_rows: Array, deco
 static func _column_variant(decor: Dictionary, x: int, z: int) -> Dictionary:
 	var variants: Array = decor.get("columns", [])
 	if variants.is_empty():
-		return {"scene": COLUMN_SCENE, "obstacle": 1.1}
+		return {"scene": _model(COLUMN_SCENE), "obstacle": 1.1}
 	# Шахівниця: колонні клітинки стоять через 6, тож сусідні чергуються.
 	if decor.get("column_pattern", "") == "checker":
 		return variants[(floori(x / 6.0) + floori(z / 6.0)) % variants.size()]
@@ -1421,7 +1465,7 @@ static func _add_floor(batcher: MeshBatcher, x: int, z: int, position: Vector3, 
 		batcher.add(tile, Transform3D(Basis(Vector3.UP, entry[1] * PI * 0.5), position), Color.WHITE, true)
 		return
 	if not decor.has("floor_tiles"):
-		batcher.add(FLOOR_SCENE, Transform3D(Basis(), position), floor_color)
+		batcher.add(_model(FLOOR_SCENE), Transform3D(Basis(), position), floor_color)
 		return
 	var tiles: Array = decor.floor_tiles
 	var tile: PackedScene = tiles[-1][0]
@@ -1452,7 +1496,7 @@ static func _add_wall_visuals(batcher: MeshBatcher, map_rows: Array, x: int, z: 
 			var tile: PackedScene = tiles[int(_hash01(x * 3 + offset.x, z * 3 + offset.y, 33) * tiles.size()) % tiles.size()]
 			batcher.add(tile, Transform3D(Basis(Vector3.UP, directions[offset]), position), Color.WHITE, true)
 		else:
-			batcher.add(WALL_SCENE, Transform3D(Basis(Vector3.UP, directions[offset]), wall_position), stone)
+			batcher.add(_model(WALL_SCENE), Transform3D(Basis(Vector3.UP, directions[offset]), wall_position), stone)
 
 		if (x + z) % TORCH_EVERY == 0 and offset.y != 0 \
 				and not _layout_for(map_rows).get("landmarks", {}).has(Vector2i(x, z)):
@@ -1469,7 +1513,7 @@ static func _add_wall_visuals(batcher: MeshBatcher, map_rows: Array, x: int, z: 
 				batcher.add(torch.scene, Transform3D(basis, spot), Color.WHITE, true)
 			else:
 				var torch_position := wall_position - Vector3(offset.x, 0.0, offset.y) * maxf(0.35, inset + 0.1) + Vector3(0, 0.6, 0)
-				batcher.add(TORCH_SCENE, Transform3D(Basis(Vector3.UP, directions[offset]), torch_position))
+				batcher.add(_model(TORCH_SCENE), Transform3D(Basis(Vector3.UP, directions[offset]), torch_position))
 
 		# Прикраси на стінах — якщо тема їх має (на рунних стінах — ні).
 		if not decor.wall.is_empty() and _chance(3, x, z, offset) and _hash01(x, z, 11) < decor_density:
@@ -1498,8 +1542,8 @@ static func _hash01(x: int, z: int, salt: int) -> float:
 static func _add_column(batcher: MeshBatcher, x: int, z: int, position: Vector3, stone: Color, decor: Dictionary) -> void:
 	var variant := _column_variant(decor, x, z)
 	var column: PackedScene = variant.scene
-	if column == COLUMN_SCENE:
-		batcher.add(COLUMN_SCENE, Transform3D(Basis(), position), stone)
+	if column == _model(COLUMN_SCENE):
+		batcher.add(column, Transform3D(Basis(), position), stone)
 		return
 	var size: float = variant.get("scale", 1.0) * lerpf(0.92, 1.08, _hash01(x, z, 12))
 	# Статуя має обличчя — дивиться на камеру (±12°), решта — як завгодно.
@@ -1553,7 +1597,7 @@ static func _decorate_cell(batcher: MeshBatcher, map_rows: Array, x: int, z: int
 	# Розкидана цегла — до звичайних плит; на плитках набору свій малюнок.
 	# Число з rng беремо й тут, щоб решта прикрас не зсунулась.
 	if rng.randf() < 0.08 and small_decor and not decor.has("floor_tiles") and not decor.has("floor_rules"):
-		_place(batcher, FLOOR_BRICKS_SCENE, position + Vector3(0, 0.02, 0), 0.0, 1.0)
+		_place(batcher, _model(FLOOR_BRICKS_SCENE), position + Vector3(0, 0.02, 0), 0.0, 1.0)
 
 ## Поруч (8 сусідів) стоїть колона — скриню чи меблі не ставимо: вони
 ## залазили в колону.

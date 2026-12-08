@@ -8,23 +8,23 @@ extends Node
 ##
 ## Працює в три шари, від непомітного до помітного:
 ##
-##  1. ДИНАМІЧНА РОЗДІЛЬНІСТЬ. Щосекунди міряємо, скільки коштує кадр.
-##     Не встигаємо — 3D малюється в трохи меншій роздільності (інтерфейс
-##     лишається різким). Є запас — роздільність тихо повертається.
-##     На щільному екрані телефона зміну на 10-20% оком не видно.
+##  1. ДИНАМІЧНА РОЗДІЛЬНІСТЬ. Щосекунди міряємо кадри. Не встигаємо —
+##     3D малюється в трохи меншій роздільності (інтерфейс лишається
+##     різким). Є запас — роздільність тихо повертається.
 ##
-##  2. РІВНІ ЯКОСТІ (низька / середня / висока). Якщо навіть на мінімальній
-##     роздільності кадри не встигають, гра сама опускає рівень: менше
-##     світла, без тіней, ближча дальність промальовки, 30 кадрів замість
-##     60 — зате рівних, без ривків. Вибір запам'ятовується для телефона.
+##  2. РІВНІ ЯКОСТІ (низька / середня / висока) — що саме малювати (див.
+##     PROFILES). Якщо в "Авто" навіть на мінімальній роздільності кадри не
+##     встигають, гра сама опускає рівень. Вибір запам'ятовується.
 ##
 ##  3. ВИБІР ГРАВЦЯ. У меню можна примусово поставити рівень або лишити
 ##     "Авто". На ПК це ще й спосіб побачити, як гра виглядає на слабкому
 ##     телефоні, не встановлюючи її.
 ##
+## Лічильник FPS (меню → «FPS: так») показує кадри, роздільність і скільки
+## об'єктів малюється; два дотики по ньому запускають тест швидкості
+## (PerfBench) — видно, що саме найдорожче на цьому телефоні.
+##
 ## Геймплей на всіх рівнях однаковий: ті самі вороги, та сама шкода.
-## Міняється лише картинка й те, як часто рахуються речі, яких гравець
-## не помічає (наприклад, анімація ворога за спиною камери).
 
 signal quality_changed(quality: int)
 
@@ -38,14 +38,23 @@ const QUALITY_TITLES := ["Низька", "Середня", "Висока"]
 const SETTINGS_PATH := "user://settings.cfg"
 
 ## Що міняє кожен рівень якості.
-##   max_fps          — стеля кадрів. На "низькій" вона ще й підлаштовується
-##                      під екран і сцену — див. _pick_fps_cap().
+##   max_fps          — стеля кадрів.
 ##   render_scale_*   — межі динамічної роздільності 3D.
-##   shadows          — тіні від сонця на острові.
+##   shadows          — тіні від сонця.
 ##   lod_threshold    — наскільки охоче далекі моделі спрощуються.
+##   terrain          — шейдер землі світу: lite (2 вибірки текстур на
+##                      піксель), mid (6) чи full (8).
+##   reflections      — відблиски неба на поверхнях.
+##   sky              — малювати небо (інакше рівний колір: з камери зверху
+##                      його однаково майже не видно).
+##   chunk_radius     — скільки шматків світу тримати навколо героя (на
+##                      малому радіусі додається ще ряд попереду).
+##   world_detail     — дрібнота міста (квіти в ящиках, бур'ян).
+##   hud_redraw       — як часто перемальовувати мінікарту, с.
+##   particles        — частка частинок вогню та іскор.
 ##   dungeon_lights   — скільки найближчих смолоскипів справді світять.
 ##   view_distance    — на якій відстані від краю шматок данжу ховається.
-##   decor_density    — частка дрібних прикрас (бочки, павутиння).
+##   decor_density    — частка дрібних прикрас (бочки, павутиння, трава).
 ##   enemy_awake      — далі за цю відстань ворог спить.
 ##   arena_max_enemies — скільки ворогів засідки живуть одночасно (решта
 ##                      хвилі чекає черги).
@@ -53,26 +62,40 @@ const SETTINGS_PATH := "user://settings.cfg"
 const PROFILES := {
 	Quality.LOW: {
 		"max_fps": 60,
-		"render_scale_max": 0.65,
-		"render_scale_min": 0.5,
+		"render_scale_max": 0.6,
+		"render_scale_min": 0.45,
 		"shadows": false,
 		"lod_threshold": 4.0,
+		"terrain": "lite",
+		"reflections": false,
+		"sky": false,
+		"chunk_radius": 1,
+		"world_detail": false,
+		"hud_redraw": 0.1,
+		"particles": 0.4,
 		"dungeon_lights": 0,
 		"view_distance": 20.0,
-		"decor_density": 0.45,
+		"decor_density": 0.4,
 		"enemy_awake": 22.0,
 		"arena_max_enemies": 9,
 		"horde_size": 4,
 	},
 	Quality.MEDIUM: {
 		"max_fps": 60,
-		"render_scale_max": 0.8,
+		"render_scale_max": 0.75,
 		"render_scale_min": 0.55,
 		"shadows": true,
 		"lod_threshold": 2.0,
+		"terrain": "mid",
+		"reflections": false,
+		"sky": true,
+		"chunk_radius": 2,
+		"world_detail": true,
+		"hud_redraw": 0.05,
+		"particles": 0.7,
 		"dungeon_lights": 4,
 		"view_distance": 24.0,
-		"decor_density": 0.8,
+		"decor_density": 0.75,
 		"enemy_awake": 30.0,
 		"arena_max_enemies": 12,
 		"horde_size": 5,
@@ -83,6 +106,13 @@ const PROFILES := {
 		"render_scale_min": 0.7,
 		"shadows": true,
 		"lod_threshold": 1.0,
+		"terrain": "full",
+		"reflections": true,
+		"sky": true,
+		"chunk_radius": 2,
+		"world_detail": true,
+		"hud_redraw": 0.0,
+		"particles": 1.0,
 		"dungeon_lights": 6,
 		"view_distance": 30.0,
 		"decor_density": 1.0,
@@ -91,19 +121,6 @@ const PROFILES := {
 		"horde_size": 6,
 	},
 }
-
-## СТЕЛЯ КАДРІВ НА "НИЗЬКІЙ". Раніше там було жорстко 30. Тепер:
-##  - екран 90 Гц (як у Moto G32) — 45 кадрів: рівно кожне друге оновлення
-##    екрана, тож рух такий самий рівний, як 30 на 60 Гц, але в півтора
-##    раза плавніший;
-##  - інші екрани — 60.
-## Якщо якась сцена (важкий рівень данжу) на мінімальній роздільності не
-## тримає цю стелю кілька секунд поспіль, для неї гра повертається до
-## рівних 30 і запам'ятовує це — "плаваючі" 33-40 кадрів гірші за рівні 30.
-const LOW_SAFE_FPS := 30
-## Версія оптимізацій: після оновлення гри список "важких" сцен
-## скидається — їм дається нова спроба.
-const PERF_VERSION := 2
 
 ## Динамічна роздільність: крок униз більший за крок угору. Коли
 ## гальмує — треба рятувати швидко; коли є запас — повертатись обережно,
@@ -128,12 +145,11 @@ var show_fps := false
 ## Тести вимикають збереження, щоб їхні експерименти з якістю не
 ## лишались у налаштуваннях справжньої гри.
 var persist_settings := true
+## Поки йде тест швидкості — нічого не підлаштовуємо.
+var benching := false
 
 var _render_scale := 1.0
 var _fps_cap := 60
-## Сцени, що на "низькій" не тримають підвищену стелю кадрів (ключ — шлях
-## сцени, для данжу ще й номер рівня).
-var _slow_scenes: Array = []
 var _adaptive := false
 var _gpu_timing_ready := false
 
@@ -154,7 +170,9 @@ var _headroom := false
 var _upgrade_blocked := false
 
 var _fps_layer: CanvasLayer
-var _fps_label: Label
+var _fps_button: Button
+var _fps_wait := 0.0
+var _last_tap := -10.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -175,14 +193,30 @@ func get_value(key: String) -> Variant:
 func get_quality_title() -> String:
 	return QUALITY_TITLES[quality]
 
-## Кількість дрібниць (частинки вогню, іскри) під рівень якості: на
-## "низькій" — половина, на "середній" — три чверті.
+## Кількість дрібниць (частинки вогню, іскри) під рівень якості.
 func scaled_count(count: int) -> int:
-	var factor: float = [0.5, 0.75, 1.0][quality]
+	var factor: float = PROFILES[quality].particles
 	return maxi(1, ceili(count * factor))
 
 func get_fps_cap() -> int:
 	return _fps_cap
+
+## На низькій якості фігури навколо героя анімуються через кадр (30 разів за секунду замість 60):
+## кожне оновлення скелета — це перерахунок усіх його вершин. Кликати щокадру.
+func animate_half(anim: AnimationPlayer, delta: float) -> void:
+	var low := quality == Quality.LOW
+	var mode: AnimationMixer.AnimationCallbackModeProcess = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL \
+		if low else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if anim.callback_mode_process != mode:
+		anim.callback_mode_process = mode
+	if not low or not anim.active:
+		return
+	var waiting: float = anim.get_meta(&"half_wait", -1.0)
+	if waiting < 0.0:
+		anim.set_meta(&"half_wait", delta)
+		return
+	anim.set_meta(&"half_wait", -1.0)
+	anim.advance(waiting + delta)
 
 ## Чи працює легкий рушій (OpenGL ES 3). На телефонах гра стартує саме в
 ## ньому: на слабких відеочипах він швидший за Vulkan у рази.
@@ -222,36 +256,23 @@ func apply_quality(level: int, save: bool = true) -> void:
 
 # --- стеля кадрів ---
 
+## 60 на всіх рівнях. Раніше на екрані 90 Гц (Moto G32) стеля була 45, а
+## важкі сцени падали на 30 — лічильник не міг показати більше, хоч що
+## оптимізуй.
 func _apply_fps_cap() -> void:
-	_fps_cap = _pick_fps_cap()
+	_fps_cap = int(PROFILES[quality].max_fps)
 	Engine.max_fps = _fps_cap
 	# Фізика рахується стільки ж разів, скільки малюються кадри: тоді
 	# рух плавний без додаткових хитрощів.
 	Engine.physics_ticks_per_second = _fps_cap
 
-func _pick_fps_cap() -> int:
-	var cap: int = PROFILES[quality].max_fps
-	if quality == Quality.LOW and _slow_scenes.has(_scene_key()):
-		return LOW_SAFE_FPS
-	# Екран 90 Гц показує рівно лише 90, 45 або 30 кадрів. Стеля 60 на
-	# ньому дає ривки, а щойно кадр не встигає — екран сам скидає до 30
-	# (саме тому лічильник раніше не піднімався вище 30).
-	var refresh := DisplayServer.screen_get_refresh_rate()
-	if refresh >= 85.0 and refresh < 100.0 and quality != Quality.HIGH:
-		return 45
-	return cap
-
-## Ключ сцени для списку "важких": шлях, а для данжу — ще й рівень.
-func _scene_key() -> String:
-	var scene := get_tree().current_scene
-	if scene == null:
-		return ""
-	var key := scene.scene_file_path
-	if key.contains("dungeon"):
-		var state := get_node_or_null("/root/GameState")
-		if state != null:
-			key += "#%d" % int(state.get("dungeon_level"))
-	return key
+## Телефон не тягне повні кадри — фізику рахуємо так само часто, як
+## малюємо: інакше в частині кадрів випадає два кроки, і рух смикається.
+func _follow_fps(fps: float) -> void:
+	var ticks := _fps_cap
+	if fps < _fps_cap * 0.93:
+		ticks = clampi(roundi(fps / 5.0) * 5, 30, _fps_cap)
+	Engine.physics_ticks_per_second = ticks
 
 # --- що не залежить від рівня ---
 
@@ -305,8 +326,9 @@ func _apply_sun(light: DirectionalLight3D) -> void:
 		light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 		light.directional_shadow_max_distance = 30.0
 
-## Сяйво й об'ємний туман — найдорожчі ефекти оточення. На низькій
-## вимикаємо, на вищих повертаємо те, що задумав автор сцени.
+## Сяйво й об'ємний туман — найдорожчі ефекти оточення; відблиски неба й
+## саме небо — зайва робота на кожен піксель. На низькій вимикаємо, на
+## вищих повертаємо те, що задумав автор сцени.
 func _apply_environment(world: WorldEnvironment) -> void:
 	var environment := world.environment
 	if environment == null:
@@ -314,9 +336,22 @@ func _apply_environment(world: WorldEnvironment) -> void:
 	if not environment.has_meta(&"perf_glow"):
 		environment.set_meta(&"perf_glow", environment.glow_enabled)
 		environment.set_meta(&"perf_volumetric", environment.volumetric_fog_enabled)
+		environment.set_meta(&"perf_reflect", environment.reflected_light_source)
+		environment.set_meta(&"perf_background", environment.background_mode)
+		environment.set_meta(&"perf_background_color", environment.background_color)
 	var low := quality == Quality.LOW
 	environment.glow_enabled = environment.get_meta(&"perf_glow") and not low
 	environment.volumetric_fog_enabled = environment.get_meta(&"perf_volumetric") and not low
+	environment.reflected_light_source = environment.get_meta(&"perf_reflect") if get_value("reflections") \
+		else Environment.REFLECTION_SOURCE_DISABLED
+	if int(environment.get_meta(&"perf_background")) == Environment.BG_SKY:
+		if get_value("sky"):
+			environment.background_mode = Environment.BG_SKY
+			environment.background_color = environment.get_meta(&"perf_background_color")
+		else:
+			var procedural := environment.sky.sky_material as ProceduralSkyMaterial if environment.sky != null else null
+			environment.background_mode = Environment.BG_COLOR
+			environment.background_color = procedural.sky_horizon_color if procedural != null else Color(0.6, 0.77, 0.95)
 
 # --- визначення телефона ---
 
@@ -342,13 +377,15 @@ func _detect_quality() -> int:
 # --- вимірювання ---
 
 func _process(delta: float) -> void:
-	if _fps_label != null and _fps_layer.visible:
-		_fps_label.text = "%d FPS  •  %s  •  %d%%" % [
-			Engine.get_frames_per_second(), get_quality_title(), roundi(_render_scale * 100.0)]
+	if _fps_layer != null and _fps_layer.visible:
+		_fps_wait -= delta
+		if _fps_wait <= 0.0:
+			_fps_wait = 0.5
+			_update_fps_text()
 
 	if get_tree().current_scene != _last_scene:
 		_on_scene_changed()
-	if not _adaptive:
+	if benching or not _adaptive:
 		return
 	if _settle_left > 0.0:
 		_settle_left -= delta
@@ -395,6 +432,7 @@ func _evaluate_window() -> void:
 	var fps := _window_frames / _window_time
 	var cost_ms := _window_cost_ms / _window_frames
 	var gpu_ms := _window_gpu_ms / _window_frames
+	_follow_fps(fps)
 
 	if fps < target_fps * 0.88:
 		_on_struggling(profile, budget_ms, gpu_ms)
@@ -425,14 +463,6 @@ func _on_struggling(profile: Dictionary, budget_ms: float, gpu_ms: float) -> voi
 	if auto_quality and quality > Quality.LOW:
 		_upgrade_blocked = true
 		apply_quality(quality - 1)
-	elif quality == Quality.LOW and _fps_cap > LOW_SAFE_FPS:
-		# Ця сцена підвищену стелю не тримає — рівні 30 і запам'ятати.
-		var key := _scene_key()
-		if key != "" and not _slow_scenes.has(key):
-			_slow_scenes.append(key)
-			_save_settings()
-		_apply_fps_cap()
-		_struggle_seconds = 0
 
 func _on_comfortable(profile: Dictionary, cost_ms: float, gpu_ms: float, budget_ms: float) -> void:
 	_struggle_seconds = 0
@@ -459,7 +489,6 @@ func _on_scene_changed() -> void:
 	_last_scene = get_tree().current_scene
 	_settle_left = SETTLE_AFTER_SCENE_SEC
 	_reset_window()
-	# Стеля кадрів залежить від сцени (важкі на "низькій" ідуть на 30).
 	_apply_fps_cap()
 	_struggle_seconds = 0
 	if _headroom:
@@ -468,24 +497,47 @@ func _on_scene_changed() -> void:
 
 # --- лічильник кадрів ---
 
+func _update_fps_text() -> void:
+	var draws := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	var triangles := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	_fps_button.text = "%d FPS  •  %s  •  %d%%  •  викл. %d  •  %d тис. тр." % [
+		Engine.get_frames_per_second(), get_quality_title(), roundi(_render_scale * 100.0), draws, triangles / 1000]
+
+## Два дотики по лічильнику — тест швидкості.
+func _on_fps_tapped() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_tap > 0.6:
+		_last_tap = now
+		return
+	_last_tap = -10.0
+	if not benching and get_viewport().get_camera_3d() != null:
+		var bench := PerfBench.new()
+		add_child(bench)
+		bench.start()
+
 func _set_fps_visible(enabled: bool) -> void:
 	if enabled and _fps_layer == null:
 		_fps_layer = CanvasLayer.new()
 		_fps_layer.layer = 120
-		_fps_label = Label.new()
+		_fps_button = Button.new()
+		_fps_button.flat = true
+		_fps_button.focus_mode = Control.FOCUS_NONE
+		for state: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+			_fps_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		# Угорі посередині: ліворуч золото, праворуч кнопка меню, унизу
 		# джойстик — а тут лічильник нічому не заважає.
-		_fps_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		_fps_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_fps_label.position.y = 2
-		_fps_label.add_theme_font_size_override("font_size", 16)
-		_fps_label.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6))
-		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
-		_fps_label.add_theme_constant_override("outline_size", 4)
-		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_fps_layer.add_child(_fps_label)
+		_fps_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_fps_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_fps_button.position.y = 0
+		_fps_button.add_theme_font_size_override("font_size", 16)
+		for color: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			_fps_button.add_theme_color_override(color, Color(0.6, 1.0, 0.6))
+		_fps_button.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_button.add_theme_constant_override("outline_size", 4)
+		_fps_button.pressed.connect(_on_fps_tapped)
+		_fps_layer.add_child(_fps_button)
 		add_child(_fps_layer)
+		_fps_wait = 0.0
 	if _fps_layer != null:
 		_fps_layer.visible = enabled
 
@@ -501,8 +553,6 @@ func _load_settings() -> void:
 	auto_quality = config.get_value("graphics", "auto", true)
 	quality = config.get_value("graphics", "quality", _detect_quality())
 	show_fps = config.get_value("graphics", "show_fps", false)
-	if int(config.get_value("graphics", "perf_version", 0)) == PERF_VERSION:
-		_slow_scenes = config.get_value("graphics", "slow_scenes", [])
 
 func _save_settings() -> void:
 	if not persist_settings:
@@ -511,6 +561,4 @@ func _save_settings() -> void:
 	config.set_value("graphics", "auto", auto_quality)
 	config.set_value("graphics", "quality", quality)
 	config.set_value("graphics", "show_fps", show_fps)
-	config.set_value("graphics", "perf_version", PERF_VERSION)
-	config.set_value("graphics", "slow_scenes", _slow_scenes)
 	config.save(SETTINGS_PATH)

@@ -196,6 +196,7 @@ func _process(delta: float) -> void:
 	var visible_now := _on_screen.is_on_screen()
 	if _player_anim.active != visible_now:
 		_player_anim.active = visible_now
+	PerfSettings.animate_half(_player_anim, delta)
 	if _player == null or controlled:
 		return
 	var offset := _player.global_position - global_position
