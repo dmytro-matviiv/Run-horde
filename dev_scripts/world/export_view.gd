@@ -16,6 +16,12 @@ func _ready() -> void:
 	var out := a[4]
 	_textured = a.has("textured")
 	var far := a.has("far")
+	# "hero=x,z" — як у грі: дахи залів, у яких стоїть герой, ховаємо
+	var hero := Vector2(INF, INF)
+	for arg in a:
+		if arg.begins_with("hero="):
+			var parts := arg.substr(5).split(",")
+			hero = Vector2(float(parts[0]), float(parts[1]))
 	var buckets := {}
 	for cz in range(z0, z1 + 1):
 		for cx in range(x0, x1 + 1):
@@ -38,6 +44,9 @@ func _ready() -> void:
 						var basis := Basis(Vector3(buf[o], buf[o + 4], buf[o + 8]), Vector3(buf[o + 1], buf[o + 5], buf[o + 9]), Vector3(buf[o + 2], buf[o + 6], buf[o + 10]))
 						xforms.append((node as Node3D).transform * Transform3D(basis, Vector3(buf[o + 3], buf[o + 7], buf[o + 11])))
 				if node.name == "Terrain" or mesh == null:
+					continue
+				var holder := node.get_parent()
+				if holder.has_meta(&"cover_rect") and (holder.get_meta(&"cover_rect") as Rect2).has_point(hero):
 					continue
 				var begin := (node as GeometryInstance3D).visibility_range_begin
 				if (begin > 0.0) != far and (node as GeometryInstance3D).visibility_range_end > 0.0:

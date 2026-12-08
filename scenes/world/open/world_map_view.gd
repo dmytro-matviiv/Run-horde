@@ -2,14 +2,14 @@ extends Control
 class_name WorldMapView
 
 ## ВЕЛИКА КАРТА СВІТУ (вікно поверх гри, клавіша M): намальована карта, назви районів і місць, золоті «!» / «?»
-## над жителями із завданнями, зелені цілі взятих завдань, портал, стрілка героя. Праворуч — умовні позначки.
+## над жителями із завданнями, золоті цілі взятих завдань, портал, стрілка героя. Праворуч — умовні позначки.
 
 signal closed
 
 const SIDE_WIDTH := 270.0
 const GOLD := Color(1.0, 0.82, 0.18)
 const SILVER := Color(0.8, 0.84, 0.92)
-const GOAL := Color(0.45, 1.0, 0.55)
+const GOAL := Color(1.0, 0.62, 0.12)
 const PORTAL := Color(0.72, 0.52, 1.0)
 const DARK := Color(0.2, 0.1, 0.02, 0.95)
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_side = clampf(view_h - 176.0, 300.0, 520.0)
 	var box_width := _side + SIDE_WIDTH + 130.0
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.panel_box(UiTheme.ACCENT))
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_box())
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_top = 0.5

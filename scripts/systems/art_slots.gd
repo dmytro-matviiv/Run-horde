@@ -118,9 +118,9 @@ static func hero_card_art(hero_id: StringName) -> Texture2D:
 	var path := "res://assets/ui/kit/heroes/hero_%s.jpg" % hero_id
 	return load(path) if ResourceLoader.exists(path) else null
 
-## Іконка валюти: &"gold" чи &"gem". Немає файла — кольорова заглушка.
+## Іконка валюти: &"gold" чи &"gem" (або &"gems"). Немає файла — кольорова заглушка.
 static func currency_icon(kind: StringName) -> Texture2D:
-	var texture := _find_texture(CURRENCY_ICON_DIR, String(kind))
+	var texture := _find_texture(CURRENCY_ICON_DIR, "gem" if kind == &"gems" else String(kind))
 	return texture if texture != null else placeholder_icon(UiTheme.currency_color(kind), 32)
 
 static func shop_icon(name: String) -> Texture2D:
@@ -153,6 +153,8 @@ static func placeholder_icon(color: Color, size: int = 64) -> Texture2D:
 			if on_edge and (x + y) % (border * 4) < border * 3:
 				image.set_pixel(x, y, Color(color.r, color.g, color.b, 0.85))
 	var texture := ImageTexture.create_from_image(image)
+	# Мітка для перевірки інтерфейсу: на готовому екрані заглушок бути не повинно.
+	texture.set_meta(&"placeholder", true)
 	_placeholder_icons[key] = texture
 	return texture
 

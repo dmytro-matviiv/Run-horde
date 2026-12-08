@@ -307,16 +307,18 @@ def _house_rects():
             lx = (b["x"] + b["w"] * 0.5) * 2.0 - ox
             lz = (b["z"] + b["d"] * 0.5) * 2.0 - oz
             out.append((pos[0] + lx * math.cos(a) + lz * math.sin(a), pos[1] - lx * math.sin(a) + lz * math.cos(a), a, float(b["w"]), float(b["d"])))
+    for cx, cz, w, d in L.HALLS.values():
+        out.append((cx, cz, 0.0, w * 0.5, d * 0.5))
     return out
 
 
 HR = _house_rects()
-GUARD_AT = (3.0, 106.2)
 KEEP = ([(v[0], v[1], 4.0) for v in L.NPCS.values()]
-        + [(GUARD_AT[0], GUARD_AT[1], 3.6), (L.SPAWN[0], L.SPAWN[1], 3.8), (L.HOME_CHEST[0], L.HOME_CHEST[1], 2.6),
+        + [(L.GUARD_AT[0], L.GUARD_AT[1], 3.6), (L.SPAWN[0], L.SPAWN[1], 3.8), (L.HOME_CHEST[0], L.HOME_CHEST[1], 2.6),
            (L.CAMP_FIRE[0], L.CAMP_FIRE[1], 4.6), (L.WELL[0], L.WELL[1], 3.4), (L.ANVIL[0], L.ANVIL[1], 3.2),
-           (L.CAULDRON[0], L.CAULDRON[1], 3.2), (L.FOUNTAIN[0], L.FOUNTAIN[1], L.FOUNTAIN_R + 4.0), (L.PORTAL[0], L.PORTAL[1], 9.5)]
-        + [(t[0], t[1], 3.2) for t in L.TAVERN_TABLES] + [(p_[0], p_[1], 1.7) for p_ in L.LAMPS])
+           (L.CAULDRON[0], L.CAULDRON[1], 3.2), (L.FOUNTAIN[0], L.FOUNTAIN[1], L.FOUNTAIN_R + 4.0), (L.PORTAL[0], L.PORTAL[1], 18.0)]
+        + [(t[0], t[1], 3.2) for t in L.TAVERN_TABLES] + [(p_[0], p_[1], 1.7) for p_ in L.LAMPS]
+        + [(s[0], s[1], 3.0) for s in L.STALLS] + [(g[0], g[1], 2.0) for g in L.GUARD_POSTS] + [(t[0], t[1], 4.0) for t in L.TOWERS])
 
 
 def seg_dist(px, pz, ax, az, bx, bz):
@@ -346,6 +348,9 @@ def garden_clear(x, z, tree):
             return False
     for wid, x0, z0, x1, z1, nx, nz in L.WALLS:
         if seg_dist(x, z, x0, z0, x1, z1) < (3.4 if tree else 1.8):
+            return False
+    for x0, z0, x1, z1 in L.TOWN_WALL:
+        if seg_dist(x, z, x0, z0, x1, z1) < (3.8 if tree else 1.6):
             return False
     return True
 
@@ -466,8 +471,9 @@ def town_grass():
 
 def town_street_trees():
     """Тінисті дерева на майданах і провулках (як у Albion): рідко, з відступом від будинків, сходів і жителів."""
-    zones = [(-18.0, 49.0, 18.0, 81.0), (-45.0, 49.0, -21.0, 73.0), (21.0, 49.0, 45.0, 73.0),
-             (-26.0, 23.0, 26.0, 44.0), (-27.0, 87.0, 27.0, 111.0)]
+    # квартали, сади обабіч алеї та смуга вздовж південного муру
+    zones = [(-52.0, -18.0, -12.0, 40.0), (12.0, -18.0, 52.0, 40.0), (-52.0, 70.0, -14.0, 112.0), (24.0, 70.0, 52.0, 112.0),
+             (-24.0, 24.0, -10.0, 42.0), (10.0, 32.0, 24.0, 42.0)]
     cand = []
     for (x0, z0, x1, z1) in zones:
         gx = x0
@@ -481,8 +487,8 @@ def town_street_trees():
     chosen = []
     for i in order:
         x, z = cand[i]
-        if abs(x) < 7.0 and z < 90.0 and z > 44.0:
-            continue                                   # вісь площі й сходів
+        if ctrl_at(2, x, z) > 0.2:
+            continue                                   # на бруківці дерев не садимо
         if not (garden_clear(x, z, True) and house_clear(x, z, 2.6, 2.6, 4.2)):
             continue
         if math.hypot(x - L.FOUNTAIN[0], z - L.FOUNTAIN[1]) < 12.5:

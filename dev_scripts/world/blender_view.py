@@ -251,7 +251,9 @@ if "obj" in opts and os.path.exists(opts["obj"]):
         mm = bpy.data.materials.new("m%d" % k)
         mm.use_nodes = True
         bsdf = mm.node_tree.nodes["Principled BSDF"]
-        bsdf.inputs["Base Color"].default_value = (*o.get("col", [0.6, 0.6, 0.6]), 1)
+        # колір матеріалу в Godot — sRGB; у Blender потрібен лінійний
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in o.get("col", [0.6, 0.6, 0.6])]
+        bsdf.inputs["Base Color"].default_value = (*linear, 1)
         if o.get("tex") and os.path.exists(o["tex"]) and "uv" in o:
             uv = np.array(o["uv"], dtype=np.float32).reshape(-1, 2)
             layer = m2.uv_layers.new(name="uv")
@@ -262,7 +264,12 @@ if "obj" in opts and os.path.exists(opts["obj"]):
             timg = bpy.data.images.load(o["tex"])
             tn = mm.node_tree.nodes.new("ShaderNodeTexImage")
             tn.image = timg
-            mm.node_tree.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
+            # як у грі: текстура помножена на колір матеріалу
+            mul = mm.node_tree.nodes.new("ShaderNodeVectorMath")
+            mul.operation = "MULTIPLY"
+            mul.inputs[1].default_value = linear
+            mm.node_tree.links.new(tn.outputs["Color"], mul.inputs[0])
+            mm.node_tree.links.new(mul.outputs["Vector"], bsdf.inputs["Base Color"])
             if o.get("clip"):
                 gt = mm.node_tree.nodes.new("ShaderNodeMath")
                 gt.operation = "GREATER_THAN"

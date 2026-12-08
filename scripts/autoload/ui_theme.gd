@@ -126,10 +126,18 @@ static func make_box(color: Color, radius: int = 10, border: int = 0, border_col
 		box.border_color = border_color
 	return box
 
-## Панель із візерунчастою рамкою. accent — відтінок рамки (біле — як є):
-## так споряджена зброя чи обраний рівень виділяються своїм кольором.
+## Панель у тонкій золотій рамці з камінцями по кутах (make_frames.py).
+## accent — відтінок рамки (біле — як є). Вміст починається за 22 px від
+## краю: уся прикраса — в цих полях, тож текст і рядки на неї не налазять.
 static func panel_box(accent: Color = Color.WHITE) -> StyleBox:
-	var box := nine_box("panel_main.png", 58, 58, 40, 32)
+	var box := nine_box("panel_main.png", 28, 28, 22, 20)
+	if box is StyleBoxTexture:
+		(box as StyleBoxTexture).modulate_color = accent
+	return box
+
+## Та сама рамка, але тонша — для вузьких вікон (розмова біля краю екрана).
+static func panel_box_compact(accent: Color = Color.WHITE) -> StyleBox:
+	var box := nine_box("panel_compact.png", 20, 20, 16, 14)
 	if box is StyleBoxTexture:
 		(box as StyleBoxTexture).modulate_color = accent
 	return box
@@ -275,7 +283,19 @@ static func hud_text(label: Label, font_size: int = 18, color: Color = TEXT) -> 
 
 ## Колір валюти — для числа поруч з іконкою й облямівки плашки.
 static func currency_color(kind: StringName) -> Color:
-	return GEM if kind == &"gem" else GOLD
+	return GEM if kind == &"gem" or kind == &"gems" else GOLD
+
+## Правильна форма слова при числі: 1 гем, 2 геми, 5 гемів.
+static func plural(count: int, one: String, few: String, many: String) -> String:
+	var n := absi(count) % 100
+	if n > 10 and n < 20:
+		return many
+	match n % 10:
+		1:
+			return one
+		2, 3, 4:
+			return few
+	return many
 
 ## Число валюти розрядами: "134 056", а не "134056" — велике золото
 ## читається з першого погляду.

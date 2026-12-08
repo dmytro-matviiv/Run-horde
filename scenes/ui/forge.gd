@@ -102,7 +102,7 @@ func _ready() -> void:
 
 	# Посередині — вкладки й сітка.
 	var center := PanelContainer.new()
-	center.add_theme_stylebox_override("panel", _panel(36.0, 32.0))
+	center.add_theme_stylebox_override("panel", UiTheme.panel_box())
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.clip_contents = true
 	body.add_child(center)
@@ -123,7 +123,7 @@ func _ready() -> void:
 
 	# Справа — картка вибраної речі.
 	var side := PanelContainer.new()
-	side.add_theme_stylebox_override("panel", _panel(36.0, 32.0))
+	side.add_theme_stylebox_override("panel", UiTheme.panel_box())
 	side.custom_minimum_size = Vector2(330, 0)
 	body.add_child(side)
 	_detail = VBoxContainer.new()
@@ -139,14 +139,6 @@ func _ready() -> void:
 	back.pressed.connect(func() -> void: GameState.return_from_ui())
 	add_child(back)
 	_refresh()
-
-func _panel(margin_h: float, margin_v: float) -> StyleBox:
-	var frame := UiTheme.panel_box().duplicate() as StyleBox
-	frame.content_margin_left = margin_h
-	frame.content_margin_right = margin_h
-	frame.content_margin_top = margin_v
-	frame.content_margin_bottom = margin_v
-	return frame
 
 func _refresh() -> void:
 	_gold_badge.set_amount(GameState.gold)

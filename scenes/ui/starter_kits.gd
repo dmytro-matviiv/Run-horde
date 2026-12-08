@@ -99,7 +99,7 @@ func _ready() -> void:
 ## Плашка з Дариною: портрет, ім'я, що каже, і кнопка «Далі».
 func _build_speech() -> Control:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.panel_box(UiTheme.ACCENT))
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_box())
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	panel.custom_minimum_size = Vector2(820, 0)
 	var row := HBoxContainer.new()

@@ -62,7 +62,7 @@ func _claim(id: String, turn: StringName, pick: int) -> void:
 		check(tiles.size() == (quest.choose as Array).size(), "іконок на вибір %d з %d" % [tiles.size(), (quest.choose as Array).size()])
 		var with_icons := 0
 		for tile: Button in tiles:
-			var picture := tile.get_child(0).get_child(0) as TextureRect
+			var picture := tile.get_child(0) as TextureRect
 			if picture != null and picture.texture != null:
 				with_icons += 1
 		check(with_icons == tiles.size(), "у всіх плиток вибору є іконка (%d)" % with_icons)
@@ -93,11 +93,11 @@ func _ready() -> void:
 	await _wait(40)
 	check(world.streamer.loaded_cells().size() >= 9, "шматки світу завантажено (%d)" % world.streamer.loaded_cells().size())
 	check(world._npcs.has(&"guard"), "вартовий стоїть біля брами")
-	check(world._npcs.has(&"elder"), "Старійшина на місці")
 
 	# ---------- s1: вартовий -> Старійшина, шолом на вибір ----------
 	await _accept("s1_arrival", &"guard")
-	await _go(Vector3(0, 0, 47))
+	await _go(Vector3(-9, 0, 22))
+	check(world._npcs.has(&"elder"), "Старійшина на місці")
 	await _claim("s1_arrival", &"elder", 2)
 	check(not _item_of("mage_cowl").is_empty(), "обрано капюшон мага — він у торбі")
 
@@ -118,12 +118,12 @@ func _ready() -> void:
 	for i in 4:
 		QuestBook.report_kill("fox", Vector3(0, 0, 150))
 	check(QuestBook.state_of("s2_meadow") == "ready", "s2 виконано")
-	await _go(Vector3(0, 0, 47))
+	await _go(Vector3(-9, 0, 22))
 	await _claim("s2_meadow", &"elder", 4)
 	check(not _item_of("druid_mantle").is_empty(), "обрано мантію друїда")
 
 	# ---------- s3: залізо (речі у світі) ----------
-	await _go(Vector3(36, 0, 63))
+	await _go(Vector3(36, 0, 56))
 	await _accept("s3_iron", &"smith")
 	await _go(Vector3(42, 0, 140))
 	await _wait(30)
@@ -139,11 +139,11 @@ func _ready() -> void:
 	check(QuestBook.state_of("s3_iron") == "ready", "s3 виконано (зібрано %d)" % QuestBook.objective_progress("s3_iron", 0))
 	await _wait(40)
 	check(quest_world._nodes.size() == 0, "зайві уламки зникли (%d)" % quest_world._nodes.size())
-	await _go(Vector3(36, 0, 63))
+	await _go(Vector3(36, 0, 56))
 	await _claim("s3_iron", &"smith", 1)
 
 	# ---------- s4: трави ----------
-	await _go(Vector3(-34, 0, 30))
+	await _go(Vector3(30, 0, 33))
 	await _accept("s4_herbs", &"sage")
 	await _go(Vector3(-34, 0, 160))
 	await _wait(30)
@@ -156,12 +156,13 @@ func _ready() -> void:
 		taken += 1
 	await _wait(5)
 	check(QuestBook.state_of("s4_herbs") == "ready", "s4 виконано")
-	await _go(Vector3(-34, 0, 32))
+	await _go(Vector3(30, 0, 33))
 	await _claim("s4_herbs", &"sage", 3)
 
 	# ---------- s5: вдягти й перемогти кабана ----------
 	check(QuestBook.available_all(&"mentor").size() == 1, "наставниця пропонує випробування")
-	await _go(Vector3(-33, 0, 64))
+	check(QuestBook.available_all(&"shepherd").is_empty(), "пастух мовчить, поки не пройдено навчання")
+	await _go(Vector3(-36, 0, 52))
 	await _accept("s5_boar", &"mentor")
 	check(QuestBook.current_objective(QuestBook.get_quest("s5_boar")) == 0, "спершу — вдягти речі")
 	for base in ["mage_cowl", "druid_mantle", "tank_legs", "archer_boots"]:
@@ -180,7 +181,7 @@ func _ready() -> void:
 		enemy.take_damage(999999.0)
 	await _wait(200)
 	check(QuestBook.state_of("s5_boar") == "ready", "Кабана переможено — s5 виконано")
-	await _go(Vector3(-33, 0, 64))
+	await _go(Vector3(-36, 0, 52))
 	await _claim("s5_boar", &"mentor", 2)
 	check(not _item_of("apprentice_wand").is_empty(), "обрано жезл учня — у торбі")
 
@@ -200,6 +201,8 @@ func _ready() -> void:
 		var body: Node3D = quest_world._escort.body
 		print("QF: Оксана на ", body.global_position, " мета ", quest_world._escort.goal)
 		var goal: Vector3 = quest_world._escort.goal
+		# дорога додому — через північну браму міста
+		var route: Array = [Vector3(-60, 0, -44), Vector3(0, 0, -34), Vector3(0, 0, -12), goal]
 		# підійти й вести: сидіти на пів кроку попереду, хлібні крихти — стежка героя
 		world.player.global_position = body.global_position + Vector3(2.0, 0.5, 0)
 		await _wait(20)
@@ -213,7 +216,10 @@ func _ready() -> void:
 		while steps < 9000 and not arrived:
 			steps += 1
 			var here := hero.global_position
-			var to := Vector2(goal.x - here.x, goal.z - here.z)
+			if route.size() > 1 and Vector2(route[0].x - here.x, route[0].z - here.z).length() < 1.5:
+				route.pop_front()
+			var aim: Vector3 = route[0]
+			var to := Vector2(aim.x - here.x, aim.z - here.z)
 			var dt := 1.0 / 60.0
 			var move := minf(to.length(), 5.0 * dt)
 			if to.length() > 0.001:
@@ -240,7 +246,7 @@ func _ready() -> void:
 		check(max_waves >= 2, "по дорозі були хвилі ворогів (%d)" % max_waves)
 	await _wait(20)
 	check(QuestBook.state_of("ok_3") == "ready", "ok_3 виконано")
-	await _go(Vector3(0, 0, 47))
+	await _go(Vector3(-9, 0, 22))
 	await _claim("ok_3", &"elder", -1)
 	check(quest_world._escort.is_empty(), "супровід прибрано після здачі")
 	check(QuestBook.available_all(&"elder").any(func(q: Dictionary) -> bool: return String(q.id) == "ok_4"), "Старійшина відправляє до маєтку (ok_4)")

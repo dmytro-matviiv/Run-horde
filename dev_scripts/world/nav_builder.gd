@@ -308,6 +308,10 @@ func _check_reach() -> void:
 	for id: StringName in all:
 		var at: Vector3 = (all[id] as Dictionary).pos
 		bad += _report_point(String(id), at.x, at.z)
+	for s: Dictionary in WorldLayoutData.DATA.get("stations", []):
+		bad += _report_point("station " + String(s.id), float(s.pos[0]), float(s.pos[2]))
+	for gate: Array in [[0.0, 119.0], [0.0, -26.0], [60.0, 62.0], [-60.0, 62.0]]:
+		bad += _report_point("gate %s" % str(gate), float(gate[0]), float(gate[1]))
 	var pads: Dictionary = WorldLayoutData.DATA.pads
 	for id: String in pads:
 		var p: Array = pads[id]

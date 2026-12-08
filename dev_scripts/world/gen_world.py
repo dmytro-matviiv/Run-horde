@@ -95,6 +95,14 @@ def apply_stairs(H):
     return H
 
 
+def apply_dais(H):
+    """Кругле узвишшя під порталом: рівний верх і похилий схил, по якому йдуть сходинки."""
+    x, z, r_top, r_base, rise = L.DAIS
+    d = np.hypot(X - x, Z - z)
+    ramp = 1.0 - np.clip((d - r_top) / (r_base - r_top), 0.0, 1.0)
+    return H + ramp * rise
+
+
 def road_profile(H, poly, window=14.0):
     """Висоти вздовж дороги: природні, згладжені рухомим середнім."""
     pts = resample(poly, 2.0)
@@ -192,9 +200,12 @@ def build_control(H):
         # край дороги розмитий шумом
         edge = np.clip(m + wob * 0.9 * (m > 0.02) * (m < 0.98), 0, 1)
         dirt = np.maximum(dirt, edge * (0.85 if style == "trail" else 1.0))
-    # бруківка міста
+    # бруківка міста: прямокутники вулиць і круглі площі (рівні краї, лише ледь нерівні)
     for rect in L.COBBLE_RECTS:
-        cobble = np.maximum(cobble, rect_soft(*rect, soft=0.5, wobble=wob * 0.8))
+        cobble = np.maximum(cobble, rect_soft(*rect, soft=0.4, wobble=wob * 0.35))
+    for x, z, r in L.COBBLE_DISCS:
+        d = np.hypot(CX - x, CZ - z) + wob * 0.35
+        cobble = np.maximum(cobble, 1.0 - smoothstep(r - 0.4, r + 0.4, d))
     # майданчики: витоптана земля плямами
     for pid, x, z, r, f in PADS:
         d = np.hypot(CX - x, CZ - z)
@@ -246,7 +257,7 @@ def forest_field(H):
     foothill = smoothstep(0.62, 0.78, r) * (1.0 - smoothstep(0.96, 1.1, r)) * smoothstep(0.35, 0.55, vnoise(43, 40, 0.8))
     forest = np.maximum(forest, foothill * 0.9)
     # без лісу: місто, поля ферми, луки біля міста, майданчики, дороги, висока скеля, сніг, болото
-    town = 1.0 - smoothstep(66.0, 92.0, np.hypot(X, (Z - 70.0) * 0.8) + 10.0 * _ZWARP)
+    town = 1.0 - smoothstep(82.0, 104.0, np.hypot(X * 1.08, (Z - 47.0) * 0.92) + 8.0 * _ZWARP)
     forest = forest * (1.0 - town)
     forest = forest * (1.0 - zone_weight("farm", 0.1) * 0.9) * (1.0 - zone_weight("manor", 0.1) * 0.85)
     forest = forest * (1.0 - zone_weight("meadow", 0.2) * 0.7) * (1.0 - zone_weight("swamp", 0.1) * 0.5)
@@ -305,6 +316,12 @@ def export_world_json(H):
             "anvil": list(L.ANVIL), "cauldron": list(L.CAULDRON), "camp_fire": list(L.CAMP_FIRE),
             "tavern_tables": [list(t) for t in L.TAVERN_TABLES], "well": list(L.WELL), "lamps": [list(l) for l in L.LAMPS],
         },
+        "dais": dict(zip(("x", "z", "r_top", "r_base", "rise"), L.DAIS)),
+        "town_wall": [dict(a=[w[0], w[1]], b=[w[2], w[3]]) for w in L.TOWN_WALL],
+        "towers": [dict(x=t[0], z=t[1], kind=t[2]) for t in L.TOWERS],
+        "gates": [dict(id=g[0], x=g[1], z=g[2], axis=g[3]) for g in L.GATES],
+        "stalls": [dict(x=s[0], z=s[1], yaw=s[2], color=s[3], goods=s[4]) for s in L.STALLS],
+        "halls": [dict(id=k, x=v[0], z=v[1], w=v[2], d=v[3], y=gy(v[0], v[1])) for k, v in L.HALLS.items()],
     }
     with open(os.path.join(OUT, "world.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
@@ -326,6 +343,10 @@ def export_layout_gd(H):
         "camp_fire": v3(*L.CAMP_FIRE),
         "npcs": {k: {"pos": v3(v[0], v[1]), "yaw": v[2]} for k, v in L.NPCS.items()},
         "safe_rects": [list(r) for r in L.SAFE_RECTS],
+        "folk_walks": [[v3(x, z) for x, z in walk] for walk in L.FOLK_WALKS],
+        "folk_spots": [dict(pos=v3(s[0], s[1]), yaw=s[2], what=s[3]) for s in L.FOLK_SPOTS],
+        "guard_posts": [dict(pos=v3(g[0], g[1]), yaw=g[2]) for g in L.GUARD_POSTS],
+        "stations": [dict(id=s[0], pos=v3(s[1], s[2]), label=s[3], action=s[4]) for s in L.STATIONS],
         "zones": [dict(id=z[0], x=z[1], z=z[2], r=z[3], name=z[4], lv0=z[5], lv1=z[6]) for z in L.ZONES],
         "pads": {p[0]: v3(p[1], p[2]) for p in PADS},
         "pad_r": {p[0]: p[3] for p in PADS},
@@ -347,6 +368,7 @@ def main():
     H = apply_pads(H)
     H = apply_terraces(H)
     H = apply_stairs(H)
+    H = apply_dais(H)
     H = H.astype(np.float32)
     H.tofile(os.path.join(OUT, "height.f32"))
     np.save(os.path.join(OUT, "height.npy"), H)

@@ -1,11 +1,13 @@
 extends Node3D
 class_name WorldSpawner
 
-## ВОРОГИ ВІДКРИТОГО СВІТУ. Світ розбито на «табори» (місце + склад групи, див. WorldMobs).
-## Табір оживає, коли герой підходить ближче за ACTIVATE метрів, і засинає (вороги зникають
-## без здобичі), коли той відійшов далі за RELEASE або пішов у місто. Знищений табір знову
-## оживає через RESPAWN секунд. У місті вороги не нападають: герой у безпечній зоні — вони
-## кидають погоню (Enemy3D.shut_out) і повертаються на свої місця.
+## ВОРОГИ ВІДКРИТОГО СВІТУ — лише за завданнями. Узяв «переможи» чи «здобудь» — біля місця
+## завдання виростають табори (склад і розклад — з даних завдання); кожен перебитий ворог не
+## повертається, а виконане завдання прибирає свої табори з пам'яті. Тож дорогою до жителя
+## ніхто не стоїть, і двічі тих самих ворогів не б'ють. Іменні вороги й засідки — у QuestWorld.
+## Табір створює ворогів, коли герой ближче за ACTIVATE метрів, і прибирає їх без здобичі,
+## коли той далеко за RELEASE чи в місті (потім з'являться саме вцілілі). У місті вороги не
+## нападають: герой у безпечній зоні — вони кидають погоню (Enemy3D.shut_out).
 ##
 ## Вбитий ворог лишає золото, досвід, іноді — речі й кулю здоров'я: так само, як у данжі
 ## (LootSwarm, LootTable, HealthOrb), але на нерівній землі й без карти прохідності
@@ -19,8 +21,8 @@ signal item_found(item: Dictionary)
 const ENEMY_SCRIPT := preload("res://scenes/dungeon/enemy_3d.gd")
 const ACTIVATE := 52.0
 const RELEASE := 86.0
-## Перебитий табір оживає лише через стільки секунд.
-const RESPAWN := 90.0
+## Пауза перед підмогою, якщо ворогів перебито, а здобич ще не зібрана (не пощастило).
+const REINFORCE_AFTER := 15.0
 const CHECK_EVERY := 0.5
 ## Спокійний табір далі за стільки (поза кадром) може поступитись місцем ближчому.
 const SPARE_DISTANCE := 34.0
@@ -32,19 +34,21 @@ const HEALTH_ORB_CHANCE := 0.1
 const HEALTH_ORB_ELITE_CHANCE := 0.7
 ## Скільки ворогів одночасно (за якістю): телефон не тягне більше.
 const ALIVE_CAP := [8, 11, 14]
-const MIN_CAMP_GAP := 26.0
-## Табір із ворогами взятого завдання оживає так, ніби він на стільки метрів ближчий.
-const QUEST_PRIORITY := 25.0
-## Усе, що ближче до безпечної зони, табору не ставимо.
-const SAFE_MARGIN := 20.0
+## Найменша відстань між таборами й від табору до жителя.
+const MIN_CAMP_GAP := 9.0
+const NPC_GAP := 14.0
 
 var player: CharacterBody3D
 var streamer: WorldStreamer
 var loot: LootSwarm
+## Табори взятих завдань: {"key" «завдання:ціль», "quest", "pos", "level", "pending" — хто ще
+## не переможений, "alive" — вузли ворогів, "ready_at"}.
 var camps: Array[Dictionary] = []
 ## Кого зараз треба перемагати за завданнями: [id ворогів, центр (Vector2), радіус (0 — будь-де)].
 var quest_wanted: Array = []
 
+## Які цілі вже мають табори: ключ -> true.
+var _planned := {}
 var _models := {}
 var _pending_models := {}
 var _timer := 0.0
@@ -62,72 +66,109 @@ func setup(hero: CharacterBody3D, world_streamer: WorldStreamer) -> void:
 	add_child(loot)
 	loot.setup(player)
 	loot.collected.connect(_on_loot_collected)
-	_plan_camps()
+	GameState.quests_changed.connect(sync_quests)
+	sync_quests()
 
-# --- табори ---
+func _exit_tree() -> void:
+	if GameState.quests_changed.is_connected(sync_quests):
+		GameState.quests_changed.disconnect(sync_quests)
 
-## Розкласти табори районів: детерміновано (той самий світ щоразу), подалі від міста,
-## на пологій землі, не ближче одне до одного за MIN_CAMP_GAP.
-func _plan_camps() -> void:
-	var data := WorldData.shared()
+# --- табори завдань ---
+
+## Привести табори у відповідність із взятими завданнями.
+func sync_quests() -> void:
+	var wanted := _quest_objectives()
+	for i in range(camps.size() - 1, -1, -1):
+		var camp: Dictionary = camps[i]
+		if wanted.has(camp.key):
+			continue
+		if QuestBook.state_of(String(camp.quest)) == "":
+			# Відмовились від завдання — його вороги зникають.
+			for enemy: Variant in camp.alive:
+				if is_instance_valid(enemy):
+					(enemy as Node).queue_free()
+			camps.remove_at(i)
+		else:
+			# Виконано: хто вже вийшов — лишається, поки герой поруч; нових не буде.
+			camp.pending = []
+			if (camp.alive as Array).is_empty():
+				camps.remove_at(i)
+	for key: String in _planned.keys():
+		if not wanted.has(key):
+			_planned.erase(key)
+	for key: String in wanted:
+		if not _planned.has(key):
+			_plan_objective(key, wanted[key][0], int(wanted[key][1]), 0.0)
+
+## Невиконані цілі «переможи»/«здобудь» взятих завдань: ключ -> [завдання, номер цілі].
+func _quest_objectives() -> Dictionary:
+	var result := {}
+	for quest: Dictionary in QuestBook.active_quests():
+		var id := String(quest.id)
+		if QuestBook.state_of(id) != "active":
+			continue
+		for index in (quest.objectives as Array).size():
+			var objective: Dictionary = quest.objectives[index]
+			var kind := String(objective.kind)
+			if (kind != "kill" and kind != "collect") or bool(objective.get("dungeon", false)) \
+					or not objective.has("at") or QuestBook.objective_done(quest, index):
+				continue
+			result["%s:%d" % [id, index]] = [quest, index]
+	return result
+
+## Хто має вийти за цією ціллю: список id (по одному на кожного ворога).
+static func roster(quest: Dictionary, index: int, have: int) -> Array:
+	var objective: Dictionary = quest.objectives[index]
+	var kind := String(objective.kind)
+	var targets: Array = (objective.get("targets" if kind == "kill" else "from", []) as Array).duplicate()
+	for spec: Dictionary in quest.get("spawns", []):
+		targets.erase(String(spec.id))   # іменні з'являються самі (QuestWorld)
+	var result: Array = []
+	var left := maxi(int(objective.count) - have, 0)
+	if left == 0 or targets.is_empty():
+		return result
+	if kind == "collect":
+		left = int(ceil(left / maxf(float(objective.get("chance", 0.7)), 0.1))) + 1
+	for id: String in targets.duplicate():
+		if WorldMobs.BOSSES.has(id):
+			# Ватажок із двома охоронцями.
+			targets.erase(id)
+			result.append(id)
+			result.append_array(objective.get("guards", []))
+			left = 0
+	if bool(objective.get("alpha", false)) and left > 0:
+		result.append("alpha_wolf")
+		left -= 1
+	targets.erase("alpha_wolf")   # вожак зграї лише там, де про нього мова
+	for i in left:
+		result.append(targets[i % targets.size()])
+	result.sort_custom(func(a: String, b: String) -> bool: return targets.find(a) < targets.find(b))
+	return result
+
+## Розкласти ворогів цілі по таборах довкола її місця (детерміновано — щоразу там само).
+func _plan_objective(key: String, quest: Dictionary, index: int, delay: float) -> void:
+	_planned[key] = true
+	var objective: Dictionary = quest.objectives[index]
+	var pending := roster(quest, index, QuestBook.objective_progress(String(quest.id), index))
+	if pending.is_empty():
+		return
 	var npcs := WorldNpcs.all()
-	# Заборонені місця: [центр, радіус]. Біля споруд на майданчиках (ферма, табори...) випадкових таборів не буває.
-	var blocked: Array = []
-	var pad_radius: Dictionary = WorldLayoutData.DATA.get("pad_r", {})
-	for pad_id: String in (WorldLayoutData.DATA.pads as Dictionary):
-		var pad: Array = WorldLayoutData.DATA.pads[pad_id]
-		blocked.append([Vector2(float(pad[0]), float(pad[2])), maxf(16.0, float(pad_radius.get(pad_id, 8)) + 8.0)])
-	for id: StringName in npcs:
-		var at: Vector3 = npcs[id].pos
-		blocked.append([Vector2(at.x, at.z), 16.0])
-	for zone: Dictionary in WorldLayoutData.DATA.zones:
-		var spec: Dictionary = WorldMobs.ZONES.get(String(zone.id), {})
-		if spec.is_empty():
-			continue
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash(String(zone.id)) + 7919
-		var placed: Array = []
-		var tries := 0
-		while placed.size() < int(spec.camps) and tries < 600:
-			tries += 1
-			var angle := rng.randf() * TAU
-			var dist := sqrt(rng.randf()) * float(zone.r) * 0.92
-			var pos := Vector3(float(zone.x) + cos(angle) * dist, 0.0, float(zone.z) + sin(angle) * dist)
-			if absf(pos.x) > 232.0 or absf(pos.z) > 232.0:
-				continue
-			if WorldZones.is_safe(pos, SAFE_MARGIN) or data.slope_at(pos.x, pos.z) > 0.42:
-				continue
-			if String(WorldZones.zone_at(pos).id) != String(zone.id):
-				continue
-			var flat := Vector2(pos.x, pos.z)
-			var near := false
-			for other: Vector2 in placed:
-				if other.distance_to(flat) < MIN_CAMP_GAP:
-					near = true
-					break
-			for spot: Array in blocked:
-				if (spot[0] as Vector2).distance_to(flat) < float(spot[1]):
-					near = true
-					break
-			if near:
-				continue
-			placed.append(flat)
-			pos.y = data.height_at(pos.x, pos.z)
-			var template := _pick_template(spec.templates, rng)
-			_add_camp(String(zone.id) + "_" + str(placed.size()), pos, template.mobs, WorldZones.level_at(pos), "")
-	# Таборі на місцях, де потрібні конкретні вороги (лігво вовків, табір розбійників...).
-	for pad_id: String in WorldMobs.PAD_CAMPS:
-		var pad: Array = WorldLayoutData.DATA.pads[pad_id]
-		var pos := Vector3(float(pad[0]), float(pad[1]), float(pad[2]))
-		var spec: Dictionary = WorldMobs.PAD_CAMPS[pad_id]
-		_add_camp("pad_" + pad_id, pos, spec.mobs, WorldZones.level_at(pos), String(spec.get("boss", "")))
-	# Сталі табори біля місць квестів: випадкове розкладання могло не поставити там потрібних ворогів.
-	for spec: Dictionary in WorldMobs.QUEST_CAMPS:
-		var pos := _free_spot(spec.at, npcs, data, hash(String(spec.id)), spec.get("ring", Vector2(14.0, 16.0)))
+	var data := WorldData.shared()
+	var size := int(objective.get("pack", 3 if pending.size() >= 6 else 2))
+	var number := 0
+	while not pending.is_empty():
+		var group: Array = pending.slice(0, size)
+		pending = pending.slice(size)
+		var at: Vector2 = objective.at
+		var pos := _free_spot(at, npcs, data, hash(key) + number, objective.get("ring", Vector2(3.0, 14.0)))
 		if pos == Vector3.INF:
-			push_warning("WorldSpawner: нема місця для табору %s" % spec.id)
-			continue
-		_add_camp("quest_" + String(spec.id), pos, spec.mobs, WorldZones.level_at(pos), "")
+			push_warning("WorldSpawner: нема місця для табору %s" % key)
+			pos = Vector3(at.x, data.height_at(at.x, at.y), at.y)
+		number += 1
+		camps.append({"key": key, "quest": String(quest.id), "pos": pos, "level": maxi(WorldZones.level_at(pos), 1),
+			"pending": group, "alive": [], "ready_at": _clock + delay})
+		for id: String in group:
+			_request_model(String(WorldMobs.definition(id).get("model", "")))
 
 ## Придатне місце для табору поблизу точки: поза містом, не на кручі, не впритул до жителів і таборів.
 func _free_spot(at: Vector2, npcs: Dictionary, data: WorldData, seed_value: int, ring: Vector2) -> Vector3:
@@ -140,36 +181,21 @@ func _free_spot(at: Vector2, npcs: Dictionary, data: WorldData, seed_value: int,
 		var pos := Vector3(at.x + cos(angle) * dist, 0.0, at.y + sin(angle) * dist)
 		if absf(pos.x) > 232.0 or absf(pos.z) > 232.0:
 			continue
-		if WorldZones.is_safe(pos, 14.0) or data.slope_at(pos.x, pos.z) > 0.42 or not nav.point_clear(pos.x, pos.z):
+		if WorldZones.is_safe(pos, 10.0) or data.slope_at(pos.x, pos.z) > 0.42 or not nav.point_clear(pos.x, pos.z):
 			continue
 		var flat := Vector2(pos.x, pos.z)
 		var near := false
 		for id: StringName in npcs:
 			var npc: Vector3 = npcs[id].pos
-			near = near or Vector2(npc.x, npc.z).distance_to(flat) < 14.0
+			near = near or Vector2(npc.x, npc.z).distance_to(flat) < NPC_GAP
 		for camp in camps:
 			var other: Vector3 = camp.pos
-			near = near or Vector2(other.x, other.z).distance_to(flat) < 13.0
+			near = near or Vector2(other.x, other.z).distance_to(flat) < MIN_CAMP_GAP
 		if near:
 			continue
 		pos.y = data.height_at(pos.x, pos.z)
 		return pos
 	return Vector3.INF
-
-func _pick_template(templates: Array, rng: RandomNumberGenerator) -> Dictionary:
-	var total := 0.0
-	for template: Dictionary in templates:
-		total += float(template.w)
-	var roll := rng.randf() * total
-	for template: Dictionary in templates:
-		roll -= float(template.w)
-		if roll <= 0.0:
-			return template
-	return templates[0]
-
-func _add_camp(id: String, pos: Vector3, mobs: Array, level: int, boss: String) -> void:
-	camps.append({"id": id, "pos": pos, "mobs": mobs, "level": maxi(level, 1), "boss": boss,
-		"alive": [], "ready_at": 0.0})
 
 # --- кадр ---
 
@@ -187,17 +213,18 @@ func _tick_camps() -> void:
 	var here := player.global_position
 	var cap: int = ALIVE_CAP[PerfSettings.quality]
 	_alive = 0
-	for camp in camps:
+	for i in range(camps.size() - 1, -1, -1):
+		var camp: Dictionary = camps[i]
 		var alive: Array = camp.alive
-		var had := alive.size()
-		for i in range(alive.size() - 1, -1, -1):
-			if not is_instance_valid(alive[i]) or not (alive[i] as Enemy3D).is_alive():
-				alive.remove_at(i)
-		# Перебили всіх — табір відпочиває, а не оживає одразу ж на тому самому місці.
-		if had > 0 and alive.is_empty():
-			camp.ready_at = _clock + RESPAWN
+		for k in range(alive.size() - 1, -1, -1):
+			if not is_instance_valid(alive[k]) or not (alive[k] as Enemy3D).is_alive():
+				alive.remove_at(k)
 		_alive += alive.size()
-	var waiting := []    # [відстань, табір] — готові ожити
+		# Усіх перебили — табору більше немає.
+		if alive.is_empty() and (camp.pending as Array).is_empty():
+			camps.remove_at(i)
+	_reinforce()
+	var waiting := []    # [відстань, табір] — готові вийти
 	var spare := []      # [відстань, табір] — живі, але далекі й спокійні
 	for camp in camps:
 		var pos: Vector3 = camp.pos
@@ -205,7 +232,7 @@ func _tick_camps() -> void:
 		if (camp.alive as Array).is_empty():
 			if distance < ACTIVATE and not _player_safe and _clock >= float(camp.ready_at) \
 					and streamer.is_loaded(WorldStreamer.cell_of(pos)):
-				waiting.append([distance - (QUEST_PRIORITY if _camp_wanted(camp) else 0.0), camp])
+				waiting.append([distance, camp])
 		elif not _fighting(camp):
 			if distance > RELEASE or _player_safe and distance > 30.0:
 				_alive -= (camp.alive as Array).size()
@@ -226,6 +253,14 @@ func _tick_camps() -> void:
 		_spawn_camp(next)
 		_alive += (next.alive as Array).size()
 
+## Ціль іще не виконана, а її ворогів уже нема (здобич падає не з кожного) — прийде підмога.
+func _reinforce() -> void:
+	var wanted := _quest_objectives()
+	for key: String in wanted:
+		if camps.any(func(c: Dictionary) -> bool: return c.key == key):
+			continue
+		_plan_objective(key, wanted[key][0], int(wanted[key][1]), REINFORCE_AFTER)
+
 # --- завдання ---
 
 func _is_wanted(mob_id: String, at: Vector3) -> bool:
@@ -234,12 +269,6 @@ func _is_wanted(mob_id: String, at: Vector3) -> bool:
 				and (float(entry[2]) <= 0.0 or Vector2(at.x, at.z).distance_to(entry[1]) <= float(entry[2])):
 			return true
 	return false
-
-func _camp_wanted(camp: Dictionary) -> bool:
-	for entry: Array in camp.mobs:
-		if _is_wanted(String(entry[0]), camp.pos):
-			return true
-	return String(camp.boss) != "" and _is_wanted(String(camp.boss), camp.pos)
 
 ## Золотий значок над кожним ворогом, якого треба для взятого завдання.
 func _tick_marks() -> void:
@@ -250,23 +279,15 @@ func _tick_marks() -> void:
 		var wanted := enemy.is_alive() and _is_wanted(String(enemy.get_meta(&"mob", "")), enemy.global_position)
 		var mark := enemy.get_node_or_null(^"QuestMark")
 		if wanted and mark == null:
-			var label := Label3D.new()
-			label.name = "QuestMark"
-			label.text = "◆"
-			label.font_size = 96
-			label.pixel_size = 0.005
-			label.outline_size = 22
-			label.modulate = Color(1.0, 0.8, 0.15)
-			label.outline_modulate = Color(0.22, 0.09, 0.0, 0.95)
-			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			label.no_depth_test = true
-			label.position = Vector3.UP * (enemy.target_height + 0.8)
-			enemy.add_child(label)
+			var gem := QuestGlow.gem_sprite(0.46)
+			gem.name = "QuestMark"
+			gem.position = Vector3.UP * (enemy.target_height + 0.8)
+			enemy.add_child(gem)
 		elif not wanted and mark != null:
 			mark.queue_free()
 
-## Куди вести за ворогами завдання: найближчий живий, інакше найближчий табір із такими
-## (спершу — готовий ожити). ids порожній — годиться будь-хто. Повертає {pos, node} або {}.
+## Куди вести за ворогами завдання: найближчий живий, інакше найближчий табір із такими.
+## ids порожній — годиться будь-хто. Повертає {pos, node} або {}.
 func hunt(ids: Array, from: Vector3, center: Vector2, radius: float) -> Dictionary:
 	var best := {}
 	var best_d := INF
@@ -289,9 +310,9 @@ func hunt(ids: Array, from: Vector3, center: Vector2, radius: float) -> Dictiona
 		var pos: Vector3 = camp.pos
 		if radius > 0.0 and Vector2(pos.x, pos.z).distance_to(center) > radius:
 			continue
-		var has := ids.is_empty() or ids.has(String(camp.boss))
-		for entry: Array in camp.mobs:
-			has = has or ids.has(String(entry[0]))
+		var has := ids.is_empty()
+		for id: String in camp.pending:
+			has = has or ids.has(id)
 		if not has:
 			continue
 		var d := Vector2(pos.x - from.x, pos.z - from.z).length() + (0.0 if _clock >= float(camp.ready_at) else 1000.0)
@@ -306,14 +327,12 @@ func _fighting(camp: Dictionary) -> bool:
 			return true
 	return false
 
+## Герой відійшов: вороги зникають, а коли повернеться — вийдуть саме вцілілі.
 func _release_camp(camp: Dictionary) -> void:
-	# Частину встигли перебити — повернеться не одразу.
-	var lost := (camp.alive as Array).size() < int(camp.get("spawned", 0))
 	for enemy: Enemy3D in camp.alive:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 	camp.alive = []
-	camp.ready_at = _clock + (RESPAWN * 0.5 if lost else 0.0)
 
 ## Далекі вороги анімуються рідше (як у данжі): телефону не треба рахувати кістки, яких не видно.
 func _tick_detail() -> void:
@@ -336,13 +355,18 @@ func alive_count() -> int:
 
 # --- створення ворогів ---
 
-## Підвантажити наперед моделі району (фоном), щоб перша зустріч не гальмувала.
+## Підвантажити наперед моделі ворогів району (фоном), щоб перша зустріч не гальмувала.
 func prepare(zone_id: String) -> void:
-	for path: String in WorldMobs.models_of(zone_id):
-		if _models.has(path) or _pending_models.has(path):
-			continue
-		if ResourceLoader.load_threaded_request(path) == OK:
-			_pending_models[path] = true
+	for camp in camps:
+		if String(WorldZones.zone_at(camp.pos).id) == zone_id:
+			for id: String in camp.pending:
+				_request_model(String(WorldMobs.definition(id).get("model", "")))
+
+func _request_model(path: String) -> void:
+	if path == "" or _models.has(path) or _pending_models.has(path):
+		return
+	if ResourceLoader.load_threaded_request(path) == OK:
+		_pending_models[path] = true
 
 func _model(path: String) -> PackedScene:
 	if _models.has(path):
@@ -361,25 +385,19 @@ func _spawn_camp(camp: Dictionary) -> void:
 	var level: int = camp.level
 	var made: Array = []
 	var index := 0
-	for entry: Array in camp.mobs:
-		var id := String(entry[0])
-		var definition := WorldMobs.definition(id)
-		if definition.is_empty():
+	for id: String in camp.pending:
+		var angle := TAU * index / 5.0 + float(hash(camp.key)) * 0.001
+		var ring := 1.4 + 0.9 * (index % 3)
+		index += 1
+		var is_boss := WorldMobs.BOSSES.has(id)
+		var spot := pos if is_boss else pos + Vector3(cos(angle), 0.0, sin(angle)) * ring
+		var enemy := spawn_mob(id, spot, level + (1 if is_boss else 0), pos, is_boss)
+		if enemy == null:
 			continue
-		for i in int(entry[1]) * maxi(int(definition.get("group", 1)), 1):
-			var angle := TAU * index / 5.0 + float(hash(camp.id)) * 0.001
-			var ring := 1.4 + 0.9 * (index % 3)
-			index += 1
-			var spot := pos + Vector3(cos(angle), 0.0, sin(angle)) * ring
-			var enemy := spawn_mob(id, spot, level, camp.pos, false)
-			if enemy != null:
-				made.append(enemy)
-	if String(camp.boss) != "":
-		var boss := spawn_mob(String(camp.boss), pos, level + 1, pos, true)
-		if boss != null:
-			made.append(boss)
+		# Переможений не повертається: викреслюємо його з тих, кому ще виходити.
+		enemy.died.connect(func(_p: Vector3, _xp: int) -> void: (camp.pending as Array).erase(id))
+		made.append(enemy)
 	camp.alive = made
-	camp["spawned"] = made.size()
 
 ## Один ворог (і для таборів, і для подій квестів). boss — це бос із даних данжів.
 func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF, is_boss: bool = false,

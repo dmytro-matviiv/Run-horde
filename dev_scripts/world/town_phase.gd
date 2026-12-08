@@ -1,15 +1,13 @@
 extends RefCounted
 
-## ФАЗА «МІСТО» будівника світу. Бере розкладку з world.json (її пише gen_world.py) і
-## ставить у шматки: підпірні мури на кручах між терасами (скін по сітці висот +
-## парапет), сходи (щаблі й щоки), будинки з набору, фонтан, міську брану й стіни,
-## портал. Реквізит жителів, ринок, таверна, ліхтарі — у town_dress.gd.
+## ФАЗА «МІСТО» будівника світу. Бере розкладку з world.json (її пише gen_world.py) і ставить у
+## шматки: мури з вежами й чотирма брамами, будинки з набору, паперті Аукціону й банку, фонтан,
+## узвишшя з порталом і колонадою. Реквізит жителів, ринок, таверна, ліхтарі — у town_dress.gd.
 ##
 ## Правила:
-##  * колайдер = точна форма того, що видно (брус будинку, циліндр чаші, брус парапету);
-##    дрібниці без колайдера; сходи й мури спираються на сам рельєф (рампа/круча);
+##  * колайдер = точна форма того, що видно (мур, вежа, колона, чаша фонтана); дрібниці без колайдера;
 ##  * усе, що можна, зливається в один меш на матеріал у шматку (BakeLib / GeoLib);
-##  * «живі» речі (вогонь, вода, бризки) — окремі вузли-мітки у групі Fx шматка.
+##  * «живі» речі (вогонь, вода, написи) — окремі вузли в шматку.
 
 const BakeLib = preload("res://dev_scripts/world/bake_lib.gd")
 const GeoLib = preload("res://dev_scripts/world/geo_lib.gd")
@@ -17,17 +15,21 @@ const HouseKit2 = preload("res://dev_scripts/world/house_kit2.gd")
 const HousePalette = preload("res://dev_scripts/world/house_palette.gd")
 const Dress = preload("res://dev_scripts/world/town_dress.gd")
 const PoiDress = preload("res://dev_scripts/world/poi_dress.gd")
+const Halls = preload("res://dev_scripts/world/town_halls.gd")
 
 const V := "res://assets/models/haven/village/"
 const P := "res://assets/models/haven/props/"
 const N := "res://assets/models/haven/nature/"
 const TEX := "res://assets/textures/world/"
+const FONT := "res://assets/ui/fonts/Nunito-Variable.ttf"
 
-## Висота й товщина парапету над терасою.
-const COPING_H := 0.5
-const COPING_W := 0.55
-## Наскільки опускаємо ВИГЛЯД землі під сходами (колізія лишається рампою).
-const STAIR_TRENCH := 0.3
+## Мур: висота над землею й товщина.
+const WALL_H := 4.4
+const WALL_W := 1.5
+## Середина міста (куди дивиться внутрішній бік муру).
+const CENTRE := Vector2(0.0, 47.0)
+## Наскільки опускаємо ВИГЛЯД землі під сходинками узвишшя (колізія лишається схилом).
+const STEP_TRENCH := 0.3
 
 var host
 var world: Dictionary
@@ -35,15 +37,16 @@ var bake
 var geo
 var dress
 var poi
+var halls
 var m := {}
-var stairs: Array = []
 var warnings: Array = []
 var fx_nodes := {}
 var live_nodes := {}
-var house_boxes: Array = []        # для перевірки реквізиту: [центр Vector2, піврозміри Vector2, yaw]
+var house_boxes: Array = []        # для перевірки реквізиту: [центр Vector2, піврозміри Vector2, yaw, ім'я]
 var occupied_circles: Array = []   # зайняте реквізитом: [центр Vector2, радіус] — рослинність сюди не ставимо
 var _scene_cache := {}
 var _fx_count := 0
+var _sign_font: Font
 
 func _init(builder) -> void:
 	host = builder
@@ -57,12 +60,15 @@ func ground(x: float, z: float) -> float:
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
 	_materials()
-	_prepare_stairs()
-	_build_walls()
-	_build_stairs()
+	_build_town_walls()
+	_build_towers()
+	_build_gates()
 	_build_houses()
+	halls = Halls.new(self)
+	halls.build()
+	_build_portico("auction", 7.0, 6, "banner_blue", "roof_blue", "АУКЦІОН")
+	_build_portico("bank", 6.0, 4, "banner_gold", "roof_slate", "СКРИНЯ")
 	_build_fountain()
-	_build_gate()
 	_build_portal()
 	dress = Dress.new(self)
 	dress.build()
@@ -88,6 +94,8 @@ func _materials() -> void:
 	m.stone = geo.material("stone", TEX + "wall.png", Color(0.97, 0.92, 0.84), Vector2(2.0, 2.0))
 	m.marble = geo.material("marble", TEX + "wall.png", Color(1.0, 0.98, 0.93), Vector2(2.0, 2.0))
 	m.slate = geo.material("slate", TEX + "wall.png", Color(0.62, 0.68, 0.8), Vector2(2.0, 2.0))
+	m.wall = geo.material("town_wall", TEX + "wall.png", Color(0.9, 0.85, 0.77), Vector2(2.6, 2.6))
+	m.wall_cap = geo.material("town_wall_cap", TEX + "wall.png", Color(1.0, 0.96, 0.88), Vector2(1.8, 1.8))
 	m.wood = geo.material("wood", TEX + "wood_paint.png", Color(1.0, 0.95, 0.88), Vector2(1.6, 0.8))
 	m.cobble = geo.material("cobble", TEX + "cobble.png", Color(0.93, 0.9, 0.84), Vector2(3.0, 3.0))
 	m.iron = geo.material("iron", "", Color(0.2, 0.2, 0.23), Vector2(1.0, 1.0))
@@ -95,121 +103,169 @@ func _materials() -> void:
 	m.lantern = geo.material("lantern", "", Color(1.0, 0.74, 0.34), Vector2(1.0, 1.0), 1.6)
 	m.coal = geo.material("coal", "", Color(1.0, 0.3, 0.08), Vector2(1.0, 1.0), 2.0)
 	m.glow_green = geo.material("glow_green", "", Color(0.4, 1.0, 0.45), Vector2(1.0, 1.0), 1.4)
-	m.stone_fade = geo.material("stone_fade", TEX + "wall.png", Color(0.97, 0.92, 0.84), Vector2(2.0, 2.0), 0.0, true)
+	m.portal_rune = geo.material("portal_rune", "", Color(0.62, 0.45, 1.0), Vector2(1.0, 1.0), 1.5)
+	m.roof_red = geo.material("roof_red", TEX + "kit/roof_red.png", Color(1.0, 1.0, 1.0), Vector2(2.2, 2.2))
+	m.roof_blue = geo.material("roof_blue", TEX + "kit/roof_blue.png", Color(1.0, 1.0, 1.0), Vector2(2.2, 2.2))
+	m.roof_slate = geo.material("roof_slate", TEX + "kit/roof_slate.png", Color(1.0, 1.0, 1.0), Vector2(2.2, 2.2))
+	m.banner_blue = geo.material("banner_blue", "", Color(0.16, 0.3, 0.66), Vector2(1.0, 1.0))
+	m.banner_red = geo.material("banner_red", "", Color(0.66, 0.12, 0.1), Vector2(1.0, 1.0))
+	m.banner_gold = geo.material("banner_gold", "", Color(0.86, 0.62, 0.16), Vector2(1.0, 1.0))
+	m.banner_cream = geo.material("banner_cream", "", Color(0.95, 0.9, 0.76), Vector2(1.0, 1.0))
+	m.banner_green = geo.material("banner_green", "", Color(0.2, 0.52, 0.28), Vector2(1.0, 1.0))
+	m.banner_violet = geo.material("banner_violet", "", Color(0.45, 0.24, 0.62), Vector2(1.0, 1.0))
+	m.town_hedge = geo.material("town_hedge", "", Color(0.27, 0.47, 0.2), Vector2(1.0, 1.0))
+	m.soil = geo.material("soil", "", Color(0.34, 0.23, 0.14), Vector2(1.0, 1.0))
+	m.town_dark = geo.material("town_dark", "", Color(0.1, 0.08, 0.07), Vector2(1.0, 1.0))
 
-# ------------------------------------------------------------------ сходи (дані)
+# ------------------------------------------------------------------ узвишшя порталу (вигляд землі під сходинками)
 
-func _prepare_stairs() -> void:
-	for s: Dictionary in world.stairs:
-		var a := Vector2(s.a[0], s.a[1])
-		var b := Vector2(s.b[0], s.b[1])
-		var d := b - a
-		var length := d.length()
-		var u := d / length
-		stairs.append({"id": s.id, "a": a, "b": b, "w": float(s.w), "ya": float(s.ya), "yb": float(s.yb),
-			"u": u, "l": Vector2(-u.y, u.x), "len": length})
-
-## Наскільки опустити ВИГЛЯД землі в точці (колізія лишається рампою): щаблі лежать зверху.
-## Формули збігаються з gen_world.apply_stairs, на краях знижка зводиться нанівець — без «ями» біля майданчиків.
+## Наскільки опустити ВИГЛЯД землі в точці (колізія лишається схилом): сходинки лежать зверху.
 func lower_at(x: float, z: float) -> float:
-	var drop := 0.0
-	for st: Dictionary in stairs:
-		var d := Vector2(x, z) - (st.a as Vector2)
-		var t: float = d.dot(st.u) / float(st.len)
-		if t < -0.001 or t > 1.001:
-			continue
-		var lat: float = absf(d.dot(st.l))
-		var w: float = st.w
-		var mask := 1.0 - smoothstep(w * 0.5 - 0.2, w * 0.5 + 0.7, lat)
-		var taper := smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.88, 1.0, t))
-		drop = maxf(drop, mask * taper * STAIR_TRENCH)
-	return drop
+	var d: Dictionary = world.dais
+	var dist := Vector2(x - float(d.x), z - float(d.z)).length()
+	var r_base := float(d.r_base)
+	if dist >= r_base:
+		return 0.0
+	return STEP_TRENCH * smoothstep(r_base, r_base - 0.7, dist)
 
-# ------------------------------------------------------------------ мури
+# ------------------------------------------------------------------ міські мури
 
-func _build_walls() -> void:
-	for wall: Dictionary in world.walls:
-		var a := Vector2(wall.a[0], wall.a[1])
-		var b := Vector2(wall.b[0], wall.b[1])
-		var low := Vector2(wall.n[0], wall.n[1])          # напрямок «вниз» (на нижню терасу)
-		var along := (b - a).normalized()
-		var length := a.distance_to(b)
-		var on_x := absf(along.x) > 0.5
-		# скін круті: від верхнього краю до сусідньої лінії вузлів на нижній терасі (1 м)
-		var cuts: Array = [0.0]
-		var start_axis: float = a.x if on_x else a.y
-		var k := ceilf(start_axis + 0.001)
-		while k < start_axis + length - 0.001:
-			cuts.append(k - start_axis)
-			k += 1.0
-		cuts.append(length)
-		var out_dir := Vector3(low.x, 0.55, low.y).normalized()
-		var top_y := -INF
-		for i in cuts.size() - 1:
-			var p0 := a + along * float(cuts[i])
-			var p1 := a + along * float(cuts[i + 1])
-			var q0 := p0 + low
-			var q1 := p1 + low
-			var A := Vector3(p0.x, ground(p0.x, p0.y), p0.y)
-			var B := Vector3(p1.x, ground(p1.x, p1.y), p1.y)
-			var C := Vector3(q1.x, ground(q1.x, q1.y), q1.y)
-			var D := Vector3(q0.x, ground(q0.x, q0.y), q0.y)
-			top_y = maxf(top_y, maxf(A.y, B.y))
-			if A.y - D.y < 0.5 and B.y - C.y < 0.5:
-				continue
-			var face_n := (B - A).cross(D - A)
-			if face_n.dot(out_dir) < 0.0:
-				face_n = -face_n
-			face_n = face_n.normalized() * 0.04
-			var center := (A + B + C + D) * 0.25
-			geo.quad(m.stone, A + face_n, B + face_n, C + face_n, D + face_n, center - out_dir)
-		# парапет по верхньому краю (всередині тераси, трохи виступає над кручею)
-		var mid := (a + b) * 0.5 - low * (COPING_W * 0.5 - 0.12)
-		var yaw := 0.0 if on_x else PI * 0.5
-		var cy := top_y - 0.05 + COPING_H * 0.5 + 0.025
-		var size := Vector3(length, COPING_H + 0.05, COPING_W)
-		geo.box(m.stone, Vector3(mid.x, cy, mid.y), size, yaw)
-		geo.add_box_shape(Vector3(mid.x, cy, mid.y), size, yaw)
-		# стовпи на кінцях
-		for e in [a - along * 0.2, b + along * 0.2]:
-			var ey := ground(e.x, e.y)
-			_pier(Vector2(e.x, e.y) - low * (COPING_W * 0.5 - 0.12), ey, 0.8, 1.25)
+func _outward(a: Vector2, b: Vector2) -> Vector2:
+	var along := (b - a).normalized()
+	var out := Vector2(-along.y, along.x)
+	if out.dot((a + b) * 0.5 - CENTRE) < 0.0:
+		out = -out
+	return out
 
-## Кам'яний стовп із шапкою; колайдер — сам стовп.
-func _pier(pos: Vector2, base_y: float, width: float, height: float, mat_key: String = "stone") -> void:
-	var c := Vector3(pos.x, base_y + height * 0.5 - 0.05, pos.y)
-	geo.box(m[mat_key], c, Vector3(width, height + 0.05, width))
-	geo.add_box_shape(c, Vector3(width, height + 0.05, width))
-	geo.box(m[mat_key], Vector3(pos.x, base_y + height + 0.07, pos.y), Vector3(width + 0.22, 0.14, width + 0.22))
+func _build_town_walls() -> void:
+	for seg: Dictionary in world.town_wall:
+		var a := Vector2(seg.a[0], seg.a[1])
+		var b := Vector2(seg.b[0], seg.b[1])
+		var out := _outward(a, b)
+		var pieces := maxi(1, ceili(a.distance_to(b) / 8.0))
+		for i in pieces:
+			_wall_piece(a.lerp(b, float(i) / pieces), a.lerp(b, float(i + 1) / pieces), out)
 
-# ------------------------------------------------------------------ сходи (щаблі й щоки)
+func _wall_piece(p0: Vector2, p1: Vector2, out: Vector2) -> void:
+	var mid := (p0 + p1) * 0.5
+	var along := (p1 - p0).normalized()
+	var length := p0.distance_to(p1) + 0.06
+	var yaw := atan2(-along.y, along.x)
+	var low := minf(ground(p0.x, p0.y), ground(p1.x, p1.y)) - 0.6
+	var top := ground(mid.x, mid.y) + WALL_H
+	var c := Vector3(mid.x, (top + low) * 0.5, mid.y)
+	var body := Vector3(length, top - low, WALL_W)
+	geo.box(m.wall, c, body, yaw)
+	geo.add_box_shape(c, body, yaw)
+	# цоколь, карниз із доріжкою вартових, бортик усередині
+	geo.box(m.slate, Vector3(mid.x, ground(mid.x, mid.y) + 0.3, mid.y), Vector3(length, 0.6, WALL_W + 0.34), yaw)
+	geo.box(m.wall_cap, Vector3(mid.x, top + 0.12, mid.y), Vector3(length, 0.24, WALL_W + 0.5), yaw)
+	var inner := mid - out * (WALL_W * 0.5)
+	geo.box(m.wall_cap, Vector3(inner.x, top + 0.4, inner.y), Vector3(length, 0.34, 0.24), yaw)
+	# зубці по зовнішньому краю
+	var count := maxi(1, floori(length / 1.7))
+	for k in count:
+		var at := p0.lerp(p1, (k + 0.5) / float(count)) + out * (WALL_W * 0.5 + 0.02)
+		geo.box(m.wall_cap, Vector3(at.x, top + 0.58, at.y), Vector3(0.95, 0.7, 0.42), yaw)
 
-func _build_stairs() -> void:
-	for st: Dictionary in stairs:
-		var u: Vector2 = st.u
-		var l: Vector2 = st.l
-		var a: Vector2 = st.a
-		var w: float = st.w
-		var ya: float = st.ya
-		var yb: float = st.yb
-		var count := maxi(1, roundi((yb - ya) / 0.2))
-		var rise := (yb - ya) / count
-		var depth: float = float(st.len) / count
-		var yaw := atan2(u.x, u.y)
-		for i in count:
-			var s := (i + 0.5) * depth
-			var top := ya + rise * (i + 0.5)
-			var thickness := rise + (0.5 if i == 0 else 0.1)
-			var p := a + u * s
-			geo.box(m.stone, Vector3(p.x, top - thickness * 0.5, p.y), Vector3(w, thickness, depth), yaw)
-		# щоки з обох боків: висота парапету над рампою
+func _build_towers() -> void:
+	for tw: Dictionary in world.towers:
+		var pos := Vector2(tw.x, tw.z)
+		var kind := String(tw.kind)
+		var radius := 2.5 if kind == "gate" else (2.4 if kind == "corner" else 2.0)
+		var height := 7.2 if kind == "gate" else (6.6 if kind == "corner" else 5.8)
+		var roof: Dictionary = m.roof_blue if kind == "gate" else m.roof_red
+		_tower(pos, radius, height, roof, kind == "gate")
+
+## Кругла вежа: цоколь, стовбур, виступ із зубцями, шатро з прапорцем, бійниці назовні.
+func _tower(pos: Vector2, radius: float, height: float, roof: Dictionary, gate: bool) -> void:
+	var y := ground(pos.x, pos.y) - 0.4
+	var base := Vector3(pos.x, y, pos.y)
+	geo.cylinder(m.slate, base, radius + 0.42, radius + 0.32, 1.1, 16, 0.0, false)
+	geo.ring_up(m.slate, base + Vector3(0, 1.1, 0), radius, radius + 0.32, 16)
+	geo.cylinder(m.wall, base, radius + 0.08, radius - 0.04, height + 0.4, 16, 0.0, false)
+	geo.add_cylinder_shape(base, radius + 0.12, height + 0.4)
+	var top := y + height + 0.4
+	geo.cylinder(m.wall_cap, Vector3(pos.x, top - 0.45, pos.y), radius - 0.04, radius + 0.38, 0.45, 16, 0.0, false)
+	geo.ring_up(m.wall_cap, Vector3(pos.x, top, pos.y), radius - 0.5, radius + 0.38, 16)
+	for k in 8:
+		var a := TAU * (k + 0.5) / 8.0
+		var p := pos + Vector2(sin(a), cos(a)) * (radius + 0.2)
+		geo.box(m.wall_cap, Vector3(p.x, top + 0.32, p.y), Vector3(0.85, 0.64, 0.34), a)
+	# шатро
+	var cone := 3.6 if gate else 3.0
+	geo.cylinder(roof, Vector3(pos.x, top + 0.1, pos.y), radius + 0.12, 0.06, cone, 14, 0.0, false)
+	var tip := top + 0.1 + cone
+	geo.cylinder(m.gold, Vector3(pos.x, tip - 0.15, pos.y), 0.16, 0.04, 0.5, 8)
+	geo.box(m.wood, Vector3(pos.x, tip + 0.75, pos.y), Vector3(0.08, 1.1, 0.08))
+	var flag: Dictionary = m.banner_blue if gate else m.banner_red
+	geo.box(flag, Vector3(pos.x + 0.48, tip + 1.02, pos.y), Vector3(0.9, 0.5, 0.04))
+	# бійниці назовні
+	var out := (pos - CENTRE).normalized()
+	var face := atan2(out.x, out.y)
+	for off in [-0.55, 0.55]:
+		var a2: float = face + float(off)
+		var s := pos + Vector2(sin(a2), cos(a2)) * (radius + 0.02)
+		geo.box(m.town_dark, Vector3(s.x, y + height * 0.62, s.y), Vector3(0.18, 0.85, 0.1), a2)
+
+## Брама: місток із зубцями між двома вежами, піднята решітка, стяги й золотий герб з обох боків.
+func _build_gates() -> void:
+	for g: Dictionary in world.gates:
+		var at := Vector2(g.x, g.z)
+		var z_axis := String(g.axis) == "z"
+		var span := Vector2(1.0, 0.0) if z_axis else Vector2(0.0, 1.0)
+		var through := Vector2(0.0, 1.0) if z_axis else Vector2(1.0, 0.0)
+		var yaw := 0.0 if z_axis else PI * 0.5
+		var y := ground(at.x, at.y)
+		var c := func(s: float, h: float, t: float) -> Vector3:
+			var p := at + span * s + through * t
+			return Vector3(p.x, y + h, p.y)
+		geo.box(m.wall, c.call(0.0, 5.45, 0.0), Vector3(12.6, 1.3, 2.1), yaw, true)
+		geo.box(m.wall_cap, c.call(0.0, 6.2, 0.0), Vector3(12.6, 0.22, 2.45), yaw)
 		for side in [-1.0, 1.0]:
-			var off: float = side * (w * 0.5 + 0.25)
-			var p0: Vector2 = a + l * off
-			var p1: Vector2 = (st.b as Vector2) + l * off
-			var pts: Array = geo.ramp_prism(m.stone, Vector3(p0.x, ya, p0.y), Vector3(p1.x, yb, p1.y), 0.45, COPING_H, 0.6)
-			geo.add_convex_shape(pts)
-			_pier(p0 - u * 0.2, ya, 0.8, 1.15)
+			geo.box(m.wall, c.call(side * 5.55, 4.45, 0.0), Vector3(1.2, 0.75, 2.0), yaw, true)
+			geo.box(m.wall, c.call(side * 4.7, 4.65, 0.0), Vector3(0.7, 0.35, 2.0), yaw, true)
+		for k in 7:
+			var s := -4.9 + 9.8 * k / 6.0
+			for face in [-1.0, 1.0]:
+				geo.box(m.wall_cap, c.call(s, 6.63, face * 1.0), Vector3(0.85, 0.62, 0.4), yaw)
+		# решітка, піднята вгору
+		for k in 13:
+			var s := -4.2 + 8.4 * k / 12.0
+			geo.box(m.iron, c.call(s, 4.45, 0.0), Vector3(0.09, 0.9, 0.09), yaw)
+		geo.box(m.iron, c.call(0.0, 4.2, 0.0), Vector3(8.6, 0.09, 0.09), yaw)
+		# стяги й герб з обох боків містка
+		for face in [-1.0, 1.0]:
+			for side in [-1.0, 1.0]:
+				_banner(c.call(side * 3.3, 6.05, face * 1.14), yaw, m.banner_blue, 1.25, 2.5)
+			_disc_facing(m.gold, c.call(0.0, 5.45, face * 1.08), through * face, 0.62, 16)
+			_disc_facing(m.banner_blue, c.call(0.0, 5.45, face * 1.1), through * face, 0.4, 16)
+
+## Полотнище з золотою перекладиною: top — верхній край посередині.
+func _banner(top: Vector3, yaw: float, cloth: Dictionary, width: float, height: float, into = null) -> void:
+	var g = into if into != null else geo
+	g.box(m.gold, top + Vector3(0, 0.04, 0), Vector3(width + 0.2, 0.09, 0.1), yaw)
+	g.box(cloth, top + Vector3(0, -height * 0.45, 0), Vector3(width, height * 0.9, 0.05), yaw)
+	var right := Basis(Vector3.UP, yaw) * Vector3(width * 0.5, 0.0, 0.0)
+	var low := top + Vector3(0, -height * 0.9, 0)
+	var tip := top + Vector3(0, -height - 0.16, 0)
+	var forward := Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 0.03)
+	for side in [-1.0, 1.0]:
+		var o: Vector3 = forward * float(side)
+		g.tri(cloth, low - right + o, tip + o, low + o, top - o * 8.0)
+		g.tri(cloth, low + o, tip + o, low + right + o, top - o * 8.0)
+	g.box(m.gold, top + Vector3(0, -height * 0.42, 0), Vector3(width * 0.42, width * 0.42, 0.09), yaw)
+
+## Плоский диск, повернутий лицем у напрямку facing (по горизонталі).
+func _disc_facing(mat: Dictionary, center: Vector3, facing: Vector2, radius: float, sides: int) -> void:
+	var n := Vector3(facing.x, 0.0, facing.y).normalized()
+	var right := Vector3.UP.cross(n)
+	for k in sides:
+		var a0 := TAU * k / float(sides)
+		var a1 := TAU * (k + 1) / float(sides)
+		var p0 := center + right * cos(a0) * radius + Vector3.UP * sin(a0) * radius
+		var p1 := center + right * cos(a1) * radius + Vector3.UP * sin(a1) * radius
+		geo.tri(mat, center, p0, p1, center - n)
 
 # ------------------------------------------------------------------ будинки
 
@@ -236,26 +292,79 @@ func _build_houses() -> void:
 			geo.add_box_shape(wc + Vector3(0.0, size.y * 0.5, 0.0), size, yaw)
 			house_boxes.append([Vector2(wc.x, wc.z), Vector2(float(bx.hx), float(bx.hz)), yaw, house_name])
 
+func house(house_name: String) -> Dictionary:
+	for h: Dictionary in world.houses:
+		if String(h.name) == house_name:
+			return h
+	return {}
+
+## Паперть із колонами перед головною будівлею (фасадом на південь): поміст, колони, балка з написом,
+## фронтон із гербом і дах із черепиці.
+func _build_portico(house_name: String, half_w: float, columns: int, banner: String, roof: String, title: String) -> void:
+	var h := house(house_name)
+	if h.is_empty():
+		warnings.append("немає будівлі " + house_name)
+		return
+	var cx: float = h.pos[0]
+	var front: float = float(h.pos[1]) + float((h.spec.blocks[0] as Dictionary).d) + 0.1
+	var col_z := front + 2.6
+	var y := ground(cx, col_z)
+	geo.box(m.marble, Vector3(cx, y + 0.02, front + 1.45), Vector3(half_w * 2.0 + 1.0, 0.16, 3.1))
+	for k in columns:
+		var x := cx - half_w + 0.45 + (half_w * 2.0 - 0.9) * k / float(columns - 1)
+		_column(Vector3(x, y, col_z), 3.9, 0.3)
+	var beam_y := y + 4.28
+	geo.box(m.marble, Vector3(cx, beam_y, col_z), Vector3(half_w * 2.0 + 0.2, 0.56, 0.72), 0.0, true)
+	for side in [-1.0, 1.0]:
+		geo.box(m.marble, Vector3(cx + side * (half_w - 0.3), beam_y, (front + col_z) * 0.5), Vector3(0.42, 0.5, col_z - front), 0.0, true)
+	# фронтон і дах
+	var eave := beam_y + 0.3
+	var rise := 1.5
+	var zf := col_z + 0.38
+	var left := Vector3(cx - half_w - 0.25, eave, zf)
+	var right := Vector3(cx + half_w + 0.25, eave, zf)
+	var apex := Vector3(cx, eave + rise, zf)
+	geo.tri(m.marble, left, right, apex, Vector3(cx, eave, zf - 1.0))
+	var back := Vector3(0.0, 0.0, front - zf)
+	var up := Vector3(0.0, 0.1, 0.0)
+	geo.quad(m[roof], left + up, apex + up, apex + back + up, left + back + up, Vector3(cx, eave - 3.0, col_z))
+	geo.quad(m[roof], apex + up, right + up, right + back + up, apex + back + up, Vector3(cx, eave - 3.0, col_z))
+	_disc_facing(m.gold, Vector3(cx, eave + 0.55, zf + 0.03), Vector2(0, 1), 0.46, 18)
+	_disc_facing(m[banner], Vector3(cx, eave + 0.55, zf + 0.05), Vector2(0, 1), 0.3, 18)
+	_disc_facing(m.gold, Vector3(cx, eave + 0.55, zf + 0.07), Vector2(0, 1), 0.13, 12)
+	# напис на балці
+	add_sign(title, Vector3(cx, beam_y, col_z + 0.39), 0.0, 0.0065)
+	# стяги на крайніх колонах
+	for side in [-1.0, 1.0]:
+		_banner(Vector3(cx + side * (half_w + 0.55), y + 3.85, col_z + 0.1), 0.0, m[banner], 0.9, 2.3)
+
+## Колона: підніжжя, стовбур, капітель; колайдер — стовбур.
+func _column(base: Vector3, height: float, radius: float, mat_key: String = "marble") -> void:
+	geo.box(m[mat_key], base + Vector3(0, 0.18, 0), Vector3(radius * 2.7, 0.36, radius * 2.7))
+	geo.cylinder(m[mat_key], base + Vector3(0, 0.36, 0), radius, radius * 0.86, height - 0.7, 12, 0.0, false)
+	geo.cylinder(m[mat_key], base + Vector3(0, height - 0.36, 0), radius * 0.9, radius * 1.3, 0.18, 12, 0.0, false)
+	geo.box(m[mat_key], base + Vector3(0, height - 0.09, 0), Vector3(radius * 2.7, 0.18, radius * 2.7), 0.0, true)
+	geo.add_cylinder_shape(base, radius * 1.15, height)
+
 # ------------------------------------------------------------------ фонтан
 
 func _build_fountain() -> void:
 	var f: Dictionary = world.fountain
 	var at := Vector3(f.pos[0], f.y, f.pos[1])
-	var y0 := at.y
 	# рівне кам'яне покриття довкола (лише візуальне, вровень із землею)
-	geo.disc_up(m.cobble, at + Vector3(0, 0.04, 0), 4.9, 20)
-	geo.ring_up(m.slate, at + Vector3(0, 0.05, 0), 4.55, 4.95, 20)
+	geo.ring_up(m.slate, at + Vector3(0, 0.04, 0), 4.0, 4.45, 32)
+	geo.ring_up(m.marble, at + Vector3(0, 0.05, 0), 7.4, 7.9, 40)
 	# чаша: зовнішня стінка, облямівка, внутрішня стінка, дно
-	geo.cylinder(m.marble, at + Vector3(0, 0.0, 0), 3.85, 3.75, 1.12, 16, 0.0, false)
-	geo.ring_up(m.stone, at + Vector3(0, 1.12, 0), 3.1, 3.9, 16)
-	geo.cylinder(m.marble, at + Vector3(0, 0.3, 0), 3.1, 3.1, 0.82, 16, 0.0, false, true)
-	geo.disc_up(m.slate, at + Vector3(0, 0.3, 0), 3.1, 16)
-	# колонa, середня чаша, верхня колонка, мала чаша, маківка
+	geo.cylinder(m.marble, at + Vector3(0, 0.0, 0), 3.85, 3.75, 1.12, 20, 0.0, false)
+	geo.ring_up(m.stone, at + Vector3(0, 1.12, 0), 3.1, 3.9, 20)
+	geo.cylinder(m.marble, at + Vector3(0, 0.3, 0), 3.1, 3.1, 0.82, 20, 0.0, false, true)
+	geo.disc_up(m.slate, at + Vector3(0, 0.3, 0), 3.1, 20)
+	# колона, середня чаша, верхня колонка, мала чаша, маківка
 	geo.cylinder(m.marble, at + Vector3(0, 0.3, 0), 0.75, 0.5, 1.7, 12)
-	geo.cylinder(m.marble, at + Vector3(0, 1.9, 0), 0.5, 1.7, 0.5, 14, 0.0, false)
-	geo.cylinder(m.marble, at + Vector3(0, 2.1, 0), 1.7, 1.7, 0.3, 14, 0.0, false, true)
-	geo.ring_up(m.stone, at + Vector3(0, 2.4, 0), 1.45, 1.85, 14)
-	geo.disc_up(m.slate, at + Vector3(0, 2.1, 0), 1.7, 14)
+	geo.cylinder(m.marble, at + Vector3(0, 1.9, 0), 0.5, 1.7, 0.5, 16, 0.0, false)
+	geo.cylinder(m.marble, at + Vector3(0, 2.1, 0), 1.7, 1.7, 0.3, 16, 0.0, false, true)
+	geo.ring_up(m.stone, at + Vector3(0, 2.4, 0), 1.45, 1.85, 16)
+	geo.disc_up(m.slate, at + Vector3(0, 2.1, 0), 1.7, 16)
 	geo.cylinder(m.marble, at + Vector3(0, 2.1, 0), 0.3, 0.22, 1.35, 10)
 	geo.cylinder(m.marble, at + Vector3(0, 3.35, 0), 0.25, 0.75, 0.3, 12, 0.0, false)
 	geo.cylinder(m.gold, at + Vector3(0, 3.65, 0), 0.26, 0.04, 0.34, 10)
@@ -299,82 +408,89 @@ void fragment() {
 	_water.shader = shader
 	return _water
 
-# ------------------------------------------------------------------ брама й міська стіна
-
-func _build_gate() -> void:
-	var wall_z := 112.4
-	var wall_h := 3.3
-	for side in [-1.0, 1.0]:
-		var x_in: float = 7.5 * side
-		var x_out: float = 29.4 * side
-		var cx := (x_in + x_out) * 0.5
-		var length := absf(x_out - x_in)
-		var base := ground(cx, wall_z)
-		var size := Vector3(length, wall_h + 0.4, 1.2)
-		var c := Vector3(cx, base + wall_h * 0.5 - 0.2, wall_z)
-		geo.box(m.stone, c, size)
-		geo.add_box_shape(c, size)
-		geo.box(m.stone, Vector3(cx, base + wall_h + 0.07, wall_z), Vector3(length + 0.1, 0.14, 1.5))
-		# зубці
-		var count := int(length / 2.0)
-		for i in count:
-			var mx := minf(x_in, x_out) + (i + 0.5) * (length / count)
-			geo.box(m.stone, Vector3(mx, base + wall_h + 0.14 + 0.35, wall_z), Vector3(0.95, 0.7, 1.2))
-		_pier(Vector2(x_out, wall_z), base, 1.8, wall_h + 0.9)
-	# склепіння брами між вежами: стінки-пілони до п'ят арки й сама арка з клинів
-	var ground_y := ground(0.0, 111.0)
-	var spring := 3.6                                   # висота п'яти арки над землею
-	var r_out := 3.5                                    # впритул до веж (x = ±3.5)
-	var r_in := 2.7
-	for side in [-1.0, 1.0]:
-		var jc := Vector3((r_in + r_out) * 0.5 * side, ground_y + spring * 0.5, 111.0)
-		var js := Vector3(r_out - r_in, spring, 3.7)
-		geo.box(m.stone, jc, js)
-		geo.add_box_shape(jc, js)
-	geo.arch(m.stone, Vector3(0.0, ground_y + spring, 111.0), r_in, r_out, 3.7, 13)
-
-# ------------------------------------------------------------------ портал
+# ------------------------------------------------------------------ узвишшя, портал, колонада
 
 func _build_portal() -> void:
 	var p: Dictionary = world.portal
-	var base := Vector3(p.pos[0], p.y, p.pos[1])
-	# рівний майданчик із бруківки й кільце з плит
-	geo.disc_up(m.cobble, base + Vector3(0, 0.04, 0), 4.9, 24)
-	geo.ring_up(m.slate, base + Vector3(0, 0.05, 0), 4.4, 5.0, 24)
-	geo.ring_up(m.stone, base + Vector3(0, 0.05, 0), 3.5, 3.7, 24)
-	# арка: рама дверей із набору, збільшена
-	var arch := prop(V + "DoorFrame_Round_Brick.gltf", base.x, base.z, 0.0, 1.75, {"y": base.y + 0.03})
-	# стовпи з жаровнями обабіч
+	var d: Dictionary = world.dais
+	var at := Vector3(p.pos[0], p.y, p.pos[1])     # верх узвишшя
+	var r_top := float(d.r_top)
+	var r_base := float(d.r_base)
+	var rise := float(d.rise)
+	var low := at.y - rise
+	# чотири широкі круглі сходинки з усіх боків
+	var steps := 4
+	for i in steps:
+		var r_out := r_base - (r_base - r_top) * float(i) / steps
+		var r_in := r_base - (r_base - r_top) * float(i + 1) / steps
+		var top := low + rise * float(i + 1) / steps
+		geo.cylinder(m.marble, Vector3(at.x, top - rise / steps - 0.2, at.z), r_out, r_out, rise / steps + 0.2, 40, 0.0, false)
+		geo.ring_up(m.marble if i % 2 == 0 else m.stone, Vector3(at.x, top, at.z), r_in, r_out, 40)
+	# майданчик: бруківка, кам'яне кільце й світне коло рун
+	geo.disc_up(m.cobble, at + Vector3(0, 0.005, 0), r_top, 40)
+	geo.ring_up(m.slate, at + Vector3(0, 0.012, 0), 3.7, 4.35, 40)
+	geo.ring_up(m.portal_rune, at + Vector3(0, 0.02, 0), 4.5, 4.66, 40)
+	for k in 12:
+		var a := TAU * k / 12.0
+		geo.box(m.portal_rune, at + Vector3(sin(a) * 4.02, 0.025, cos(a) * 4.02), Vector3(0.14, 0.02, 0.4), a)
+	# арка: рама з набору (під неї підігнаний вихор), довкола — пілони й велика арка з клинів
+	prop(V + "DoorFrame_Round_Brick.gltf", at.x, at.z, 0.0, 1.75, {"y": at.y + 0.03})
 	for side in [-1.0, 1.0]:
-		var x: float = base.x + side * 3.3
-		_pier(Vector2(x, base.z), base.y, 0.9, 2.3)
-		geo.cylinder(m.iron, Vector3(x, base.y + 2.45, base.z), 0.22, 0.55, 0.32, 10)
-		geo.disc_up(m.coal, Vector3(x, base.y + 2.74, base.z), 0.5, 10)
-		add_fx("fire", Vector3(x, base.y + 2.8, base.z))
-	# напівколо стоячих каменів позаду (на північ) — «капличний пагорб»
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 77
-	for i in 9:
-		var a := deg_to_rad(-78.0 + 156.0 * i / 8.0)
-		var r := 9.5 + rng.randf_range(-0.4, 0.4)
-		var x := base.x + sin(a) * r
-		var z := base.z - cos(a) * r
-		var h := rng.randf_range(3.0, 4.6)
-		var wdt := rng.randf_range(1.0, 1.5)
-		var dep := rng.randf_range(0.8, 1.1)
-		var gy := ground(x, z)
-		var yaw := -a + rng.randf_range(-0.12, 0.12)
-		var c := Vector3(x, gy + h * 0.5 - 0.2, z)
-		geo.box(m.stone, c, Vector3(wdt, h + 0.4, dep), yaw)
-		geo.add_box_shape(c, Vector3(wdt, h + 0.4, dep), yaw)
-		if i % 2 == 0 and i > 0:
-			pass
-	return
+		var x: float = at.x + side * 1.95
+		geo.box(m.stone, Vector3(x, at.y + 0.3, at.z), Vector3(1.15, 0.6, 1.35))
+		geo.box(m.stone, Vector3(x, at.y + 2.6, at.z), Vector3(0.85, 4.1, 0.95))
+		geo.box(m.marble, Vector3(x, at.y + 4.78, at.z), Vector3(1.1, 0.3, 1.2), 0.0, true)
+		geo.add_box_shape(Vector3(x, at.y + 2.4, at.z), Vector3(0.95, 4.8, 1.05))
+		for k in 4:
+			geo.box(m.portal_rune, Vector3(x, at.y + 1.2 + k * 0.85, at.z + 0.485), Vector3(0.22, 0.34, 0.03))
+	geo.arch(m.stone, at + Vector3(0, 4.9, 0), 1.5, 2.4, 0.9, 13)
+	_disc_facing(m.gold, at + Vector3(0, 7.35, 0.1), Vector2(0, 1), 0.34, 12)
+	_disc_facing(m.portal_rune, at + Vector3(0, 7.35, 0.14), Vector2(0, 1), 0.22, 12)
+	# жаровні по кутах площі
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_brazier(Vector2(at.x + sx * 8.8, at.z + sz * 8.8))
+	# колонада позаду порталу (на північ) із балками — прохід посередині веде до північної брами
+	for side in [-1.0, 1.0]:
+		var prev := Vector3.ZERO
+		for k in 4:
+			var a := deg_to_rad(27.0 + 15.0 * k) * float(side)
+			var cx := at.x + sin(a) * 13.2
+			var cz := at.z - cos(a) * 13.2
+			var cy := ground(cx, cz)
+			_column(Vector3(cx, cy, cz), 5.2, 0.46)
+			var cap := Vector3(cx, cy + 5.4, cz)
+			if k > 0:
+				var mid := (prev + cap) * 0.5
+				var dir := cap - prev
+				geo.box(m.marble, mid, Vector3(dir.length() + 0.5, 0.42, 0.8), atan2(-dir.z, dir.x), true)
+				geo.box(m.slate, mid + Vector3(0, 0.3, 0), Vector3(dir.length() + 0.6, 0.18, 0.95), atan2(-dir.z, dir.x))
+			prev = cap
+		var first := deg_to_rad(27.0) * float(side)
+		var fx := at.x + sin(first) * 13.2
+		var fz := at.z - cos(first) * 13.2
+		_banner(Vector3(fx, ground(fx, fz) + 4.6, fz + 0.52), 0.0, m.banner_blue, 0.85, 2.6)
+
+## Жаровня на кам'яному стовпчику: вогонь — мітка шматка.
+func _brazier(pos: Vector2) -> void:
+	var y := ground(pos.x, pos.y)
+	_pier(pos, y, 0.8, 1.25)
+	geo.cylinder(m.iron, Vector3(pos.x, y + 1.4, pos.y), 0.2, 0.52, 0.34, 12)
+	geo.disc_up(m.coal, Vector3(pos.x, y + 1.7, pos.y), 0.47, 12)
+	add_fx("fire", Vector3(pos.x, y + 1.78, pos.y))
+
+## Кам'яний стовп із шапкою; колайдер — сам стовп.
+func _pier(pos: Vector2, base_y: float, width: float, height: float, mat_key: String = "stone") -> void:
+	var c := Vector3(pos.x, base_y + height * 0.5 - 0.05, pos.y)
+	geo.box(m[mat_key], c, Vector3(width, height + 0.05, width))
+	geo.add_box_shape(c, Vector3(width, height + 0.05, width))
+	geo.box(m[mat_key], Vector3(pos.x, base_y + height + 0.07, pos.y), Vector3(width + 0.22, 0.14, width + 0.22))
 
 # ------------------------------------------------------------------ допоміжне для реквізиту
 
 ## Модель із теки (повний шлях або з префіксом): ставимо в шматок, зливаємо; опційно колайдер.
-## opts: y (абсолютна висота), dy, center (pos — центр габариту), collide ("box"|"cyl"|"none"), shrink, err, fade.
+## opts: y (абсолютна висота), dy, center (pos — центр габариту), collide ("box"|"cyl"|"none"), shrink, err, fade,
+## basis (довільний поворот замість yaw — для лежачих і прихилених речей).
 func prop(path: String, x: float, z: float, yaw: float = 0.0, scale: float = 1.0, opts: Dictionary = {}) -> Dictionary:
 	var full := path
 	if not path.begins_with("res://"):
@@ -389,7 +505,7 @@ func prop(path: String, x: float, z: float, yaw: float = 0.0, scale: float = 1.0
 	var node := scene.instantiate() as Node3D
 	var box: AABB = bake.bounds_of(node)
 	var y: float = float(opts.get("y", ground(x, z))) + float(opts.get("dy", 0.0))
-	var yaw_basis := Basis(Vector3.UP, yaw)
+	var yaw_basis: Basis = opts.get("basis", Basis(Vector3.UP, yaw))
 	var origin := Vector3(x, y, z)
 	if opts.get("center", false):
 		var c := box.get_center()
@@ -428,6 +544,31 @@ func add_live(node: Node3D, pos: Vector3) -> void:
 		live_nodes[cell] = []
 	live_nodes[cell].append(node)
 
+## Вивіска-напис (кремові літери з темною обводкою), повернута на yaw (0 — на південь).
+func add_sign(text: String, pos: Vector3, yaw: float, pixel: float = 0.006) -> void:
+	add_live(make_sign(text, yaw, pixel), pos)
+
+## Той самий напис, але вузол віддаємо тому, хто кличе (вивіски залів ховаються разом із дахом).
+func make_sign(text: String, yaw: float, pixel: float = 0.006) -> Label3D:
+	if _sign_font == null:
+		var bold := FontVariation.new()
+		bold.base_font = load(FONT)
+		bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 850}
+		_sign_font = bold
+	var label := Label3D.new()
+	label.name = "Sign_%d" % _fx_count
+	_fx_count += 1
+	label.text = text
+	label.font = _sign_font
+	label.font_size = 72
+	label.pixel_size = pixel
+	label.modulate = Color(1.0, 0.93, 0.72)
+	label.outline_modulate = Color(0.2, 0.11, 0.05)
+	label.outline_size = 16
+	label.rotation.y = yaw
+	label.visibility_range_end = 45.0
+	return label
+
 ## Точка перед жителем: fwd м уперед, left м ліворуч (збігається з world_layout.station()).
 func npc_rel(id: String, fwd: float, left: float) -> Vector2:
 	for n: Dictionary in world.npcs:
@@ -443,7 +584,7 @@ func npc_yaw(id: String) -> float:
 			return float(n.yaw)
 	return 0.0
 
-## Чи зайнята точка містом (будинок, реквізит, сходи, мур, фонтан, портал): рослинність туди не ставимо.
+## Чи зайнята точка містом (будинок, реквізит, мур, вежа, фонтан, узвишшя, ятка): рослинність туди не ставимо.
 func is_occupied(x: float, z: float, margin: float) -> bool:
 	var p := Vector2(x, z)
 	if inside_house(x, z, margin + 0.4) != "":
@@ -452,21 +593,20 @@ func is_occupied(x: float, z: float, margin: float) -> bool:
 		if p.distance_to(c[0]) < float(c[1]) + margin:
 			return true
 	var fountain: Dictionary = world.fountain
-	if p.distance_to(Vector2(fountain.pos[0], fountain.pos[1])) < 5.4 + margin:
+	if p.distance_to(Vector2(fountain.pos[0], fountain.pos[1])) < 7.9 + margin:
 		return true
-	var portal: Dictionary = world.portal
-	if p.distance_to(Vector2(portal.pos[0], portal.pos[1])) < 5.4 + margin:
+	var d: Dictionary = world.dais
+	if p.distance_to(Vector2(float(d.x), float(d.z))) < 15.0 + margin:
 		return true
-	for st: Dictionary in stairs:
-		var d := p - (st.a as Vector2)
-		var t: float = d.dot(st.u)
-		if t > -1.5 and t < float(st.len) + 1.5 and absf(d.dot(st.l)) < float(st.w) * 0.5 + 1.2 + margin:
+	for tw: Dictionary in world.towers:
+		if p.distance_to(Vector2(tw.x, tw.z)) < 3.2 + margin:
 			return true
-	for wall: Dictionary in world.walls:
-		var a := Vector2(wall.a[0], wall.a[1])
-		var b := Vector2(wall.b[0], wall.b[1])
-		var closest := Geometry2D.get_closest_point_to_segment(p, a, b)
-		if p.distance_to(closest) < 2.0 + margin:
+	for seg: Dictionary in world.town_wall:
+		var closest := Geometry2D.get_closest_point_to_segment(p, Vector2(seg.a[0], seg.a[1]), Vector2(seg.b[0], seg.b[1]))
+		if p.distance_to(closest) < WALL_W * 0.5 + 0.8 + margin:
+			return true
+	for s: Dictionary in world.stalls:
+		if p.distance_to(Vector2(s.x, s.z)) < 2.6 + margin:
 			return true
 	return false
 
@@ -486,6 +626,7 @@ func inside_house(x: float, z: float, margin: float) -> String:
 # ------------------------------------------------------------------ вихід у шматки
 
 func _finish() -> void:
+	halls.finish()
 	var cells := {}
 	for cell in bake.zones.keys():
 		cells[cell] = true
@@ -505,7 +646,7 @@ func _finish() -> void:
 			host.add_extra(cell, visual)
 			var tris := 0
 			for s in mesh.get_surface_count():
-				tris += (mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				tris += floori((mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3.0)
 			heaviest = maxi(heaviest, tris)
 			print("TOWN шматок ", cell, ": ", mesh.get_surface_count(), " поверхонь, ", tris, " трикутників")
 		if geo.shapes.has(cell):

@@ -1,13 +1,11 @@
 class_name WorldMobs
 extends RefCounted
 
-## ХТО ЖИВЕ У РАЙОНАХ ВІДКРИТОГО СВІТУ. Ворога беремо з готових описів данжів
+## ВОРОГИ ВІДКРИТОГО СВІТУ: описи й сила. Ворога беремо з готових описів данжів
 ## (DungeonLevels: модель, здібності, анімації) або описуємо тут заново (тварини).
 ## Сила ворога — з рівня місця: рівень L береться як данж L-1 (його множники
 ## здоров'я й шкоди), тож гравець зустрічає те саме, що в данжах, але просто неба.
-##
-## Район має кілька «таборів» (camp): місце + склад групи. Табір оживає, коли герой
-## підходить, і засинає, коли той далеко (WorldSpawner).
+## Де й коли вони з'являються, вирішують завдання (WorldSpawner).
 
 const ANIMALS := "res://assets/models/animals/"
 ## Скільки ворогів у світі міцніші за ворогів у данжі: у данжі їх більше й вони щільніші.
@@ -27,68 +25,6 @@ const FROM_DUNGEON := {
 
 ## Боси даних данжів: id -> номер данжу.
 const BOSSES := {"bandit_chief": 7, "swamp_queen": 10, "bone_lord": 3, "frost_dragon": 2, "forge_lord": 5}
-
-## Склад районів: у кожного — скільки таборів і шаблони груп [[id, скільки], ...] з вагою w.
-## Скільки з'явиться — «скільки» помножене на group з опису (рій).
-const ZONES := {
-	"meadow": {"camps": 7, "templates": [
-		{"w": 3, "mobs": [["slime", 2]]}, {"w": 3, "mobs": [["mushling", 1], ["shroomer", 1]]},
-		{"w": 2, "mobs": [["raven", 1]]}, {"w": 2, "mobs": [["fox", 2]]}, {"w": 1, "mobs": [["wolf", 2]]}]},
-	"farm": {"camps": 5, "templates": [
-		{"w": 3, "mobs": [["raven", 1]]}, {"w": 2, "mobs": [["boar", 1]]}, {"w": 2, "mobs": [["wolf", 2]]},
-		{"w": 2, "mobs": [["fox", 2]]}, {"w": 1, "mobs": [["slime", 2]]}]},
-	"manor": {"camps": 4, "templates": [
-		{"w": 3, "mobs": [["bandit", 2]]}, {"w": 2, "mobs": [["bandit", 1], ["hunter", 1]]}, {"w": 1, "mobs": [["wolf", 2]]}]},
-	"forest": {"camps": 12, "templates": [
-		{"w": 4, "mobs": [["wolf", 3]]}, {"w": 2, "mobs": [["boar", 2]]}, {"w": 2, "mobs": [["shroomer", 2], ["mushling", 1]]},
-		{"w": 1, "mobs": [["snag", 1]]}, {"w": 2, "mobs": [["spitter", 2]]}, {"w": 2, "mobs": [["fox", 2]]}]},
-	"quarry": {"camps": 7, "templates": [
-		{"w": 3, "mobs": [["gnome", 2]]}, {"w": 2, "mobs": [["gnome", 1], ["forger", 1]]}, {"w": 2, "mobs": [["spark", 1]]},
-		{"w": 1, "mobs": [["iron_golem", 1]]}, {"w": 1, "mobs": [["anvil_bearer", 1], ["gnome", 1]]}]},
-	"graveyard": {"camps": 7, "templates": [
-		{"w": 4, "mobs": [["skeleton", 3]]}, {"w": 2, "mobs": [["skeleton", 2], ["bone_mage", 1]]}, {"w": 2, "mobs": [["ghost", 2]]},
-		{"w": 2, "mobs": [["bone_worm", 2]]}, {"w": 1, "mobs": [["flesh", 1], ["skeleton", 2]]}]},
-	"swamp": {"camps": 8, "templates": [
-		{"w": 3, "mobs": [["frog", 2]]}, {"w": 2, "mobs": [["leech", 1]]}, {"w": 2, "mobs": [["flower", 1], ["frog", 1]]},
-		{"w": 2, "mobs": [["crab", 1]]}, {"w": 1, "mobs": [["snag", 1], ["leech", 1]]}]},
-	"bandits": {"camps": 6, "templates": [
-		{"w": 3, "mobs": [["bandit", 2], ["hunter", 1]]}, {"w": 2, "mobs": [["bandit", 3]]}, {"w": 1, "mobs": [["smoker", 1], ["bandit", 1]]},
-		{"w": 2, "mobs": [["hunter", 2]]}]},
-	"pass": {"camps": 8, "templates": [
-		{"w": 3, "mobs": [["berserk", 2]]}, {"w": 3, "mobs": [["snow_wolf", 1]]}, {"w": 2, "mobs": [["shaman", 1], ["berserk", 1]]},
-		{"w": 1, "mobs": [["giant", 1]]}, {"w": 1, "mobs": [["frost_troll", 1]]}, {"w": 1, "mobs": [["ice_golem", 1], ["frost_witch", 1]]}]},
-}
-
-## Сталі табори біля місць квестів «переможи» і «здобудь» (перевірка — camp_supply_probe).
-const QUEST_CAMPS := [
-	# ring — на якій відстані від точки ставити: x метрів і ще до y.
-	{"id": "pen_a", "at": Vector2(-48, 134), "mobs": [["wolf", 2]], "ring": Vector2(15.0, 4.0)},
-	{"id": "pen_b", "at": Vector2(-48, 134), "mobs": [["wolf", 2]], "ring": Vector2(15.0, 4.0)},
-	{"id": "mill", "at": Vector2(-80, 112), "mobs": [["wolf", 3]]},
-	{"id": "ravens_a", "at": Vector2(-102, 96), "mobs": [["raven", 1]]},
-	{"id": "ravens_b", "at": Vector2(-102, 96), "mobs": [["raven", 1]]},
-	{"id": "boars", "at": Vector2(-102, 96), "mobs": [["boar", 3]]},
-	{"id": "boars_b", "at": Vector2(-102, 96), "mobs": [["boar", 2]]},
-	{"id": "slimes_a", "at": Vector2(0, 160), "mobs": [["slime", 2]]},
-	{"id": "slimes_b", "at": Vector2(0, 160), "mobs": [["slime", 2]]},
-	{"id": "slimes_c", "at": Vector2(0, 160), "mobs": [["slime", 2]]},
-	{"id": "crypt_mage", "at": Vector2(8, -108), "mobs": [["bone_mage", 1], ["skeleton", 1]]},
-	{"id": "snow_a", "at": Vector2(0, -205), "mobs": [["snow_wolf", 1]]},
-	{"id": "snow_b", "at": Vector2(0, -205), "mobs": [["snow_wolf", 1]]},
-	{"id": "snow_c", "at": Vector2(0, -205), "mobs": [["snow_wolf", 1]]},
-]
-
-## Таборі на особливих місцях (майданчики карти): лігво вовків, табір орків, вхід у шахту,
-## цвинтар, хатина відьми, табір розбійників (з ватажком), перевал.
-const PAD_CAMPS := {
-	"den": {"mobs": [["wolf", 3], ["alpha_wolf", 1]]},
-	"orc": {"mobs": [["orc", 1], ["orc_pyro", 1]]},
-	"minegate": {"mobs": [["gnome", 2], ["forger", 1]]},
-	"graveyard": {"mobs": [["skeleton", 4], ["bone_mage", 1]]},
-	"witch": {"mobs": [["frog", 2], ["flower", 1]]},
-	"bandits": {"mobs": [["bandit", 3], ["hunter", 2]], "boss": "bandit_chief"},
-	"pass": {"mobs": [["berserk", 2], ["shaman", 1]]},
-}
 
 ## Хода звірів: з якою швидкістю (м/с) лапи справді відштовхуються (animal_anim_probe).
 const FOX_GAIT := {"run": "Gallop", "run_speed": 2.4, "walk_speed": 0.7, "walk_max": 1.6}
@@ -146,14 +82,3 @@ static func definition(id: String) -> Dictionary:
 static func scales(level: int) -> Dictionary:
 	var stats: Dictionary = DungeonLevels.get_level(clampi(level - 1, 0, 13)).stats
 	return {"hp": float(stats.hp) * HP_FACTOR, "damage": float(stats.damage)}
-
-## Шляхи моделей району — щоб підвантажити їх наперед, поки герой іще йде.
-static func models_of(zone_id: String) -> Array:
-	var paths := {}
-	var zone: Dictionary = ZONES.get(zone_id, {})
-	for template: Dictionary in zone.get("templates", []):
-		for entry: Array in template.mobs:
-			var path := String(definition(String(entry[0])).get("model", ""))
-			if path != "":
-				paths[path] = true
-	return paths.keys()

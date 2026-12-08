@@ -68,8 +68,6 @@ var _timer := 0.0
 var _defs := {}
 var _escort: Dictionary = {}
 
-static var _glow_mats := {}
-
 func setup(hero: CharacterBody3D, world_streamer: WorldStreamer, world_spawner: WorldSpawner, scene_hooks: Dictionary) -> void:
 	player = hero
 	streamer = world_streamer
@@ -205,7 +203,7 @@ func interact(spot: HavenSpot) -> void:
 	node.queue_free()
 	QuestBook.report(kind, 1, target)
 
-## Модель речі: сітка рослинності або модель-реквізит, підігнана за розміром, і стовп світла над нею.
+## Модель речі: сітка рослинності або модель-реквізит, підігнана за розміром, і золота позначка.
 func _visual(kind: String) -> Node3D:
 	var holder := Node3D.new()
 	var spec: Dictionary = NODE_KINDS.get(kind, {})
@@ -229,8 +227,7 @@ func _visual(kind: String) -> Node3D:
 		model = fallback
 	holder.add_child(model)
 	_fit(model, float(spec.get("size", 0.8)))
-	var color: Color = spec.get("glow", Color(1.0, 0.9, 0.5))
-	holder.add_child(_beam(color))
+	holder.add_child(QuestGlow.highlight(float(spec.get("size", 0.8)) + 0.75))
 	return holder
 
 func _shape(path: String) -> Resource:
@@ -262,48 +259,6 @@ func _collect_bounds(node: Node, parent_xf: Transform3D, out: Array, is_root: bo
 		out.append(xf * (node as MeshInstance3D).get_aabb())
 	for child in node.get_children():
 		_collect_bounds(child, xf, out)
-
-## Стовп м'якого світла й кільце на землі: видно здалеку, коштує два простих меші.
-func _beam(color: Color) -> Node3D:
-	var holder := Node3D.new()
-	var material := _glow_material(color)
-	var beam := MeshInstance3D.new()
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.04
-	cylinder.bottom_radius = 0.2
-	cylinder.height = 3.4
-	cylinder.radial_segments = 6
-	cylinder.rings = 1
-	beam.mesh = cylinder
-	beam.position = Vector3(0, 1.7, 0)
-	beam.material_override = material
-	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(beam)
-	var ring := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.85
-	disc.bottom_radius = 0.85
-	disc.height = 0.02
-	disc.radial_segments = 14
-	disc.rings = 1
-	ring.mesh = disc
-	ring.position = Vector3(0, 0.05, 0)
-	ring.material_override = material
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	holder.add_child(ring)
-	return holder
-
-static func _glow_material(color: Color) -> StandardMaterial3D:
-	var key := color.to_html()
-	if not _glow_mats.has(key):
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		material.albedo_color = Color(color.r, color.g, color.b, 0.3)
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_glow_mats[key] = material
-	return _glow_mats[key]
 
 # --- дійти до місця ---
 

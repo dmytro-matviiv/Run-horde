@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/models/haven/props/T_Trim_Props_BaseColor.png" id="1_1b8f3"]
 
 [resource]
-resource_name = "MI_Trim_Props_Vertex"
+resource_name = "MI_Trim_Props"
 cull_mode = 2
 shading_mode = 2
 vertex_color_use_as_albedo = true

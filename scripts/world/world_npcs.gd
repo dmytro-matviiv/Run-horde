@@ -11,7 +11,7 @@ extends RefCounted
 const NPC_DIR := "res://scenes/world/haven/npcs/"
 
 const EXTRA := {
-	&"guard": {"pos": Vector3(3.0, 0, 106.2), "yaw": 4.1},
+	&"guard": {"pos": Vector3(4.2, 0, 111.6), "yaw": 4.9},
 	&"shepherd": {"pos": Vector3(-48, 0, 134), "yaw": 0.6},
 	&"farmer": {"pos": Vector3(-99, 0, 99), "yaw": 2.5},
 	&"miller": {"pos": Vector3(-77, 0, 115), "yaw": 1.2},

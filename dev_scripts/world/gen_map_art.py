@@ -209,6 +209,21 @@ def main():
                     p0 = px(cx - hx * math.cos(yaw), cz + hx * math.sin(yaw))
                     p1 = px(cx + hx * math.cos(yaw), cz - hx * math.sin(yaw))
                 dr.line([p0, p1], fill=(255, 240, 220, 150), width=1)
+    # ---- міський мур з вежами: темний контур, світлий камінь, зубці
+    for w in world.get("town_wall", []):
+        a, b = px(*w["a"]), px(*w["b"])
+        dr.line([a, b], fill=(58, 50, 46, 255), width=9)
+        dr.line([a, b], fill=(176, 168, 156, 255), width=5)
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        for i in range(1, int(length // 9)):
+            t = i * 9 / length
+            cx, cy = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            dr.rectangle([cx - 1.2, cy - 1.2, cx + 1.2, cy + 1.2], fill=(224, 216, 202, 255))
+    for t in world.get("towers", []):
+        c = px(t["x"], t["z"])
+        r = 7.0 if t["kind"] == "gate" else 6.0
+        dr.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=(188, 180, 168, 255), outline=(58, 50, 46, 255), width=2)
+        dr.ellipse([c[0] - r * 0.45, c[1] - r * 0.45, c[0] + r * 0.45, c[1] + r * 0.45], fill=(170, 74, 56, 255))
     fx, fz = world["fountain"]["pos"][0], world["fountain"]["pos"][1]
     c = px(fx, fz)
     dr.ellipse([c[0] - 8, c[1] - 8, c[0] + 8, c[1] + 8], fill=(104, 170, 220, 255), outline=(240, 240, 236, 255), width=2)

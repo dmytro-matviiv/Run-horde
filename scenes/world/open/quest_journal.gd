@@ -3,7 +3,7 @@ class_name QuestJournal
 
 ## ЖУРНАЛ ЗАВДАНЬ. Дві частини: «Взято» (цілі з лічильниками, нагорода, кнопки «Стежити»
 ## й «Відмовитись») та «Можна взяти» (у кого, де, за що) — щоб було видно, куди йти далі.
-## «Показати шлях» — до цього завдання веде зелена стрілка.
+## «Показати шлях» — до цього завдання веде золота стрілка.
 
 signal closed
 signal track_changed(quest_id: String)
@@ -28,7 +28,7 @@ func _init() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.panel_box(UiTheme.ACCENT))
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_box())
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_top = 0.0
@@ -207,7 +207,7 @@ func _card(quest: Dictionary, mode: String) -> Control:
 			var way_text := String(where_of.call(quest))
 			if way_text != "":
 				var way := Label.new()
-				UiTheme.hud_text(way, 16, Color(0.55, 1.0, 0.6))
+				UiTheme.hud_text(way, 16, Color(1.0, 0.82, 0.36))
 				way.text = way_text
 				column.add_child(way)
 		var hint := Label.new()
@@ -279,7 +279,7 @@ func _rewards(quest: Dictionary) -> Control:
 			"gold":
 				row.add_child(_chip(ArtSlots.currency_icon(&"gold"), str(int(entry.amount)), UiTheme.currency_color(&"gold")))
 			"gems":
-				row.add_child(_chip(ArtSlots.currency_icon(&"gems"), str(int(entry.amount)), UiTheme.currency_color(&"gems")))
+				row.add_child(_chip(ArtSlots.currency_icon(&"gem"), str(int(entry.amount)), UiTheme.currency_color(&"gem")))
 			"xp":
 				row.add_child(_chip(ArtSlots.kit_icon("meta_start_level"), "%d досвіду" % int(entry.amount), Color(0.6, 0.9, 1.0)))
 			"random":

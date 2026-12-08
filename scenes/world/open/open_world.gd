@@ -33,6 +33,7 @@ const ACTION_SCENES := {
 	"inventory": "res://scenes/ui/inventory.tscn",
 	"kits": "res://scenes/ui/starter_kits.tscn",
 	"forge": "res://scenes/ui/forge.tscn",
+	"auction": "res://scenes/ui/auction.tscn",
 }
 
 ## Шар колізії дерев і каміння: герой і вороги його враховують, камера й снаряди — ні.
@@ -81,6 +82,10 @@ var _chunk_nodes: Dictionary = {}     # Vector2i -> Node3D (завантажен
 var _npcs := {}                       # StringName -> HavenNpc (лише завантажені)
 var _portal: HavenPortal
 var _spots: Array[HavenSpot] = []
+var _covers: Array[Node3D] = []       # дахи залів, які ховаються, коли герой усередині
+## Як часто перевіряти, чи купили щось із виставленого на аукціоні.
+const AUCTION_CHECK := 15.0
+var _auction_wait := 3.0
 ## Що поруч (жителі, місця, портал): найближче — на кнопці дії.
 var _nearby: Array = []
 var _talking: HavenNpc
@@ -93,7 +98,7 @@ var _map_view: WorldMapView
 var _click_move: ClickMove
 
 # --- підказка «куди йти» ---
-var _guide_marker: Label3D
+var _guide_marker: Sprite3D
 var _guide_arrow: MeshInstance3D
 var _guide_goal_cache: Array = []
 var _pointer: QuestPointer
@@ -147,6 +152,10 @@ func _ready() -> void:
 	fauna.name = "Fauna"
 	add_child(fauna)
 	fauna.setup(player, streamer)
+	var folk := Townsfolk.new()
+	folk.name = "Townsfolk"
+	add_child(folk)
+	folk.setup(player)
 	_quest_world = QuestWorld.new()
 	_quest_world.name = "Quests"
 	add_child(_quest_world)
@@ -248,6 +257,9 @@ func _plan_places() -> void:
 		_add_item(Vector3(float(p[0]), float(p[1]), float(p[2])), {"kind": "boon", "id": id})
 	var chest: Array = WorldLayoutData.DATA.home_chest
 	_add_item(Vector3(float(chest[0]), float(chest[1]), float(chest[2])), {"kind": "stash", "id": "home"})
+	for s: Dictionary in WorldLayoutData.DATA.get("stations", []):
+		var at: Array = s.pos
+		_add_item(Vector3(float(at[0]), float(at[1]), float(at[2])), {"kind": "station", "id": s.id, "label": s.label, "action": s.action})
 
 func _add_item(pos: Vector3, item: Dictionary) -> void:
 	item["pos"] = pos
@@ -260,6 +272,10 @@ func _on_chunk_added(cell: Vector2i, chunk: Node3D) -> void:
 	_chunk_nodes[cell] = chunk
 	SeeThrough.apply(chunk)
 	_start_fx(chunk)
+	for node: Node in chunk.get_children():
+		if node.has_meta(&"cover_rect"):
+			_covers.append(node as Node3D)
+	_update_covers()
 	for item: Dictionary in _cell_items.get(cell, []):
 		match String(item.kind):
 			"npc":
@@ -270,6 +286,8 @@ func _on_chunk_added(cell: Vector2i, chunk: Node3D) -> void:
 				_spawn_boon(String(item.id), item.pos, chunk)
 			"stash":
 				_spawn_stash(item.pos, chunk)
+			"station":
+				_spawn_station(item, chunk)
 
 func _on_chunk_removed(cell: Vector2i) -> void:
 	# Вузли зникають разом із шматком — прибираємо лише посилання на них.
@@ -288,6 +306,11 @@ func _on_chunk_removed(cell: Vector2i) -> void:
 		if is_instance_valid(spot) and not chunk.is_ancestor_of(spot):
 			kept_spots.append(spot)
 	_spots = kept_spots
+	var kept_covers: Array[Node3D] = []
+	for cover in _covers:
+		if is_instance_valid(cover) and not chunk.is_ancestor_of(cover):
+			kept_covers.append(cover)
+	_covers = kept_covers
 	var kept_near := []
 	for thing in _nearby:
 		if is_instance_valid(thing) and not chunk.is_ancestor_of(thing):
@@ -353,6 +376,25 @@ func _spawn_stash(at: Vector3, chunk: Node3D) -> void:
 	chest.scale = Vector3.ONE * 1.4
 	spot.add_child(chest)
 	_add_spot(spot)
+
+## Робоче місце в залі (верстак у кузні, коло тренувань у казармі).
+func _spawn_station(item: Dictionary, chunk: Node3D) -> void:
+	var spot := HavenSpot.new()
+	spot.id = String(item.id)
+	spot.kind = "station"
+	spot.label = String(item.label)
+	spot.radius = 1.9
+	spot.set_meta(&"action", String(item.action))
+	chunk.add_child(spot)
+	spot.global_position = item.pos
+	_add_spot(spot)
+
+## Дахи залів: поки герой усередині — сховані.
+func _update_covers() -> void:
+	var at := Vector2(player.global_position.x, player.global_position.z)
+	for cover in _covers:
+		if is_instance_valid(cover):
+			cover.visible = not (cover.get_meta(&"cover_rect") as Rect2).has_point(at)
 
 func _add_spot(spot: HavenSpot) -> void:
 	spot.set_player(player)
@@ -841,6 +883,13 @@ func _on_touch_attack(held: bool) -> void:
 
 func _process(delta: float) -> void:
 	SeeThrough.update(camera_rig.camera, player)
+	_update_covers()
+	_auction_wait -= delta
+	if _auction_wait <= 0.0:
+		_auction_wait = AUCTION_CHECK
+		var sold := AuctionService.tick()
+		if not sold.is_empty():
+			_show_toast("Аукціон: купили %s — забери золото в Мирона" % ", ".join(sold), UiTheme.GOLD)
 	_guide_wait -= delta
 	if _guide_wait <= 0.0:
 		_guide_wait = GUIDE_REFRESH
@@ -957,6 +1006,11 @@ func _use_spot(spot: HavenSpot) -> void:
 		GameState.set_meta(&"inventory_stash", true)
 		open_screen(INVENTORY_SCENE)
 		return
+	if spot.kind == "station":
+		var path: String = ACTION_SCENES.get(_resolve_action(String(spot.get_meta(&"action", ""))), "")
+		if path != "":
+			GameState.open_from_town(path, player.global_position)
+		return
 	var boon: Dictionary = Boons.BOONS[spot.id]
 	var problem := Boons.problem(spot.id)
 	if problem != "":
@@ -978,35 +1032,50 @@ func _talk(npc: HavenNpc) -> void:
 	var choices: Array = []
 	var text: String = npc.info.line
 	var rewards: Dictionary = {}
+	var about: Dictionary = {}   # назва й цілі завдання для вікна розмови
 	var ready := QuestBook.ready_for(npc.id)
 	var offers := QuestBook.available_all(npc.id)
 	var pending := QuestBook.pending_for(npc.id)
 	if not ready.is_empty():
 		text = String(ready.done_text)
+		about = {"title": String(ready.title), "note": "виконано"}
 		rewards = QuestBook.reward_entries(ready)
 		choices.append(["claim:" + String(ready.id), "Забрати нагороду", true])
 	elif not offers.is_empty():
 		_offer_index = _offer_index % offers.size()
 		var offer: Dictionary = offers[_offer_index]
-		text = "«%s»  (рівень %d)\n%s" % [String(offer.title), int(offer.get("lv", 1)), String(offer.text)]
+		text = String(offer.text)
+		about = {"title": String(offer.title), "note": "рівень %d" % int(offer.get("lv", 1)), "goals": _goals_of(offer, false)}
 		rewards = QuestBook.reward_entries(offer)
 		if QuestBook.active_count() < QuestBook.MAX_ACTIVE:
 			choices.append(["accept:" + String(offer.id), "Взяти завдання", true])
 		else:
 			text += "\n\n(У журналі забагато завдань — заверши якесь із них.)"
 		if offers.size() > 1:
-			choices.append(["next", "Інше завдання (%d)" % (offers.size() - 1), false])
+			choices.append(["next", "Інше (%d)" % (offers.size() - 1), false])
 	elif not pending.is_empty():
 		var current: Dictionary = pending[0]
 		text = String(current.get("wait", npc.info.line))
+		about = {"title": String(current.title), "note": "у процесі", "goals": _goals_of(current, true)}
 	var action := _npc_action(npc)
 	if action != "":
 		choices.append(["open", String(_npc_button(npc)), choices.is_empty()])
+	if String(npc.info.get("action2", "")) != "":
+		choices.append(["open2", String(npc.info.button2), false])
 	choices.append(["bye", "До побачення", false])
-	_dialog.show_line(String(npc.info.name), text, choices, npc.id)
+	_dialog.show_line(String(npc.info.name), text, choices, npc.id, about)
 	if not rewards.is_empty():
 		_dialog.show_rewards(rewards)
 	_action_button.visible = false
+
+## Цілі завдання для вікна розмови: [[напис, зроблено (-1 — ще не взяте), треба], ...].
+func _goals_of(quest: Dictionary, taken: bool) -> Array:
+	var out: Array = []
+	var objectives: Array = quest.get("objectives", [])
+	for i in objectives.size():
+		var have := QuestBook.objective_progress(String(quest.id), i) if taken else -1
+		out.append([String(objectives[i].label), have, int(objectives[i].count)])
+	return out
 
 func _on_dialog_choice(choice: String) -> void:
 	var npc := _talking
@@ -1016,7 +1085,7 @@ func _on_dialog_choice(choice: String) -> void:
 			# Стрілка одразу веде до щойно взятого завдання.
 			GameState.haven["tracked_quest"] = id
 			_guide_wait = 0.0
-			_show_toast("Нове завдання: %s — іди за зеленою стрілкою" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+			_show_toast("Нове завдання: %s — іди за золотою стрілкою" % QuestBook.get_quest(id).title, UiTheme.GOLD)
 		# Одразу — решта пропозицій цього ж жителя, якщо є.
 		if npc != null and is_instance_valid(npc) and not QuestBook.available_all(npc.id).is_empty():
 			_talk(npc)
@@ -1054,8 +1123,9 @@ func _on_dialog_choice(choice: String) -> void:
 		if npc != null and is_instance_valid(npc):
 			_talk(npc)
 			return
-	elif choice == "open" and npc != null and is_instance_valid(npc):
-		var path: String = ACTION_SCENES.get(_npc_action(npc), "")
+	elif (choice == "open" or choice == "open2") and npc != null and is_instance_valid(npc):
+		var wanted := _npc_action(npc) if choice == "open" else _resolve_action(String(npc.info.get("action2", "")))
+		var path: String = ACTION_SCENES.get(wanted, "")
 		if path != "":
 			GameState.open_from_town(path, player.global_position)
 			return
@@ -1066,7 +1136,9 @@ func _on_dialog_choice(choice: String) -> void:
 ## Власний персонаж: Наставниця веде до спорядження, а стара Збройня (зброя старих
 ## героїв) — прихована, поки не з'явиться нова крамниця зброї.
 func _npc_action(npc: HavenNpc) -> String:
-	var action := String(npc.info.action)
+	return _resolve_action(String(npc.info.action))
+
+func _resolve_action(action: String) -> String:
 	if not GameState.character.is_empty():
 		if action == "heroes":
 			return "kits"
@@ -1111,15 +1183,7 @@ func _refresh_npc_presence() -> void:
 # --- навчання: куди йти ---
 
 func _build_guide() -> void:
-	_guide_marker = Label3D.new()
-	_guide_marker.text = "▼"
-	_guide_marker.font_size = 200
-	_guide_marker.pixel_size = 0.006
-	_guide_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_guide_marker.no_depth_test = true
-	_guide_marker.modulate = Color(0.55, 1.0, 0.6)
-	_guide_marker.outline_size = 30
-	_guide_marker.outline_modulate = Color(0, 0.2, 0.05, 0.9)
+	_guide_marker = QuestGlow.gem_sprite(0.8)
 	_guide_marker.visible = false
 	add_child(_guide_marker)
 	# Вказівник під ногами героя — у бік мети.
@@ -1130,8 +1194,8 @@ func _build_guide() -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_texture = _arrow_texture()
-	material.albedo_color = Color(0.55, 1.0, 0.6, 0.85)
+	material.albedo_texture = QuestGlow.texture("chevron")
+	material.albedo_color = Color(1.0, 1.0, 1.0, 0.92)
 	_guide_arrow.material_override = material
 	_guide_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_guide_arrow.visible = false
@@ -1140,18 +1204,6 @@ func _build_guide() -> void:
 	hud.add_child(_pointer)
 	hud.move_child(_pointer, 0)
 	_pointer.setup(camera_rig.camera, player)
-
-## Стрілка-шеврон (малюється один раз).
-static func _arrow_texture() -> Texture2D:
-	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-	for y in 64:
-		for x in 64:
-			var u := (x - 32.0) / 32.0
-			var v := (y - 32.0) / 32.0
-			var d := absf(v + absf(u) * 0.9 - 0.1)
-			var a := clampf(1.0 - (d - 0.18) / 0.08, 0.0, 1.0) * float(absf(u) < 0.85)
-			image.set_pixel(x, y, Color(1, 1, 1, a))
-	return ImageTexture.create_from_image(image)
 
 ## Раз на чверть секунди: куди вести, кого позначити, що показати на картах.
 func _refresh_guide() -> void:

@@ -178,7 +178,7 @@ static func reward_text(quest: Dictionary) -> String:
 	if int(quest.get("gold", 0)) > 0:
 		parts.append("+%d золота" % int(quest.gold))
 	if int(quest.get("gems", 0)) > 0:
-		parts.append("+%d гемів" % int(quest.gems))
+		parts.append("+%d %s" % [int(quest.gems), UiTheme.plural(int(quest.gems), "гем", "геми", "гемів")])
 	parts.append("+%d досвіду" % xp_of(quest))
 	for entry: Array in quest.get("items", []):
 		parts.append(String(ItemDb.BASES.get(entry[0], {}).get("title", "річ")))
