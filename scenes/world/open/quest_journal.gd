@@ -286,6 +286,11 @@ func _rewards(quest: Dictionary) -> Control:
 				row.add_child(_chip(ArtSlots.kit_icon("menu_chest"), "випадкова річ", ItemDb.RARITY_COLORS.get(entry.rarity, Color.WHITE)))
 			"boon":
 				row.add_child(_chip(ArtSlots.kit_icon("boon_" + String(entry.id)), "підготовка до походу", UiTheme.GOLD))
+			"potion":
+				var brew := Label.new()
+				UiTheme.hud_text(brew, 16, Potions.color(String(entry.id)).lerp(Color.WHITE, 0.3))
+				brew.text = "%d × %s" % [int(entry.amount), Potions.title(String(entry.id))]
+				row.add_child(brew)
 			_:
 				var item := {"base": entry.base, "rarity": entry.rarity}
 				row.add_child(_chip(ItemDb.icon_of(item), String(ItemDb.BASES.get(entry.base, {}).get("title", "річ")), ItemDb.color_of(item)))
