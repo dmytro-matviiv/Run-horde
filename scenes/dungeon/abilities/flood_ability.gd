@@ -34,7 +34,7 @@ func resolve() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
 	_clear()
-	var center := Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP, hero.global_position.z)
+	var center := Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z), hero.global_position.z)
 	var area := float(config.get("area", 13.0))
 	# Трясовина — брижиста зелена вода (шейдер), що піднімається.
 	_water_mat = BossFx.swamp_water()

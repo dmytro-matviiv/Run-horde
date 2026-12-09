@@ -46,7 +46,7 @@ func _warn() -> void:
 	_target = player().global_position
 	_marker = CombatVfx.make_telegraph(Color(DUST, 0.9), RADIUS, PI, true)
 	world().add_child(_marker)
-	_marker.global_position = Vector3(_target.x, DungeonBuilder.FLOOR_TOP + 0.05, _target.z)
+	_marker.global_position = Vector3(_target.x, DungeonBuilder.floor_at(_target.x, _target.z) + 0.05, _target.z)
 	enemy.teleport_to(_target)
 	var tween := enemy.create_tween()
 	tween.tween_method(func(value: float) -> void:

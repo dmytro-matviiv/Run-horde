@@ -24,7 +24,7 @@ static func spawn(world: Node, center: Vector3, player: Node3D, pool_radius: flo
 	pool.color = pool_color
 	pool._player = player
 	world.add_child(pool)
-	pool.global_position = Vector3(center.x, DungeonBuilder.FLOOR_TOP + 0.03, center.z)
+	pool.global_position = Vector3(center.x, DungeonBuilder.floor_at(center.x, center.z) + 0.03, center.z)
 	return pool
 
 func _ready() -> void:

@@ -35,7 +35,7 @@ func tick(delta: float) -> void:
 		world().add_child(_beam)
 		CombatVfx.set_param(_beam, &"progress", 1.0)
 	_beam.visible = true
-	_beam.global_position = Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP + 0.06, enemy.global_position.z) + dir * length * 0.5
+	_beam.global_position = Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z) + 0.06, enemy.global_position.z) + dir * length * 0.5
 	_beam.rotation.y = _angle
 	var offset := hero.global_position - enemy.global_position
 	offset.y = 0.0

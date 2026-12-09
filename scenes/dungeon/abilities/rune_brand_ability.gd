@@ -31,7 +31,7 @@ func resolve() -> void:
 		return
 	var radius := float(config.get("radius", 2.3))
 	var spot := hero.global_position
-	spot.y = DungeonBuilder.FLOOR_TOP + 0.04
+	spot.y = DungeonBuilder.floor_at(spot.x, spot.z) + 0.04
 	if hero.has_method("apply_slow"):
 		hero.apply_slow(float(config.get("slow", 0.6)), float(config.get("warn", 1.1)))
 	# Знак на підлозі: велика руна, що наливається світлом.

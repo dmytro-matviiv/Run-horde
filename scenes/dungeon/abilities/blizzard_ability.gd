@@ -34,7 +34,7 @@ func resolve() -> void:
 	_clear()
 	_time_left = float(config.get("time", 12.0))
 	_cold = 0.0
-	var center := Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP, enemy.global_position.z)
+	var center := Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z), enemy.global_position.z)
 	var count := int(config.get("braziers", 3))
 	var start := randf() * TAU
 	for i in count:

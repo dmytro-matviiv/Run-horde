@@ -31,7 +31,7 @@ func resolve() -> void:
 	enemy.hold_still(time)
 	enemy.play_loop("Cast")
 	var radius := float(config.get("radius", 2.6))
-	HazardPool.spawn(world(), Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP, enemy.global_position.z),
+	HazardPool.spawn(world(), Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z), enemy.global_position.z),
 		player(), radius, damage() * float(config.get("tick", 0.25)), time + 0.5, COLOR)
 	_sparks = CombatVfx.make_motes(Color(1.0, 0.6, 0.2), 24, 6.0, 0.4, 0.12)
 	world().add_child(_sparks)

@@ -37,7 +37,7 @@ func try_use(distance: float) -> bool:
 	_strip = BossFx.floor_plane(BossFx.smoke_material(), Vector2(1.1, length))
 	(_strip.material_override as ShaderMaterial).set_shader_parameter(&"alpha", 0.0)
 	world().add_child(_strip)
-	_strip.global_position = Vector3(_from.x, DungeonBuilder.FLOOR_TOP + 0.04, _from.z) + _dir * length * 0.5
+	_strip.global_position = Vector3(_from.x, DungeonBuilder.floor_at(_from.x, _from.z) + 0.04, _from.z) + _dir * length * 0.5
 	_strip.rotation.y = atan2(_dir.x, _dir.z)
 	CombatVfx.smoke_puff(world(), _from + Vector3.UP * 1.2, SHADOW, 1.6)
 	enemy.face_point(hero.global_position)

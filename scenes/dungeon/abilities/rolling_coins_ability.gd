@@ -106,7 +106,7 @@ func resolve() -> void:
 	var aim := to.normalized() if to.length() > 0.1 else enemy.model_forward()
 	var spread := deg_to_rad(float(config.get("spread", 22.0)))
 	var warn := float(config.get("warn", 0.9))
-	var start := Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP, enemy.global_position.z)
+	var start := Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z), enemy.global_position.z)
 	for i in count:
 		var direction := aim.rotated(Vector3.UP, (i - (count - 1) * 0.5) * spread)
 		var line := CombatVfx.make_line_telegraph(COLOR, length, 1.6, "chevrons")
@@ -134,7 +134,7 @@ func tick(delta: float) -> void:
 		coin.target = player()
 		coin.hit_damage = damage()
 		world().add_child(coin)
-		coin.global_position = Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP + 0.9, enemy.global_position.z) + item.direction * 1.2
+		coin.global_position = Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z) + 0.9, enemy.global_position.z) + item.direction * 1.2
 
 func on_death() -> void:
 	for item: Dictionary in _pending:

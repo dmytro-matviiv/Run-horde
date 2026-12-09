@@ -35,7 +35,7 @@ func resolve() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
 	_center = hero.global_position
-	_center.y = DungeonBuilder.FLOOR_TOP
+	_center.y = DungeonBuilder.floor_at(_center.x, _center.z)
 	_warn_left = float(config.get("warn", 0.7))
 	var radius := float(config.get("radius", 3.4))
 	_frost = BossFx.floor_disc(BossFx.ice_material(Color(0.8, 0.95, 1.0, 0.7)), radius)

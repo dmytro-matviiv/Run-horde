@@ -101,7 +101,7 @@ func _place_coffins() -> void:
 		_coffins.append(spot)
 		var coffin: Node3D = SARCOPHAGUS_SCENE.instantiate()
 		world().add_child(coffin)
-		coffin.global_position = Vector3(spot.x, DungeonBuilder.FLOOR_TOP, spot.z)
+		coffin.global_position = Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z), spot.z)
 		coffin.rotation.y = atan2(_inward.x, _inward.z)
 		# Виростає з-під підлоги.
 		coffin.scale = Vector3(1.0, 0.05, 1.0)

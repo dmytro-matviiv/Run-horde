@@ -75,7 +75,7 @@ func tick(delta: float) -> void:
 
 func _land() -> void:
 	enemy.teleport_to(_to)
-	var spot := Vector3(_to.x, DungeonBuilder.FLOOR_TOP, _to.z)
+	var spot := Vector3(_to.x, DungeonBuilder.floor_at(_to.x, _to.z), _to.z)
 	CombatVfx.smoke_puff(world(), spot + Vector3.UP * 0.3, Color(0.92, 0.96, 1.0), 1.2)
 	var hero := player()
 	if hero == null or not is_instance_valid(hero):

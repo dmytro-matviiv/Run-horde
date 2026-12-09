@@ -43,7 +43,7 @@ func tick(delta: float) -> void:
 func _belch() -> void:
 	var cloud := Node3D.new()
 	world().add_child(cloud)
-	cloud.global_position = Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP, enemy.global_position.z)
+	cloud.global_position = Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z), enemy.global_position.z)
 	var radius := float(config.get("radius", 2.6))
 	var motes := CombatVfx.make_motes(Color(0.8, 0.8, 0.2), 26, radius * 0.8, 0.5, 0.35)
 	cloud.add_child(motes)

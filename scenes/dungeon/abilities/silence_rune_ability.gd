@@ -28,7 +28,7 @@ func resolve() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
 	_center = hero.global_position
-	_center.y = DungeonBuilder.FLOOR_TOP
+	_center.y = DungeonBuilder.floor_at(_center.x, _center.z)
 	_left_time = float(config.get("time", 5.0))
 	_circle = CombatVfx.make_telegraph(COLOR, float(config.get("radius", 2.6)), PI, true)
 	world().add_child(_circle)

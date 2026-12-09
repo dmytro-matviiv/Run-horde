@@ -31,7 +31,7 @@ func try_use(_distance: float) -> bool:
 
 func resolve() -> void:
 	_center = enemy.global_position
-	_center.y = DungeonBuilder.FLOOR_TOP + 0.3
+	_center.y = DungeonBuilder.floor_at(_center.x, _center.z) + 0.3
 	_queue = int(config.get("count", 3))
 	_gap_left = 0.0
 	CombatVfx.shockwave(world(), _center, 2.5, COLOR, 0.3)

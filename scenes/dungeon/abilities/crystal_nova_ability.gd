@@ -21,7 +21,7 @@ func try_use(distance: float) -> bool:
 		return false
 	start_cooldown()
 	var hero := player()
-	_spot = Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP + 0.05, hero.global_position.z)
+	_spot = Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z) + 0.05, hero.global_position.z)
 	var radius := float(config.get("radius", 2.4))
 	var windup := float(config.get("windup", 0.95))
 	_clear()

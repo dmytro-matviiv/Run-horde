@@ -36,7 +36,7 @@ func _raise(spot: Vector3) -> void:
 	var radius := float(config.get("radius", 1.0))
 	var tell := float(config.get("tell", 1.0))
 	var hold := float(config.get("hold", 1.0))
-	var center := Vector3(spot.x, DungeonBuilder.FLOOR_TOP + 0.05, spot.z)
+	var center := Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z) + 0.05, spot.z)
 	var marker := CombatVfx.make_telegraph(COLOR, radius, PI, true)
 	world().add_child(marker)
 	marker.global_position = center

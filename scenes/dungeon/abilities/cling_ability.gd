@@ -116,7 +116,7 @@ func _release(shaken: bool) -> void:
 		enemy.collision_layer = _layer
 		_layer = 0
 	var spot := enemy.global_position
-	spot.y = DungeonBuilder.FLOOR_TOP
+	spot.y = DungeonBuilder.floor_at(spot.x, spot.z)
 	enemy.teleport_to(spot)
 	if shaken:
 		CombatVfx.smoke_puff(world(), spot + Vector3.UP * 0.4, Color(0.8, 0.78, 0.7), 1.0)

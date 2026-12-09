@@ -111,7 +111,7 @@ func tick(delta: float) -> void:
 			_patches.remove_at(i)
 
 func _add_patch(position: Vector3) -> void:
-	var spot := Vector3(position.x, DungeonBuilder.FLOOR_TOP + 0.04, position.z)
+	var spot := Vector3(position.x, DungeonBuilder.floor_at(position.x, position.z) + 0.04, position.z)
 	# Новий слід не ліпимо поверх свіжого.
 	for p: Dictionary in _patches:
 		if (p.spot as Vector3).distance_to(spot) < 0.6:

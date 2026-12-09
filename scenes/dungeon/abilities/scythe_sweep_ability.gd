@@ -31,7 +31,7 @@ func try_use(distance: float) -> bool:
 	_clear()
 	_marker = CombatVfx.make_telegraph(COLOR, radius, deg_to_rad(float(config.get("arc", 90.0))), true)
 	world().add_child(_marker)
-	_marker.global_position = Vector3(_origin.x, DungeonBuilder.FLOOR_TOP + 0.05, _origin.z)
+	_marker.global_position = Vector3(_origin.x, DungeonBuilder.floor_at(_origin.x, _origin.z) + 0.05, _origin.z)
 	_marker.rotation.y = atan2(_front.x, _front.z)
 	var marker := _marker
 	marker.create_tween().tween_method(func(value: float) -> void:

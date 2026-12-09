@@ -53,7 +53,7 @@ func resolve() -> void:
 func _meteor(spot: Vector3, radius: float) -> void:
 	var marker := CombatVfx.make_telegraph(Color(COLOR, 0.9), radius, PI, true)
 	world().add_child(marker)
-	marker.global_position = Vector3(spot.x, DungeonBuilder.FLOOR_TOP + 0.05, spot.z)
+	marker.global_position = Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z) + 0.05, spot.z)
 	var hero := player()
 	var hit_damage := damage() * 0.9
 	var tween := marker.create_tween()

@@ -19,7 +19,7 @@ func _init() -> void:
 func on_shot_missed(position: Vector3) -> void:
 	if enemy.summons_alive + _sprouts.size() >= int(config.get("max", 4)):
 		return
-	var spot := Vector3(position.x, DungeonBuilder.FLOOR_TOP, position.z)
+	var spot := Vector3(position.x, DungeonBuilder.floor_at(position.x, position.z), position.z)
 	var mark := CombatVfx.make_telegraph(COLOR, 0.6, PI, false)
 	world().add_child(mark)
 	mark.global_position = spot + Vector3.UP * 0.05

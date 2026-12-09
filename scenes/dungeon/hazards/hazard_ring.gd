@@ -28,7 +28,7 @@ var freeze := 0.0
 static func spawn(world: Node, center: Vector3, player: Node3D, max_radius: float, speed: float, damage: float,
 		color: Color, owner: Enemy3D = null) -> HazardRing:
 	var ring := HazardRing.new()
-	ring._center = Vector3(center.x, DungeonBuilder.FLOOR_TOP + 0.05, center.z)
+	ring._center = Vector3(center.x, DungeonBuilder.floor_at(center.x, center.z) + 0.05, center.z)
 	ring._max_radius = max_radius
 	ring._speed = speed
 	ring._damage = damage

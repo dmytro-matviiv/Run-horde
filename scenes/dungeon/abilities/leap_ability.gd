@@ -34,7 +34,7 @@ func try_use(distance: float) -> bool:
 	var radius := RADIUS * float(config.get("radius_mult", 1.0))
 	_marker = CombatVfx.make_telegraph(COLOR, radius, PI, true)
 	world().add_child(_marker)
-	_marker.global_position = Vector3(_target.x, DungeonBuilder.FLOOR_TOP + 0.05, _target.z)
+	_marker.global_position = Vector3(_target.x, DungeonBuilder.floor_at(_target.x, _target.z) + 0.05, _target.z)
 	enemy.face_player(100.0)
 	enemy.play_once(["Jump", "Jump_Idle", "Headbutt", "Punch"])
 	var tween := enemy.create_tween()

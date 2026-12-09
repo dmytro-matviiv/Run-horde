@@ -30,7 +30,7 @@ func on_strike() -> void:
 	var hit_damage := damage()
 	var line := CombatVfx.make_line_telegraph(COLOR, length, width, "flames", true)
 	parent.add_child(line)
-	line.global_position = Vector3(origin.x, DungeonBuilder.FLOOR_TOP + 0.05, origin.z) + direction * length * 0.5
+	line.global_position = Vector3(origin.x, DungeonBuilder.floor_at(origin.x, origin.z) + 0.05, origin.z) + direction * length * 0.5
 	line.rotation.y = atan2(direction.x, direction.z)
 	var tween := line.create_tween()
 	tween.tween_method(func(value: float) -> void:
@@ -55,7 +55,7 @@ static func _spike(parent: Node, spot: Vector3) -> void:
 		return
 	var spike: Node3D = BONE_SCENE.instantiate()
 	parent.add_child(spike)
-	spike.global_position = Vector3(spot.x, DungeonBuilder.FLOOR_TOP, spot.z)
+	spike.global_position = Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z), spot.z)
 	spike.rotation.y = randf() * TAU
 	spike.rotate_object_local(Vector3.FORWARD, deg_to_rad(80.0))
 	spike.scale = Vector3.ONE * 0.1

@@ -122,7 +122,7 @@ func _scatter_bones() -> void:
 	_clear_pile()
 	_pile = Node3D.new()
 	world().add_child(_pile)
-	_pile.global_position = Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP, enemy.global_position.z)
+	_pile.global_position = Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z), enemy.global_position.z)
 	for i in 7:
 		var piece: Node3D = (RIBS_SCENE if i % 3 == 0 else BONE_SCENE).instantiate()
 		_pile.add_child(piece)

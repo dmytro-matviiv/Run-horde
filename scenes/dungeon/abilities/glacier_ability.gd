@@ -41,7 +41,7 @@ func resolve() -> void:
 	var yaw := float(randi() % 4) * PI * 0.5
 	_dir = Vector3(sin(yaw), 0.0, cos(yaw))
 	_side = Vector3(_dir.z, 0.0, -_dir.x)
-	var hero_flat := Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP, hero.global_position.z)
+	var hero_flat := Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z), hero.global_position.z)
 	_origin = hero_flat - _dir * float(config.get("back", 6.0))
 	_gap_at = randf_range(-4.0, 4.0)
 	_moved = 0.0

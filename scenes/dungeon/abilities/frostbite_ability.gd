@@ -22,7 +22,7 @@ func try_use(distance: float) -> bool:
 	if hero.has_method("is_rooted") and hero.is_rooted():
 		return false
 	start_cooldown()
-	_spot = Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP + 0.05, hero.global_position.z)
+	_spot = Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z) + 0.05, hero.global_position.z)
 	var radius := float(config.get("radius", 1.2))
 	var windup := float(config.get("windup", 0.7))
 	_clear()

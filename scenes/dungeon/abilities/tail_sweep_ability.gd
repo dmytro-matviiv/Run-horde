@@ -31,7 +31,7 @@ func try_use(distance: float) -> bool:
 	_origin = enemy.global_position
 	_marker = CombatVfx.make_telegraph(COLOR, radius, arc, true)
 	world().add_child(_marker)
-	_marker.global_position = Vector3(_origin.x, DungeonBuilder.FLOOR_TOP + 0.05, _origin.z)
+	_marker.global_position = Vector3(_origin.x, DungeonBuilder.floor_at(_origin.x, _origin.z) + 0.05, _origin.z)
 	_marker.rotation.y = atan2(_back.x, _back.z)
 	var marker := _marker
 	var windup := float(config.get("windup", 0.7))

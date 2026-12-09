@@ -78,10 +78,10 @@ func _drop_icicle() -> void:
 	var parent := world()
 	var shadow := CombatVfx.make_telegraph(SHADOW, radius, PI, false)
 	parent.add_child(shadow)
-	shadow.global_position = Vector3(spot.x, DungeonBuilder.FLOOR_TOP + 0.05, spot.z)
+	shadow.global_position = Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z) + 0.05, spot.z)
 	var icicle := _make_icicle()
 	parent.add_child(icicle)
-	icicle.global_position = Vector3(spot.x, DungeonBuilder.FLOOR_TOP + 9.0, spot.z)
+	icicle.global_position = Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z) + 9.0, spot.z)
 	icicle.visible = false
 	var tween := shadow.create_tween()
 	tween.tween_method(func(value: float) -> void:

@@ -48,7 +48,7 @@ class Blade extends Node3D:
 			if hunt_left <= 0.0:
 				# Встромляється в підлогу вістрям униз.
 				_blade.rotation.y = 0.0
-				position.y = DungeonBuilder.FLOOR_TOP + 0.55
+				position.y = DungeonBuilder.floor_at(position.x, position.z) + 0.55
 				CombatVfx.impact(get_parent(), global_position, COLOR, false)
 		else:
 			stuck_left -= delta

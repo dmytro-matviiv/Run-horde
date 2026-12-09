@@ -24,7 +24,7 @@ func try_use(distance: float) -> bool:
 func resolve() -> void:
 	var radius := float(config.get("radius", 3.2))
 	var center := enemy.global_position
-	center.y = DungeonBuilder.FLOOR_TOP
+	center.y = DungeonBuilder.floor_at(center.x, center.z)
 	CombatVfx.shockwave(world(), center, radius, COLOR, 0.35)
 	var frost := BossFx.floor_disc(BossFx.ice_material(Color(0.8, 0.95, 1.0, 0.75)), radius)
 	world().add_child(frost)

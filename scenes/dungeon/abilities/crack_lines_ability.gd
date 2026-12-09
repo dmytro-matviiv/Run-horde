@@ -40,7 +40,7 @@ func try_use(distance: float) -> bool:
 		_directions.append(direction)
 		var line := CombatVfx.make_line_telegraph(COLOR, length, width, "flames", true)
 		world().add_child(line)
-		line.global_position = Vector3(_origin.x, DungeonBuilder.FLOOR_TOP + 0.05, _origin.z) + direction * length * 0.5
+		line.global_position = Vector3(_origin.x, DungeonBuilder.floor_at(_origin.x, _origin.z) + 0.05, _origin.z) + direction * length * 0.5
 		line.rotation.y = atan2(direction.x, direction.z)
 		var tween := line.create_tween()
 		tween.tween_method(func(value: float) -> void:

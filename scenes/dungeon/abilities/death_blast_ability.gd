@@ -16,7 +16,7 @@ func _init() -> void:
 
 func on_death() -> void:
 	var parent := world()
-	var center := Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP + 0.05, enemy.global_position.z)
+	var center := Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z) + 0.05, enemy.global_position.z)
 	var radius := float(config.get("radius", 3.0))
 	var hero := player()
 	var hero_damage := damage()

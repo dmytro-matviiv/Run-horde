@@ -40,7 +40,7 @@ func try_use(distance: float) -> bool:
 	enemy.play_loop("Channel")
 	_zone = CombatVfx.make_ground_marker(Color(COLOR, 0.35), radius)
 	world().add_child(_zone)
-	_zone.global_position = Vector3(_center.x, DungeonBuilder.FLOOR_TOP + 0.04, _center.z)
+	_zone.global_position = Vector3(_center.x, DungeonBuilder.floor_at(_center.x, _center.z) + 0.04, _center.z)
 	var zone := _zone
 	zone.create_tween().tween_method(func(value: float) -> void:
 		if is_instance_valid(zone):
@@ -98,7 +98,7 @@ func _pick_spot(hero: Node3D, radius: float) -> Vector3:
 		offset.y = 0.0
 		if offset.length() >= INNER and offset.length() <= radius:
 			break
-	return Vector3(spot.x, DungeonBuilder.FLOOR_TOP + 0.05, spot.z)
+	return Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z) + 0.05, spot.z)
 
 func _blast(spot: Vector3) -> void:
 	var blast := float(config.get("blast", 1.1))

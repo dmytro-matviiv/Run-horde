@@ -138,7 +138,7 @@ func _rain_hazards() -> void:
 func _hazard(parent: Node, spot: Vector3, color: Color, damage: float, delay: float) -> void:
 	var marker := CombatVfx.make_telegraph(Color(color, 0.9), HAZARD_RADIUS, PI, true)
 	parent.add_child(marker)
-	marker.global_position = Vector3(spot.x, DungeonBuilder.FLOOR_TOP + 0.05, spot.z)
+	marker.global_position = Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z) + 0.05, spot.z)
 	var player := _player
 	var boss := _boss
 	var tween := marker.create_tween()

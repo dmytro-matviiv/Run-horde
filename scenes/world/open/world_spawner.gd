@@ -59,6 +59,7 @@ var _clock := 0.0
 func setup(hero: CharacterBody3D, world_streamer: WorldStreamer) -> void:
 	player = hero
 	streamer = world_streamer
+	DungeonBuilder.ground_hook = streamer.height_at
 	Enemy3D.smart = false
 	Enemy3D.danger_color = Color(1.0, 0.28, 0.2, 0.88)
 	CombatVfx.danger = Enemy3D.danger_color
@@ -70,6 +71,7 @@ func setup(hero: CharacterBody3D, world_streamer: WorldStreamer) -> void:
 	sync_quests()
 
 func _exit_tree() -> void:
+	DungeonBuilder.ground_hook = Callable()
 	if GameState.quests_changed.is_connected(sync_quests):
 		GameState.quests_changed.disconnect(sync_quests)
 

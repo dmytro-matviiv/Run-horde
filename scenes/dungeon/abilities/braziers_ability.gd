@@ -73,7 +73,7 @@ func _start() -> void:
 			dungeon.call("_set_darkness")
 	# Жаровні — по колу довкола місця, де бос починає бій (середина зали).
 	var center := enemy.global_position + Vector3(0, 0, 4.0)
-	center.y = DungeonBuilder.FLOOR_TOP
+	center.y = DungeonBuilder.floor_at(center.x, center.z)
 	var count := int(config.get("count", 6))
 	var ring := float(config.get("ring", 7.5))
 	for i in count:

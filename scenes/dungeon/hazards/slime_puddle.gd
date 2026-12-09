@@ -26,7 +26,7 @@ static func spawn(world: Node, position: Vector3, player: Node3D, puddle_radius:
 	puddle.slow_factor = factor
 	puddle.slow_time = seconds
 	world.add_child(puddle)
-	puddle.global_position = Vector3(position.x, DungeonBuilder.FLOOR_TOP + 0.03, position.z)
+	puddle.global_position = Vector3(position.x, DungeonBuilder.floor_at(position.x, position.z) + 0.03, position.z)
 	return puddle
 
 func _ready() -> void:

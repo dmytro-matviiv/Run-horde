@@ -111,7 +111,7 @@ func _place_runes() -> void:
 		CombatVfx.set_param(rune, &"progress", 1.0)
 		CombatVfx.set_param(rune, &"fade", 0.25)
 		world().add_child(rune)
-		rune.global_position = Vector3(spot.x, DungeonBuilder.FLOOR_TOP + 0.04, spot.z)
+		rune.global_position = Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z) + 0.04, spot.z)
 		_runes.append(rune)
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.9, 0.6)

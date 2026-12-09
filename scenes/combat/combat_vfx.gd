@@ -389,7 +389,7 @@ static func slash(parent: Node, origin: Vector3, yaw: float, radius: float, arc_
 			_tip_sparks(target, tip, tip_dir, color))
 	# Фініш серії: на підлозі лишається світний шрам розсічі, що гасне.
 	if scar:
-		var floor_y := DungeonBuilder.FLOOR_TOP + 0.04
+		var floor_y := DungeonBuilder.floor_at(origin.x, origin.z) + 0.04
 		_spawn_arc(parent, Vector3(origin.x, floor_y, origin.z), Vector3(0.0, yaw, 0.0), radius * 0.95, arc_deg,
 			color.lerp(Color(1.0, 0.55, 0.2), 0.35), reverse, duration * 2.6, width * 0.7, 0.75)
 
@@ -793,7 +793,7 @@ static func hit_spark(parent: Node, position: Vector3, direction: Vector3, kind:
 	particles.global_position = position
 	particles.emitting = true
 	_free_after(particles, particles.lifetime + 0.1)
-	var ground := Vector3(position.x, DungeonBuilder.FLOOR_TOP, position.z)
+	var ground := Vector3(position.x, DungeonBuilder.floor_at(position.x, position.z), position.z)
 	match kind:
 		"finisher":
 			if _sparks_count > 1:

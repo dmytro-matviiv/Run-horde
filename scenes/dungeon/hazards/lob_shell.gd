@@ -29,7 +29,7 @@ static func launch(world: Node, from: Vector3, to: Vector3, player: Node3D, radi
 		color: Color, pool_seconds: float = 0.0, shell_scene: PackedScene = null, owner: Enemy3D = null) -> LobShell:
 	var lob := LobShell.new()
 	lob._from = from
-	lob._to = Vector3(to.x, DungeonBuilder.FLOOR_TOP, to.z)
+	lob._to = Vector3(to.x, DungeonBuilder.floor_at(to.x, to.z), to.z)
 	lob._radius = radius
 	lob._damage = damage
 	lob._color = color

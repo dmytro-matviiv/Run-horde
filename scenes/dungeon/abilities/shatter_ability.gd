@@ -20,7 +20,7 @@ func on_death() -> void:
 	var hero := player()
 	var marker := CombatVfx.make_telegraph(COLOR, radius, PI, true)
 	parent.add_child(marker)
-	marker.global_position = Vector3(center.x, DungeonBuilder.FLOOR_TOP + 0.05, center.z)
+	marker.global_position = Vector3(center.x, DungeonBuilder.floor_at(center.x, center.z) + 0.05, center.z)
 	var tween := marker.create_tween()
 	tween.tween_method(func(value: float) -> void:
 		CombatVfx.set_param(marker, &"progress", value), 0.0, 1.0, float(config.get("delay", 0.5)))

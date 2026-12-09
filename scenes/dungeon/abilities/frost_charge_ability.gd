@@ -54,7 +54,7 @@ func try_use(distance: float) -> bool:
 	_strip = BossFx.floor_plane(BossFx.ice_material(Color(0.7, 0.92, 1.0, 0.85)), Vector2(1.6, length))
 	CombatVfx.set_param(_strip, &"alpha", 0.0)
 	world().add_child(_strip)
-	_strip.global_position = Vector3(_from.x, DungeonBuilder.FLOOR_TOP + 0.04, _from.z) + _dir * length * 0.5
+	_strip.global_position = Vector3(_from.x, DungeonBuilder.floor_at(_from.x, _from.z) + 0.04, _from.z) + _dir * length * 0.5
 	_strip.rotation.y = atan2(_dir.x, _dir.z)
 	enemy.face_point(_to)
 	enemy.begin_special(id, _windup, Color(COLOR, 0.0), 0.1)

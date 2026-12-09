@@ -32,7 +32,7 @@ var _core: MeshInstance3D
 static func spawn(world: Node, center: Vector3, player: Node3D, radius: float, pull_speed: float,
 		tick_damage: float, lifetime: float) -> HazardRift:
 	var rift := HazardRift.new()
-	rift._center = Vector3(center.x, DungeonBuilder.FLOOR_TOP + 0.04, center.z)
+	rift._center = Vector3(center.x, DungeonBuilder.floor_at(center.x, center.z) + 0.04, center.z)
 	rift._radius = radius
 	rift._pull_speed = pull_speed
 	rift._tick_damage = tick_damage

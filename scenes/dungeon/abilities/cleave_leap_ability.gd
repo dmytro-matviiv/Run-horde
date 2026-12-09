@@ -39,7 +39,7 @@ func try_use(distance: float) -> bool:
 	BossFx.gesture(enemy.get("_model") as Node3D, 26.0, 0.08, windup, 0.3)
 	_mark = BossFx.floor_disc(BossFx.lava_material(0.15, 0.45), float(config.get("radius", 1.7)))
 	world().add_child(_mark)
-	_mark.global_position = Vector3(_to.x, DungeonBuilder.FLOOR_TOP + 0.04, _to.z)
+	_mark.global_position = Vector3(_to.x, DungeonBuilder.floor_at(_to.x, _to.z) + 0.04, _to.z)
 	return true
 
 func resolve() -> void:
@@ -83,7 +83,7 @@ func tick(delta: float) -> void:
 			_crack = null
 
 func _land() -> void:
-	var spot := Vector3(_to.x, DungeonBuilder.FLOOR_TOP, _to.z)
+	var spot := Vector3(_to.x, DungeonBuilder.floor_at(_to.x, _to.z), _to.z)
 	enemy.teleport_to(Vector3(_to.x, _from.y, _to.z))
 	if _mark != null and is_instance_valid(_mark):
 		_mark.queue_free()

@@ -28,7 +28,7 @@ func try_use(_distance: float) -> bool:
 
 func resolve() -> void:
 	_center = enemy.global_position
-	_center.y = DungeonBuilder.FLOOR_TOP
+	_center.y = DungeonBuilder.floor_at(_center.x, _center.z)
 	_yaw = randf() * PI
 	var length := float(config.get("length", 10.0))
 	for k in 2:

@@ -38,7 +38,7 @@ func try_use(distance: float) -> bool:
 	_length = float(config.get("max", 8.0)) + 0.5
 	_line = CombatVfx.make_line_telegraph(COLOR, _length, 0.9, "chevrons")
 	world().add_child(_line)
-	_line.global_position = Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP + 0.05, enemy.global_position.z) + _direction * _length * 0.5
+	_line.global_position = Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z) + 0.05, enemy.global_position.z) + _direction * _length * 0.5
 	_line.rotation.y = atan2(_direction.x, _direction.z)
 	# Замах можуть збити — смуга сама зникне.
 	# (тримаємо лише номер вузла: якщо смугу вже прибрано, лямбда не

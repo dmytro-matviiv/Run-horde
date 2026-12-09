@@ -32,7 +32,7 @@ func resolve() -> void:
 		return
 	var radius := float(config.get("radius", 1.8))
 	var spot := hero.global_position
-	spot.y = DungeonBuilder.FLOOR_TOP + 0.04
+	spot.y = DungeonBuilder.floor_at(spot.x, spot.z) + 0.04
 	var pool := BossFx.floor_disc(BossFx.lava_material(0.0, 0.0), radius)
 	world().add_child(pool)
 	pool.global_position = spot

@@ -30,7 +30,7 @@ func try_use(distance: float) -> bool:
 		_clear_aim()
 		_aim_marker = CombatVfx.make_telegraph(Color(_color(), 0.9), float(config.get("radius", 1.6)), PI, true)
 		world().add_child(_aim_marker)
-		_aim_marker.global_position = Vector3(_aim.x, DungeonBuilder.FLOOR_TOP + 0.05, _aim.z)
+		_aim_marker.global_position = Vector3(_aim.x, DungeonBuilder.floor_at(_aim.x, _aim.z) + 0.05, _aim.z)
 		var marker := _aim_marker
 		var tween := marker.create_tween()
 		tween.tween_method(func(value: float) -> void:

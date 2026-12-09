@@ -30,7 +30,7 @@ func resolve() -> void:
 	for i in count:
 		var angle := start + TAU * i / count + randf_range(-0.3, 0.3)
 		var spot := enemy.global_position + Vector3(cos(angle), 0.0, sin(angle)) * randf_range(float(config.get("near", 4.0)), float(config.get("far", 7.0)))
-		spot.y = DungeonBuilder.FLOOR_TOP
+		spot.y = DungeonBuilder.floor_at(spot.x, spot.z)
 		var orb := BossFx.holy_orb()
 		world().add_child(orb)
 		orb.global_position = spot + Vector3.UP * 0.6

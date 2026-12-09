@@ -53,7 +53,7 @@ func _leave_footprint() -> void:
 	if here.distance_to(_last_step) < float(config.get("step", 1.4)):
 		return
 	_last_step = here
-	HazardPool.spawn(world(), Vector3(here.x, DungeonBuilder.FLOOR_TOP, here.z), player(), 0.7,
+	HazardPool.spawn(world(), Vector3(here.x, DungeonBuilder.floor_at(here.x, here.z), here.z), player(), 0.7,
 		enemy.damage * float(config.get("pool_damage", 0.15)), float(config.get("pool", 2.5)), HOT_COLOR)
 
 func _start_vent() -> void:

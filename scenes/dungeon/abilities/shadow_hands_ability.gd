@@ -43,7 +43,7 @@ func tick(delta: float) -> void:
 				var run := (hero as CharacterBody3D).velocity
 				run.y = 0.0
 				spot += run * 0.9
-			spot.y = DungeonBuilder.FLOOR_TOP
+			spot.y = DungeonBuilder.floor_at(spot.x, spot.z)
 			var pool := BossFx.shadow_pool(world(), spot)
 			_hands.append({"spot": spot, "left": float(config.get("warn", 0.8)), "pool": pool, "hand": null, "up": 0.0})
 	for i in range(_hands.size() - 1, -1, -1):

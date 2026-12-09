@@ -57,7 +57,7 @@ func tick(delta: float) -> void:
 	if hero == null or not is_instance_valid(hero):
 		_queue = 0
 		return
-	_spot = Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP, hero.global_position.z)
+	_spot = Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z), hero.global_position.z)
 	_mark = CombatVfx.make_telegraph(COLOR, _radius, PI, false)
 	world().add_child(_mark)
 	_mark.global_position = _spot + Vector3.UP * 0.05

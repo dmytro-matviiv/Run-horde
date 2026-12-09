@@ -15,7 +15,7 @@ func _init() -> void:
 	cooldown = 0.0
 
 func on_strike() -> void:
-	var spot := Vector3(enemy.global_position.x, DungeonBuilder.FLOOR_TOP, enemy.global_position.z) + enemy.model_forward() * 1.0
+	var spot := Vector3(enemy.global_position.x, DungeonBuilder.floor_at(enemy.global_position.x, enemy.global_position.z), enemy.global_position.z) + enemy.model_forward() * 1.0
 	if _patches.size() >= int(config.get("max", 3)):
 		_drop(0)
 	var radius := float(config.get("radius", 1.6))

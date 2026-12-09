@@ -33,7 +33,7 @@ func resolve() -> void:
 	_clear()
 	CombatVfx.ground_hit(world(), enemy.global_position + enemy.model_forward() * 1.5, 1.6)
 	var size := float(config.get("size", 2.2))
-	var center := Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP, hero.global_position.z)
+	var center := Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z), hero.global_position.z)
 	var spots: Array = [center]
 	var count := int(config.get("count", 5))
 	var tries := 0

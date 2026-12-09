@@ -36,7 +36,7 @@ func resolve() -> void:
 	_clear()
 	var size := float(config.get("size", 2.0))
 	var cells := int(config.get("cells", 7))
-	_center = Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP, hero.global_position.z)
+	_center = Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z), hero.global_position.z)
 	var quad := PlaneMesh.new()
 	quad.size = Vector2(size * 0.94, size * 0.94)
 	for k in 2:

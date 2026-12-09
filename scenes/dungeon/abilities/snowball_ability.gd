@@ -51,7 +51,7 @@ func resolve() -> void:
 	world().add_child(ball)
 	var size := float(config.get("size", 0.9))
 	var start := from + dir * 1.4
-	start.y = DungeonBuilder.FLOOR_TOP
+	start.y = DungeonBuilder.floor_at(start.x, start.z)
 	var dust := Fx.make_particles("circle_05", Color(COLOR, 0.8), 14, 0.5, 0.14)
 	dust.direction = Vector3.UP
 	dust.spread = 70.0

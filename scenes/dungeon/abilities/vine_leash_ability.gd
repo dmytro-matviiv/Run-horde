@@ -32,7 +32,7 @@ func resolve() -> void:
 	enemy.spawn_shot(origin, to, COLOR, float(config.get("speed", 12.0)), damage(), func(target: Node3D) -> void:
 		if not target.has_method("leash"):
 			return
-		var anchor := Vector3(target.global_position.x, DungeonBuilder.FLOOR_TOP, target.global_position.z)
+		var anchor := Vector3(target.global_position.x, DungeonBuilder.floor_at(target.global_position.x, target.global_position.z), target.global_position.z)
 		target.leash(anchor, radius, time)
 		_stake(parent, anchor, radius, time))
 

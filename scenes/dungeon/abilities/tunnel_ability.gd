@@ -79,7 +79,7 @@ func _warn() -> void:
 	_step = Step.WARN
 	_time = float(config.get("warn", 1.0))
 	var hero := player()
-	_target = Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP + 0.05, hero.global_position.z)
+	_target = Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z) + 0.05, hero.global_position.z)
 	enemy.teleport_to(Vector3(_target.x, enemy.global_position.y, _target.z))
 	var radius := float(config.get("radius", 1.6))
 	_clear()

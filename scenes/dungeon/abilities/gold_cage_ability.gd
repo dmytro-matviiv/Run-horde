@@ -30,7 +30,7 @@ func resolve() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
 	_center = hero.global_position
-	_center.y = DungeonBuilder.FLOOR_TOP
+	_center.y = DungeonBuilder.floor_at(_center.x, _center.z)
 	var radius := float(config.get("radius", 1.5))
 	var bars := int(config.get("bars", 8))
 	_left_time = float(config.get("time", 3.5))

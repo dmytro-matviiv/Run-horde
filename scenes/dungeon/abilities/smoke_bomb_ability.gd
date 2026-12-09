@@ -44,7 +44,7 @@ func resolve() -> void:
 		if near > best or best == 0:
 			best = near
 			_center = a.global_position
-	_center.y = DungeonBuilder.FLOOR_TOP
+	_center.y = DungeonBuilder.floor_at(_center.x, _center.z)
 	_left_time = float(config.get("time", 6.0))
 	_cloud = Node3D.new()
 	world().add_child(_cloud)

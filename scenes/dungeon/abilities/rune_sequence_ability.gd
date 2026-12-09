@@ -42,7 +42,7 @@ func resolve() -> void:
 	spots.shuffle()
 	for i in count:
 		var spot: Vector3 = spots[i]
-		spot.y = DungeonBuilder.FLOOR_TOP
+		spot.y = DungeonBuilder.floor_at(spot.x, spot.z)
 		# Руна — світний знак, що крутиться; спершу ледь видно.
 		var mark := BossFx.rune_glyph(Color(COLOR, 0.25), RUNE_RADIUS * 2.2)
 		world().add_child(mark)

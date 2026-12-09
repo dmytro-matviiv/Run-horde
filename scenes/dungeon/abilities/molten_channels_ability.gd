@@ -44,7 +44,7 @@ func resolve() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	for i in count:
 		var center := start + along * gap * i
-		center.y = DungeonBuilder.FLOOR_TOP + 0.05
+		center.y = DungeonBuilder.floor_at(center.x, center.z) + 0.05
 		# Жолоб у підлозі: спершу тріщина ледь жевріє, тоді заливається лавою.
 		var line := BossFx.lava_strip(length, width)
 		world().add_child(line)

@@ -37,7 +37,7 @@ func resolve() -> void:
 	var side := Vector3(-direction.z, 0.0, direction.x)
 	var length := float(config.get("length", 14.0))
 	var width := float(config.get("width", 2.6))
-	var center := Vector3(hero.global_position.x, DungeonBuilder.FLOOR_TOP, hero.global_position.z)
+	var center := Vector3(hero.global_position.x, DungeonBuilder.floor_at(hero.global_position.x, hero.global_position.z), hero.global_position.z)
 	for k in 2:
 		var flow := direction if k == 0 else -direction
 		var middle := center + side * float(config.get("gap", 4.0)) * k

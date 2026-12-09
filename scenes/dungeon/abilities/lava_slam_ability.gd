@@ -31,7 +31,7 @@ func resolve() -> void:
 	if hero == null or not is_instance_valid(hero):
 		return
 	var origin := enemy.global_position
-	origin.y = DungeonBuilder.FLOOR_TOP + 0.05
+	origin.y = DungeonBuilder.floor_at(origin.x, origin.z) + 0.05
 	var to := hero.global_position - origin
 	to.y = 0.0
 	var base := atan2(to.x, to.z)

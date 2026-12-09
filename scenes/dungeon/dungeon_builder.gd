@@ -40,6 +40,22 @@ const WALL_HEIGHT := 2.0
 ## Верх плитки підлоги: на цю висоту ставляться бочки, пастки й святилища.
 const FLOOR_TOP := 0.125
 
+## Відкритий світ: земля нерівна, тож заклинання ворогів ставимо не на рівну підлогу данжу, а на рельєф.
+## Світ виставляє сюди функцію висоти (x, z) -> y й прибирає, коли виходить. У данжі її нема.
+static var ground_hook := Callable()
+
+## Висота, на якій лягає пляма заклинання біля точки. На схилі беремо найвищу з кількох точок навколо,
+## щоб пляма не тонула в землі з верхнього боку.
+static func floor_at(x: float, z: float) -> float:
+	if not ground_hook.is_valid():
+		return FLOOR_TOP
+	var top: float = ground_hook.call(x, z)
+	top = maxf(top, float(ground_hook.call(x + 1.2, z)))
+	top = maxf(top, float(ground_hook.call(x - 1.2, z)))
+	top = maxf(top, float(ground_hook.call(x, z + 1.2)))
+	top = maxf(top, float(ground_hook.call(x, z - 1.2)))
+	return top
+
 ## Верх скелі навколо залів — трохи нижче за верх стін, щоб гребінь стіни
 ## лишався видно й кімната читалась вирубаною в камені.
 const ROCK_TOP_HEIGHT := WALL_HEIGHT - 0.03

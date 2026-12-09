@@ -51,7 +51,7 @@ func _reappear() -> void:
 	var hero := player()
 	var facing: Vector3 = hero.get_facing() if hero.has_method("get_facing") else Vector3.FORWARD
 	var spot := _free_spot(hero.global_position, -facing)
-	enemy.teleport_to(Vector3(spot.x, DungeonBuilder.FLOOR_TOP, spot.z))
+	enemy.teleport_to(Vector3(spot.x, DungeonBuilder.floor_at(spot.x, spot.z), spot.z))
 	enemy.set_hidden(false)
 	CombatVfx.smoke_puff(world(), spot + Vector3.UP * 0.6, SMOKE)
 	enemy.strike_now(STRIKE_WINDUP)

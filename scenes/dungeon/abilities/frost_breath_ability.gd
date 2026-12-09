@@ -34,7 +34,7 @@ func try_use(distance: float) -> bool:
 	_clear()
 	_cone = CombatVfx.make_telegraph(COLOR, reach, deg_to_rad(float(config.get("arc", 32.0))), true)
 	world().add_child(_cone)
-	_cone.global_position = Vector3(_origin.x, DungeonBuilder.FLOOR_TOP + 0.05, _origin.z)
+	_cone.global_position = Vector3(_origin.x, DungeonBuilder.floor_at(_origin.x, _origin.z) + 0.05, _origin.z)
 	_cone.rotation.y = atan2(_direction.x, _direction.z)
 	var cone := _cone
 	var tween := cone.create_tween()

@@ -324,6 +324,11 @@ var _charging_shot: EnemyProjectile
 var _grounded := false
 var _stranded_left := 0.5
 var _path_step := false
+## Маршрут у відкритому світі (_chase_open): точки, поточна, чи веде він лише до найближчої досяжної.
+var _open_path := PackedVector3Array()
+var _open_index := 0
+var _open_partial := false
+static var _open_search_frame := -1
 
 ## ВІДКРИТИЙ СВІТ (WorldSpawner): землі нерівна, карти прохідності немає — ворог біжить до героя
 ## навпростець по землі (фізика обходить дерева й скелі), без героя повертається на своє місце
@@ -1138,13 +1143,64 @@ func _move_phasing(delta: float) -> void:
 	velocity.y = 0.0
 	_knockback = _knockback.move_toward(Vector3.ZERO, KNOCKBACK_DECAY * delta)
 
+## Відкритий світ: до героя навпростець, а якщо між ними мур, будівля чи ліс — маршрутом по карті
+## прохідності (WorldNav), як ходить сам герой. Не дійти (герой за парканом) — стає біля перешкоди.
+func _chase_open(delta: float) -> void:
+	if _repath_left <= 0.0:
+		_repath_left = REPATH_INTERVAL
+		_open_refresh()
+	if _open_path.is_empty():
+		_chase_direct(delta)
+		return
+	while _open_index < _open_path.size():
+		var left := _open_path[_open_index] - global_position
+		left.y = 0.0
+		if left.length() > 0.7:
+			break
+		_open_index += 1
+	if _open_index >= _open_path.size():
+		_open_path = PackedVector3Array()
+		if _open_partial:
+			velocity.x = 0.0
+			velocity.z = 0.0
+			_play("Idle")
+			return
+		_chase_direct(delta)
+		return
+	var step := _open_path[_open_index] - global_position
+	step.y = 0.0
+	_chase_toward(step.normalized(), delta)
+
+## Перераховує маршрут: порожній, якщо до героя видно напряму.
+func _open_refresh() -> void:
+	_open_path = PackedVector3Array()
+	_open_index = 0
+	_open_partial = false
+	var nav := WorldNav.shared()
+	if not nav.is_loaded():
+		return
+	var here := Vector2(global_position.x, global_position.z)
+	var goal := Vector2(_player.global_position.x, _player.global_position.z)
+	if nav.line_clear(here, goal, PackedVector2Array(), 0.8):
+		return
+	# Один пошук за кадр на всіх ворогів: решта дочекається наступного кадру.
+	var frame := Engine.get_process_frames()
+	if frame == _open_search_frame:
+		_repath_left = 0.03
+		return
+	_open_search_frame = frame
+	_open_path = nav.find_path(global_position, _player.global_position)
+	_open_partial = nav.last_partial
+
 ## Навпростець до героя (привид летить крізь стіни).
 func _chase_direct(delta: float) -> void:
 	var direction := _player.global_position - global_position
 	direction.y = 0.0
 	if direction.length() < 0.05:
 		return
-	direction = direction.normalized()
+	_chase_toward(direction.normalized(), delta)
+
+func _chase_toward(direction: Vector3, delta: float) -> void:
 	var speed := move_toward(Vector2(velocity.x, velocity.z).length(), move_speed * _speed_mul(), 12.0 * delta)
 	_face(direction, 10.0)
 	var step := _along_nose(direction, speed) if definition.has("gait") else direction * speed
@@ -1291,7 +1347,7 @@ func _process_ranged(distance: float, delta: float) -> void:
 ## Іде до героя МАРШРУТОМ по карті прохідності.
 func _move_along_path(delta: float) -> void:
 	if open_world:
-		_chase_direct(delta)
+		_chase_open(delta)
 		return
 	if _repath_left <= 0.0:
 		_repath_left = REPATH_INTERVAL
@@ -1824,6 +1880,8 @@ func _show_telegraph(radius: float, half_arc: float, color: Color, embers: bool 
 	_telegraph = CombatVfx.make_telegraph(color, radius, half_arc, embers)
 	add_child(_telegraph)
 	_telegraph.position = Vector3(0, 0.05, 0)
+	if open_world:
+		_telegraph.position.y = DungeonBuilder.floor_at(global_position.x, global_position.z) - global_position.y + 0.05
 	_telegraph.rotation.y = _model.rotation.y
 
 func _hide_telegraph() -> void:

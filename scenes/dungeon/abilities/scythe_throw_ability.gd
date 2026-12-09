@@ -47,7 +47,7 @@ func try_use(distance: float) -> bool:
 	_clear_line()
 	_line = CombatVfx.make_line_telegraph(COLOR, _length, float(config.get("width", 1.6)), "chevrons", true)
 	world().add_child(_line)
-	_line.global_position = Vector3(_from.x, DungeonBuilder.FLOOR_TOP + 0.05, _from.z) + _dir * _length * 0.5
+	_line.global_position = Vector3(_from.x, DungeonBuilder.floor_at(_from.x, _from.z) + 0.05, _from.z) + _dir * _length * 0.5
 	_line.rotation.y = atan2(_dir.x, _dir.z)
 	var line := _line
 	line.create_tween().tween_method(func(value: float) -> void:
