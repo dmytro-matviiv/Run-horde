@@ -551,12 +551,17 @@ func _ready() -> void:
 ## перезбираємо героя на місці, без перезавантаження локації.
 func reload_hero() -> void:
 	# Перевдягання не лікує: частки здоров'я й мани лишаються.
+	# Змінив зброю у формі звіра — спершу повертаємось у людину, інакше лишаються прийоми звіра
+	# і зброя, що не б'є. Перетворення зброя тоді видасть уже нова.
+	if form != &"":
+		_exit_form()
 	var before := vitals()
 	animation_tree.active = false
 	_load_hero()
 	_build_animation_tree()
 	animation_tree.active = true
 	set_vitals(before)
+	skills_changed.emit()
 
 # --- здоров'я й мана між світом і данжами ---
 
