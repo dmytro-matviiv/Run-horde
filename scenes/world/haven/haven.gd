@@ -390,7 +390,7 @@ func _refresh_spots() -> void:
 		if spot.kind != "boon":
 			continue
 		spot.enabled = Boons.is_unlocked(spot.id)
-		spot.label = "%s (%s)" % [Boons.BOONS[spot.id].verb, Boons.cost_text(spot.id)]
+		spot.label = "%s (%s)" % [Loc.t(Boons.BOONS[spot.id].verb), Boons.cost_text(spot.id)]
 	if _camp_fire != null:
 		_camp_fire.visible = Boons.is_unlocked("meal")
 	_refresh_action()
@@ -430,7 +430,7 @@ func _open_cache(spot: HavenSpot) -> void:
 	tween.tween_property(spot, "scale", Vector3.ONE * 0.01, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tween.tween_callback(spot.queue_free)
 	var left := CACHES.size() - QuestBook.found_caches().size()
-	_show_toast("Загублена скриня! +%d золота%s" % [CACHE_GOLD, ("  (лишилось %d)" % left) if left > 0 else "  — усі знайдено!"], UiTheme.GOLD)
+	_show_toast(Loc.t("Загублена скриня! +%d золота%s") % [CACHE_GOLD, (Loc.t("  (лишилось %d)") % left) if left > 0 else Loc.t("  — усі знайдено!")], UiTheme.GOLD)
 	_gold_badge.set_amount(GameState.gold)
 
 ## Торба: ресурси й що герой бере в похід.
@@ -441,12 +441,11 @@ func _refresh_bag() -> void:
 	var text := "  ".join(parts)
 	if not GameState.character.is_empty():
 		var need := GameState.xp_for(GameState.hero_level)
-		text = "Рівень %d  •  досвід %d/%d%s
-" % [GameState.hero_level, GameState.hero_xp, need,
-			("  •  очок талантів: %d" % TalentTree.points_free()) if TalentTree.points_free() > 0 else ""] + text
+		text = Loc.t("Рівень %d  •  досвід %d/%d%s") % [GameState.hero_level, GameState.hero_xp, need,
+			(Loc.t("  •  очок талантів: %d") % TalentTree.points_free()) if TalentTree.points_free() > 0 else ""] + "\n" + text
 	var ready := Boons.summary()
 	if ready != "":
-		text += "\nУ похід: " + ready
+		text += "\n" + Loc.t("У похід: ") + ready
 	_bag.text = text
 
 # --- інтерфейс ---
@@ -596,7 +595,7 @@ func _refresh_tracker() -> void:
 		if QuestBook.state_of(quest.id) == "ready":
 			var line := Label.new()
 			UiTheme.hud_text(line, 15, Color(0.6, 1.0, 0.6))
-			line.text = "✔ Повернись %s" % HavenNpc.ROLES[quest.giver].to
+			line.text = Loc.t("✔ Повернись %s") % Loc.t(HavenNpc.ROLES[quest.giver].to)
 			_tracker.add_child(line)
 			continue
 		for i in quest.objectives.size():
@@ -679,7 +678,7 @@ func _talk(npc: HavenNpc) -> void:
 	var offer := QuestBook.available_for(npc.id)
 	if not ready.is_empty():
 		text = String(ready.done_text)
-		choices.append(["claim:" + String(ready.id), "Здати (%s)" % QuestBook.reward_text(ready), true])
+		choices.append(["claim:" + String(ready.id), Loc.t("Здати (%s)") % QuestBook.reward_text(ready), true])
 	elif not offer.is_empty():
 		text = String(offer.text)
 		choices.append(["accept:" + String(offer.id), "Взяти завдання", true])
@@ -695,7 +694,7 @@ func _on_dialog_choice(choice: String) -> void:
 	if choice.begins_with("accept:"):
 		var id := choice.get_slice(":", 1)
 		QuestBook.accept(id)
-		_show_toast("Нове завдання: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+		_show_toast(Loc.t("Нове завдання: %s") % Loc.t(QuestBook.get_quest(id).title), UiTheme.GOLD)
 		_dialog.visible = false
 	elif choice.begins_with("claim:"):
 		var reward := QuestBook.complete(choice.get_slice(":", 1))
@@ -708,9 +707,9 @@ func _on_dialog_choice(choice: String) -> void:
 		if int(reward.get("levels", 0)) > 0:
 			_level_up_fanfare()
 		if boon != "":
-			_show_toast("Відкрито: %s — %s" % [Boons.BOONS[boon].title, Boons.BOONS[boon].effect], UiTheme.GOLD)
+			_show_toast(Loc.t("Відкрито: %s — %s") % [Loc.t(Boons.BOONS[boon].title), Loc.t(Boons.BOONS[boon].effect)], UiTheme.GOLD)
 		else:
-			_show_toast("Завдання виконано! %s" % QuestBook.reward_text(QuestBook.get_quest(choice.get_slice(":", 1))), UiTheme.GOLD)
+			_show_toast(Loc.t("Завдання виконано! %s") % QuestBook.reward_text(QuestBook.get_quest(choice.get_slice(":", 1))), UiTheme.GOLD)
 		# Одразу — наступне завдання цього ж жителя, якщо є.
 		if npc != null:
 			_talk(npc)
@@ -803,7 +802,7 @@ func _guide_goal() -> Array:
 			return [player.global_position + Vector3.UP * 2.6, "Вдягни нові речі — кнопка спорядження праворуч угорі"]
 	for quest: Dictionary in QuestBook.active_quests():
 		if QuestBook.state_of(quest.id) == "ready":
-			return _npc_goal(quest.giver, "Завдання виконано — повернись %s" % HavenNpc.ROLES[quest.giver].to)
+			return _npc_goal(quest.giver, Loc.t("Завдання виконано — повернись %s") % Loc.t(HavenNpc.ROLES[quest.giver].to))
 		for i in quest.objectives.size():
 			var objective: Dictionary = quest.objectives[i]
 			if QuestBook.objective_progress(quest.id, i) >= int(objective.count):
@@ -823,7 +822,7 @@ func _guide_goal() -> Array:
 						return [cache.global_position + Vector3.UP * 2.2, String(objective.label)]
 	for quest: Dictionary in QuestBook.all_quests():
 		if QuestBook.is_available(quest):
-			return _npc_goal(quest.giver, "Поговори %s — у нього є завдання" % HavenNpc.ROLES[quest.giver].with)
+			return _npc_goal(quest.giver, Loc.t("Поговори %s — у нього є завдання") % Loc.t(HavenNpc.ROLES[quest.giver].with))
 	return []
 
 func _npc_goal(id: StringName, text: String) -> Array:
@@ -941,7 +940,7 @@ func _level_up_fanfare() -> void:
 	Fx.puff(self, player.global_position + Vector3.UP * 1.0, Color(1.0, 0.85, 0.35), 1.2, 0.1)
 	await get_tree().create_timer(1.6).timeout
 	if is_inside_tree():
-		_show_toast("Рівень %d! Очки талантів чекають у Мудреця" % GameState.hero_level, UiTheme.GOLD)
+		_show_toast(Loc.t("Рівень %d! Очки талантів чекають у Мудреця") % GameState.hero_level, UiTheme.GOLD)
 
 ## Нова річ у торбі — кнопка спорядження "підстрибує".
 func _pulse_gear_button() -> void:

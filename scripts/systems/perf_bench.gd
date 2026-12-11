@@ -44,7 +44,7 @@ func _run() -> void:
 	]
 	var rows: Array = []
 	for i in cases.size():
-		_status.text = "Тест швидкості %d з %d: %s… (не ходіть)" % [i + 1, cases.size(), cases[i][0]]
+		_status.text = Loc.t("Тест швидкості %d з %d: %s… (не ходіть)") % [i + 1, cases.size(), Loc.t(cases[i][0])]
 		(cases[i][1] as Callable).call()
 		await _wait(SETTLE)
 		rows.append([cases[i][0], await _measure()])
@@ -129,15 +129,15 @@ func _show(rows: Array, scale_used: float) -> void:
 	var base: float = rows[0][1]
 	var window := DisplayServer.window_get_size()
 	var lines := PackedStringArray([
-		"ТЕСТ ШВИДКОСТІ — зробіть знімок екрана",
-		"%s • %s • екран %dx%d %.0f Гц • %s, 3D %d%%" % [RenderingServer.get_video_adapter_name(),
+		Loc.t("ТЕСТ ШВИДКОСТІ — зробіть знімок екрана"),
+		Loc.t("%s • %s • екран %dx%d %.0f Гц • %s, 3D %d%%") % [RenderingServer.get_video_adapter_name(),
 			"OpenGL" if PerfSettings.is_compatibility() else "Vulkan", window.x, window.y,
-			DisplayServer.screen_get_refresh_rate(), PerfSettings.get_quality_title(), roundi(scale_used * 100.0)],
+			DisplayServer.screen_get_refresh_rate(), Loc.t(PerfSettings.get_quality_title()), roundi(scale_used * 100.0)],
 		"",
 	])
 	for row: Array in rows:
 		var gain: float = float(row[1]) - base
-		lines.append("%s: %.0f FPS (%.1f мс)%s" % [row[0], row[1], 1000.0 / maxf(row[1], 0.1),
+		lines.append(Loc.t("%s: %.0f FPS (%.1f мс)%s") % [Loc.t(row[0]), row[1], 1000.0 / maxf(row[1], 0.1),
 			"" if row == rows[0] else "   %+.0f" % gain])
 	var text := Label.new()
 	text.text = "\n".join(lines)

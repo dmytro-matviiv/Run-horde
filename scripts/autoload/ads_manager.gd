@@ -159,7 +159,7 @@ func _show_mock_fullscreen(is_rewarded: bool, on_reward: Callable, on_skipped: C
 	center.add_child(box)
 
 	var title := Label.new()
-	title.text = "ТЕСТОВА РЕКЛАМА\n(%s)" % ("за нагороду" if is_rewarded else "між ранами")
+	title.text = Loc.t("ТЕСТОВА РЕКЛАМА\n(%s)") % Loc.t("за нагороду" if is_rewarded else "між ранами")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
 	box.add_child(title)

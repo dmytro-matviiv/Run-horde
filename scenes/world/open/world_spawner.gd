@@ -501,6 +501,9 @@ func _on_enemy_died(position: Vector3, xp_reward: int, kind: Enemy3D.Kind, is_el
 	if no_loot:
 		return
 	var is_boss := kind == Enemy3D.Kind.BOSS
+	Achievements.count("kills")
+	if is_boss:
+		Achievements.count("bosses")
 	enemy_killed.emit(mob_id, level, position, is_elite)
 	var stats: Dictionary = DungeonLevels.get_level(clampi(level - 1, 0, 13)).stats
 	# Досвід героя: за кожного переможеного (бос — за кількох).

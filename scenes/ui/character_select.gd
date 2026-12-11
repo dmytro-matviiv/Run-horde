@@ -102,7 +102,7 @@ func _rebuild() -> void:
 		row.custom_minimum_size = Vector2(280, 58)
 		row.focus_mode = Control.FOCUS_NONE
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.text = "  %s   •   рівень %d" % [entry.get("name", "Герой"), int(entry.get("level", 1))]
+		row.text = Loc.t("  %s   •   рівень %d") % [Loc.t(String(entry.get("name", "Герой"))), int(entry.get("level", 1))]
 		row.add_theme_font_size_override("font_size", 18)
 		var selected: bool = String(entry.id) == _selected
 		var box := UiTheme.inset_box(Color(1.25, 1.15, 0.8) if selected else Color.WHITE)
@@ -146,7 +146,7 @@ func _on_play() -> void:
 func _on_delete() -> void:
 	var entry := _entry(_selected)
 	var dialog := OrnateDialog.new("Видалити героя?", null, UiTheme.DANGER, 520.0)
-	dialog.add_text("%s зникне назавжди разом з усім прогресом. Це не можна скасувати." % entry.get("name", "Герой"))
+	dialog.add_text(Loc.t("%s зникне назавжди разом з усім прогресом. Це не можна скасувати.") % entry.get("name", "Герой"))
 	dialog.add_button("Видалити", true, func() -> void:
 		SaveManager.delete_character(_selected)
 		dialog.close()

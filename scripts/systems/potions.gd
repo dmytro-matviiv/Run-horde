@@ -40,7 +40,7 @@ static func exists(id: String) -> bool:
 	return INFO.has(kind_of(id))
 
 static func title(id: String) -> String:
-	return "%s %s" % [TIER_NAMES[tier_of(id)], INFO[kind_of(id)].title]
+	return "%s %s" % [Loc.t(TIER_NAMES[tier_of(id)]), Loc.t(INFO[kind_of(id)].title)]
 
 static func color(id: String) -> Color:
 	return INFO[kind_of(id)].color
@@ -55,8 +55,8 @@ static func description(id: String) -> String:
 	var info: Dictionary = INFO[kind_of(id)]
 	var percent := int(round(power(id) * 100.0))
 	if duration(id) > 0.0:
-		return String(info.text) % [percent, int(duration(id))]
-	return String(info.text) % percent
+		return Loc.t(String(info.text)) % [percent, int(duration(id))]
+	return Loc.t(String(info.text)) % percent
 
 static func level_needed(id: String) -> int:
 	return TIER_LEVELS[tier_of(id)]
@@ -141,7 +141,7 @@ static func set_slot(id: String) -> void:
 ## Чому не можна купити: порожній рядок — можна.
 static func buy_problem(id: String) -> String:
 	if GameState.hero_level < level_needed(id):
-		return "З %d-го рівня" % level_needed(id)
+		return Loc.t("З %d-го рівня") % level_needed(id)
 	if count(id) >= STACK_LIMIT:
 		return "Торба повна"
 	if GameState.gold < price(id):

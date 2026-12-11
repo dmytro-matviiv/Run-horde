@@ -85,8 +85,8 @@ static func seconds_left(lot: Dictionary) -> int:
 
 static func time_text(seconds: int) -> String:
 	if seconds >= 3600:
-		return "ще %d год" % int(ceilf(seconds / 3600.0))
-	return "ще %d хв" % maxi(1, int(ceilf(seconds / 60.0)))
+		return Loc.t("ще %d год") % int(ceilf(seconds / 3600.0))
+	return Loc.t("ще %d хв") % maxi(1, int(ceilf(seconds / 60.0)))
 
 # --- дії (повертають "" або чому не вийшло) ---
 
@@ -113,7 +113,7 @@ static func put_up(uid: String, price: int) -> String:
 	var state := _state()
 	var mine: Array = state.mine
 	if mine.size() >= MAX_MY_LOTS:
-		return "Усі %d місць зайняті" % MAX_MY_LOTS
+		return Loc.t("Усі %d місць зайняті") % MAX_MY_LOTS
 	var item := {}
 	for candidate: Dictionary in GameState.inventory:
 		if String(candidate.uid) == uid:

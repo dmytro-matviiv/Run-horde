@@ -33,7 +33,7 @@ func tick(delta: float) -> void:
 		# Над рогом — смужка, як довго ще набирає повітря: встигни розбити.
 		if _label != null and is_instance_valid(_label):
 			var bars := int(round(t * 10.0))
-			_label.text = "СУРМИТЬ " + "█".repeat(bars) + "░".repeat(10 - bars)
+			_label.text = Loc.t("СУРМИТЬ ") + "█".repeat(bars) + "░".repeat(10 - bars)
 		enemy._model.scale = Vector3.ONE * (1.0 + 0.06 * sin(_blow_left * 30.0))
 		if _blow_left <= 0.0:
 			enemy._model.scale = Vector3.ONE

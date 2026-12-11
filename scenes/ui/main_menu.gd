@@ -8,10 +8,10 @@ extends Control
 ##
 ## Посередині — банер "Rune Horde" і різьблена панель (арт гравця): хто
 ## й з чим піде в бій, зелена "Грати", під нею "Магазин" і "Скринька"
-## картками з відсіком під іконку, найменшим рядом — графіка, FPS, автори.
+## картками з відсіком під іконку. Угорі праворуч — шестірня налаштувань
+## (графіка, звук, мова, досягнення, автори — SettingsDialog).
 
 const OFFLINE_REWARD_SCENE := preload("res://scenes/ui/offline_reward.tscn")
-const CREDITS_SCRIPT := preload("res://scenes/ui/credits.gd")
 
 const CHEST_MESSAGE_SEC := 3.0
 ## Тло меню: своє (поклади assets/ui/backgrounds/menu.jpg), інакше — зала.
@@ -26,8 +26,6 @@ var _hero_portrait: TextureRect
 var _chest_button: Button
 var _chest_hint: Label
 var _chest_content: Control
-var _graphics_button: Button
-var _fps_button: Button
 
 var _chest_refresh_timer := 0.0
 var _chest_message_left := 0.0   # поки > 0, щосекундне оновлення не затирає повідомлення
@@ -55,6 +53,14 @@ func _ready() -> void:
 	top_bar.add_child(_gold_badge)
 	_gems_badge = CurrencyBadge.new(&"gem", 19)
 	top_bar.add_child(_gems_badge)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.add_child(spacer)
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gear := SettingsDialog.gear_button(72.0)
+	gear.pressed.connect(func() -> void: SettingsDialog.open(self))
+	top_bar.add_child(gear)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -148,32 +154,8 @@ func _ready() -> void:
 	_chest_button.pressed.connect(_on_chest_pressed)
 	column.add_child(_chest_button)
 
-	var settings_row := HBoxContainer.new()
-	settings_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	settings_row.add_theme_constant_override("separation", 10)
-	column.add_child(settings_row)
-	_graphics_button = _make_menu_button("", Vector2(190, 42), 14)
-	_graphics_button.pressed.connect(_on_graphics_pressed)
-	settings_row.add_child(_graphics_button)
-	_fps_button = _make_menu_button("", Vector2(90, 42), 14)
-	_fps_button.pressed.connect(_on_fps_pressed)
-	settings_row.add_child(_fps_button)
-	var credits_button := _make_menu_button("Автори", Vector2(100, 42), 14)
-	credits_button.pressed.connect(_on_credits_pressed)
-	settings_row.add_child(credits_button)
-
-	var audio_row := HBoxContainer.new()
-	audio_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	audio_row.add_theme_constant_override("separation", 10)
-	column.add_child(audio_row)
-	for music: bool in [true, false]:
-		var toggle := _make_menu_button("", Vector2(195, 42), 14)
-		AudioManager.bind_toggle(toggle, music)
-		audio_row.add_child(toggle)
-
 	_update_gold_label()
 	_update_chest_button()
-	_update_graphics_buttons()
 	if GameState.pending_offline_gold > 0:
 		_show_offline_reward()
 
@@ -193,7 +175,7 @@ func _update_gold_label() -> void:
 	var hero := HeroPool.get_def(GameState.selected_hero_id)
 	var weapon := WeaponPool.get_def(GameState.get_equipped_weapon_id(hero.id))
 	_hero_label.text = hero.title
-	_weapon_label.text = "Зброя: %s" % weapon.title
+	_weapon_label.text = Loc.t("Зброя: %s") % Loc.t(weapon.title)
 	_hero_portrait.texture = ArtSlots.hero_portrait(hero.id)
 	# Власний персонаж — той самий портрет, що й на значку в грі.
 	if not GameState.character.is_empty():
@@ -205,19 +187,6 @@ func _update_gold_label() -> void:
 		UnitFrame.shoot(studio, 1.1)
 		_hero_portrait.texture = studio.get_texture()
 	_hero_portrait.visible = _hero_portrait.texture != null
-
-## Синя кнопка з арту гравця, за потреби — з іконкою зліва від напису.
-func _make_menu_button(text: String, min_size: Vector2, font_size: int, icon: Texture2D = null) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = min_size
-	button.add_theme_font_size_override("font_size", font_size)
-	UiTheme.art_secondary(button)
-	if icon != null:
-		button.icon = icon
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", 30)
-	return button
 
 ## Кнопка-картка: компактна рамка з відсіком (UiTheme.item_card_small_box),
 ## іконка — у центрі відсіку, праворуч назва золотом і підказка під нею.
@@ -273,7 +242,7 @@ func _update_chest_button() -> void:
 		_chest_button.disabled = false
 	else:
 		var minutes_left := GameState.get_chest_seconds_left() / 60
-		_chest_hint.text = "Знову відкриється через %d хв" % minutes_left
+		_chest_hint.text = Loc.t("Знову відкриється через %d хв") % minutes_left
 		_chest_button.disabled = true
 	_chest_content.modulate = Color(1, 1, 1, 0.6) if _chest_button.disabled else Color.WHITE
 
@@ -304,32 +273,3 @@ func _on_chest_ad_reward() -> void:
 func _on_chest_ad_skipped() -> void:
 	_chest_hint.text = "Нагороду не отримано"
 	_chest_message_left = CHEST_MESSAGE_SEC
-
-## Графіка по колу: Авто -> Низька -> Середня -> Висока -> Авто.
-## "Авто" — гра сама підбирає якість під телефон і тримає кадри рівними.
-func _on_graphics_pressed() -> void:
-	if PerfSettings.auto_quality:
-		PerfSettings.set_user_choice(PerfSettings.Quality.LOW)
-	elif PerfSettings.quality < PerfSettings.Quality.HIGH:
-		PerfSettings.set_user_choice(PerfSettings.quality + 1)
-	else:
-		PerfSettings.set_user_choice(-1)
-	_update_graphics_buttons()
-
-## Лічильник кадрів у кутку екрана — щоб перевірити на телефоні, як
-## насправді йде гра.
-func _on_fps_pressed() -> void:
-	PerfSettings.set_show_fps(not PerfSettings.show_fps)
-	_update_graphics_buttons()
-
-## "Автори" — поруч із налаштуваннями. Для моделей під CC BY згадка
-## автора в самій грі обов'язкова.
-func _on_credits_pressed() -> void:
-	add_child(CREDITS_SCRIPT.new())
-
-func _update_graphics_buttons() -> void:
-	if PerfSettings.auto_quality:
-		_graphics_button.text = "Графіка: Авто (%s)" % PerfSettings.get_quality_title().to_lower()
-	else:
-		_graphics_button.text = "Графіка: %s" % PerfSettings.get_quality_title()
-	_fps_button.text = "FPS: так" if PerfSettings.show_fps else "FPS: ні"

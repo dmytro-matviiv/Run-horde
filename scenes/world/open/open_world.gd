@@ -158,7 +158,7 @@ func _ready() -> void:
 	_spawner.enemy_killed.connect(_on_enemy_killed)
 	_spawner.hero_gained.connect(_on_hero_gained)
 	_spawner.loot_gold.connect(_on_gold_collected)
-	_spawner.item_found.connect(func(item: Dictionary) -> void: _show_toast("Знайдено: %s" % ItemDb.title_of(item), ItemDb.color_of(item)))
+	_spawner.item_found.connect(func(item: Dictionary) -> void: _show_toast(Loc.t("Знайдено: %s") % ItemDb.title_of(item), ItemDb.color_of(item)))
 	var fauna := WorldFauna.new()
 	fauna.name = "Fauna"
 	add_child(fauna)
@@ -174,6 +174,8 @@ func _ready() -> void:
 	GameState.quest_message.connect(_on_quest_message)
 	player.died.connect(_on_player_died)
 	GameState.quests_changed.connect(_on_quests_changed)
+	# Склеєні написи (торба, мітки підготовки) — перемалювати після зміни мови.
+	Lang.changed.connect(_on_quests_changed)
 	_on_quests_changed()
 	GameState.overlay_host = self
 	PerfSettings.quality_changed.connect(_on_quality_changed)
@@ -489,7 +491,7 @@ func _refresh_spot(spot: HavenSpot) -> void:
 	if spot.kind != "boon":
 		return
 	spot.enabled = Boons.is_unlocked(spot.id)
-	spot.label = "%s (%s)" % [Boons.BOONS[spot.id].verb, Boons.cost_text(spot.id)]
+	spot.label = "%s (%s)" % [Loc.t(Boons.BOONS[spot.id].verb), Boons.cost_text(spot.id)]
 
 func _refresh_spots() -> void:
 	for spot in _spots:
@@ -735,6 +737,16 @@ func _build_hud() -> void:
 	map_button.tooltip_text = "Карта світу (M)"
 	map_button.pressed.connect(_open_map)
 	hud.add_child(map_button)
+	# Налаштування — ліворуч від кнопки спорядження, біля мінікарти.
+	var settings := SettingsDialog.gear_button(68.0)
+	settings.anchor_left = 1.0
+	settings.anchor_right = 1.0
+	settings.offset_left = -160.0
+	settings.offset_right = -92.0
+	settings.offset_top = 74.0
+	settings.offset_bottom = 142.0
+	settings.pressed.connect(func() -> void: SettingsDialog.open(hud))
+	hud.add_child(settings)
 	# Мінікарта в куті: північ угорі, золоті «!» над жителями із завданнями.
 	_mini_map = MiniMap.new()
 	_mini_map.anchor_left = 1.0
@@ -822,7 +834,7 @@ func _ordered_actives() -> Array:
 ## «до Старійшини Остапа» — для написів про те, куди повернутись.
 func _role_to(id: StringName) -> String:
 	var role: Dictionary = HavenNpc.ROLES.get(id, {})
-	return String(role.get("to", "до жителя"))
+	return Loc.t(String(role.get("to", "до жителя")))
 
 ## Де зараз стоїть житель (для супроводу): точка або INF, якщо його немає поруч.
 func _npc_position(id: StringName) -> Vector3:
@@ -873,7 +885,7 @@ func _on_track_changed(id: String) -> void:
 	GameState.haven["tracked_quest"] = id
 	_guide_wait = 0.0
 	if id != "":
-		_show_toast("Веду: %s" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+		_show_toast(Loc.t("Веду: %s") % Loc.t(QuestBook.get_quest(id).title), UiTheme.GOLD)
 
 func _on_quest_message(text: String, completed: bool) -> void:
 	_show_toast(("✔ " if completed else "") + text, Color(0.75, 1.0, 0.7) if completed else Color(1.0, 0.93, 0.7))
@@ -887,7 +899,7 @@ func _refresh_bag() -> void:
 		_frame.set_experience(GameState.hero_xp, GameState.xp_for(GameState.hero_level))
 		_frame.set_badge(TalentTree.points_free())
 	var ready := Boons.summary()
-	_bag.text = "" if ready == "" else "У похід: " + ready
+	_bag.text = "" if ready == "" else Loc.t("У похід: ") + ready
 
 # --- музика ---
 
@@ -909,7 +921,7 @@ func _update_zone(first: bool = false) -> void:
 		_set_safe(safe, not first)
 	if String(zone.id) != _zone_id:
 		_zone_id = String(zone.id)
-		var sub := "тут безпечно: бої заборонені" if zone.id == "town" else "рівень ворогів %d–%d" % [int(zone.lv0), int(zone.lv1)]
+		var sub := Loc.t("тут безпечно: бої заборонені") if zone.id == "town" else Loc.t("рівень ворогів %d–%d") % [int(zone.lv0), int(zone.lv1)]
 		_show_zone(String(zone.name), sub)
 		if not first:
 			AudioManager.play(&"ui_open", -1.0, -3.0)
@@ -932,9 +944,9 @@ func _flush_ticker() -> void:
 		return
 	var parts := PackedStringArray()
 	if _ticker_gold > 0:
-		parts.append("+%d золота" % _ticker_gold)
+		parts.append(Loc.t("+%d золота") % _ticker_gold)
 	if _ticker_xp > 0:
-		parts.append("+%d досвіду" % _ticker_xp)
+		parts.append(Loc.t("+%d досвіду") % _ticker_xp)
 	_show_toast("  ".join(parts), Color(0.9, 0.95, 0.7))
 	_ticker_gold = 0
 	_ticker_xp = 0
@@ -983,7 +995,7 @@ func _process(delta: float) -> void:
 		_auction_wait = AUCTION_CHECK
 		var sold := AuctionService.tick()
 		if not sold.is_empty():
-			_show_toast("Аукціон: купили %s — забери золото в Мирона" % ", ".join(sold), UiTheme.GOLD)
+			_show_toast(Loc.t("Аукціон: купили %s — забери золото в Мирона") % ", ".join(sold), UiTheme.GOLD)
 	_guide_wait -= delta
 	if _guide_wait <= 0.0:
 		_guide_wait = GUIDE_REFRESH
@@ -1145,14 +1157,14 @@ func _talk(npc: HavenNpc) -> void:
 		_offer_index = _offer_index % offers.size()
 		var offer: Dictionary = offers[_offer_index]
 		text = String(offer.text)
-		about = {"title": String(offer.title), "note": "рівень %d" % int(offer.get("lv", 1)), "goals": _goals_of(offer, false)}
+		about = {"title": String(offer.title), "note": Loc.t("рівень %d") % int(offer.get("lv", 1)), "goals": _goals_of(offer, false)}
 		rewards = QuestBook.reward_entries(offer)
 		if QuestBook.active_count() < QuestBook.MAX_ACTIVE:
 			choices.append(["accept:" + String(offer.id), "Взяти завдання", true])
 		else:
-			text += "\n\n(У журналі забагато завдань — заверши якесь із них.)"
+			text = Loc.t(text) + "\n\n" + Loc.t("(У журналі забагато завдань — заверши якесь із них.)")
 		if offers.size() > 1:
-			choices.append(["next", "Інше (%d)" % (offers.size() - 1), false])
+			choices.append(["next", Loc.t("Інше (%d)") % (offers.size() - 1), false])
 	elif not pending.is_empty():
 		var current: Dictionary = pending[0]
 		text = String(current.get("wait", npc.info.line))
@@ -1186,7 +1198,7 @@ func _on_dialog_choice(choice: String) -> void:
 			# Стрілка одразу веде до щойно взятого завдання.
 			GameState.haven["tracked_quest"] = id
 			_guide_wait = 0.0
-			_show_toast("Нове завдання: %s — іди за золотою стрілкою" % QuestBook.get_quest(id).title, UiTheme.GOLD)
+			_show_toast(Loc.t("Нове завдання: %s — іди за золотою стрілкою") % Loc.t(QuestBook.get_quest(id).title), UiTheme.GOLD)
 		# Одразу — решта пропозицій цього ж жителя, якщо є.
 		if npc != null and is_instance_valid(npc) and not QuestBook.available_all(npc.id).is_empty():
 			_talk(npc)
@@ -1217,11 +1229,11 @@ func _on_dialog_choice(choice: String) -> void:
 		if int(reward.get("levels", 0)) > 0:
 			_level_up_fanfare()
 		if boon != "":
-			_show_toast("Відкрито: %s — %s" % [Boons.BOONS[boon].title, Boons.BOONS[boon].effect], UiTheme.GOLD)
+			_show_toast(Loc.t("Відкрито: %s — %s") % [Loc.t(Boons.BOONS[boon].title), Loc.t(Boons.BOONS[boon].effect)], UiTheme.GOLD)
 		elif not items.is_empty():
-			_show_toast("Отримано: %s" % ", ".join(PackedStringArray(items)), UiTheme.GOLD)
+			_show_toast(Loc.t("Отримано: %s") % ", ".join(PackedStringArray(items)), UiTheme.GOLD)
 		else:
-			_show_toast("Завдання виконано! %s" % QuestBook.reward_text(quest), UiTheme.GOLD)
+			_show_toast(Loc.t("Завдання виконано! %s") % QuestBook.reward_text(quest), UiTheme.GOLD)
 		# Одразу — наступне завдання цього ж жителя, якщо є.
 		if npc != null and is_instance_valid(npc):
 			_talk(npc)
@@ -1341,7 +1353,7 @@ func _guide_goal() -> Array:
 		if d < best_d:
 			best_d = d
 			var role: Dictionary = HavenNpc.ROLES.get(quest.giver, {})
-			best = _npc_goal(quest.giver, "Поговори %s — є завдання" % String(role.get("with", "з жителем")))
+			best = _npc_goal(quest.giver, Loc.t("Поговори %s — є завдання") % Loc.t(String(role.get("with", "з жителем"))))
 	return best
 
 ## Куди йти по одному завданню: за ворогами — туди, де вони справді стоять, за речами —
@@ -1350,7 +1362,7 @@ func _quest_goal(quest: Dictionary) -> Array:
 	var id := String(quest.id)
 	if QuestBook.state_of(id) == "ready":
 		var turn := QuestBook.turn_of(quest)
-		return _npc_goal(turn, "Завдання виконано — повернись %s" % _role_to(turn))
+		return _npc_goal(turn, Loc.t("Завдання виконано — повернись %s") % _role_to(turn))
 	var index := QuestBook.current_objective(quest)
 	if index < 0:
 		return []
@@ -1416,11 +1428,11 @@ func _where_text(quest: Dictionary) -> String:
 	var offset: Vector3 = (goal[0] as Vector3) - player.global_position
 	var distance := Vector2(offset.x, offset.z).length()
 	if distance < 12.0:
-		return "Куди: зовсім поряд"
+		return Loc.t("Куди: зовсім поряд")
 	const SIDES := ["на північ", "на північний схід", "на схід", "на південний схід", "на південь",
 		"на південний захід", "на захід", "на північний захід"]
 	var turn := fposmod(atan2(offset.x, -offset.z), TAU)
-	return "Куди: %d м %s" % [int(round(distance / 5.0)) * 5, SIDES[int(round(turn / (TAU / 8.0))) % 8]]
+	return Loc.t("Куди: %d м %s") % [int(round(distance / 5.0)) * 5, Loc.t(SIDES[int(round(turn / (TAU / 8.0))) % 8])]
 
 func _has_own_mark(at: Vector3) -> bool:
 	for node in get_tree().get_nodes_in_group(&"quest_mark"):
@@ -1523,7 +1535,7 @@ func _level_up_fanfare() -> void:
 	Fx.puff(self, player.global_position + Vector3.UP * 1.0, Color(1.0, 0.85, 0.35), 1.2, 0.1)
 	await get_tree().create_timer(1.6).timeout
 	if is_inside_tree():
-		_show_toast("Рівень %d! Очки талантів чекають у Мудреця" % GameState.hero_level, UiTheme.GOLD)
+		_show_toast(Loc.t("Рівень %d! Очки талантів чекають у Мудреця") % GameState.hero_level, UiTheme.GOLD)
 
 ## Нова річ у торбі — кнопка спорядження "підстрибує".
 func _pulse_gear_button() -> void:
@@ -1600,5 +1612,5 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_menu_pressed()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not SettingsDialog.is_open():
 		_on_menu_pressed()

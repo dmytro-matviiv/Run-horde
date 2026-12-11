@@ -21,8 +21,10 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Lang="*res://scripts/autoload/lang.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
+Achievements="*res://scripts/autoload/achievements.gd"
 AdsManager="*res://scripts/autoload/ads_manager.gd"
 IapManager="*res://scripts/autoload/iap_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
@@ -33,6 +35,11 @@ SceneLoader="*res://scripts/autoload/scene_loader.gd"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/GameAnalytics/plugin.cfg", "res://addons/GodotGooglePlayBilling/plugin.cfg")
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/en.po")
+locale/fallback="uk"
 
 [layer_names]
 

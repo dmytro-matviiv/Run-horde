@@ -59,8 +59,8 @@ func has(affix: int) -> bool:
 func title_for(name: String) -> String:
 	var parts: Array[String] = []
 	for affix in affixes:
-		parts.append(INFO[affix].title)
-	parts.append(name)
+		parts.append(Loc.t(INFO[affix].title))
+	parts.append(Loc.t(name))
 	return " · ".join(parts)
 
 ## Викликає ворог, коли вже є модель і гравець.

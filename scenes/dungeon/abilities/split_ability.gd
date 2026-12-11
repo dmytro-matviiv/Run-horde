@@ -16,7 +16,7 @@ func on_death() -> void:
 	child.height = float(child.get("height", 1.5)) * 0.72
 	child.speed = float(child.get("speed", 2.8)) * 1.15
 	child.xp = maxi(1, int(child.get("xp", 3)) / 3)
-	child.name = "Малий %s" % String(child.get("name", "")).to_lower()
+	child.name = Loc.t("Малий %s") % Loc.t(String(child.get("name", ""))).to_lower()
 	child.no_elite = true
 	child.erase("abilities")
 	child.erase("group")

@@ -219,7 +219,7 @@ func _build_buy() -> void:
 	for id: String in ItemDb.BASES:
 		if ItemDb.is_discovered(id):
 			open += 1
-	_status.text = "Колекція: %d / %d" % [open, ItemDb.BASES.size()]
+	_status.text = Loc.t("Колекція: %d / %d") % [open, ItemDb.BASES.size()]
 
 func _build_set_view(rarities: Array) -> void:
 	if not rarities.has(_set_rarity):
@@ -270,7 +270,7 @@ func _build_set_view(rarities: Array) -> void:
 	head.add_child(title)
 	var counts := Label.new()
 	UiTheme.hud_text(counts, 14, UiTheme.TEXT_DIM)
-	counts.text = "Відкрито %d/4  ·  Надіто %d/4" % [open, worn]
+	counts.text = Loc.t("Відкрито %d/4  ·  Надіто %d/4") % [open, worn]
 	counts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(counts)
 	_content.add_child(head)
@@ -512,7 +512,7 @@ func _stat_line(parent: Control, stat: String, value: int, next: int = -1) -> vo
 	row.add_child(name_label)
 	var value_label := Label.new()
 	UiTheme.hud_text(value_label, 15, UiTheme.TEXT)
-	var suffix := String(ItemDb.STATS[stat].suffix)
+	var suffix := Loc.t(String(ItemDb.STATS[stat].suffix))
 	value_label.text = "%d%s" % [value, suffix]
 	row.add_child(value_label)
 	if next >= 0:
@@ -533,11 +533,11 @@ func _text(parent: Control, text: String, font_size: int, color: Color) -> void:
 func _extras(body: VBoxContainer, base: Dictionary, rarity: String) -> void:
 	var color: Color = ItemDb.RARITY_COLORS.get(rarity, Color.WHITE)
 	if base.has("unique_text"):
-		_text(body, "★ " + String(base.unique_text), 14, color)
+		_text(body, "★ " + Loc.t(String(base.unique_text)), 14, color)
 	if base.has("set") and ItemDb.SETS.has(String(base.set)):
 		var info: Dictionary = ItemDb.SETS[String(base.set)]
 		var worn := int(ItemDb.worn_sets().get(String(base.set), 0))
-		_text(body, "%s  (%d/4)" % [info.title, worn], 15, color)
+		_text(body, "%s  (%d/4)" % [Loc.t(info.title), worn], 15, color)
 		for need: int in info.bonus:
 			body.add_child(_bonus_line(need, info.bonus[need], worn >= need, 13))
 
@@ -555,7 +555,7 @@ func _detail_buy(base_id: String) -> void:
 	var base: Dictionary = ItemDb.BASES[base_id]
 	var rarity := ItemDb.rarity_of_base(base_id)
 	var open := ItemDb.is_discovered(base_id)
-	var sub := "%s · %s · %s" % [ItemDb.RARITY_TITLES[rarity], ItemDb.SLOT_TITLES.get(base.slot, ""), ItemDb.CLASSES.get(base.get("class", "any"), "")]
+	var sub := "%s · %s · %s" % [Loc.t(ItemDb.RARITY_TITLES[rarity]), Loc.t(ItemDb.SLOT_TITLES.get(base.slot, "")), Loc.t(ItemDb.CLASSES.get(base.get("class", "any"), ""))]
 	_detail_header(ItemDb.icon_of({"base": base_id, "rarity": rarity}), rarity, not open,
 		String(base.title) if open else "Ще не знайдено", sub)
 	var body := _detail_body()
@@ -569,22 +569,22 @@ func _detail_buy(base_id: String) -> void:
 	for stat: String in base.base:
 		_stat_line(body, stat, roundi(float(base.base[stat]) * ItemDb.stat_power(stat, power, String(base.get("slot", "")) == "weapon")))
 	_extras(body, base, rarity)
-	_text(body, "Нова річ %d-го рівня (за найдальшим данжем), без покращень." % level, 12, UiTheme.TEXT_DIM)
+	_text(body, Loc.t("Нова річ %d-го рівня (за найдальшим данжем), без покращень.") % level, 12, UiTheme.TEXT_DIM)
 	var price := ItemDb.buy_price(base_id)
 	var rich := GameState.gold >= price
-	_action("Купити · %s" % UiTheme.format_amount(price) if rich else "Бракує золота · %s" % UiTheme.format_amount(price),
+	_action(Loc.t("Купити · %s") % UiTheme.format_amount(price) if rich else Loc.t("Бракує золота · %s") % UiTheme.format_amount(price),
 		"gold", rich, func() -> void:
 			var item := ItemDb.buy(base_id)
 			if not item.is_empty():
-				_status.text = "Куплено: " + ItemDb.title_of(item)
+				_status.text = Loc.t("Куплено: ") + ItemDb.title_of(item)
 			_refresh())
 
 func _detail_owned(item: Dictionary) -> void:
 	var base := ItemDb.base_of(item)
 	var rarity := String(item.rarity)
 	var uid := String(item.uid)
-	var sub := "%s · %s · %s" % [ItemDb.RARITY_TITLES.get(rarity, ""), ItemDb.SLOT_TITLES.get(base.get("slot", ""), ""),
-		ItemDb.CLASSES.get(base.get("class", "any"), "")]
+	var sub := "%s · %s · %s" % [Loc.t(ItemDb.RARITY_TITLES.get(rarity, "")), Loc.t(ItemDb.SLOT_TITLES.get(base.get("slot", ""), "")),
+		Loc.t(ItemDb.CLASSES.get(base.get("class", "any"), ""))]
 	_detail_header(ItemDb.icon_of(item), rarity, false, ItemDb.title_of(item), sub)
 	var body := _detail_body()
 	var stats: Dictionary = item.get("stats", {})
@@ -600,17 +600,18 @@ func _detail_owned(item: Dictionary) -> void:
 			_stat_line(body, stat, int(stats[stat]))
 	_extras(body, base, rarity)
 	if _mode == "upgrade":
-		_text(body, "Рівень покращення: +%d з %d" % [plus, ItemDb.MAX_PLUS], 13, UiTheme.TEXT_DIM)
+		_text(body, Loc.t("Рівень покращення: +%d з %d") % [plus, ItemDb.MAX_PLUS], 13, UiTheme.TEXT_DIM)
 		var cost := ItemDb.upgrade_cost(item)
-		var text := "Максимум" if maxed else ("Покращити · %s" % UiTheme.format_amount(cost) if GameState.gold >= cost else "Бракує золота · %s" % UiTheme.format_amount(cost))
+		var text := "Максимум" if maxed else (Loc.t("Покращити · %s") % UiTheme.format_amount(cost) if GameState.gold >= cost else Loc.t("Бракує золота · %s") % UiTheme.format_amount(cost))
 		_action(text, "green", not maxed and GameState.gold >= cost, func() -> void:
 			if ItemDb.upgrade(uid):
-				_status.text = "Покращено: " + ItemDb.title_of(ItemDb.find(uid))
+				Achievements.count("upgrades")
+				_status.text = Loc.t("Покращено: ") + ItemDb.title_of(ItemDb.find(uid))
 			_refresh())
 	else:
 		var price := ItemDb.sell_price(item)
-		_action("Продати · %s" % UiTheme.format_amount(price), "red", true, func() -> void:
+		_action(Loc.t("Продати · %s") % UiTheme.format_amount(price), "red", true, func() -> void:
 			var got := ItemDb.sell(uid)
-			_status.text = "Продано за %d" % got
+			_status.text = Loc.t("Продано за %d") % got
 			_selected = ""
 			_refresh())

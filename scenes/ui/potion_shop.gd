@@ -147,12 +147,12 @@ func _button(text: String, width: float, action: Callable) -> Button:
 func _stock_row(id: String) -> Control:
 	var row := _row(id, Potions.description(id))
 	var locked := GameState.hero_level < Potions.level_needed(id)
-	var button := _button("З %d рівня" % Potions.level_needed(id) if locked else "%d зол." % Potions.price(id), 118.0,
+	var button := _button(Loc.t("З %d рівня") % Potions.level_needed(id) if locked else Loc.t("%d зол.") % Potions.price(id), 118.0,
 		func() -> void:
 			var problem := Potions.buy_problem(id)
 			if problem.is_empty():
 				Potions.buy(id)
-				_status.text = "Куплено: %s" % Potions.title(id)
+				_status.text = Loc.t("Куплено: %s") % Potions.title(id)
 				AudioManager.play(&"pickup")
 			else:
 				_status.text = problem
@@ -165,14 +165,14 @@ func _stock_row(id: String) -> Control:
 
 func _bag_row(id: String) -> Control:
 	var slotted := Potions.slot() == id
-	var row := _row(id, "×%d%s" % [Potions.count(id), "  •  у комірці" if slotted else ""])
+	var row := _row(id, "×%d%s" % [Potions.count(id), Loc.t("  •  у комірці") if slotted else ""])
 	if not slotted:
 		row.add_child(_button("У комірку", 108.0, func() -> void:
 			Potions.set_slot(id)
-			_status.text = "У комірці: %s" % Potions.title(id)
+			_status.text = Loc.t("У комірці: %s") % Potions.title(id)
 			_refresh()))
-	row.add_child(_button("Продати +%d" % Potions.sell_price(id), 124.0, func() -> void:
+	row.add_child(_button(Loc.t("Продати +%d") % Potions.sell_price(id), 124.0, func() -> void:
 		Potions.sell(id)
-		_status.text = "Продано: %s" % Potions.title(id)
+		_status.text = Loc.t("Продано: %s") % Potions.title(id)
 		_refresh()))
 	return row

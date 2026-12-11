@@ -67,7 +67,7 @@ static func cost_text(id: String) -> String:
 	var parts := PackedStringArray()
 	var cost := cost_of(id)
 	for resource: String in cost:
-		parts.append("%s ×%d" % [RESOURCE_TITLES.get(resource, resource), int(cost[resource])])
+		parts.append("%s ×%d" % [Loc.t(RESOURCE_TITLES.get(resource, resource)), int(cost[resource])])
 	return ", ".join(parts)
 
 ## Чому зараз не можна: порожній рядок — можна.
@@ -79,7 +79,7 @@ static func problem(id: String) -> String:
 	for resource: String in cost:
 		var have := GameState.gold if resource == "gold" else int(GameState.resources.get(resource, 0))
 		if have < int(cost[resource]):
-			return "Потрібно: %s (у тебе %d)" % [cost_text(id), have]
+			return Loc.t("Потрібно: %s (у тебе %d)") % [cost_text(id), have]
 	return ""
 
 ## Зробити перевагу за ресурси. Повертає false, якщо не вийшло.
@@ -110,7 +110,7 @@ static func summary() -> String:
 	for id: String in BOONS:
 		var have := count(id) if id != "potion" else 0
 		if have > 0:
-			parts.append(String(BOONS[id].short) + (" ×%d" % have if int(BOONS[id].limit) > 1 else ""))
+			parts.append(Loc.t(String(BOONS[id].short)) + (" ×%d" % have if int(BOONS[id].limit) > 1 else ""))
 	return ", ".join(parts)
 
 ## Початок походу в данж: вечеря й гостріння спрацьовують і витрачаються. Повертає рядки для повідомлення гравцеві.
@@ -122,11 +122,11 @@ static func begin_run(player: Node) -> PackedStringArray:
 	if count("meal") > 0:
 		store["meal"] = count("meal") - 1
 		hp_factor = MEAL_HP_FACTOR
-		notes.append("вечеря: +20% здоров'я")
+		notes.append(Loc.t("вечеря: +20% здоров'я"))
 	if count("sharp") > 0:
 		store["sharp"] = count("sharp") - 1
 		damage_factor = SHARP_DAMAGE_FACTOR
-		notes.append("гостре лезо: +15% шкоди")
+		notes.append(Loc.t("гостре лезо: +15% шкоди"))
 	if player != null and player.has_method("apply_boons"):
 		player.call("apply_boons", hp_factor, damage_factor)
 	if not notes.is_empty():

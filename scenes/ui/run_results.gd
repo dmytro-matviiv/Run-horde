@@ -191,7 +191,7 @@ func _build_info() -> void:
 	level.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(level)
 	var seconds := int(_data.get("seconds", 0))
-	var time := _label("Час: %d:%02d" % [seconds / 60, seconds % 60], 40.0, NUMBER_GOLD, 900, 3)
+	var time := _label(Loc.t("Час: %d:%02d") % [seconds / 60, seconds % 60], 40.0, NUMBER_GOLD, 900, 3)
 	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	time.clip_text = false
 	row.add_child(time)

@@ -73,7 +73,7 @@ func _build(model_scene: PackedScene, tint: Color, glow: Color, title: String, f
 	text_holder.add_child(column)
 
 	_title_label = Label.new()
-	_title_label.text = title.to_upper()
+	_title_label.text = Loc.t(title).to_upper()
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiTheme.hud_text(_title_label, 42, UiTheme.DANGER)

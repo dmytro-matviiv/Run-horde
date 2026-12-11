@@ -215,7 +215,7 @@ func _refresh() -> void:
 		var locked: bool = slot in ["amulet", "ring1", "ring2"] and GameState.hero_level < ItemDb.JEWELRY_LEVEL
 		_style_cell(_slot_buttons[slot], equipped.get(slot, {}), ItemDb.slot_icon(slot), locked)
 		if locked:
-			(_slot_buttons[slot] as Button).tooltip_text = "Відкриється з %d рівня" % ItemDb.JEWELRY_LEVEL
+			(_slot_buttons[slot] as Button).tooltip_text = Loc.t("Відкриється з %d рівня") % ItemDb.JEWELRY_LEVEL
 	var weapon: WeaponDef = ItemDb.weapon_def(equipped.get("weapon", {})) if equipped.has("weapon") else null
 	_preview.show_character(GameState.character.get("look", {}), ItemDb.gear_look(equipped), "", weapon)
 	_fill_stats(equipped)
@@ -233,7 +233,7 @@ func _fill_stats(equipped: Dictionary) -> void:
 	name_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 	_stats_box.add_child(name_label)
 	var level := Label.new()
-	level.text = "Рівень %d" % GameState.hero_level
+	level.text = Loc.t("Рівень %d") % GameState.hero_level
 	level.add_theme_font_size_override("font_size", 15)
 	level.add_theme_color_override("font_color", UiTheme.RUNE)
 	_stats_box.add_child(level)
@@ -241,7 +241,7 @@ func _fill_stats(equipped: Dictionary) -> void:
 	# чому в латах танка з посохом немає удару щитом.
 	var weapon_class := String(ItemDb.base_of(equipped.get("weapon", {})).get("class", ""))
 	var class_label := Label.new()
-	class_label.text = ("Клас: %s (від зброї в руках)" % ItemDb.CLASSES.get(weapon_class, weapon_class)) if weapon_class != "" else "Без зброї — б'єш кулаками"
+	class_label.text = (Loc.t("Клас: %s (від зброї в руках)") % Loc.t(ItemDb.CLASSES.get(weapon_class, weapon_class))) if weapon_class != "" else "Без зброї — б'єш кулаками"
 	class_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	class_label.add_theme_font_size_override("font_size", 14)
 	class_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.6))
@@ -260,7 +260,7 @@ func _fill_stats(equipped: Dictionary) -> void:
 		label.add_theme_font_size_override("font_size", 14)
 		row.add_child(label)
 		var value := Label.new()
-		value.text = "%d%s" % [int(total[stat]), ItemDb.STATS[stat].suffix]
+		value.text = "%d%s" % [int(total[stat]), Loc.t(ItemDb.STATS[stat].suffix)]
 		value.add_theme_font_size_override("font_size", 15)
 		value.add_theme_color_override("font_color", UiTheme.GOLD)
 		row.add_child(value)
@@ -270,7 +270,7 @@ func _fill_bag() -> void:
 	for child in _bag_grid.get_children():
 		child.queue_free()
 	var list: Array = GameState.stash if _show_stash else GameState.inventory
-	_bag_title.text = ("Скриня (%d)" if _show_stash else "Торба (%d)") % list.size()
+	_bag_title.text = Loc.t("Скриня (%d)" if _show_stash else "Торба (%d)") % list.size()
 	for node in _bag_title.get_parent().get_children():
 		if node is Button and node.has_meta(&"toggle"):
 			(node as Button).text = "До торби" if _show_stash else "До скрині"
@@ -326,8 +326,8 @@ func _flash_hint(text: String) -> void:
 func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> void:
 	var base := ItemDb.base_of(item)
 	var dialog := OrnateDialog.new(ItemDb.title_of(item), ItemDb.icon_of(item), ItemDb.color_of(item), 560.0,
-		"%s • %s • %s" % [ItemDb.RARITY_TITLES.get(item.rarity, ""), ItemDb.SLOT_TITLES.get(base.get("slot", ""), ""),
-			ItemDb.CLASSES.get(base.get("class", "any"), "")])
+		"%s • %s • %s" % [Loc.t(ItemDb.RARITY_TITLES.get(item.rarity, "")), Loc.t(ItemDb.SLOT_TITLES.get(base.get("slot", ""), "")),
+			Loc.t(ItemDb.CLASSES.get(base.get("class", "any"), ""))])
 	var compare := {} if is_equipped else ItemDb.compare(item)
 	var has_current := not is_equipped and GameState.equipment.has(ItemDb.slot_of(item))
 	var stats: Dictionary = item.get("stats", {})
@@ -347,7 +347,7 @@ func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> 
 		label.add_theme_font_size_override("font_size", 17)
 		row.add_child(label)
 		var value := Label.new()
-		value.text = "%d%s" % [int(stats.get(stat, 0)), ItemDb.STATS[stat].suffix]
+		value.text = "%d%s" % [int(stats.get(stat, 0)), Loc.t(ItemDb.STATS[stat].suffix)]
 		value.add_theme_font_size_override("font_size", 17)
 		value.add_theme_color_override("font_color", UiTheme.GOLD)
 		row.add_child(value)
@@ -373,17 +373,17 @@ func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> 
 	if set_id != "" and ItemDb.SETS.has(set_id):
 		var set_info: Dictionary = ItemDb.SETS[set_id]
 		var worn := int(ItemDb.worn_sets().get(set_id, 0))
-		dialog.add_text("%s (надіто %d з 4)" % [set_info.title, worn], 16, ItemDb.RARITY_COLORS.get(set_info.rarity, Color.WHITE))
+		dialog.add_text(Loc.t("%s (надіто %d з 4)") % [Loc.t(set_info.title), worn], 16, ItemDb.RARITY_COLORS.get(set_info.rarity, Color.WHITE))
 		for need: int in set_info.bonus:
-			dialog.add_text("%d речі: %s" % [need, ItemDb.describe_effects(set_info.bonus[need])], 14,
+			dialog.add_text(Loc.t("%d речі: %s") % [need, ItemDb.describe_effects(set_info.bonus[need])], 14,
 				Color(0.6, 1.0, 0.55) if worn >= need else UiTheme.TEXT_DIM)
 	# Унікальне вміння зброї — окремим рядком кольору рідкості.
 	var unique_text := String(ItemDb.base_of(item).get("unique_text", ""))
 	if unique_text != "":
-		dialog.add_text("★ " + unique_text, 16, ItemDb.color_of(item))
+		dialog.add_text("★ " + Loc.t(unique_text), 16, ItemDb.color_of(item))
 	var weapon_class := String(ItemDb.base_of(item).get("class", ""))
 	if ItemDb.slot_of(item) == "weapon" and weapon_class != "":
-		dialog.add_text("Клас у руках: %s" % ItemDb.CLASSES.get(weapon_class, weapon_class), 14, UiTheme.TEXT_DIM)
+		dialog.add_text(Loc.t("Клас у руках: %s") % Loc.t(ItemDb.CLASSES.get(weapon_class, weapon_class)), 14, UiTheme.TEXT_DIM)
 	if has_current:
 		dialog.add_text("Стрілки — порівняння з тим, що зараз надіто.", 14, UiTheme.TEXT_DIM)
 	elif not is_equipped:
@@ -411,7 +411,7 @@ func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> 
 				_saved()
 				dialog.close(), 170.0)
 		var price := ItemDb.sell_price(item)
-		dialog.add_button("Продати +%d" % price, false, func() -> void:
+		dialog.add_button(Loc.t("Продати +%d") % price, false, func() -> void:
 			ItemDb.sell(String(item.uid))
 			_saved()
 			dialog.close(), 170.0)
@@ -452,12 +452,12 @@ func _dress_potion_cell(button: Button, id: String) -> void:
 func _show_potion(id: String) -> void:
 	var slotted := Potions.slot() == id
 	var dialog := OrnateDialog.new(Potions.title(id), null, Potions.color(id), 560.0,
-		"Зілля ×%d%s" % [Potions.count(id), " • у комірці" if slotted else ""])
+		Loc.t("Зілля ×%d%s") % [Potions.count(id), Loc.t(" • у комірці") if slotted else ""])
 	var icon := PotionIcon.create(id, 84.0)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	dialog.body.add_child(icon)
 	dialog.add_text(Potions.description(id), 17)
-	dialog.add_text("П'ється кружечком у бою; між зіллями — %d с." % int(Potions.COOLDOWN), 14, UiTheme.TEXT_DIM)
+	dialog.add_text(Loc.t("П'ється кружечком у бою; між зіллями — %d с.") % int(Potions.COOLDOWN), 14, UiTheme.TEXT_DIM)
 	if slotted:
 		dialog.add_button("Прибрати з комірки", false, func() -> void:
 			Potions.set_slot("")
@@ -468,7 +468,7 @@ func _show_potion(id: String) -> void:
 			Potions.set_slot(id)
 			dialog.close()
 			_refresh(), 170.0)
-	dialog.add_button("Продати +%d" % Potions.sell_price(id), false, func() -> void:
+	dialog.add_button(Loc.t("Продати +%d") % Potions.sell_price(id), false, func() -> void:
 		Potions.sell(id)
 		dialog.close()
 		_refresh(), 150.0)

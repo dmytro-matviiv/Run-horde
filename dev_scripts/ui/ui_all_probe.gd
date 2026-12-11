@@ -1,7 +1,8 @@
 extends Node
 
 ## Усі вікна гри без вікна на екрані: знімок розкладки кожного й перевірка, що вміст панелі
-## не вилазить за її внутрішнє поле. -- [WxH]; знімки — D:/RuneHorde_work/tmp/ui_audit/all_*.json
+## не вилазить за її внутрішнє поле. -- [WxH] [en]; знімки — D:/RuneHorde_work/tmp/ui_audit/all_*.json
+## (останній аргумент en — те саме англійською: написи міряються вже перекладеними)
 
 const UiDump = preload("res://dev_scripts/ui/ui_dump.gd")
 const DungeonSelect = preload("res://scenes/ui/dungeon_select.gd")
@@ -12,13 +13,18 @@ const SCENES := ["inventory", "forge", "heroes", "weapons", "talent_tree_screen"
 
 var _size := Vector2i(1152, 648)
 var _bad := 0
+var _suffix := ""
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
+	var lang_before := Lang.current
 	for arg: String in OS.get_cmdline_user_args():
 		var parts := arg.split("x")
 		if parts.size() == 2:
 			_size = Vector2i(int(parts[0]), int(parts[1]))
+		elif arg == "en":
+			Lang.set_language("en")
+			_suffix = "_en"
 	SaveManager.create_character("Пробник", {})
 	GameState.gold = 125000
 	GameState.hero_level = 14
@@ -39,6 +45,9 @@ func _ready() -> void:
 	var journal := QuestJournal.new()
 	await _shot("journal", journal, func() -> void: journal.refresh())
 	await _shot("dungeon_select", DungeonSelect.new())
+	await _shot("settings", SettingsDialog.new())
+	await _shot("achievements", AchievementsDialog.new())
+	await _shot("credits", preload("res://scenes/ui/credits.gd").new())
 	var talents: Control = (load("res://scenes/ui/talent_tree_screen.tscn") as PackedScene).instantiate()
 	await _shot("loadout", talents, func() -> void: talents._open_loadout())
 	var bag: Control = (load("res://scenes/ui/inventory.tscn") as PackedScene).instantiate()
@@ -53,6 +62,7 @@ func _ready() -> void:
 			cards.append({"id": StringName(card[0]), "title": card[1], "text": card[2], "level": 2, "max": 5})
 		level_up.setup_cards(4, cards))
 	print("UIALL: вікон із вадами %d" % _bad)
+	Lang.set_language(lang_before)
 	get_tree().quit()
 
 func _shot(id: String, screen: Control, open: Callable = Callable()) -> void:
@@ -69,7 +79,7 @@ func _shot(id: String, screen: Control, open: Callable = Callable()) -> void:
 	for i in 3:
 		await get_tree().process_frame
 	var dump := UiDump.new()
-	dump.dump(screen, Vector2(_size), OUT + "all_%s_%dx%d.json" % [id, _size.x, _size.y], id)
+	dump.dump(screen, Vector2(_size), OUT + "all_%s_%dx%d%s.json" % [id, _size.x, _size.y, _suffix], id)
 	var spilled := _spills(screen)
 	for line: String in spilled:
 		print("UIALL[%s]: %s" % [id, line])

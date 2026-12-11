@@ -249,6 +249,7 @@ func _ready() -> void:
 	_setup_hud(level.title)
 	player.died.connect(_on_player_died)
 	GameState.hero_leveled.connect(_on_hero_leveled)
+	Lang.changed.connect(_on_language_changed)
 	player.health_changed.connect(_on_player_health_changed)
 	# Здобич з убитих ворогів летить до героя й зараховується, коли долетить.
 	_loot = LootSwarm.new()
@@ -411,6 +412,17 @@ func _add_pause_button() -> void:
 	button.offset_bottom = 68.0
 	button.pressed.connect(_open_pause)
 	hud.add_child(button)
+	var gear := SettingsDialog.gear_button(56.0)
+	gear.anchor_left = 1.0
+	gear.anchor_right = 1.0
+	gear.offset_left = -134.0
+	gear.offset_right = -78.0
+	gear.offset_top = 12.0
+	gear.offset_bottom = 68.0
+	gear.pressed.connect(func() -> void:
+		if not _run_over and not get_tree().paused:
+			SettingsDialog.open(hud))
+	hud.add_child(gear)
 
 func _open_pause() -> void:
 	if _run_over or get_tree().paused or _pause_menu != null or _results != null:
@@ -460,7 +472,7 @@ func _open_skills_menu() -> void:
 		return
 	get_tree().paused = true
 	var dialog := OrnateDialog.new("Навички походу", UiTheme.control_icon("star"), UiTheme.GOLD, 620.0,
-		"рівень героя %d" % _hero_level)
+		Loc.t("рівень героя %d") % _hero_level)
 	dialog.process_mode = Node.PROCESS_MODE_ALWAYS
 	_skills_menu = dialog
 	dialog.closed.connect(func() -> void:
@@ -468,7 +480,7 @@ func _open_skills_menu() -> void:
 		if not _offering_ability:
 			get_tree().paused = false)
 	if _pending_picks > 0:
-		dialog.add_text("Можна обрати нову навичку: %d" % _pending_picks, 20, UiTheme.GOLD)
+		dialog.add_text(Loc.t("Можна обрати нову навичку: %d") % _pending_picks, 20, UiTheme.GOLD)
 	var owned: Array = []
 	for upgrade: Dictionary in RunUpgrades.UPGRADES:
 		if int(_run_upgrades.get(upgrade.id, 0)) > 0:
@@ -487,7 +499,7 @@ func _open_skills_menu() -> void:
 			grid.add_child(_skill_chip(upgrade, details))
 		details = dialog.add_text("Торкнись навички — побачиш, що вона робить.", 16, Color(1, 1, 1, 0.7))
 	if _pending_picks > 0:
-		dialog.add_button("Обрати навичку" if _pending_picks == 1 else "Обрати навички (%d)" % _pending_picks, true, func() -> void:
+		dialog.add_button("Обрати навичку" if _pending_picks == 1 else Loc.t("Обрати навички (%d)") % _pending_picks, true, func() -> void:
 			dialog.close()
 			# Усі накопичені вибори — одразу один за одним, без повернення в меню.
 			while _pending_picks > 0:
@@ -505,7 +517,7 @@ func _skill_chip(upgrade: Dictionary, details: Label) -> Button:
 	var accent: Color = player.hero_def.color if personal else UiTheme.GOLD
 	var chip := Button.new()
 	chip.focus_mode = Control.FOCUS_NONE
-	chip.text = upgrade.title if level == 1 else "%s  ×%d" % [upgrade.title, level]
+	chip.text = upgrade.title if level == 1 else "%s  ×%d" % [Loc.t(upgrade.title), level]
 	chip.add_theme_font_size_override("font_size", 16)
 	for state: String in ["normal", "hover", "pressed"]:
 		var box := UiTheme.make_box(Color(UiTheme.PANEL, 0.9 if state == "normal" else 1.0), 6, 2,
@@ -517,7 +529,7 @@ func _skill_chip(upgrade: Dictionary, details: Label) -> Button:
 		chip.add_theme_stylebox_override(state, box)
 	chip.pressed.connect(func() -> void:
 		if is_instance_valid(details):
-			details.text = "%s (рівень %d з %d): %s" % [upgrade.title, level, int(upgrade.max), upgrade.text]
+			details.text = Loc.t("%s (рівень %d з %d): %s") % [Loc.t(upgrade.title), level, int(upgrade.max), Loc.t(upgrade.text)]
 			details.add_theme_color_override("font_color", Color(1, 1, 1, 0.95)))
 	return chip
 
@@ -526,12 +538,12 @@ func _add_keyboard_hint() -> void:
 	var hint := Label.new()
 	# Підписи — з того, що вміє саме цей герой: у Чарівниці не "вихор".
 	var action := "чари" if player.is_caster() else ("постріл" if player.is_ranged() else "удар")
-	var parts: Array[String] = ["Пробіл / ЛКМ — %s (утримуй — серія)" % action, "Shift — перекат"]
+	var parts: Array[String] = [Loc.t("Пробіл / ЛКМ — %s (утримуй — серія)") % Loc.t(action), Loc.t("Shift — перекат")]
 	var skills: Array = player.get_skills()
 	for index in mini(skills.size(), 2):
-		parts.append("%s — %s" % [["E", "Q"][index], (skills[index] as HeroSkill3D).title.to_lower()])
-	parts.append("ПКМ — камера")
-	parts.append("Esc — пауза")
+		parts.append("%s — %s" % [["E", "Q"][index], Loc.t((skills[index] as HeroSkill3D).title).to_lower()])
+	parts.append(Loc.t("ПКМ — камера"))
+	parts.append(Loc.t("Esc — пауза"))
 	hint.text = "   •   ".join(parts)
 	UiTheme.hud_text(hint, 15, Color(UiTheme.TEXT, 0.7))
 	# Угорі між панеллю здоров'я і паузою: унизу рядок налазив на підписи
@@ -863,11 +875,11 @@ func _champion_definition() -> Dictionary:
 	return champion
 
 func _on_arena_wave(index: int, total: int) -> void:
-	_arena_status = "засідка: хвиля %d/%d" % [index, total]
+	_arena_status = Loc.t("засідка: хвиля %d/%d") % [index, total]
 	if index == 1:
-		_show_banner("Засідка!", "Виходи зачинено — вистояти %d хвилі" % total)
+		_show_banner("Засідка!", Loc.t("Виходи зачинено — вистояти %d хвилі") % total)
 	else:
-		_show_banner("Хвиля %d" % index, "остання!" if index == total else "")
+		_show_banner(Loc.t("Хвиля %d") % index, "остання!" if index == total else "")
 	_update_status()
 
 func _on_arena_cleared(center: Vector3) -> void:
@@ -1201,7 +1213,7 @@ func _on_spawn_requested(position: Vector3, definition: Dictionary, source: Enem
 
 ## Пілони боса всі впали — він на кілька секунд відкритий для ударів.
 func _on_ward_broken(boss: Enemy3D) -> void:
-	_show_banner("%s знесилений!" % boss.display_name, "б'є щосили")
+	_show_banner(Loc.t("%s знесилений!") % Loc.t(boss.display_name), "б'є щосили")
 
 func _on_enemy_died(position: Vector3, xp_reward: int, kind: Enemy3D.Kind, is_elite: bool, no_loot := false) -> void:
 	_alive_enemies -= 1
@@ -1210,6 +1222,9 @@ func _on_enemy_died(position: Vector3, xp_reward: int, kind: Enemy3D.Kind, is_el
 		_update_status()
 		return
 	QuestBook.report("kill")
+	Achievements.count("kills")
+	if kind == Enemy3D.Kind.BOSS:
+		Achievements.count("bosses")
 	# Досвід героя (рівні 1..30, таланти): за кожного переможеного.
 	GameState.add_hero_xp((80 if kind == Enemy3D.Kind.BOSS else 3) + GameState.dungeon_level, false)
 	player.add_mana(player.MANA_PER_KILL)
@@ -1479,7 +1494,7 @@ func _update_shrine_label() -> void:
 	var text := ""
 	if not buff.is_empty():
 		var info: Dictionary = Shrine.KINDS[buff.kind]
-		text = "%s — ще %d с" % [info.title, ceili(buff.left)]
+		text = Loc.t("%s — ще %d с") % [Loc.t(info.title), ceili(buff.left)]
 		_shrine_label.add_theme_color_override("font_color", info.color)
 	if text != _shrine_label.text:
 		_shrine_label.text = text
@@ -1698,13 +1713,13 @@ func _update_status(title: String = "") -> void:
 	if title != "":
 		status_label.set_meta("title", title)
 	var level_title: String = status_label.get_meta("title", "Данж")
-	var state := "бос попереду" if not _boss_defeated else "вихід відчинено"
+	var state := Loc.t("бос попереду") if not _boss_defeated else Loc.t("вихід відчинено")
 	if _arena_status != "":
 		state = _arena_status
 	_hud_title.text = level_title
 	_frame.set_level(_hero_level)
 	_hud_gold.set_amount(_run_gold)
-	status_label.text = "•   ворогів %d   •   %s" % [_alive_enemies, state]
+	status_label.text = Loc.t("•   ворогів %d   •   %s") % [_alive_enemies, state]
 	# Кільце досвіду — скільки лишилось до наступного вибору здібності.
 	_frame.set_experience(_xp, XP_PER_LEVEL * _hero_level)
 
@@ -1712,10 +1727,13 @@ func _update_status(title: String = "") -> void:
 ## Герой упав. Раз за похід можна повернутись у бій за відео (80%
 ## здоров'я й щит на 3 с); відмовився — підсумки поразки.
 ## Новий рівень ГЕРОЯ (не походу): очки в дерево талантів.
+func _on_language_changed() -> void:
+	_update_status()
+
 func _on_hero_leveled(level: int) -> void:
 	if not is_inside_tree():
 		return
-	_show_banner("Рівень героя %d!" % level, "+%d очки талантів — вивчи їх у Мудреця" % TalentTree.POINTS_PER_LEVEL)
+	_show_banner(Loc.t("Рівень героя %d!") % level, Loc.t("+%d очки талантів — вивчи їх у Мудреця") % TalentTree.POINTS_PER_LEVEL)
 
 func _exit_tree() -> void:
 	if GameState.hero_leveled.is_connected(_on_hero_leveled):
@@ -1750,7 +1768,7 @@ func _on_revive_watched() -> void:
 	_revive_used = true
 	get_tree().paused = false
 	player.revive(REVIVE_HP, REVIVE_SHIELD)
-	_show_banner("Знову в бою!", "щит на %d с" % int(REVIVE_SHIELD))
+	_show_banner("Знову в бою!", Loc.t("щит на %d с") % int(REVIVE_SHIELD))
 
 ## Відео закрили раніше — пропозиція лишається (можна передумати й здатись).
 func _on_revive_skipped() -> void:

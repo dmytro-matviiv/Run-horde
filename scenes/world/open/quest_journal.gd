@@ -93,7 +93,7 @@ func refresh() -> void:
 		if ra != rb:
 			return ra < rb
 		return int(a.get("lv", 1)) < int(b.get("lv", 1)))
-	_title.text = "Журнал завдань   %d / %d" % [active.size(), QuestBook.MAX_ACTIVE]
+	_title.text = Loc.t("Журнал завдань   %d / %d") % [active.size(), QuestBook.MAX_ACTIVE]
 	_add_heading("Взяті завдання")
 	if active.is_empty():
 		_add_note("Поки порожньо. Поговори з жителями — над головою того, у кого є справа, світиться знак «!».")
@@ -107,7 +107,7 @@ func refresh() -> void:
 		if int(a.get("lv", 1)) != int(b.get("lv", 1)):
 			return int(a.get("lv", 1)) < int(b.get("lv", 1))
 		return String(a.id) < String(b.id))
-	_add_heading("Можна взяти (%d)" % offers.size())
+	_add_heading(Loc.t("Можна взяти (%d)") % offers.size())
 	if offers.is_empty():
 		_add_note("Усе, що відкрите для твого рівня, вже взято. Виросту — з'являться нові справи.")
 	for quest: Dictionary in offers:
@@ -116,7 +116,7 @@ func refresh() -> void:
 	for id: String in GameState.quests:
 		if String(GameState.quests[id].get("state", "")) == "done":
 			done += 1
-	_add_note("Виконано завдань: %d" % done)
+	_add_note(Loc.t("Виконано завдань: %d") % done)
 
 func _add_heading(text: String) -> void:
 	var label := Label.new()
@@ -168,15 +168,15 @@ func _card(quest: Dictionary, mode: String) -> Control:
 	head.add_child(title)
 	var level := Label.new()
 	UiTheme.hud_text(level, 15, UiTheme.TEXT_DIM)
-	level.text = "рівень %d" % int(quest.get("lv", 1))
+	level.text = Loc.t("рівень %d") % int(quest.get("lv", 1))
 	head.add_child(level)
 	# де й у кого
 	var role: Dictionary = HavenNpc.ROLES.get(quest.giver, {})
 	var where := PackedStringArray()
 	var zone := _zone_name(String(quest.get("zone", "")))
 	if zone != "":
-		where.append("Де: " + zone)
-	where.append("Дає: " + String(role.get("name", "житель")))
+		where.append(Loc.t("Де: ") + Loc.t(zone))
+	where.append(Loc.t("Дає: ") + Loc.t(String(role.get("name", "житель"))))
 	var meta := Label.new()
 	UiTheme.hud_text(meta, 14, UiTheme.TEXT_DIM)
 	meta.text = " · ".join(where)
@@ -190,7 +190,7 @@ func _card(quest: Dictionary, mode: String) -> Control:
 	elif mode == "ready":
 		var line := Label.new()
 		UiTheme.hud_text(line, 16, Color(0.6, 1.0, 0.6))
-		line.text = "✔ Усе виконано — повернись %s" % String(HavenNpc.ROLES.get(QuestBook.turn_of(quest), {}).get("to", "до жителя"))
+		line.text = Loc.t("✔ Усе виконано — повернись %s") % Loc.t(String(HavenNpc.ROLES.get(QuestBook.turn_of(quest), {}).get("to", "до жителя")))
 		column.add_child(line)
 	else:
 		for i in (quest.objectives as Array).size():
@@ -201,7 +201,7 @@ func _card(quest: Dictionary, mode: String) -> Control:
 			var line := Label.new()
 			UiTheme.hud_text(line, 16, Color(0.6, 1.0, 0.6) if done else UiTheme.TEXT)
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.text = ("✔ " if done else "• ") + String(objective.label) + ("" if need == 1 else "   %d / %d" % [have, need])
+			line.text = ("✔ " if done else "• ") + Loc.t(String(objective.label)) + ("" if need == 1 else "   %d / %d" % [have, need])
 			column.add_child(line)
 		if where_of.is_valid():
 			var way_text := String(where_of.call(quest))
@@ -281,7 +281,7 @@ func _rewards(quest: Dictionary) -> Control:
 			"gems":
 				row.add_child(_chip(ArtSlots.currency_icon(&"gem"), str(int(entry.amount)), UiTheme.currency_color(&"gem")))
 			"xp":
-				row.add_child(_chip(ArtSlots.kit_icon("meta_start_level"), "%d досвіду" % int(entry.amount), Color(0.6, 0.9, 1.0)))
+				row.add_child(_chip(ArtSlots.kit_icon("meta_start_level"), Loc.t("%d досвіду") % int(entry.amount), Color(0.6, 0.9, 1.0)))
 			"random":
 				row.add_child(_chip(ArtSlots.kit_icon("menu_chest"), "випадкова річ", ItemDb.RARITY_COLORS.get(entry.rarity, Color.WHITE)))
 			"boon":

@@ -179,16 +179,16 @@ static func xp_of(quest: Dictionary) -> int:
 static func reward_text(quest: Dictionary) -> String:
 	var parts := PackedStringArray()
 	if int(quest.get("gold", 0)) > 0:
-		parts.append("+%d золота" % int(quest.gold))
+		parts.append(Loc.t("+%d золота") % int(quest.gold))
 	if int(quest.get("gems", 0)) > 0:
 		parts.append("+%d %s" % [int(quest.gems), UiTheme.plural(int(quest.gems), "гем", "геми", "гемів")])
-	parts.append("+%d досвіду" % xp_of(quest))
+	parts.append(Loc.t("+%d досвіду") % xp_of(quest))
 	for entry: Array in quest.get("items", []):
-		parts.append(String(ItemDb.BASES.get(entry[0], {}).get("title", "річ")))
+		parts.append(Loc.t(String(ItemDb.BASES.get(entry[0], {}).get("title", "річ"))))
 	if quest.has("choose"):
-		parts.append("річ на вибір")
+		parts.append(Loc.t("річ на вибір"))
 	if quest.has("random"):
-		parts.append("випадкова річ")
+		parts.append(Loc.t("випадкова річ"))
 	var brews: Dictionary = quest.get("potions", {})
 	for potion: String in brews:
 		parts.append("%s ×%d" % [Potions.title(potion), int(brews[potion])])
@@ -298,9 +298,9 @@ static func _advance(quest: Dictionary, index: int, amount: int) -> bool:
 	var label: String = String(objective.get("item", objective.get("label", "")))
 	var need := int(objective.count)
 	if need > 1 or objective.has("item"):
-		GameState.quest_message.emit("%s: %d/%d" % [label, progress[index], need], progress[index] >= need)
+		GameState.quest_message.emit("%s: %d/%d" % [Loc.t(label), progress[index], need], progress[index] >= need)
 	elif progress[index] >= need:
-		GameState.quest_message.emit(String(objective.get("label", "")), true)
+		GameState.quest_message.emit(Loc.t(String(objective.get("label", ""))), true)
 	return true
 
 static func _after(changed: bool, finished: bool, save: bool) -> void:
@@ -368,7 +368,7 @@ static func refresh_worn() -> void:
 					progress[i] = value
 					changed = true
 					if value >= int(quest.objectives[i].count):
-						GameState.quest_message.emit(String(quest.objectives[i].label), true)
+						GameState.quest_message.emit(Loc.t(String(quest.objectives[i].label)), true)
 		if changed:
 			finished = _check(String(quest.id)) or finished
 	_after(changed, finished, true)
@@ -384,5 +384,5 @@ static func _check(id: String) -> bool:
 		if int(progress[i]) < int(quest.objectives[i].count):
 			return false
 	entry["state"] = "ready"
-	GameState.quest_message.emit("Завдання виконано: %s" % quest.title, true)
+	GameState.quest_message.emit(Loc.t("Завдання виконано: %s") % Loc.t(quest.title), true)
 	return true

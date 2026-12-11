@@ -90,7 +90,7 @@ func _show_title(new_level: int) -> void:
 		column.move_child(hint, 1)
 	for child in _banner.get_children():
 		if child is Label:
-			(child as Label).text = "Рівень %d!" % new_level
+			(child as Label).text = Loc.t("Рівень %d!") % new_level
 
 ## Картка — кнопка на рунній рамці (арт гравця): іконка, назва золотом,
 ## опис і крапки рівня (повні — скільки буде після вибору). Ширина

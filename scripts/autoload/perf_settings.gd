@@ -500,8 +500,8 @@ func _on_scene_changed() -> void:
 func _update_fps_text() -> void:
 	var draws := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	var triangles := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
-	_fps_button.text = "%d FPS  •  %s  •  %d%%  •  викл. %d  •  %d тис. тр." % [
-		Engine.get_frames_per_second(), get_quality_title(), roundi(_render_scale * 100.0), draws, triangles / 1000]
+	_fps_button.text = Loc.t("%d FPS  •  %s  •  %d%%  •  викл. %d  •  %d тис. тр.") % [
+		Engine.get_frames_per_second(), Loc.t(get_quality_title()), roundi(_render_scale * 100.0), draws, triangles / 1000]
 
 ## Два дотики по лічильнику — тест швидкості.
 func _on_fps_tapped() -> void:

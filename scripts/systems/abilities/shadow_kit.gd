@@ -92,4 +92,4 @@ func get_status_text() -> String:
 	if hero != null and hero.is_stealthed():
 		return "Димова завіса!"
 	var left := _get_kills_per_clones() - (_kills % _get_kills_per_clones())
-	return "Клони через %d вбивств" % left
+	return Loc.t("Клони через %d вбивств") % left

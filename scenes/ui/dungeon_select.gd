@@ -268,7 +268,7 @@ func _refresh() -> void:
 	_art_display.texture = art
 	_art_display.modulate = Color.WHITE if unlocked else Color(0.45, 0.45, 0.5)
 
-	_name_label.text = "Рівень %d. %s" % [_index + 1, level.title]
+	_name_label.text = Loc.t("Рівень %d. %s") % [_index + 1, Loc.t(level.title)]
 	_name_label.add_theme_color_override("font_color", accent.lerp(TITLE_COLOR, 0.55) if unlocked else Color(0.62, 0.62, 0.7))
 	var difficulty: int = clampi(level.difficulty, 1, DIFFICULTY_TITLES.size() - 1)
 	var title: String = DIFFICULTY_TITLES[difficulty]
@@ -285,16 +285,16 @@ func _refresh() -> void:
 	# На рівнях мега-босів звичайних ворогів немає — порожнє "Вороги:" ховаємо.
 	var enemies := DungeonLevels.get_enemy_names(_index)
 	_enemies_label.visible = not enemies.is_empty()
-	_enemies_label.text = "Вороги: %s" % ", ".join(enemies)
-	_boss_label.text = "Бос: %s" % level.boss.name
-	_gold_badge.set_text("×%.1f золота" % float(level.stats.gold))
+	_enemies_label.text = Loc.t("Вороги: %s") % ", ".join(enemies.map(func(name: String) -> String: return Loc.t(name)))
+	_boss_label.text = Loc.t("Бос: %s") % Loc.t(level.boss.name)
+	_gold_badge.set_text(Loc.t("×%.1f золота") % float(level.stats.gold))
 
 	if unlocked:
 		_lock_label.visible = false
 	else:
 		_lock_label.visible = true
 		var previous := DungeonLevels.get_level(_index - 1)
-		_lock_label.text = "Закрито: спершу пройди «%s»" % previous.title
+		_lock_label.text = Loc.t("Закрито: спершу пройди «%s»") % Loc.t(previous.title)
 
 	if not unlocked:
 		_enter_button.text = "Закрито"

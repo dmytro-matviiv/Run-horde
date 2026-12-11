@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 		_timer = 0.0
 		var sold := AuctionService.tick()
 		if not sold.is_empty():
-			_status.text = "Купили: " + ", ".join(sold)
+			_status.text = Loc.t("Купили: ") + ", ".join(sold)
 			AudioManager.play(&"gold", 0.0)
 			_refresh()
 
@@ -183,7 +183,7 @@ func _build_buy() -> void:
 	for lot: Dictionary in lots:
 		var id := int(lot.id)
 		var price := int(lot.price)
-		_list.add_child(_row(lot.item, "%s · %s" % [String(lot.get("seller", "")), AuctionService.time_text(AuctionService.seconds_left(lot))],
+		_list.add_child(_row(lot.item, "%s · %s" % [Loc.t(String(lot.get("seller", ""))), AuctionService.time_text(AuctionService.seconds_left(lot))],
 			price, UiTheme.TEXT_DIM, id == _lot_id, func() -> void:
 				_lot_id = id
 				_status.text = ""
@@ -194,15 +194,15 @@ func _build_buy() -> void:
 func _show_lot(lot: Dictionary) -> void:
 	var item: Dictionary = lot.item
 	var body := _item_card(item, true)
-	_text(body, "Ринкова ціна: %s" % UiTheme.format_amount(AuctionService.market_value(item)), 13, UiTheme.TEXT_DIM)
+	_text(body, Loc.t("Ринкова ціна: %s") % UiTheme.format_amount(AuctionService.market_value(item)), 13, UiTheme.TEXT_DIM)
 	var price := int(lot.price)
 	var rich := GameState.gold >= price
 	var id := int(lot.id)
-	_action("Купити · %s" % UiTheme.format_amount(price) if rich else "Бракує золота · %s" % UiTheme.format_amount(price),
+	_action(Loc.t("Купити · %s") % UiTheme.format_amount(price) if rich else Loc.t("Бракує золота · %s") % UiTheme.format_amount(price),
 		"gold", rich, func() -> void:
 			var title := ItemDb.title_of(item)
 			var error := AuctionService.buy(id)
-			_status.text = "Куплено: " + title if error == "" else error
+			_status.text = Loc.t("Куплено: ") + title if error == "" else error
 			if error == "":
 				AudioManager.play(&"purchase", 0.0)
 			_lot_id = 0
@@ -212,7 +212,7 @@ func _show_lot(lot: Dictionary) -> void:
 
 func _build_sell() -> void:
 	var count := AuctionService.my_lots().size()
-	_head.text = "Твоя торба · місць на аукціоні %d із %d" % [AuctionService.MAX_MY_LOTS - count, AuctionService.MAX_MY_LOTS]
+	_head.text = Loc.t("Твоя торба · місць на аукціоні %d із %d") % [AuctionService.MAX_MY_LOTS - count, AuctionService.MAX_MY_LOTS]
 	var items: Array = GameState.inventory.duplicate()
 	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return AuctionService.market_value(a) > AuctionService.market_value(b))
@@ -259,7 +259,7 @@ func _show_sale(item: Dictionary) -> void:
 	var entry := AuctionService.outlook(_price, value)
 	var color := UiTheme.DANGER if entry.is_empty() else (Color(0.7, 1.0, 0.6) if float(entry.ratio) <= 1.05 else UiTheme.HEADING)
 	_note("За таку ціну ніхто не купить" if entry.is_empty() else String(entry.text), 15, color)
-	_note("Ринкова %s · тобі %s (комісія %d%%)" % [UiTheme.format_amount(value),
+	_note(Loc.t("Ринкова %s · тобі %s (комісія %d%%)") % [UiTheme.format_amount(value),
 		UiTheme.format_amount(AuctionService.income_of(_price)), roundi(AuctionService.FEE * 100.0)], 12, UiTheme.TEXT_DIM)
 
 	var free := AuctionService.my_lots().size() < AuctionService.MAX_MY_LOTS
@@ -267,7 +267,7 @@ func _show_sale(item: Dictionary) -> void:
 	_action("Виставити на продаж" if free else "Немає вільних місць", "green", free, func() -> void:
 		var title := ItemDb.title_of(item)
 		var error := AuctionService.put_up(uid, _price)
-		_status.text = "Виставлено: " + title if error == "" else error
+		_status.text = Loc.t("Виставлено: ") + title if error == "" else error
 		_uid = ""
 		_refresh())
 
@@ -275,7 +275,7 @@ func _show_sale(item: Dictionary) -> void:
 
 func _build_mine() -> void:
 	var lots := AuctionService.my_lots()
-	_head.text = "Виставлене тобою · %d із %d" % [lots.size(), AuctionService.MAX_MY_LOTS]
+	_head.text = Loc.t("Виставлене тобою · %d із %d") % [lots.size(), AuctionService.MAX_MY_LOTS]
 	if lots.is_empty():
 		_list.add_child(_dim("Ти ще нічого не виставляв. Речі з торби продаються на вкладці «Продати»."))
 		_detail.add_child(_dim("Золото за продане з'явиться тут."))
@@ -289,10 +289,10 @@ func _build_mine() -> void:
 	for lot: Dictionary in lots:
 		var id := int(lot.id)
 		var state := String(lot.status)
-		var note := "виставлено · " + AuctionService.time_text(AuctionService.seconds_left(lot))
+		var note := Loc.t("виставлено · ") + AuctionService.time_text(AuctionService.seconds_left(lot))
 		var color := UiTheme.TEXT
 		if state == "sold":
-			note = "ПРОДАНО · купує %s" % String(lot.get("buyer", ""))
+			note = Loc.t("ПРОДАНО · купує %s") % Loc.t(String(lot.get("buyer", "")))
 			color = Color(0.7, 1.0, 0.6)
 		elif state == "expired":
 			note = "ніхто не купив — забери річ"
@@ -309,11 +309,11 @@ func _show_mine(lot: Dictionary) -> void:
 	var state := String(lot.status)
 	var id := int(lot.id)
 	if state == "sold":
-		_note("%s купує за %s" % [String(lot.get("buyer", "Покупець")), UiTheme.format_amount(int(lot.price))], 15, UiTheme.HEADING)
-		_note("Після комісії %d%% твоїх — %s" % [roundi(AuctionService.FEE * 100.0), UiTheme.format_amount(AuctionService.income(lot))], 12, UiTheme.TEXT_DIM)
-		_action("Забрати %s" % UiTheme.format_amount(AuctionService.income(lot)), "gold", true, func() -> void:
+		_note(Loc.t("%s купує за %s") % [Loc.t(String(lot.get("buyer", "Покупець"))), UiTheme.format_amount(int(lot.price))], 15, UiTheme.HEADING)
+		_note(Loc.t("Після комісії %d%% твоїх — %s") % [roundi(AuctionService.FEE * 100.0), UiTheme.format_amount(AuctionService.income(lot))], 12, UiTheme.TEXT_DIM)
+		_action(Loc.t("Забрати %s") % UiTheme.format_amount(AuctionService.income(lot)), "gold", true, func() -> void:
 			var gold := AuctionService.collect(id)
-			_status.text = "Отримано %s золота" % UiTheme.format_amount(gold)
+			_status.text = Loc.t("Отримано %s золота") % UiTheme.format_amount(gold)
 			AudioManager.play(&"gold", 0.0)
 			_lot_id = 0
 			_refresh())
@@ -330,9 +330,9 @@ func _show_mine(lot: Dictionary) -> void:
 			_refresh())
 	var waiting := AuctionService.waiting_gold()
 	if waiting > 0 and state != "sold":
-		_action("Забрати все золото · %s" % UiTheme.format_amount(waiting), "gold", true, func() -> void:
+		_action(Loc.t("Забрати все золото · %s") % UiTheme.format_amount(waiting), "gold", true, func() -> void:
 			var gold := AuctionService.collect_all()
-			_status.text = "Отримано %s золота" % UiTheme.format_amount(gold)
+			_status.text = Loc.t("Отримано %s золота") % UiTheme.format_amount(gold)
 			AudioManager.play(&"gold", 0.0)
 			_refresh())
 
@@ -367,7 +367,7 @@ func _row(item: Dictionary, note: String, price: int, note_color: Color, selecte
 	names.add_child(title)
 	var sub := Label.new()
 	UiTheme.hud_text(sub, 12, UiTheme.TEXT_DIM)
-	sub.text = "%s · %d рівень" % [ItemDb.SLOT_TITLES.get(ItemDb.slot_of(item), ""), int(item.get("level", 1))]
+	sub.text = Loc.t("%s · %d рівень") % [Loc.t(ItemDb.SLOT_TITLES.get(ItemDb.slot_of(item), "")), int(item.get("level", 1))]
 	sub.clip_text = true
 	names.add_child(sub)
 	var info := Label.new()
@@ -415,8 +415,8 @@ func _item_card(item: Dictionary, compare: bool) -> VBoxContainer:
 	names.add_child(title)
 	var sub := Label.new()
 	UiTheme.hud_text(sub, 12, UiTheme.TEXT_DIM)
-	sub.text = "%s · %s · %s" % [ItemDb.RARITY_TITLES.get(item.rarity, ""), ItemDb.SLOT_TITLES.get(base.get("slot", ""), ""),
-		ItemDb.CLASSES.get(base.get("class", "any"), "")]
+	sub.text = "%s · %s · %s" % [Loc.t(ItemDb.RARITY_TITLES.get(item.rarity, "")), Loc.t(ItemDb.SLOT_TITLES.get(base.get("slot", ""), "")),
+		Loc.t(ItemDb.CLASSES.get(base.get("class", "any"), ""))]
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	names.add_child(sub)
 	head.add_child(names)
@@ -450,7 +450,7 @@ func _item_card(item: Dictionary, compare: bool) -> VBoxContainer:
 		row.add_child(name_label)
 		var value := Label.new()
 		UiTheme.hud_text(value, 15, UiTheme.TEXT)
-		value.text = "%d%s" % [int(stats.get(stat, 0)), ItemDb.STATS[stat].suffix]
+		value.text = "%d%s" % [int(stats.get(stat, 0)), Loc.t(ItemDb.STATS[stat].suffix)]
 		row.add_child(value)
 		if worn:
 			var delta := int(diff.get(stat, 0))
@@ -462,14 +462,14 @@ func _item_card(item: Dictionary, compare: bool) -> VBoxContainer:
 			row.add_child(arrow)
 		body.add_child(row)
 	if String(base.get("unique_text", "")) != "":
-		_text(body, "★ " + String(base.unique_text), 13, ItemDb.color_of(item))
+		_text(body, "★ " + Loc.t(String(base.unique_text)), 13, ItemDb.color_of(item))
 	var set_id := String(base.get("set", ""))
 	if set_id != "" and ItemDb.SETS.has(set_id):
 		var info: Dictionary = ItemDb.SETS[set_id]
 		var count := int(ItemDb.worn_sets().get(set_id, 0))
-		_text(body, "%s (надіто %d з 4)" % [info.title, count], 14, ItemDb.color_of(item))
+		_text(body, Loc.t("%s (надіто %d з 4)") % [Loc.t(info.title), count], 14, ItemDb.color_of(item))
 		for need: int in info.bonus:
-			_text(body, "%d речі: %s" % [need, ItemDb.describe_effects(info.bonus[need])], 12,
+			_text(body, Loc.t("%d речі: %s") % [need, ItemDb.describe_effects(info.bonus[need])], 12,
 				Color(0.6, 1.0, 0.55) if count >= need else UiTheme.TEXT_DIM)
 	if worn:
 		_text(body, "Стрілки — порівняння з надітим.", 12, UiTheme.TEXT_DIM)

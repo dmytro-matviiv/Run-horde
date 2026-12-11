@@ -504,7 +504,7 @@ func _update_escort(delta: float) -> void:
 		if _flat(hero, here) <= JOIN_R:
 			_escort.joined = true
 			_escort_clip("Idle")
-			_toast("%s іде за тобою" % String(_escort.spec.name), Color(0.7, 1.0, 0.7))
+			_toast(Loc.t("%s іде за тобою") % Loc.t(String(_escort.spec.name)), Color(0.7, 1.0, 0.7))
 		return
 	if bool(_escort.arrived):
 		return
@@ -546,7 +546,7 @@ func _update_escort(delta: float) -> void:
 	if _flat(here, _escort.goal) <= ARRIVE_R and _flat(hero, here) <= ARRIVE_R + 4.0:
 		_escort.arrived = true
 		_escort_clip("Idle")
-		_toast("%s у безпеці" % String(_escort.spec.name), Color(0.7, 1.0, 0.7))
+		_toast(Loc.t("%s у безпеці") % Loc.t(String(_escort.spec.name)), Color(0.7, 1.0, 0.7))
 		QuestBook.report("escort", 1, StringName(String(_escort.name)))
 		return
 	_escort_waves(here)
@@ -554,7 +554,7 @@ func _update_escort(delta: float) -> void:
 	var lines: Array = _escort.spec.get("lines", [])
 	if _escort.line_wait <= 0.0 and not lines.is_empty() and moving:
 		_escort.line_wait = LINE_EVERY
-		_toast("%s: «%s»" % [String(_escort.spec.name), String(lines[randi() % lines.size()])], Color(0.85, 0.95, 1.0))
+		_toast("%s: «%s»" % [Loc.t(String(_escort.spec.name)), Loc.t(String(lines[randi() % lines.size()]))], Color(0.85, 0.95, 1.0))
 
 func _escort_clip(clip: String) -> void:
 	if _escort.is_empty() or _escort.playing == clip:
@@ -596,4 +596,4 @@ func _escort_waves(here: Vector3) -> void:
 					continue
 				var level := clampi(int(WorldZones.level_at(at)), 1, 14)
 				spawner.spawn_mob(String(entry[0]), at, level, Vector3.INF, false, {"hunting": true, "no_elite": true})
-		_toast("Хтось наближається — захисти %s!" % String(_escort.spec.name), Color(1.0, 0.7, 0.55))
+		_toast(Loc.t("Хтось наближається — захисти %s!") % Loc.t(String(_escort.spec.name)), Color(1.0, 0.7, 0.55))

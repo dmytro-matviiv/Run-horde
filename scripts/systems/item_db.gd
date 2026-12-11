@@ -603,7 +603,7 @@ static func slot_of(item: Dictionary) -> String:
 
 ## "Рідкісна Шкіряна куртка" — назва з рідкістю (сіра — без префікса).
 static func title_of(item: Dictionary) -> String:
-	var title := String(base_of(item).get("title", "Річ"))
+	var title := Loc.t(String(base_of(item).get("title", "Річ")))
 	return title + (" +%d" % plus_of(item) if plus_of(item) > 0 else "")
 
 static func color_of(item: Dictionary) -> Color:
@@ -883,9 +883,9 @@ static func describe_effects(effects: Dictionary) -> String:
 	for key: String in effects:
 		var value := str(snappedf(float(effects[key]), 0.1)).trim_suffix(".0")
 		if STATS.has(key):
-			parts.append("+%s%s %s" % [value, STATS[key].suffix, String(STATS[key].title).to_lower()])
+			parts.append("+%s%s %s" % [value, Loc.t(STATS[key].suffix), Loc.t(String(STATS[key].title)).to_lower()])
 		elif EFFECT_TITLES.has(key):
-			parts.append(String(EFFECT_TITLES[key]) % value)
+			parts.append(Loc.t(String(EFFECT_TITLES[key])) % value)
 	return ", ".join(parts)
 
 ## Порівняння: стат -> різниця (нова мінус надіта в тому ж слоті).

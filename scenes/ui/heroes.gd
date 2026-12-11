@@ -458,7 +458,7 @@ func _cards_for(def: HeroDef) -> Array:
 	var weapons := WeaponPool.get_for_hero(def.id)
 	var lines := []
 	for weapon: WeaponDef in weapons:
-		lines.append("%s — %s" % [weapon.title, weapon.description])
+		lines.append("%s — %s" % [Loc.t(weapon.title), Loc.t(weapon.description)])
 	cards.append({
 		"kind": &"weapon", "color": Color(1.0, 0.85, 0.4),
 		"title": "Арсенал",

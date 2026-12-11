@@ -56,6 +56,11 @@ func set_title(text: String) -> void:
 	_title = text
 	queue_redraw()
 
+## Ім'я малюється кодом (draw_string не перекладає саме) — після зміни мови перемалювати.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()
+
 func set_level(level: int) -> void:
 	if level != _level:
 		_level = level
@@ -180,7 +185,7 @@ func _draw() -> void:
 	var font := UiTheme.font(800)
 	# Табличка з іменем заходить під обідок портрета.
 	draw_style_box(_box("plate", Color(0.93, 0.86, 0.71, 0.95), Color(0.23, 0.14, 0.08), 6, 2), PLATE)
-	_text(font, PLATE, _title, 13, Color(0.27, 0.15, 0.07), 0)
+	_text(font, PLATE, Loc.t(_title), 13, Color(0.27, 0.15, 0.07), 0)
 	_bar(font, HEALTH, _health / _health_max, Color(0.76, 0.16, 0.12), "%d / %d" % [ceili(_health), int(_health_max)], 12)
 	var under := HEALTH.end.y + 1.0
 	if _mana_max > 0.0:

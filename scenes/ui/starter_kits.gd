@@ -223,7 +223,7 @@ func _make_card(kit: Dictionary) -> Control:
 		UiTheme.jelly(weapon_button, "blue")
 		weapon_button.pressed.connect(_wear.bind([weapon_base], String(kit.title)))
 	else:
-		weapon_button.text = "Зброя %d" % WEAPON_PRICE
+		weapon_button.text = Loc.t("Зброя %d") % WEAPON_PRICE
 		UiTheme.jelly(weapon_button, "gold")
 		weapon_button.disabled = GameState.gold < WEAPON_PRICE
 		weapon_button.pressed.connect(_buy.bind([weapon_base], WEAPON_PRICE, String(kit.title)))
@@ -257,7 +257,7 @@ func _make_card(kit: Dictionary) -> Control:
 		UiTheme.jelly(set_button, "blue")
 		set_button.pressed.connect(_wear.bind(kit.set, String(kit.title)))
 	else:
-		set_button.text = "Сет броні %d" % SET_PRICE
+		set_button.text = Loc.t("Сет броні %d") % SET_PRICE
 		UiTheme.jelly(set_button, "gold")
 		set_button.disabled = GameState.gold < SET_PRICE
 		set_button.pressed.connect(_buy.bind(kit.set, SET_PRICE, String(kit.title)))
@@ -319,11 +319,11 @@ func _say_bought(bases: Array, class_title: String) -> void:
 	var weapon_class := String(ItemDb.BASES.get(_equipped_base("weapon"), {}).get("class", ""))
 	var chest_class := String(ItemDb.BASES.get(_equipped_base("chest"), {}).get("class", ""))
 	if bases.size() == 1:
-		_speech.text = "Тепер ти — %s! Відчуваєш, як зброя лягає в руку? Нові прийоми вже чекають у бою." % class_title
+		_speech.text = Loc.t("Тепер ти — %s! Відчуваєш, як зброя лягає в руку? Нові прийоми вже чекають у бою.") % Loc.t(class_title)
 	else:
-		_speech.text = "Сет «%s» на тобі. Сидить як влитий!" % class_title
+		_speech.text = Loc.t("Сет «%s» на тобі. Сидить як влитий!") % Loc.t(class_title)
 	if weapon_class != "" and chest_class != "" and chest_class != "any" and weapon_class != chest_class:
-		_speech.text += " Але зважай: у руках зброя класу «%s», тож і прийоми — його. Броня лише підсилює." % ItemDb.CLASSES.get(weapon_class, weapon_class)
+		_speech.text += Loc.t(" Але зважай: у руках зброя класу «%s», тож і прийоми — його. Броня лише підсилює.") % Loc.t(ItemDb.CLASSES.get(weapon_class, weapon_class))
 	_next.text = "Нагадай"
 
 func _button() -> Button:

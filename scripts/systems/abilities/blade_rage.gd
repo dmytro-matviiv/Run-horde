@@ -62,4 +62,4 @@ func get_charge_ratio() -> float:
 	return clampf(_rage / RAGE_NEEDED, 0.0, 1.0)
 
 func get_status_text() -> String:
-	return "Лють %d%%" % int(get_charge_ratio() * 100.0)
+	return Loc.t("Лють %d%%") % int(get_charge_ratio() * 100.0)

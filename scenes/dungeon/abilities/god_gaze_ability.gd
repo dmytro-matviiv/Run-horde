@@ -54,7 +54,7 @@ func tick(delta: float) -> void:
 			_label.no_depth_test = true
 			world().add_child(_label)
 		_label.visible = true
-		_label.text = "Камінь %d%%" % int(100.0 * _stone / limit)
+		_label.text = Loc.t("Камінь %d%%") % int(100.0 * _stone / limit)
 		_label.modulate = Color(0.9, 0.85, 0.7)
 		_label.global_position = hero.global_position + Vector3.UP * 2.7
 	elif _label != null:

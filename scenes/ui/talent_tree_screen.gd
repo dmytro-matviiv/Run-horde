@@ -286,13 +286,13 @@ func _build_node(node: Dictionary) -> void:
 	_buttons[node.id] = button
 
 func _refresh() -> void:
-	_level_label.text = "%s • рівень %d" % [String(GameState.character.get("name", "Герой")), GameState.hero_level]
+	_level_label.text = Loc.t("%s • рівень %d") % [Loc.t(String(GameState.character.get("name", "Герой"))), GameState.hero_level]
 	_xp_bar.max_value = GameState.xp_for(GameState.hero_level)
 	_xp_bar.value = GameState.hero_xp
-	_points_label.text = "Вільних очок: %d" % TalentTree.points_free()
+	_points_label.text = Loc.t("Вільних очок: %d") % TalentTree.points_free()
 	_hub_label.text = str(TalentTree.points_free())
 	var cost := TalentTree.reset_cost()
-	_reset_button.text = "Скинути все (безкоштовно)" if cost == 0 else "Скинути за %s золота" % UiTheme.format_amount(cost)
+	_reset_button.text = "Скинути все (безкоштовно)" if cost == 0 else Loc.t("Скинути за %s золота") % UiTheme.format_amount(cost)
 	_reset_button.disabled = TalentTree.points_spent() == 0
 	for id: String in _buttons:
 		var node := TalentTree.get_node(id)
@@ -344,14 +344,14 @@ func _show_node(id: String) -> void:
 	var branch: Dictionary = TalentTree.CLASSES[node.branch]
 	var rank := TalentTree.rank(id)
 	var dialog := OrnateDialog.new(String(node.title), _icon_for(node), branch.color, 560.0,
-		"%s • %s • ранг %d з %d" % [branch.title, KIND_TITLES.get(node.kind, ""), rank, int(node.max)])
-	dialog.add_text(String(node.text), 19)
+		Loc.t("%s • %s • ранг %d з %d") % [Loc.t(branch.title), Loc.t(KIND_TITLES.get(node.kind, "")), rank, int(node.max)])
+	dialog.add_text(TalentTree.node_text(node), 19)
 	if node.kind == "keystone":
 		dialog.add_text("Ключовий талант сильно міняє стиль бою — зваж плюси й мінуси.", 14, UiTheme.TEXT_DIM)
 	if node.kind == "super":
 		dialog.add_text("Після вивчення постав її в слот: «Здібності в бою». У бою — удар, 2 здібності й перекат.", 14, UiTheme.TEXT_DIM)
 	if node.branch != TalentTree.current_class():
-		dialog.add_text("Діє лише зі зброєю класу «%s» у руках." % branch.title, 14, Color(1.0, 0.8, 0.5))
+		dialog.add_text(Loc.t("Діє лише зі зброєю класу «%s» у руках.") % Loc.t(branch.title), 14, Color(1.0, 0.8, 0.5))
 	if rank >= int(node.max):
 		dialog.add_text("✔ Вивчено повністю", 17, Color(0.5, 1.0, 0.5))
 		dialog.add_button("Гаразд")
@@ -364,8 +364,8 @@ func _show_node(id: String) -> void:
 	else:
 		var reason := "Немає вільних очок — здобудь новий рівень."
 		if not TalentTree.tier_open(String(node.branch), int(node.tier)):
-			reason = "Це кільце відкриється, коли в гілку «%s» буде вкладено %d очок (зараз %d)." % [
-				branch.title, int(TalentTree.TIER_POINTS[int(node.tier)]), TalentTree.points_spent(String(node.branch))]
+			reason = Loc.t("Це кільце відкриється, коли в гілку «%s» буде вкладено %d очок (зараз %d).") % [
+				Loc.t(branch.title), int(TalentTree.TIER_POINTS[int(node.tier)]), TalentTree.points_spent(String(node.branch))]
 		elif not TalentTree.parent_learned(id):
 			reason = "Спершу вивчи сусідній талант ближче до центру."
 		dialog.add_text(reason, 15, Color(1.0, 0.6, 0.5))
@@ -381,8 +381,8 @@ func _celebrate(id: String) -> void:
 func _on_reset() -> void:
 	var cost := TalentTree.reset_cost()
 	var dialog := OrnateDialog.new("Скинути таланти?", null, UiTheme.DANGER, 520.0)
-	dialog.add_text("Усі очки повернуться, і ти зможеш розподілити їх заново." +
-		(" Перше скидання — безкоштовне." if cost == 0 else " Ціна: %s золота. Кожне наступне скидання — удвічі дорожче." % UiTheme.format_amount(cost)))
+	dialog.add_text(Loc.t("Усі очки повернуться, і ти зможеш розподілити їх заново.") +
+		(Loc.t(" Перше скидання — безкоштовне.") if cost == 0 else Loc.t(" Ціна: %s золота. Кожне наступне скидання — удвічі дорожче.") % UiTheme.format_amount(cost)))
 	dialog.add_button("Скинути", true, func() -> void:
 		if not TalentTree.reset():
 			AudioManager.play(&"ui_error")
@@ -429,7 +429,7 @@ func _open_loadout() -> void:
 	panel.add_child(column)
 	var title := Label.new()
 	UiTheme.hud_text(title, 24, UiTheme.GOLD)
-	title.text = "Здібності в бою — %s" % TalentTree.CLASSES[_branch].title
+	title.text = Loc.t("Здібності в бою — %s") % Loc.t(TalentTree.CLASSES[_branch].title)
 	column.add_child(title)
 	var hint := Label.new()
 	UiTheme.hud_text(hint, 15, UiTheme.TEXT)
@@ -464,7 +464,7 @@ func _loadout_set(set_id: String) -> Control:
 	var current := TalentTree.loadout(set_id, staff)
 	for slot in TalentTree.SKILL_SLOTS:
 		var skill_id: String = current[slot] if slot < current.size() else ""
-		var button := _skill_button(skill_id, true, "Слот %d" % (slot + 1))
+		var button := _skill_button(skill_id, true, Loc.t("Слот %d") % (slot + 1))
 		if slot == _loadout_slot:
 			button.modulate = Color(1.3, 1.25, 0.9)
 		button.pressed.connect(func() -> void:
@@ -508,7 +508,7 @@ func _skill_button(skill_id: String, open: bool, caption: String) -> Button:
 	button.add_child(icon)
 	var label := Label.new()
 	UiTheme.hud_text(label, 12, Color.WHITE if open else Color(0.7, 0.7, 0.7))
-	label.text = (skill.title if skill != null else "порожньо") + ("\n" + caption if caption != "" else "")
+	label.text = Loc.t(skill.title if skill != null else "порожньо") + ("\n" + Loc.t(caption) if caption != "" else "")
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.position = Vector2(2, 72)

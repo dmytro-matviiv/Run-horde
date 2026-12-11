@@ -27,7 +27,7 @@ static func apply(button: Button, kind: StringName, amount: int, prefix: String 
 		tag._attach(button)
 	tag.visible = true
 	button.text = ""
-	tag._label.text = (prefix + " " if prefix != "" else "") + UiTheme.format_amount(amount)
+	tag._label.text = (Loc.t(prefix) + " " if prefix != "" else "") + UiTheme.format_amount(amount)
 	tag._icon.texture = ArtSlots.currency_icon(kind)
 	tag._shown_state = ""
 	tag._sync()

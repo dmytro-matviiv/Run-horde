@@ -145,7 +145,7 @@ func _ready() -> void:
 	info.add_theme_constant_override("separation", 6)
 	info_panel.add_child(info)
 	var owner_label := Label.new()
-	owner_label.text = "Арсенал: %s" % HeroPool.get_def(_hero_id).title
+	owner_label.text = Loc.t("Арсенал: %s") % Loc.t(HeroPool.get_def(_hero_id).title)
 	owner_label.add_theme_font_size_override("font_size", 14)
 	owner_label.add_theme_color_override("font_color", UiTheme.RUNE)
 	info.add_child(owner_label)
@@ -314,17 +314,17 @@ func _build_stats_text(def: WeaponDef) -> String:
 		return "    •    ".join([
 			_stat("Шкода", "%d" % int(def.damage)),
 			_stat("Пострілів/с", "%.0f" % (1.0 / maxf(def.fire_interval, 0.01))),
-			_stat("Магазин", "%d" % def.magazine),
-			_stat("Перезарядка", "%.1f с" % def.reload_time),
+			_stat("Набоїв", "%d" % def.magazine),
+			_stat("Перезарядка", Loc.t("%.1f с") % def.reload_time),
 		])
 	if def.spell != "none":
 		var parts: Array[String] = [
 			_stat("Шкода", "%d%%" % roundi(def.damage_mult_3d * 100.0)),
-			_stat("Чари раз на", "%.2f с" % def.cast_interval),
+			_stat("Чари раз на", Loc.t("%.2f с") % def.cast_interval),
 		]
 		var staff_skill := Skills3D.create_skill(def.staff_skill)
 		if staff_skill != null:
-			parts.append(_stat("Особливе:", staff_skill.title))
+			parts.append(_stat("Особливе:", Loc.t(staff_skill.title)))
 		return "    •    ".join(parts)
 	if STYLE_HINTS.has(def.style_3d):
 		# Ближня зброя в 3D-бою відрізняється множниками до удару героя —
@@ -337,17 +337,17 @@ func _build_stats_text(def: WeaponDef) -> String:
 		])
 	var parts: Array[String] = [_stat("Шкода", "%d" % int(def.damage))]
 	if def.cooldown > 0.0:
-		parts.append(_stat("Раз на", "%.1f с" % def.cooldown))
+		parts.append(_stat("Раз на", Loc.t("%.1f с") % def.cooldown))
 	if def.shots > 1:
 		parts.append(_stat("Снаряди", "%d" % def.shots))
 	if def.pierce > 0:
 		parts.append(_stat("Пробиває", "%d" % def.pierce))
 	if def.status != &"" and STATUS_HINTS.has(def.status):
-		parts.append("[b][color=%s]%s[/color][/b]" % [STAT_VALUE_COLOR, STATUS_HINTS[def.status]])
+		parts.append("[b][color=%s]%s[/color][/b]" % [STAT_VALUE_COLOR, Loc.t(STATUS_HINTS[def.status])])
 	return "    •    ".join(parts)
 
 func _stat(title: String, value: String) -> String:
-	return "%s  [b][color=%s]%s[/color][/b]" % [title, STAT_VALUE_COLOR, value]
+	return "%s  [b][color=%s]%s[/color][/b]" % [Loc.t(title), STAT_VALUE_COLOR, value]
 
 ## Куплену зброю одразу вдягаємо — гравець хотів саме її, зайвий
 ## другий клік нічого не додає.

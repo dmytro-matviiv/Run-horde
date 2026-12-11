@@ -59,10 +59,10 @@ func _ready() -> void:
 		AudioManager.set_ambient(id)
 		await get_tree().create_timer(0.1).timeout
 	# Вимикачі в налаштуваннях: кожен перемикає свою шину й запам'ятовується.
+	var settings := SettingsDialog.open(self)
+	await get_tree().process_frame
 	for music: bool in [true, false]:
-		var toggle := Button.new()
-		AudioManager.bind_toggle(toggle, music)
-		add_child(toggle)
+		var toggle: Button = settings.get("_music" if music else "_sound")
 		var title := "Музика" if music else "Звуки"
 		_check(toggle.text == title + ": увімкнено", "напис вимикача: " + toggle.text)
 		toggle.pressed.emit()
@@ -75,6 +75,8 @@ func _ready() -> void:
 		toggle.pressed.emit()
 		_check(toggle.text == title + ": увімкнено", "напис після увімкнення: " + toggle.text)
 	_check(not AudioServer.is_bus_mute(AudioServer.get_bus_index(AudioManager.SOUND_BUS)), "шину звуків не повернуто")
+	settings.close()
+	await get_tree().process_frame
 	for player: AudioStreamPlayer in AudioManager.find_children("*", "AudioStreamPlayer", true, false):
 		_check(player.bus == AudioManager.SOUND_BUS or player.bus == AudioManager.MUSIC_BUS, "програвач не на своїй шині: " + str(player.bus))
 

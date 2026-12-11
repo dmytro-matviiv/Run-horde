@@ -57,4 +57,4 @@ static func level_at(pos: Vector3) -> int:
 static func title_of(zone: Dictionary) -> String:
 	if zone.id == "town":
 		return String(zone.name)
-	return "%s · рівень %d–%d" % [zone.name, int(zone.lv0), int(zone.lv1)]
+	return Loc.t("%s · рівень %d–%d") % [Loc.t(zone.name), int(zone.lv0), int(zone.lv1)]

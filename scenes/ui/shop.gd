@@ -121,7 +121,7 @@ func _rebuild() -> void:
 	_rows_container.add_child(_build_header("Геми"))
 	for product_id: String in IapManager.GEM_PRODUCTS:
 		var amount: int = IapManager.GEM_PRODUCTS[product_id]
-		var button := _build_row(GEM_TITLES[product_id], "%s гемів" % UiTheme.format_amount(amount), product_id, UiTheme.GEM)
+		var button := _build_row(GEM_TITLES[product_id], Loc.t("%s гемів") % UiTheme.format_amount(amount), product_id, UiTheme.GEM)
 		button.text = IapManager.get_price_text(product_id)
 		UiTheme.make_primary(button)
 		button.pressed.connect(IapManager.purchase.bind(product_id))
@@ -129,7 +129,7 @@ func _rebuild() -> void:
 	_rows_container.add_child(_build_header("Обмін гемів на золото"))
 	for i in Balance.GEM_EXCHANGES.size():
 		var exchange: Array = Balance.GEM_EXCHANGES[i]
-		var button := _build_row("Обмін", "%s золота" % UiTheme.format_amount(exchange[1]), "exchange")
+		var button := _build_row("Обмін", Loc.t("%s золота") % UiTheme.format_amount(exchange[1]), "exchange")
 		button.disabled = GameState.gems < exchange[0]
 		if not button.disabled:
 			UiTheme.make_primary(button)
@@ -140,7 +140,7 @@ func _rebuild() -> void:
 	var seconds_left := GameState.get_starter_packs_seconds_left()
 	if seconds_left > 0:
 		var wait := Label.new()
-		wait.text = "З'являться через %d год %d хв" % [seconds_left / 3600, (seconds_left % 3600) / 60]
+		wait.text = Loc.t("З'являться через %d год %d хв") % [seconds_left / 3600, (seconds_left % 3600) / 60]
 		wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		wait.add_theme_color_override("font_color", UiTheme.TEXT)
 		wait.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -176,15 +176,15 @@ func _get_pack_desc(pack_id: StringName) -> String:
 	match pack_id:
 		&"starter_ads":
 			if GameState.ads_removed:
-				return "%s золота (реклама вже прибрана)" % UiTheme.format_amount(Balance.STARTER_ADS_GOLD)
-			return "%s золота + прибрати банер і рекламу між ранами" % UiTheme.format_amount(Balance.STARTER_ADS_GOLD)
+				return Loc.t("%s золота (реклама вже прибрана)") % UiTheme.format_amount(Balance.STARTER_ADS_GOLD)
+			return Loc.t("%s золота + прибрати банер і рекламу між ранами") % UiTheme.format_amount(Balance.STARTER_ADS_GOLD)
 		&"starter_hero":
 			var blade_warden := HeroPool.get_def(&"blade_warden")
 			if GameState.is_hero_unlocked(&"blade_warden"):
-				return "%s золота (герой уже є — замість нього золото)" % UiTheme.format_amount(Balance.STARTER_HERO_GOLD + blade_warden.unlock_cost)
-			return "%s + %s золота" % [blade_warden.title, UiTheme.format_amount(Balance.STARTER_HERO_GOLD)]
+				return Loc.t("%s золота (герой уже є — замість нього золото)") % UiTheme.format_amount(Balance.STARTER_HERO_GOLD + blade_warden.unlock_cost)
+			return Loc.t("%s + %s золота") % [Loc.t(blade_warden.title), UiTheme.format_amount(Balance.STARTER_HERO_GOLD)]
 		&"starter_gold":
-			return "%s золота" % UiTheme.format_amount(Balance.STARTER_GOLD_GOLD)
+			return Loc.t("%s золота") % UiTheme.format_amount(Balance.STARTER_GOLD_GOLD)
 	return ""
 
 func _build_header(text: String) -> Control:
@@ -246,7 +246,7 @@ func _show_status(text: String) -> void:
 func _on_exchange_pressed(index: int) -> void:
 	if GameState.exchange_gems_for_gold(index):
 		AudioManager.play(&"gold", 0.0)
-		_show_status("Обмін виконано: +%s золота" % UiTheme.format_amount(Balance.GEM_EXCHANGES[index][1]))
+		_show_status(Loc.t("Обмін виконано: +%s золота") % UiTheme.format_amount(Balance.GEM_EXCHANGES[index][1]))
 	_rebuild()
 
 func _on_starter_pack_pressed(id: StringName) -> void:
@@ -257,7 +257,7 @@ func _on_starter_pack_pressed(id: StringName) -> void:
 
 func _on_purchase_granted(product_id: String) -> void:
 	if IapManager.GEM_PRODUCTS.has(product_id):
-		_show_status("+%d гемів" % IapManager.GEM_PRODUCTS[product_id])
+		_show_status(Loc.t("+%d гемів") % IapManager.GEM_PRODUCTS[product_id])
 	elif product_id == IapManager.REMOVE_ADS:
 		_show_status("Рекламу прибрано")
 	_rebuild()

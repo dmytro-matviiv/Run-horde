@@ -163,7 +163,7 @@ func _draw_overlay() -> void:
 	_overlay.draw_colored_polygon(PackedVector2Array([mid + tip * 1.18, mid + left * 1.18, mid + notch, mid + right * 1.18]), RING_DARK)
 	_overlay.draw_colored_polygon(PackedVector2Array([mid + tip, mid + left, mid + notch, mid + right]), Color(1.0, 0.96, 0.7))
 	# північ (маленька літера на ободі)
-	_overlay.draw_string(font, Vector2(mid.x - 5.0, 15.0), "Пн", HORIZONTAL_ALIGNMENT_CENTER, 14.0, 12, Color(1, 0.95, 0.8, 0.9))
+	_overlay.draw_string(font, Vector2(mid.x - 5.0, 15.0), Loc.t("Пн"), HORIZONTAL_ALIGNMENT_CENTER, 14.0, 12, Color(1, 0.95, 0.8, 0.9))
 
 ## Коло «шукай тут», обрізане краєм мінікарти.
 func _draw_area(mid: Vector2, at: Vector2, size: float, limit: float) -> void:

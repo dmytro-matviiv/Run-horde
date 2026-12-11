@@ -14,7 +14,7 @@ const CURRENT_SCHEMA_VERSION := 7
 ## реклами), — у user://characters.json. Старий єдиний сейв (save.json)
 ## при першому запуску стає першим персонажем.
 const ROSTER_PATH := "user://characters.json"
-const ACCOUNT_KEYS := ["gems", "ads_removed", "claimed_starter_packs", "install_timestamp", "last_interstitial_timestamp"]
+const ACCOUNT_KEYS := ["gems", "ads_removed", "claimed_starter_packs", "install_timestamp", "last_interstitial_timestamp", "stats", "achievements"]
 var roster := {"active": "", "list": []}
 
 func characters() -> Array:

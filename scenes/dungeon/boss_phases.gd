@@ -121,7 +121,7 @@ func _enter_phase(next: int) -> void:
 	_boss.stun_for(float(_boss.definition.get("phase_stun", 1.8)))
 	_boss.summon_requested.emit(_boss.global_position, int(_boss.definition.get("phase_summons", 2 if phase == 2 else 3)))
 	var mood: String = style.rage if phase == 2 else style.frenzy
-	phase_changed.emit(phase, "%s %s!" % [_boss.display_name, mood])
+	phase_changed.emit(phase, "%s %s!" % [Loc.t(_boss.display_name), Loc.t(mood)])
 
 ## Кола небезпеки: одне просто під героєм (не стій!), решта довкола.
 func _rain_hazards() -> void:

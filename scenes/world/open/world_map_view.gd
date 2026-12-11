@@ -112,10 +112,10 @@ func _draw_canvas() -> void:
 func _add_labels() -> void:
 	var zones: Array = MapData.zone_labels()
 	for zone: Dictionary in zones:
-		var text := String(zone.name)
+		var text := Loc.t(String(zone.name))
 		var level := String(zone.lv)
 		if level != "":
-			text += "\nрівні %s" % level
+			text += "\n" + Loc.t("рівні %s") % level
 		_place_label(text, zone.pos as Vector2, 15, UiTheme.GOLD)
 	for place: Dictionary in MapData.place_labels():
 		_place_label(String(place.name), (place.pos as Vector2) + Vector2(0.0, 11.0), 12, Color(1, 0.97, 0.88))
@@ -185,7 +185,7 @@ func _build_side() -> Control:
 	column.add_theme_constant_override("separation", 10)
 	if _zone_name != "":
 		var here := Label.new()
-		here.text = "Ти зараз: %s" % _zone_name
+		here.text = Loc.t("Ти зараз: %s") % Loc.t(_zone_name)
 		here.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		UiTheme.hud_text(here, 18, UiTheme.GOLD)
 		column.add_child(here)

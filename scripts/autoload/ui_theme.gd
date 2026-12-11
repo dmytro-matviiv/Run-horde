@@ -287,6 +287,8 @@ static func currency_color(kind: StringName) -> Color:
 
 ## Правильна форма слова при числі: 1 гем, 2 геми, 5 гемів.
 static func plural(count: int, one: String, few: String, many: String) -> String:
+	if Loc.english():
+		return Loc.t(one if absi(count) == 1 else many)
 	var n := absi(count) % 100
 	if n > 10 and n < 20:
 		return many

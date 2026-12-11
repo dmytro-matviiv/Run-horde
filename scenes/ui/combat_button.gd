@@ -128,6 +128,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED and _down:
 		_touch_index = -1
 		_release()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()
 
 func _press() -> void:
 	_down = true
@@ -189,17 +191,19 @@ func _draw() -> void:
 	# Набої малюємо всередині кнопки: підпис під нею на телефоні
 	# опинявся б за краєм екрана.
 	if inner_text != "":
+		var shown := Loc.t(inner_text)
 		var ammo_font := ThemeDB.fallback_font
 		var ammo_size := int(radius * 0.32)
-		var ammo_width := ammo_font.get_string_size(inner_text, HORIZONTAL_ALIGNMENT_CENTER, -1, ammo_size).x
-		draw_string(ammo_font, center + Vector2(-ammo_width * 0.5, radius * 0.62), inner_text,
+		var ammo_width := ammo_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_CENTER, -1, ammo_size).x
+		draw_string(ammo_font, center + Vector2(-ammo_width * 0.5, radius * 0.62), shown,
 			HORIZONTAL_ALIGNMENT_CENTER, -1, ammo_size, Color(1, 1, 1, 0.9))
 
 	if caption != "":
+		var shown := Loc.t(caption)
 		var font := ThemeDB.fallback_font
 		var caption_size := 15
-		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_CENTER, -1, caption_size).x
-		draw_string(font, center + Vector2(-width * 0.5, radius + 18.0), caption,
+		var width := font.get_string_size(shown, HORIZONTAL_ALIGNMENT_CENTER, -1, caption_size).x
+		draw_string(font, center + Vector2(-width * 0.5, radius + 18.0), shown,
 			HORIZONTAL_ALIGNMENT_CENTER, -1, caption_size, Color(1, 1, 1, 0.9))
 
 ## Меч навскіс: лезо, гарда й руків'я.

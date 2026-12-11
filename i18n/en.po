@@ -1,0 +1,5857 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Спрайт-лист (куплений набір)"
+msgstr "Sprite sheet (purchased pack)"
+
+msgid "Лучник"
+msgstr "Archer"
+
+msgid "Прудкий стрілець: б'є здалеку, тримає ворогів на відстані. Віяло стріл косить натовп, пробивний постріл прошиває всю лінію."
+msgstr "A nimble marksman: strikes from afar and keeps enemies at a distance. A fan of arrows mows down crowds, a piercing shot cuts through the whole line."
+
+msgid "Клинкова Вартова"
+msgstr "Blade Warden"
+
+msgid "Важка й витривала. Лють наповнюється від ударів і зривається ривком крізь ворогів."
+msgstr "Heavy and hardy. Fury builds as she strikes and bursts into a dash through enemies."
+
+msgid "Друїд"
+msgstr "Druid"
+
+msgid "Хранитель лісу. Б'є чарами природи, а в бою обертається на Ведмедя — броньованого, живучого, повільного — або на Фенріра, прудкого вовка, що рве ворогів серією укусів."
+msgstr "Keeper of the forest. Casts nature magic and shifts in battle into a Bear — armored, tough and slow — or into Fenrir, a swift wolf that tears enemies apart with a flurry of bites."
+
+msgid "Чарівниця"
+msgstr "Sorceress"
+
+msgid "Крихка, зате прудка. Б'є чарами здалеку, і кожен посох — своя магія та своя особлива здібність. Вогняне коло палить усіх навколо, а Фенікс раз за похід рятує від смерті."
+msgstr "Fragile but quick. Casts from afar, and every staff brings its own magic and its own special ability. A ring of fire burns everyone around, and the Phoenix saves her from death once per run."
+
+msgid "Танк"
+msgstr "Tank"
+
+msgid "Меч і щит: багато здоров'я й броні, повільніший. Удар щитом оглушає, Стіна щитів робить майже невразливим."
+msgstr "Sword and shield: lots of health and armor, but slower. Shield Bash stuns, Shield Wall makes you nearly invulnerable."
+
+msgid "3D: модель і бій"
+msgstr "3D: model and combat"
+
+msgid "Рунний Заряд"
+msgstr "Rune Charge"
+
+msgid "Кожна атака накопичує заряд. На сьомій посох сам вибухає Рунною Новою — вибух на пів екрана, що ще й підпалює всіх довкола.\n\nЧим швидше стріляєш, тим частіше гримить."
+msgstr "Every attack builds charge. On the seventh, the staff itself erupts in a Rune Nova — a half-screen blast that also sets everyone around on fire.\n\nThe faster you shoot, the more often it thunders."
+
+msgid "Пробивна Руна"
+msgstr "Piercing Rune"
+
+msgid "Особистий талант Руновода, який прокачується за золото: магічний болт пробиває наскрізь на одного ворога більше за кожен рівень."
+msgstr "The Runewielder's personal talent, upgraded with gold: each level lets the magic bolt pierce one more enemy."
+
+msgid "Арсенал мага"
+msgstr "Mage arsenal"
+
+msgid "Посох Метеора — вибух по площі й підпал.\nЖезл Грози — блискавка стрибає між ворогами й сповільнює.\nПосох Криги — крижане поле, у якому вороги майже стоять."
+msgstr "Meteor Staff — area blast and burn.\nStorm Wand — lightning jumps between enemies and slows them.\nFrost Staff — a field of ice where enemies nearly stand still."
+
+msgid "Лють"
+msgstr "Fury"
+
+msgid "Завдана й отримана шкода наповнюють шкалу люті. Коли вона повна, вартова САМА кидається в ривок крізь ворогів: вибухи по дорозі, коротка невразливість і прискорені атаки після.\n\nЧим гарячіший бій, тим частіші ривки."
+msgstr "Damage dealt and taken fills the fury bar. When it is full, the warden dashes through enemies ON HER OWN: explosions along the way, brief invulnerability and faster attacks afterwards.\n\nThe hotter the fight, the more often she dashes."
+
+msgid "Вихор Клинків"
+msgstr "Blade Vortex"
+
+msgid "Особистий талант: ще один клинок, що обертається навколо героїні, за кожен рівень прокачки."
+msgstr "Personal talent: one more blade spinning around the heroine for every upgrade level."
+
+msgid "Арсенал воїна"
+msgstr "Warrior arsenal"
+
+msgid "Бойова Сокира — широкий замах на всіх упритул.\nВихор Смерті — чотири клинки ріжуть усе коло без упину.\nГлефа — прошиває наскрізь цілий ряд ворогів."
+msgstr "Battle Axe — a wide swing at everyone up close.\nDeath Vortex — four blades slice the whole circle nonstop.\nGlaive — pierces straight through a whole row of enemies."
+
+msgid "Слід Полум'я"
+msgstr "Trail of Flame"
+
+msgid "Куди б жриця не йшла, під ногами лишається вогонь. Ті, хто женеться за нею, згоряють самі — достатньо просто бігти."
+msgstr "Wherever the priestess goes, fire stays beneath her feet. Those who chase her burn on their own — just keep running."
+
+msgid "Фенікс"
+msgstr "Phoenix"
+
+msgid "Раз за ран вона не вмирає: замість смерті — спалах відродження. Повертає майже половину здоров'я і вибухом відкидає юрбу, що вже святкувала."
+msgstr "Once per run she does not die: instead of death, a flash of rebirth. It restores almost half of her health and blasts away the crowd that was already celebrating."
+
+msgid "Арсенал вогню"
+msgstr "Fire arsenal"
+
+msgid "Вогнемет — струмінь полум'я конусом.\nБагаття — вогнище, що довго горить на місці.\nСонячний Спис — промінь прошиває всіх і лишає горіти."
+msgstr "Flamethrower — a cone of flame.\nBonfire — a fire that keeps burning in place.\nSun Spear — a beam that pierces everyone and leaves them burning."
+
+msgid "Мітка Смерті"
+msgstr "Death Mark"
+
+msgid "Кожна атака лишає на цілі мітку: позначений ворог отримує більше шкоди від будь-чого, а коли гине — лопається хмарою отрути й труїть сусідів."
+msgstr "Every attack leaves a mark on the target: a marked enemy takes more damage from anything, and on death bursts into a poison cloud that poisons its neighbors."
+
+msgid "Тіньові Клони"
+msgstr "Shadow Clones"
+
+msgid "За кожні дванадцять убивств поруч з'являються тіні асасина. Кілька секунд вони б'ються самі, поки він займається рештою."
+msgstr "Every twelve kills, the assassin's shadows appear nearby. For a few seconds they fight on their own while the assassin deals with the rest."
+
+msgid "Димова Завіса"
+msgstr "Smoke Veil"
+
+msgid "Коли здоров'я падає низько, асасин зникає сам: вороги гублять його з поля зору й біжать у порожнє місце, а він у цей час невразливий і б'є вдвічі сильніше."
+msgstr "When health drops low, the assassin vanishes automatically: enemies lose sight and run to the empty spot, while the assassin is invulnerable and hits twice as hard."
+
+msgid "Руновод"
+msgstr "Runewielder"
+
+msgid "Базовий герой. Б'є рунами з книги й рунними картами, у кожної зброї — своя особлива здібність. Кожен сьомий удар сам вибухає рунною новою, а здібність — велика нова на вимогу."
+msgstr "The basic hero. Fights with runes from a book and rune cards, each weapon with its own special ability. Every seventh hit erupts in a rune nova on its own, and the ability is a big nova on demand."
+
+msgid "Оперативник"
+msgstr "Operative"
+
+msgid "Боєць із вогнепальною зброєю. Мітить ціль, а димова граната ховає його від ворогів."
+msgstr "A fighter with firearms. Marks a target, and a smoke grenade hides them from enemies."
+
+msgid "Броня"
+msgstr "Armor"
+
+msgid "Стійкість"
+msgstr "Resilience"
+
+msgid "Витривалість"
+msgstr "Endurance"
+
+msgid "Швидкий вогонь"
+msgstr "Rapid fire"
+
+msgid "Арканний посох"
+msgstr "Arcane Staff"
+
+msgid "Стартовий посох: арканні стріли самі доводяться на ціль. Особливе — «Арканний залп»: вісім стріл розлітаються й шукають ворогів довкола."
+msgstr "Starting staff: arcane bolts home in on the target by themselves. Special — \"Arcane Barrage\": eight bolts scatter and seek out enemies around you."
+
+msgid "Бойова Сокира"
+msgstr "Battle Axe"
+
+msgid "Широкий замах навколо себе: величезна шкода всім, хто підійшов упритул."
+msgstr "A wide swing around you: huge damage to everyone who gets too close."
+
+msgid "Вихор Смерті"
+msgstr "Death Vortex"
+
+msgid "Диявольський меч у кожній руці: швидка серія широких ударів ріже всіх довкола, хоч кожен удар і легший."
+msgstr "A demonic sword in each hand: a quick series of wide swings cuts everyone around, though each hit is lighter."
+
+msgid "Тесак"
+msgstr "Cleaver"
+
+msgid "Важкий тесак рубає повільно й вузько, зате кожен удар — найсильніший серед клинків. Для боса саме те."
+msgstr "A heavy cleaver chops slowly and narrowly, but each hit is the strongest among blades. Just right for a boss."
+
+msgid "Диявольська сокира"
+msgstr "Devil's Axe"
+
+msgid "Сокира з багряним лезом: широкий, далекий і нищівний замах — найсильніша зброя вартової."
+msgstr "An axe with a crimson blade: a wide, long and devastating swing — the warden's strongest weapon."
+
+msgid "Посох друїда"
+msgstr "Druid Staff"
+
+msgid "Живе дерево, що пам'ятає ліс. Кидає згустки отруйної сили природи, а носія вчить обертатися на звіра: Ведмедя чи Фенріра."
+msgstr "A living tree that remembers the forest. Hurls clots of nature's venomous power and teaches its bearer to shift into a beast: Bear or Fenrir."
+
+msgid "Меч і щит вартового"
+msgstr "Warden's Sword and Shield"
+
+msgid "Короткий меч і дубовий щит, окутий залізом. Не найшвидше, зате надійно."
+msgstr "A short sword and an iron-bound oak shield. Not the fastest, but reliable."
+
+msgid "Тризуб"
+msgstr "Trident"
+
+msgid "Тризуб на довгому держаку: б'є далі за все інше й прошиває ворогів, що стоять у ряд."
+msgstr "A trident on a long shaft: reaches farther than anything else and pierces enemies standing in a row."
+
+msgid "Мисливський лук"
+msgstr "Hunting Bow"
+
+msgid "Тугий лук із ясена. Стріла за стрілою — поки сагайдак не спорожніє."
+msgstr "A tight bow of ash wood. Arrow after arrow — until the quiver runs dry."
+
+msgid "Крижаний посох"
+msgstr "Frost Staff"
+
+msgid "Крижані уламки сповільнюють ворога, а третій поспіль заморожує його в брилу. Особливе — «Крижана нова»: хвиля холоду заморожує всіх довкола."
+msgstr "Ice shards slow an enemy, and the third in a row freezes it solid. Special — \"Frost Nova\": a wave of cold freezes everyone around."
+
+msgid "Місячний посох"
+msgstr "Moon Staff"
+
+msgid "Блискавка б'є ціль і перескакує ще на трьох ворогів поруч. Особливе — «Місячна буря»: промені з неба б'ють по ворогах довкола."
+msgstr "Lightning strikes the target and jumps to three more enemies nearby. Special — \"Moon Storm\": beams from the sky strike enemies around you."
+
+msgid "Пістолет"
+msgstr "Pistol"
+
+msgid "Стартовий ствол: невеликий калібр, зате швидка перезарядка."
+msgstr "Starting sidearm: small caliber, but a quick reload."
+
+msgid "Важкий Пістолет"
+msgstr "Heavy Pistol"
+
+msgid "Один набій — одна дірка. Б'є вдвічі сильніше, але магазин малий."
+msgstr "One round, one hole. Hits twice as hard, but the magazine is small."
+
+msgid "Штурмова Гвинтівка"
+msgstr "Assault Rifle"
+
+msgid "Важкі кулі й помітна віддача: б'є боляче, темп нижчий за автомат."
+msgstr "Heavy rounds and noticeable recoil: hits hard, fires slower than a submachine gun."
+
+msgid "Автомат"
+msgstr "Submachine Gun"
+
+msgid "Черга без упину: слабші кулі, зате багато й швидко."
+msgstr "Nonstop bursts: weaker rounds, but plenty of them and fast."
+
+msgid "Книга рун"
+msgstr "Rune Book"
+
+msgid "Стартова книга: під ворогом проступає рунна печать і за мить вибухає, зачіпаючи всіх поруч. Особливе — «Велика печать»: тримає ворогів на місці, а тоді вибухає."
+msgstr "Starting book: a rune seal appears under an enemy and explodes a moment later, catching everyone nearby. Special — \"Great Seal\": holds enemies in place and then explodes."
+
+msgid "Рунні карти"
+msgstr "Rune Cards"
+
+msgid "По карті в кожній руці: кидає віяло з трьох карт, що прошивають ворогів. Особливе — «Колода долі»: дванадцять карт розлітаються колом і повертаються, як бумеранг."
+msgstr "A card in each hand: throws a fan of three cards that pierce enemies. Special — \"Deck of Fate\": twelve cards fly out in a circle and come back like a boomerang."
+
+msgid "Тіньові Ланцюги"
+msgstr "Shadow Chains"
+
+msgid "Ланцюг темряви перестрибує між п'ятьма ворогами й труїть кожного."
+msgstr "A chain of darkness leaps between five enemies and poisons each one."
+
+msgid "Тіньовий Кинджал"
+msgstr "Shadow Dagger"
+
+msgid "Стартова зброя асасина: дуже швидкі кидки кинджалів."
+msgstr "The assassin's starting weapon: very fast dagger throws."
+
+msgid "Талвар"
+msgstr "Talwar"
+
+msgid "Вигнута шабля: легкі швидкі замахи дуже широкою дугою — зручно різати юрбу, що обступила."
+msgstr "A curved saber: light, fast swings in a very wide arc — handy for cutting down a surrounding crowd."
+
+msgid "Парні кинджали"
+msgstr "Twin Daggers"
+
+msgid "Кинджал у кожній руці: найшвидші удари, але короткі й легкі — ворогів майже не відкидає. Що більше ударів, то швидше росте лють."
+msgstr "A dagger in each hand: the fastest strikes, but short and light — barely knocks enemies back. The more hits, the faster fury grows."
+
+msgid "Отруйні Кинджали"
+msgstr "Venom Daggers"
+
+msgid "Віяло з трьох кинджалів; отрута продовжує роз'їдати ворога після влучання."
+msgstr "A fan of three daggers; the poison keeps eating at the enemy after the hit."
+
+msgid "Посох трясовини"
+msgstr "Swamp Staff"
+
+msgid "Отруйна куля лишає на влучанні хмару, що труїть усіх у ній. Особливе — «Отруйне болото»: велика трясовина сповільнює й труїть."
+msgstr "A poison orb leaves a cloud on impact that poisons everyone inside. Special — \"Toxic Swamp\": a large mire slows and poisons."
+
+msgid "Коса Порожнечі"
+msgstr "Void Scythe"
+
+msgid "Розмашистий удар косою за спиною й перед собою — майже повне коло."
+msgstr "A sweeping scythe strike behind and in front of you — almost a full circle."
+
+msgid "Метальний Клинок"
+msgstr "Throwing Blade"
+
+msgid "Стартова зброя вартової: швидкий клинок по найближчому ворогу."
+msgstr "The warden's starting weapon: a fast blade at the nearest enemy."
+
+msgid "Загальне"
+msgstr "General"
+
+msgid "Снаряди"
+msgstr "Projectiles"
+
+msgid "Площа"
+msgstr "Area"
+
+msgid "Ланцюг і вихор"
+msgstr "Chain and vortex"
+
+msgid "Ефекти"
+msgstr "Effects"
+
+msgid "3D: вогнепальна зброя"
+msgstr "3D: firearms"
+
+msgid "3D: чари посоха"
+msgstr "3D: staff magic"
+
+msgid "3D: зброя в руці"
+msgstr "3D: weapon in hand"
+
+msgid "Статус-ефект"
+msgstr "Status effect"
+
+msgid "Арканний залп"
+msgstr "Arcane Barrage"
+
+msgid "Вісім арканних стріл розлітаються колом і самі знаходять ворогів довкола."
+msgstr "Eight arcane bolts scatter in a circle and find enemies around you on their own."
+
+msgid "Град стріл"
+msgstr "Arrow Rain"
+
+msgid "Злива стріл падає з неба на ворогів довкола цілі."
+msgstr "A downpour of arrows falls from the sky on the enemies around the target."
+
+msgid "Віяло стріл"
+msgstr "Arrow Fan"
+
+msgid "Дев'ять стріл віялом уперед: кожна ранить ворога на своєму шляху."
+msgstr "Nine arrows fan out forward: each wounds an enemy in its path."
+
+msgid "Бойовий клич"
+msgstr "Battle Cry"
+
+msgid "Могутній клич: 8 секунд +30% шкоди й +25% швидкості атаки, вороги поруч відлітають."
+msgstr "A mighty cry: +30% damage and +25% attack speed for 8 seconds, nearby enemies are thrown back."
+
+msgid "Розбіг"
+msgstr "Charge"
+
+msgid "Ведмідь кидається на найближчого ворога, збиває всіх на шляху і б'є з розгону."
+msgstr "The bear rushes the nearest enemy, knocks down everyone in the way and strikes with momentum."
+
+msgid "Ведмідь"
+msgstr "Bear"
+
+msgid "Перетворення на ведмедя: +50% здоров'я, +60% броні, але повільніший. Нові прийоми — «Удар лапою» й «Розбіг». Ще раз — назад у людину."
+msgstr "Shift into a bear: +50% health, +60% armor, but slower. New moves — \"Paw Swipe\" and \"Charge\". Use again to turn back into a human."
+
+msgid "Колода долі"
+msgstr "Deck of Fate"
+
+msgid "Дванадцять карт розлітаються колом і повертаються, як бумеранг, — б'ють двічі."
+msgstr "Twelve cards fly out in a circle and come back like a boomerang — hitting twice."
+
+msgid "Фенрір"
+msgstr "Fenrir"
+
+msgid "Перетворення на Фенріра: на 35% швидший, укуси поспіль сильніші (до 5 разів). Нові прийоми — «Кровотік» і «Наскок». Ще раз — назад у людину."
+msgstr "Shift into Fenrir: 35% faster, consecutive bites grow stronger (up to 5 times). New moves — \"Rend\" and \"Pounce\". Use again to turn back into a human."
+
+msgid "Вогняне Коло"
+msgstr "Ring of Fire"
+
+msgid "Кільце вогню навколо Чарівниці: кілька секунд палить усіх, хто поруч."
+msgstr "A ring of fire around the Sorceress: burns everyone nearby for a few seconds."
+
+msgid "Стіна щитів"
+msgstr "Shield Wall"
+
+msgid "П'ять секунд отримуєш на 60% менше шкоди, одразу лікуєш 12% здоров'я й відкидаєш ворогів поруч."
+msgstr "Take 60% less damage for five seconds, instantly heal 12% health and knock back nearby enemies."
+
+msgid "Крижана нова"
+msgstr "Frost Nova"
+
+msgid "Хвиля холоду б'є всіх довкола й заморожує їх у крижані брили."
+msgstr "A wave of cold hits everyone around and freezes them into blocks of ice."
+
+msgid "Велика печать"
+msgstr "Great Seal"
+
+msgid "Велике коло рун під ворогами: тримає всіх, хто в ньому, а тоді вибухає."
+msgstr "A great circle of runes under the enemies: holds everyone inside, then explodes."
+
+msgid "Земний розлам"
+msgstr "Earth Fissure"
+
+msgid "Б'єш щитом об землю — розлам біжить уперед, оглушуючи й ранячи всіх на лінії."
+msgstr "You slam your shield into the ground — a fissure races forward, stunning and wounding everyone in its line."
+
+msgid "Риса"
+msgstr "Trait"
+
+msgid "Здібність"
+msgstr "Ability"
+
+msgid "Пастка мисливця"
+msgstr "Hunter's Trap"
+
+msgid "Пастка під ногами: хто наступить — скований, а вибух ранить усіх поруч."
+msgstr "A trap at your feet: whoever steps on it is bound, and the blast wounds everyone nearby."
+
+msgid "Стрибок-удар"
+msgstr "Leap Slam"
+
+msgid "Стрибаєш до ворогів і з розмаху б'єш об землю: шкода й оглушення всім довкола."
+msgstr "You leap at your enemies and smash the ground: damage and stun to everyone around."
+
+msgid "Місячне виття"
+msgstr "Moon Howl"
+
+msgid "Виття під місяцем: вороги довкола в жаху завмирають і кровоточать."
+msgstr "A howl under the moon: nearby enemies freeze in terror and bleed."
+
+msgid "Місячна буря"
+msgstr "Moon Storm"
+
+msgid "Шість променів із неба б'ють по ворогах довкола, зачіпаючи й тих, хто поруч."
+msgstr "Six beams from the sky strike the enemies around you, catching those nearby too."
+
+msgid "Мітка Цілі"
+msgstr "Target Mark"
+
+msgid "Влучання лишають мітку: мічений отримує на чверть більше шкоди, а гинучи — вибухає, зачіпаючи сусідів."
+msgstr "Hits leave a mark: a marked enemy takes a quarter more damage and explodes on death, catching its neighbors."
+
+msgid "Раз за похід смертельний удар не вбиває: спалах повертає половину здоров'я й розкидає ворогів."
+msgstr "Once per run a fatal blow does not kill: a flash restores half your health and scatters enemies."
+
+msgid "Шкала люті повільно наповнюється сама, а удари по ворогах — набагато швидше. Повна — можна зірватися в ривок."
+msgstr "The fury bar slowly fills on its own, and much faster when you hit enemies. When full, you can break into a dash."
+
+msgid "Кожен сьомий удар сам вибухає рунною новою навколо героя."
+msgstr "Every seventh hit erupts in a rune nova around the hero."
+
+msgid "Удар лапою"
+msgstr "Paw Swipe"
+
+msgid "Розмах лапою: шкода й оглушення всім ворогам у конусі попереду."
+msgstr "A swing of the paw: damage and stun to all enemies in the cone ahead."
+
+msgid "Пробивний постріл"
+msgstr "Piercing Shot"
+
+msgid "Важка стріла прошиває всіх ворогів на своєму шляху й відкидає їх."
+msgstr "A heavy arrow pierces every enemy in its path and knocks them back."
+
+msgid "Наскок"
+msgstr "Pounce"
+
+msgid "Стрибок на ворога й серія з п'яти ударів, поки він оглушений і нічого не може вдіяти."
+msgstr "Leap onto an enemy and land five hits in a row while it is stunned and helpless."
+
+msgid "Ривок"
+msgstr "Dash"
+
+msgid "Шкала люті повна — ривок у найближчого ворога й удар клинком: ціль і сусіди отримують шкоду, вартова невразлива й потім б'є швидше."
+msgstr "Fury bar full — dash to the nearest enemy and slash: the target and its neighbors take damage, the warden is invulnerable and then strikes faster."
+
+msgid "Кровотік"
+msgstr "Rend"
+
+msgid "Шість секунд кожен укус відкриває рану: ворог кровоточить і щосекунди втрачає здоров'я."
+msgstr "For six seconds every bite opens a wound: the enemy bleeds and loses health each second."
+
+msgid "Рунна Нова"
+msgstr "Rune Nova"
+
+msgid "Вибух рун навколо героя — б'є всіх у великому колі."
+msgstr "A burst of runes around the hero — hits everyone in a wide circle."
+
+msgid "Удар щитом"
+msgstr "Shield Bash"
+
+msgid "Поштовх щитом: шкода, відкидання й оглушення всім ворогам попереду."
+msgstr "A shove with the shield: damage, knockback and stun to all enemies ahead."
+
+msgid "Таран щитом"
+msgstr "Shield Ram"
+
+msgid "Мчиш уперед зі щитом, збиваючи й відкидаючи всіх на шляху; той, у кого врізався, оглушений."
+msgstr "Charge forward behind your shield, knocking down everyone in the way; whoever you crash into is stunned."
+
+msgid "Димова Граната"
+msgstr "Smoke Grenade"
+
+msgid "Дим ховає бійця: вороги гублять ціль, а він кілька секунд б'є вдвічі сильніше."
+msgstr "Smoke hides the fighter: enemies lose their target, and for a few seconds you hit twice as hard."
+
+msgid "Примарна зграя"
+msgstr "Spirit Pack"
+
+msgid "Кличеш двох примарних вовків — 8 секунд вони кидаються на ворогів поруч."
+msgstr "You call two spirit wolves — for 8 seconds they attack nearby enemies."
+
+msgid "Отруйне болото"
+msgstr "Toxic Swamp"
+
+msgid "Велика трясовина під ворогами: сповільнює й труїть усіх, хто в ній."
+msgstr "A large mire under the enemies: slows and poisons everyone inside."
+
+msgid "Вихор"
+msgstr "Whirlwind"
+
+msgid "Оберт із клинком: б'є й відкидає всіх навколо."
+msgstr "A spin with your blade: hits and knocks back everyone around."
+
+msgid "БЕЗОДНЯ — один із них справжній"
+msgstr "THE ABYSS — one of them is real"
+
+msgid "Вартовий ріг — кличе всю залу"
+msgstr "Watch horn — calls the whole hall"
+
+msgid "СУРМИТЬ "
+msgstr "HORN CALL "
+
+msgid "СУРМИТЬ ░░░░░░░░░░"
+msgstr "HORN CALL ░░░░░░░░░░"
+
+msgid "Холод %d/%d"
+msgstr "Cold %d/%d"
+
+msgid "У СВІТЛІ — ВРАЗЛИВИЙ"
+msgstr "IN THE LIGHT — VULNERABLE"
+
+msgid "У ТІНІ — заведи у світло"
+msgstr "IN THE SHADOW — lure into the light"
+
+msgid "У світлі — тримайся!"
+msgstr "In the light — hold on!"
+
+msgid "У СВІТЛО ЖАРОВНІ!"
+msgstr "INTO THE BRAZIER'S LIGHT!"
+
+msgid "СТРАТА"
+msgstr "EXECUTION"
+
+msgid "Камінь %d%%"
+msgstr "Stone %d%%"
+
+msgid "Золотий прут"
+msgstr "Golden bar"
+
+msgid "ЗЛАМАЙ ПРУТ І ВИЙДИ!  %d"
+msgstr "BREAK A BAR AND GET OUT!  %d"
+
+msgid "Вибрався!"
+msgstr "Got out!"
+
+msgid "Крижана стіна"
+msgstr "Ice wall"
+
+msgid "Порожній панцир"
+msgstr "Empty shell"
+
+msgid "Воскрешає полеглих — розбий першим"
+msgstr "Revives the fallen — break it first"
+
+msgid "Пісочний годинник"
+msgstr "Hourglass"
+
+msgid "Колючий кущ"
+msgstr "Thorn bush"
+
+msgid "Володар"
+msgstr "The Lord"
+
+msgid "Справжній відкидає тінь"
+msgstr "The real one casts a shadow"
+
+msgid "Малий %s"
+msgstr "Small %s"
+
+msgid "Кристал порожнечі"
+msgstr "Void crystal"
+
+msgid "Торкнись, щоб пропустити"
+msgstr "Tap to skip"
+
+msgid "лютує"
+msgstr "rages"
+
+msgid "у нестямі"
+msgstr "goes berserk"
+
+msgid "кличе метеори"
+msgstr "calls down meteors"
+
+msgid "рве небо навпіл"
+msgstr "tears the sky in half"
+
+msgid "розкриває Безодню"
+msgstr "opens the Abyss"
+
+msgid "тоне в Безодні"
+msgstr "sinks into the Abyss"
+
+msgid "кличе руки тіні"
+msgstr "calls the hands of shadow"
+
+msgid "розколюється в тінях"
+msgstr "splits apart in the shadows"
+
+msgid "відмикає саркофаги"
+msgstr "unlocks the sarcophagi"
+
+msgid "гасить факели"
+msgstr "snuffs out the torches"
+
+msgid "злітає в небо"
+msgstr "takes to the sky"
+
+msgid "кличе вічну зиму"
+msgstr "calls eternal winter"
+
+msgid "кличе армію мертвих"
+msgstr "summons an army of the dead"
+
+msgid "стає вічним"
+msgstr "becomes eternal"
+
+msgid "згадує, ким був"
+msgstr "remembers who he once was"
+
+msgid "повертає собі вічність"
+msgstr "reclaims his eternity"
+
+msgid "розжарює підлогу"
+msgstr "heats up the floor"
+
+msgid "вивергається лавою"
+msgstr "erupts with lava"
+
+msgid "кришить кригу під ногами"
+msgstr "crushes the ice underfoot"
+
+msgid "здіймає трясовину"
+msgstr "stirs up the swamp"
+
+msgid "розквітає люттю"
+msgstr "blooms with rage"
+
+msgid "розколює простір"
+msgstr "splits space apart"
+
+msgid "переписує руни світу"
+msgstr "rewrites the runes of the world"
+
+msgid "підпалює село"
+msgstr "sets the village ablaze"
+
+msgid "б'ється як звір"
+msgstr "fights like a beast"
+
+msgid "трусить мішком золота"
+msgstr "shakes a bag of gold"
+
+msgid "божеволіє від жадоби"
+msgstr "goes mad with greed"
+
+msgid "відкриває горно"
+msgstr "opens the furnace"
+
+msgid "плавиться від люті"
+msgstr "melts with rage"
+
+msgid "Підготовка з Прихистку"
+msgstr "Preparations from the Haven"
+
+msgid "Мандрівник"
+msgstr "Wanderer"
+
+msgid "Навички походу"
+msgstr "Run skills"
+
+msgid "Пауза"
+msgstr "Pause"
+
+msgid "Бій зупинено. Золото з цього походу вже твоє."
+msgstr "The fight is paused. Gold from this run is already yours."
+
+msgid "Покинути данж"
+msgstr "Leave dungeon"
+
+msgid "Здібності цього походу зникнуть, золото лишиться. Вийти в місто?"
+msgstr "This run's abilities will be lost, the gold stays. Return to town?"
+
+msgid "Так, у місто"
+msgstr "Yes, to town"
+
+msgid "Прихисток"
+msgstr "Haven"
+
+msgid "рівень героя %d"
+msgstr "hero level %d"
+
+msgid "Можна обрати нову навичку: %d"
+msgstr "You can pick a new skill: %d"
+
+msgid "Поки нічого не взято — навички дають рівні героя й скрині засідок."
+msgstr "Nothing taken yet — skills come from hero levels and ambush chests."
+
+msgid "Торкнись навички — побачиш, що вона робить."
+msgstr "Tap a skill to see what it does."
+
+msgid "Обрати навичку"
+msgstr "Pick a skill"
+
+msgid "Обрати навички (%d)"
+msgstr "Pick skills (%d)"
+
+msgid "До бою"
+msgstr "To battle"
+
+msgid "%s (рівень %d з %d): %s"
+msgstr "%s (level %d of %d): %s"
+
+msgid "чари"
+msgstr "spells"
+
+msgid "постріл"
+msgstr "shot"
+
+msgid "удар"
+msgstr "strike"
+
+msgid "Пробіл / ЛКМ — %s (утримуй — серія)"
+msgstr "Space / LMB — %s (hold for a series)"
+
+msgid "Shift — перекат"
+msgstr "Shift — roll"
+
+msgid "ПКМ — камера"
+msgstr "RMB — camera"
+
+msgid "Esc — пауза"
+msgstr "Esc — pause"
+
+msgid "Бос"
+msgstr "Boss"
+
+msgid "ворота зачинились"
+msgstr "the gates slam shut"
+
+msgid "Ватажок"
+msgstr "Warband leader"
+
+msgid "засідка: хвиля %d/%d"
+msgstr "ambush: wave %d/%d"
+
+msgid "Засідка!"
+msgstr "Ambush!"
+
+msgid "Виходи зачинено — вистояти %d хвилі"
+msgstr "The exits are sealed — survive %d waves"
+
+msgid "Хвиля %d"
+msgstr "Wave %d"
+
+msgid "остання!"
+msgstr "the last one!"
+
+msgid "Засідку відбито!"
+msgstr "Ambush repelled!"
+
+msgid "Скриня посеред зали"
+msgstr "A chest in the middle of the hall"
+
+msgid "швидший і небезпечніший"
+msgstr "faster and more dangerous"
+
+msgid "останній ривок!"
+msgstr "one last dash!"
+
+msgid "удари швидші"
+msgstr "faster strikes"
+
+msgid "+30% шкоди"
+msgstr "+30% damage"
+
+msgid "+15% здоров'я"
+msgstr "+15% health"
+
+msgid "Ідеально!"
+msgstr "Perfect!"
+
+msgid "2 с усі удари критичні"
+msgstr "all hits are critical for 2 s"
+
+msgid "%s знесилений!"
+msgstr "%s is exhausted!"
+
+msgid "б'є щосили"
+msgstr "hit with all you've got"
+
+msgid "Знайдено — уже в торбі"
+msgstr "Found — already in your bag"
+
+msgid "Новий рівень!"
+msgstr "New level!"
+
+msgid "навичка чекає на кнопці ★"
+msgstr "a skill is waiting on the ★ button"
+
+msgid "Лопата гробаря Миколи"
+msgstr "Gravedigger Mykola's shovel"
+
+msgid "ліхтар ще горить — він пішов глибше"
+msgstr "the lantern is still lit — he went deeper"
+
+msgid "Микола живий!"
+msgstr "Mykola is alive!"
+
+msgid "«Я ховався в ніші… Дякую тобі!»"
+msgstr "“I was hiding in a niche… Thank you!”"
+
+msgid "%s — ще %d с"
+msgstr "%s — %d s left"
+
+msgid "Данж"
+msgstr "Dungeon"
+
+msgid "бос попереду"
+msgstr "boss ahead"
+
+msgid "вихід відчинено"
+msgstr "exit is open"
+
+msgid "•   ворогів %d   •   %s"
+msgstr "•   enemies %d   •   %s"
+
+msgid "Рівень героя %d!"
+msgstr "Hero level %d!"
+
+msgid "+%d очки талантів — вивчи їх у Мудреця"
+msgstr "+%d talent points — learn them at the Sage"
+
+msgid "Ти впав!"
+msgstr "You have fallen!"
+
+msgid "Останній шанс"
+msgstr "Last chance"
+
+msgid "Переглянь коротке відео — і повернешся в бій з 80% здоров'я та золотим щитом на 3 секунди."
+msgstr "Watch a short video to get back into the fight with 80% health and a golden shield for 3 seconds."
+
+msgid "Перезарядка здібностей лишиться, як була, а перекат буде готовий одразу."
+msgstr "Ability cooldowns stay as they were, and the roll is ready right away."
+
+msgid "Відео: воскреснути"
+msgstr "Video: revive"
+
+msgid "Здатися"
+msgstr "Give up"
+
+msgid "Знову в бою!"
+msgstr "Back in the fight!"
+
+msgid "щит на %d с"
+msgstr "shield for %d s"
+
+msgid "Вийти з данжу"
+msgstr "Leave dungeon"
+
+msgid "Кістяк"
+msgstr "Skeleton"
+
+msgid "Кістяний тотем"
+msgstr "Bone totem"
+
+msgid "Череп Володаря"
+msgstr "Lord's skull"
+
+msgid "Забуті склепи"
+msgstr "Forgotten Crypts"
+
+msgid "Старі гробниці під містом. Орки, слизні й чаклуни."
+msgstr "Old tombs beneath the town. Orcs, slimes and sorcerers."
+
+msgid "Орк-рубака"
+msgstr "Orc slasher"
+
+msgid "Орк-щитоносець"
+msgstr "Orc shieldbearer"
+
+msgid "Склепний слиз"
+msgstr "Crypt slime"
+
+msgid "Орк-палій"
+msgstr "Orc arsonist"
+
+msgid "Склепний чаклун"
+msgstr "Crypt sorcerer"
+
+msgid "Орк"
+msgstr "Orc"
+
+msgid "Хранитель Склепів"
+msgstr "Keeper of the Crypts"
+
+msgid "Грибні нетрі"
+msgstr "Mushroom Depths"
+
+msgid "Печери, де дихає отрутою грибниця. Рої, слизні, що вибухають, і Грибний Король."
+msgstr "Caves where the fungus breathes poison. Swarms, exploding slimes and the Mushroom King."
+
+msgid "Грибовик"
+msgstr "Mushroomling"
+
+msgid "Грибочок"
+msgstr "Little Shroom"
+
+msgid "Токсичний слиз"
+msgstr "Toxic slime"
+
+msgid "Плювальник"
+msgstr "Spitter"
+
+msgid "Грибний Король"
+msgstr "Mushroom King"
+
+msgid "Крижана цитадель"
+msgstr "Ice Citadel"
+
+msgid "Мерзла фортеця. Тарани, кам'яні големи, крижані чаклуни і Дракон."
+msgstr "A frozen fortress. Rams, stone golems, ice sorcerers and the Dragon."
+
+msgid "Морозний таранник"
+msgstr "Frost rammer"
+
+msgid "Крижаний голем"
+msgstr "Ice golem"
+
+msgid "Інейна чаклунка"
+msgstr "Rime sorceress"
+
+msgid "Інейний Дракон"
+msgstr "Rime Dragon"
+
+msgid "Кістяний Погост"
+msgstr "Bone Yard"
+
+msgid "Цвинтар за містом ожив. Привиди крізь стіни, хробаки з-під землі, кістяні чаклуни й Кістяний Володар."
+msgstr "The graveyard beyond town has come alive. Ghosts through walls, worms from the ground, bone sorcerers and the Bone Lord."
+
+msgid "Кладовищенський привид"
+msgstr "Graveyard ghost"
+
+msgid "Кістяний чаклун"
+msgstr "Bone sorcerer"
+
+msgid "Кістяний хробак"
+msgstr "Bone worm"
+
+msgid "Розкладена плоть"
+msgstr "Rotting flesh"
+
+msgid "Кістяний Володар"
+msgstr "Bone Lord"
+
+msgid "Провісник Загибелі"
+msgstr "Herald of Doom"
+
+msgid "Небо тут давно не бачило зірок — лише те, що він скидає з нього."
+msgstr "The sky here has not seen stars in ages — only what it hurls down."
+
+msgid "Мега-бос. Коридор веде до зали, звідки не тікають, — ворота зачиняються, доки він не впаде."
+msgstr "Mega boss. A corridor leads to a hall no one escapes — the gates stay shut until it falls."
+
+msgid "Кузня Присмерку"
+msgstr "Dusk Forge"
+
+msgid "Підземна кузня палає день і ніч. Розпечені іскри, залізні тарани й Володар Горна."
+msgstr "An underground forge burns day and night. Searing sparks, iron rams and the Lord of the Furnace."
+
+msgid "Гном-клепальник"
+msgstr "Gnome riveter"
+
+msgid "Гартувальник"
+msgstr "Temperer"
+
+msgid "Розпечена іскра"
+msgstr "Searing spark"
+
+msgid "Полум'яне ядро"
+msgstr "Flaming core"
+
+msgid "Залізний голем"
+msgstr "Iron golem"
+
+msgid "Ковадлоносець"
+msgstr "Anvil bearer"
+
+msgid "Володар Горна"
+msgstr "Lord of the Furnace"
+
+msgid "Скарбниця Тіней"
+msgstr "Treasury of Shadows"
+
+msgid "Золота скарбниця під горою. Вартові-големи, золоті оси й Володар Скарбниці за пілонами."
+msgstr "A golden treasury under the mountain. Golem guards, golden wasps and the Lord of the Treasury behind his pylons."
+
+msgid "Вартовий-статуя"
+msgstr "Statue guard"
+
+msgid "Лихвар"
+msgstr "Usurer"
+
+msgid "Золота оса"
+msgstr "Golden wasp"
+
+msgid "Мімік"
+msgstr "Mimic"
+
+msgid "Ваги розплати"
+msgstr "Scales of reckoning"
+
+msgid "Золотий Скупар"
+msgstr "Golden Miser"
+
+msgid "Спустошене Село"
+msgstr "Ravaged Village"
+
+msgid "Село, спалене розбійниками. Дикі вепри, вороняча зграя й Ватажок розбійників."
+msgstr "A village burned by bandits. Wild boars, a murder of crows and the Bandit Chief."
+
+msgid "Розбійник-палій"
+msgstr "Bandit arsonist"
+
+msgid "Мисливець"
+msgstr "Hunter"
+
+msgid "Ворон"
+msgstr "Crow"
+
+msgid "Дикий вепр"
+msgstr "Wild boar"
+
+msgid "Димар"
+msgstr "Smoker"
+
+msgid "Ватажок розбійників"
+msgstr "Bandit Chief"
+
+msgid "Безодня Рун"
+msgstr "Abyss of Runes"
+
+msgid "Розлам, звідки тхне чужим світом. Демони Безодні, малі дракони й Володар Рун."
+msgstr "A rift that reeks of another world. Demons of the Abyss, lesser dragons and the Lord of Runes."
+
+msgid "Демон-перевертень"
+msgstr "Shapeshifter demon"
+
+msgid "Рунний писар"
+msgstr "Rune scribe"
+
+msgid "Імп Безодні"
+msgstr "Abyss imp"
+
+msgid "Малий дракон Безодні"
+msgstr "Lesser Abyss dragon"
+
+msgid "Рунний обеліск"
+msgstr "Rune obelisk"
+
+msgid "Володар Рун"
+msgstr "Lord of Runes"
+
+msgid "Володар Крижаної Безодні"
+msgstr "Lord of the Frozen Abyss"
+
+msgid "Лід під ногами тріщить не від холоду — від того, що під ним нічого немає."
+msgstr "The ice cracks underfoot not from the cold — but because there is nothing beneath it."
+
+msgid "Мега-бос. Вир тягне до центру й не відпускає — тікати треба заздалегідь, а не тоді, коли вже пізно."
+msgstr "Mega boss. The whirlpool drags you to the center and won't let go — you have to run before it's too late."
+
+msgid "Потонулі Сади"
+msgstr "Sunken Gardens"
+
+msgid "Старі оранжереї під водою. Тут ніхто не йде прямо — усе пірнає й вигулькує."
+msgstr "Old greenhouses underwater. Nobody walks straight here — everything dives and surfaces."
+
+msgid "Жаба-язикатка"
+msgstr "Tongue toad"
+
+msgid "Болотна п'явка"
+msgstr "Swamp leech"
+
+msgid "Квітка-пастка"
+msgstr "Snapping flower"
+
+msgid "Корч-душитель"
+msgstr "Strangler stump"
+
+msgid "Мулистий рак"
+msgstr "Mud crab"
+
+msgid "Королева Трясовини"
+msgstr "Queen of the Mire"
+
+msgid "Зимна Цитадель Півночі"
+msgstr "Winter Citadel of the North"
+
+msgid "Форт, який здався морозу раніше, ніж ворогу. Криги стільки, що зброя ковзає в руці."
+msgstr "A fort that fell to the frost before it fell to any enemy. So much ice that weapons slip from your hand."
+
+msgid "Берсерк Півночі"
+msgstr "Northern berserker"
+
+msgid "Сніговий вовк"
+msgstr "Snow wolf"
+
+msgid "Шаман Півночі"
+msgstr "Northern shaman"
+
+msgid "Сніговий велетень"
+msgstr "Snow giant"
+
+msgid "Вартовий ріг"
+msgstr "Watch horn"
+
+msgid "Ярл Вічної Зими"
+msgstr "Jarl of Eternal Winter"
+
+msgid "Пекельна Кузня Глибин"
+msgstr "Hellforge of the Deep"
+
+msgid "Кузня, де кують не залізо, а прокляття. Повітря таке гаряче, що бачиш його рух."
+msgstr "A forge that shapes curses instead of iron. The air is so hot you can see it move."
+
+msgid "Демон-кат"
+msgstr "Demon executioner"
+
+msgid "Пекельний пес"
+msgstr "Hellhound"
+
+msgid "Жрець Полум'я"
+msgstr "Priest of Flame"
+
+msgid "Обсидіановий голем"
+msgstr "Obsidian golem"
+
+msgid "Сірчаний котел"
+msgstr "Brimstone cauldron"
+
+msgid "Владика Магми"
+msgstr "Magma Overlord"
+
+msgid "Прірва Забутих Богів"
+msgstr "Chasm of Forgotten Gods"
+
+msgid "Останній звичайний данж перед троном. Тут вірили в богів, яких уже ніхто не пам'ятає."
+msgstr "The last ordinary dungeon before the throne. Gods that no one remembers were once worshipped here."
+
+msgid "Кам'яний титан"
+msgstr "Stone titan"
+
+msgid "Безликий послушник"
+msgstr "Faceless acolyte"
+
+msgid "Жрець Забутих"
+msgstr "Priest of the Forgotten"
+
+msgid "Привид бога"
+msgstr "Ghost of a god"
+
+msgid "Око Бога"
+msgstr "Eye of God"
+
+msgid "Безликий Бог"
+msgstr "The Faceless God"
+
+msgid "Тіньовий Володар"
+msgstr "The Shadow Lord"
+
+msgid "Світло тут горить лише з його дозволу."
+msgstr "Light burns here only by his leave."
+
+msgid "Фінальний мега-бос. Він гасить світло — тримайся вогню жаровень."
+msgstr "The final mega boss. He puts out the light — stay close to the braziers' fire."
+
+msgid "Швидкий"
+msgstr "Swift"
+
+msgid "Вибуховий"
+msgstr "Volatile"
+
+msgid "Щитоносець"
+msgstr "Shieldbearer"
+
+msgid "Цілитель"
+msgstr "Mender"
+
+msgid "Святилище люті"
+msgstr "Shrine of Fury"
+
+msgid "+50% шкоди на 30 с"
+msgstr "+50% damage for 30 s"
+
+msgid "Святилище вітру"
+msgstr "Shrine of Wind"
+
+msgid "швидше б'єш і бігаєш 30 с"
+msgstr "attack and run faster for 30 s"
+
+msgid "Святилище каменю"
+msgstr "Shrine of Stone"
+
+msgid "на 40% менше шкоди 30 с"
+msgstr "40% less damage for 30 s"
+
+msgid "Джерело життя"
+msgstr "Spring of Life"
+
+msgid "зцілює половину здоров'я"
+msgstr "restores half your health"
+
+msgid "Rune Horde\nФаза 0 — проєкт ініціалізовано"
+msgstr "Rune Horde\nPhase 0 — project initialized"
+
+msgid "Ви загинули"
+msgstr "You died"
+
+msgid "Усе"
+msgstr "All"
+
+msgid "Зброя"
+msgstr "Weapon"
+
+msgid "Шоломи"
+msgstr "Helmets"
+
+msgid "Нагрудники"
+msgstr "Chest armor"
+
+msgid "Штани"
+msgstr "Legs"
+
+msgid "Взуття"
+msgstr "Boots"
+
+msgid "Купити"
+msgstr "Buy"
+
+msgid "Продати"
+msgstr "Sell"
+
+msgid "Мої лоти"
+msgstr "My lots"
+
+msgid "Купили: "
+msgstr "Sold: "
+
+msgid "Мої лоти ★"
+msgstr "My lots ★"
+
+msgid "Речі торговців · ціни змінюються з часом"
+msgstr "Traders' goods · prices change over time"
+
+msgid "Зараз таких речей ніхто не продає. Зазирни пізніше."
+msgstr "Nobody is selling items like these right now. Check back later."
+
+msgid "Обери річ"
+msgstr "Pick an item"
+
+msgid "Ринкова ціна: %s"
+msgstr "Market price: %s"
+
+msgid "Купити · %s"
+msgstr "Buy · %s"
+
+msgid "Бракує золота · %s"
+msgstr "Not enough gold · %s"
+
+msgid "Куплено: "
+msgstr "Bought: "
+
+msgid "Твоя торба · місць на аукціоні %d із %d"
+msgstr "Your bag · %d of %d auction slots free"
+
+msgid "У торбі порожньо — продавати нічого."
+msgstr "Your bag is empty — nothing to sell."
+
+msgid "Речі випадають у данжах і даються за завдання."
+msgstr "Items drop in dungeons and are given for quests."
+
+msgid "ринкова ціна"
+msgstr "market price"
+
+msgid "За таку ціну ніхто не купить"
+msgstr "Nobody will buy at that price"
+
+msgid "Ринкова %s · тобі %s (комісія %d%%)"
+msgstr "Market %s · you get %s (%d%% fee)"
+
+msgid "Виставити на продаж"
+msgstr "Put up for sale"
+
+msgid "Немає вільних місць"
+msgstr "No free slots"
+
+msgid "Виставлено: "
+msgstr "Listed: "
+
+msgid "Виставлене тобою · %d із %d"
+msgstr "Listed by you · %d of %d"
+
+msgid "Ти ще нічого не виставляв. Речі з торби продаються на вкладці «Продати»."
+msgstr "You haven't listed anything yet. Sell items from your bag on the \"Sell\" tab."
+
+msgid "Золото за продане з'явиться тут."
+msgstr "Gold from sales will appear here."
+
+msgid "виставлено · "
+msgstr "listed · "
+
+msgid "ПРОДАНО · купує %s"
+msgstr "SOLD · bought by %s"
+
+msgid "ніхто не купив — забери річ"
+msgstr "no buyer — take the item back"
+
+msgid "%s купує за %s"
+msgstr "%s is buying for %s"
+
+msgid "Покупець"
+msgstr "Buyer"
+
+msgid "Після комісії %d%% твоїх — %s"
+msgstr "After the %d%% fee you get %s"
+
+msgid "Забрати %s"
+msgstr "Collect %s"
+
+msgid "Отримано %s золота"
+msgstr "Received %s gold"
+
+msgid "Покупця не знайшлося — спробуй дешевше"
+msgstr "No buyer was found — try a lower price"
+
+msgid "За таку ціну навряд чи куплять"
+msgstr "Unlikely to sell at that price"
+
+msgid "Забрати річ"
+msgstr "Take the item back"
+
+msgid "Зняти з продажу"
+msgstr "Remove from sale"
+
+msgid "Річ знову в торбі"
+msgstr "The item is back in your bag"
+
+msgid "Забрати все золото · %s"
+msgstr "Collect all gold · %s"
+
+msgid "%s · %d рівень"
+msgstr "%s · level %d"
+
+msgid "%s (надіто %d з 4)"
+msgstr "%s (%d of 4 equipped)"
+
+msgid "%d речі: %s"
+msgstr "%d pieces: %s"
+
+msgid "Стрілки — порівняння з надітим."
+msgstr "Arrows compare with what you're wearing."
+
+msgid "Ярослав"
+msgstr "Yaroslav"
+
+msgid "Богдан"
+msgstr "Bohdan"
+
+msgid "Остап"
+msgstr "Ostap"
+
+msgid "Тарас"
+msgstr "Taras"
+
+msgid "Мирослав"
+msgstr "Myroslav"
+
+msgid "Святослав"
+msgstr "Sviatoslav"
+
+msgid "Захар"
+msgstr "Zakhar"
+
+msgid "Назар"
+msgstr "Nazar"
+
+msgid "Дарина"
+msgstr "Daryna"
+
+msgid "Мирослава"
+msgstr "Myroslava"
+
+msgid "Злата"
+msgstr "Zlata"
+
+msgid "Оксана"
+msgstr "Oksana"
+
+msgid "Леся"
+msgstr "Lesia"
+
+msgid "Яромира"
+msgstr "Yaromyra"
+
+msgid "Ольга"
+msgstr "Olha"
+
+msgid "Соломія"
+msgstr "Solomiia"
+
+msgid "Новий герой"
+msgstr "New hero"
+
+msgid "Ім'я героя"
+msgstr "Hero name"
+
+msgid "Ім'я"
+msgstr "Name"
+
+msgid "Чоловік"
+msgstr "Male"
+
+msgid "Жінка"
+msgstr "Female"
+
+msgid "Стать"
+msgstr "Gender"
+
+msgid "Шкіра"
+msgstr "Skin"
+
+msgid "Зачіска"
+msgstr "Hairstyle"
+
+msgid "Волосся"
+msgstr "Hair"
+
+msgid "Борода"
+msgstr "Beard"
+
+msgid "Очі"
+msgstr "Eyes"
+
+msgid "Випадково"
+msgstr "Random"
+
+msgid "Створити"
+msgstr "Create"
+
+msgid "Є"
+msgstr "Yes"
+
+msgid "Немає"
+msgstr "None"
+
+msgid "Твої герої"
+msgstr "Your heroes"
+
+msgid "Грати"
+msgstr "Play"
+
+msgid "Видалити"
+msgstr "Delete"
+
+msgid "  %s   •   рівень %d"
+msgstr "  %s   •   level %d"
+
+msgid "Герой"
+msgstr "Hero"
+
+msgid "+  Новий герой"
+msgstr "+  New hero"
+
+msgid "Видалити героя?"
+msgstr "Delete hero?"
+
+msgid "%s зникне назавжди разом з усім прогресом. Це не можна скасувати."
+msgstr "%s will be gone forever along with all progress. This cannot be undone."
+
+msgid "Ні"
+msgstr "No"
+
+msgid "Перекат"
+msgstr "Roll"
+
+msgid "Зілля"
+msgstr "Potion"
+
+msgid "перезарядка"
+msgstr "reloading"
+
+msgid "Серія!"
+msgstr "Combo!"
+
+msgid "Нестримний!"
+msgstr "Unstoppable!"
+
+msgid "Непереможний!"
+msgstr "Invincible!"
+
+msgid "Жорстко"
+msgstr "Brutal"
+
+msgid "Нищівно"
+msgstr "Devastating"
+
+msgid "Кривава лють"
+msgstr "Bloody fury"
+
+msgid "БЕЗУМСТВО"
+msgstr "MADNESS"
+
+msgid "ударів"
+msgstr "hits"
+
+msgid "[b]3D-моделі[/b]\n\n[b]Зброя Клинкової Вартової[/b] — автор MiniPoly (poly.pizza/u/MiniPoly)\n• «Talwar» (Талвар) — poly.pizza/m/JOjAJdTeZw\n• «Devils Axe» (Диявольська сокира) — poly.pizza/m/JosYNHa2hh\n   Обидві — ліцензія CC BY 3.0 (creativecommons.org/licenses/by/3.0).\n   Моделі лише масштабовано й вкладено в руку героїні.\n• «Axe», «Cleaver», «Dagger», «Devil's Sword», «Trident» — CC0.\n\n[b]Чарівниця[/b] — «Witch», автор Quaternius — poly.pizza/m/QBEOV9ZUT8\n[b]Посохи Чарівниці[/b] — «Staff», автор Zsky — poly.pizza/m/PE1OrCnscj,\n   poly.pizza/m/DZpBi0DSgZ, poly.pizza/m/bKCpO8LRCM, poly.pizza/m/8RpWxgO3ND\n   Ліцензія CC BY 3.0. Моделі лише масштабовано й вкладено в руку героїні.\n\n[b]Книга рун Руновода[/b] — «Spellbook», автор Georg Bossenz — poly.pizza/m/bOlaFwTEGfX\n   Ліцензія CC BY 3.0. Частини моделі злито в одну (для телефона) й масштабовано.\n\n[b]Більшість інших моделей[/b] (місто, данж, монстри, персонажі) —\nQuaternius (quaternius.com), CC0.\n\n[b]Кузня Присмерку[/b] (рівень 5) — «Forge Parts», автор Don Carson —\npoly.pizza/m/4o-ge5uJXXO. Ліцензія CC BY 3.0. Розібрана на окремі\nдеталі (кожна — своя сцена) і розставлена по залу.\n\n[b]Прикраси нових рівнів[/b] (кладовище, село, скарбниця):\n«Halloween Bits», автор Kay Lousberg (poly.pizza/u/kaylousberg);\n«Medieval Village Pack» і «Ultimate RPG Items Bundle», Quaternius.\nУсі три — CC0.\n\n[b]Інтерфейс[/b]\n\nДжойстик, кругла кнопка бою й курсор — Kenney (kenney.nl):\n«Mobile Controls», «Cursor Pixel Pack». Ліцензія CC0.\n\nШрифт «Nunito» — Vernon Adams, Jacques Le Bailly\n(fonts.google.com/specimen/Nunito). Ліцензія SIL Open Font License 1.1.\n"
+msgstr "[b]3D models[/b]\n\n[b]Blade Warden weapons[/b] — by MiniPoly (poly.pizza/u/MiniPoly)\n• \"Talwar\" — poly.pizza/m/JOjAJdTeZw\n• \"Devils Axe\" — poly.pizza/m/JosYNHa2hh\n   Both licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0).\n   Models were only rescaled and placed into the heroine's hand.\n• \"Axe\", \"Cleaver\", \"Dagger\", \"Devil's Sword\", \"Trident\" — CC0.\n\n[b]Sorceress[/b] — \"Witch\" by Quaternius — poly.pizza/m/QBEOV9ZUT8\n[b]Sorceress staffs[/b] — \"Staff\" by Zsky — poly.pizza/m/PE1OrCnscj,\n   poly.pizza/m/DZpBi0DSgZ, poly.pizza/m/bKCpO8LRCM, poly.pizza/m/8RpWxgO3ND\n   Licensed under CC BY 3.0. Models were only rescaled and placed into the heroine's hand.\n\n[b]Runewielder's rune book[/b] — \"Spellbook\" by Georg Bossenz — poly.pizza/m/bOlaFwTEGfX\n   Licensed under CC BY 3.0. Model parts were merged into one (for phones) and rescaled.\n\n[b]Most other models[/b] (town, dungeon, monsters, characters) —\nQuaternius (quaternius.com), CC0.\n\n[b]Dusk Forge[/b] (level 5) — \"Forge Parts\" by Don Carson —\npoly.pizza/m/4o-ge5uJXXO. Licensed under CC BY 3.0. Split into separate\nparts (each its own scene) and arranged around the hall.\n\n[b]New level props[/b] (graveyard, village, treasury):\n\"Halloween Bits\" by Kay Lousberg (poly.pizza/u/kaylousberg);\n\"Medieval Village Pack\" and \"Ultimate RPG Items Bundle\" by Quaternius.\nAll three are CC0.\n\n[b]Interface[/b]\n\nJoystick, round combat button and cursor — Kenney (kenney.nl):\n\"Mobile Controls\", \"Cursor Pixel Pack\". Licensed under CC0.\n\n\"Nunito\" font — Vernon Adams, Jacques Le Bailly\n(fonts.google.com/specimen/Nunito). SIL Open Font License 1.1.\n"
+
+msgid "Автори"
+msgstr "Credits"
+
+msgid "Закрити"
+msgstr "Close"
+
+msgid "Легка"
+msgstr "Easy"
+
+msgid "Середня"
+msgstr "Medium"
+
+msgid "Висока"
+msgstr "Hard"
+
+msgid "Дуже висока"
+msgstr "Very hard"
+
+msgid "Мега-бос"
+msgstr "Mega boss"
+
+msgid "Смертельна"
+msgstr "Deadly"
+
+msgid "Жахлива"
+msgstr "Dreadful"
+
+msgid "Немислима"
+msgstr "Unthinkable"
+
+msgid "Позамежна"
+msgstr "Beyond limits"
+
+msgid "Мега-бос II"
+msgstr "Mega boss II"
+
+msgid "Кошмарна"
+msgstr "Nightmarish"
+
+msgid "Апокаліптична"
+msgstr "Apocalyptic"
+
+msgid "Забута"
+msgstr "Forgotten"
+
+msgid "Остання перед троном"
+msgstr "Last before the throne"
+
+msgid "Мега-бос III"
+msgstr "Mega boss III"
+
+msgid "Данж — обери рівень"
+msgstr "Dungeon — choose a level"
+
+msgid "Назад у місто"
+msgstr "Back to town"
+
+msgid "Рівень %d. %s"
+msgstr "Level %d. %s"
+
+msgid "Вороги: %s"
+msgstr "Enemies: %s"
+
+msgid "Бос: %s"
+msgstr "Boss: %s"
+
+msgid "×%.1f золота"
+msgstr "×%.1f gold"
+
+msgid "Закрито: спершу пройди «%s»"
+msgstr "Locked: beat \"%s\" first"
+
+msgid "Закрито"
+msgstr "Locked"
+
+msgid "Пройдено — ще раз"
+msgstr "Cleared — play again"
+
+msgid "Увійти"
+msgstr "Enter"
+
+msgid "Мечник"
+msgstr "Swordsman"
+
+msgid "Маг"
+msgstr "Mage"
+
+msgid "Сети броні"
+msgstr "Armor sets"
+
+msgid "Інше"
+msgstr "Other"
+
+msgid "Покращити"
+msgstr "Upgrade"
+
+msgid "Тут поки нічого немає."
+msgstr "Nothing here yet."
+
+msgid "Колекція: %d / %d"
+msgstr "Collection: %d / %d"
+
+msgid "Відкрито %d/4  ·  Надіто %d/4"
+msgstr "Unlocked %d/4  ·  Equipped %d/4"
+
+msgid "Надіте й торба"
+msgstr "Equipped and bag"
+
+msgid "Торба"
+msgstr "Bag"
+
+msgid "+8% до всіх чисел за рівень, до +10"
+msgstr "+8% to all stats per level, up to +10"
+
+msgid "Покращення повертається на 70%"
+msgstr "Upgrades are refunded at 70%"
+
+msgid "Нічого немає."
+msgstr "Nothing here."
+
+msgid "надіто"
+msgstr "equipped"
+
+msgid "Ще не знайдено"
+msgstr "Not yet found"
+
+msgid "Ця річ тобі ще не траплялась. Знайди її в данжі — і Богдан зможе її кувати."
+msgstr "You haven't come across this item yet. Find it in a dungeon and Bohdan will be able to forge it."
+
+msgid "Не знайдено"
+msgstr "Not found"
+
+msgid "Нова річ %d-го рівня (за найдальшим данжем), без покращень."
+msgstr "A new level %d item (based on your farthest dungeon), without upgrades."
+
+msgid "Рівень покращення: +%d з %d"
+msgstr "Upgrade level: +%d of %d"
+
+msgid "Максимум"
+msgstr "Maximum"
+
+msgid "Покращити · %s"
+msgstr "Upgrade · %s"
+
+msgid "Покращено: "
+msgstr "Upgraded: "
+
+msgid "Продати · %s"
+msgstr "Sell · %s"
+
+msgid "Продано за %d"
+msgstr "Sold for %d"
+
+msgid "Пасивна риса"
+msgstr "Passive trait"
+
+msgid "Зброя героя"
+msgstr "Hero's weapon"
+
+msgid "Воїн • ближній бій"
+msgstr "Warrior • melee"
+
+msgid "Чарівниця вогню • дальній бій"
+msgstr "Fire sorceress • ranged"
+
+msgid "Маг рун • контроль"
+msgstr "Rune mage • control"
+
+msgid "Тінь • швидкі удари"
+msgstr "Shadow • quick strikes"
+
+msgid "Тимчасова модель — справжня буде пізніше"
+msgstr "Temporary model — the real one comes later"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "Зала героїв"
+msgstr "Hall of Heroes"
+
+msgid "Здоров'я"
+msgstr "Health"
+
+msgid "Швидкість"
+msgstr "Speed"
+
+msgid "Сила зброї"
+msgstr "Weapon power"
+
+msgid "Прийоми"
+msgstr "Moves"
+
+msgid "Скоро"
+msgstr "Soon"
+
+msgid "Новий герой — скоро"
+msgstr "New hero — coming soon"
+
+msgid "Обрано"
+msgstr "Selected"
+
+msgid "Обрати"
+msgstr "Select"
+
+msgid "Арсенал"
+msgstr "Arsenal"
+
+msgid "Зрозуміло"
+msgstr "Got it"
+
+msgid "У руках"
+msgstr "In hand"
+
+msgid "Скриня і спорядження"
+msgstr "Stash and gear"
+
+msgid "Спорядження"
+msgstr "Gear"
+
+msgid "Комірка порожня — обери зілля в торбі"
+msgstr "Slot is empty — pick a potion from your bag"
+
+msgid "Відкриється з %d рівня"
+msgstr "Unlocks at level %d"
+
+msgid "Рівень %d"
+msgstr "Level %d"
+
+msgid "Клас: %s (від зброї в руках)"
+msgstr "Class: %s (from the weapon in hand)"
+
+msgid "Без зброї — б'єш кулаками"
+msgstr "No weapon — fighting with fists"
+
+msgid "Скриня (%d)"
+msgstr "Stash (%d)"
+
+msgid "Торба (%d)"
+msgstr "Bag (%d)"
+
+msgid "До торби"
+msgstr "To bag"
+
+msgid "До скрині"
+msgstr "To stash"
+
+msgid "Торба порожня"
+msgstr "Bag is empty"
+
+msgid "Речі дають жителі за завдання й випадають у данжах"
+msgstr "Items are given by townsfolk for quests and drop in dungeons"
+
+msgid "Слот порожній — обери річ у торбі"
+msgstr "Slot is empty — pick an item from your bag"
+
+msgid "Клас у руках: %s"
+msgstr "Class in hand: %s"
+
+msgid "Стрілки — порівняння з тим, що зараз надіто."
+msgstr "Arrows compare with what is equipped now."
+
+msgid "Цей слот зараз порожній."
+msgstr "This slot is empty right now."
+
+msgid "Зняти"
+msgstr "Unequip"
+
+msgid "У торбу"
+msgstr "To bag"
+
+msgid "Вдягти"
+msgstr "Equip"
+
+msgid "У скриню"
+msgstr "To stash"
+
+msgid "Продати +%d"
+msgstr "Sell +%d"
+
+msgid "Зілля ×%d%s"
+msgstr "Potion ×%d%s"
+
+msgid " • у комірці"
+msgstr " • in slot"
+
+msgid "П'ється кружечком у бою; між зіллями — %d с."
+msgstr "Drink with the round button in combat; %d s between potions."
+
+msgid "Прибрати з комірки"
+msgstr "Remove from slot"
+
+msgid "У комірку"
+msgstr "Put in slot"
+
+msgid "Викинути"
+msgstr "Discard"
+
+msgid "Обери, чим посилити героя"
+msgstr "Choose how to power up your hero"
+
+msgid "Рівень %d!"
+msgstr "Level %d!"
+
+msgid "Нове"
+msgstr "New"
+
+msgid "Рівень!"
+msgstr "Level!"
+
+msgid "Готуйся в місті — і вперед, у підземелля"
+msgstr "Gear up in town — then into the dungeons"
+
+msgid "Магазин"
+msgstr "Shop"
+
+msgid "Геми, обмін і стартові набори"
+msgstr "Gems, exchange and starter packs"
+
+msgid "Скринька"
+msgstr "Treasure box"
+
+msgid "Зброя: %s"
+msgstr "Weapon: %s"
+
+msgid "Нагорода за коротку рекламу"
+msgstr "Reward for a short ad"
+
+msgid "Знову відкриється через %d хв"
+msgstr "Opens again in %d min"
+
+msgid "Нагороду не отримано"
+msgstr "Reward not received"
+
+msgid "Шкода"
+msgstr "Damage"
+
+msgid "Храм талантів"
+msgstr "Temple of Talents"
+
+msgid "З поверненням!"
+msgstr "Welcome back!"
+
+msgid "Вітальний бонус"
+msgstr "Welcome bonus"
+
+msgid "Поки тебе не було, твої герої зібрали:"
+msgstr "While you were away, your heroes collected:"
+
+msgid "Подивись коротку рекламу — і забереш удвічі більше."
+msgstr "Watch a short ad to collect twice as much."
+
+msgid "Забрати ×2"
+msgstr "Collect ×2"
+
+msgid "Забрати"
+msgstr "Collect"
+
+msgid "Не вийшло"
+msgstr "Didn't work"
+
+msgid "Налаштування"
+msgstr "Settings"
+
+msgid "Бій зупинено. Куплені апгрейди й герої в безпеці."
+msgstr "The fight is paused. Purchased upgrades and heroes are safe."
+
+msgid "Продовжити"
+msgstr "Resume"
+
+msgid "Вийти без збереження"
+msgstr "Quit without saving"
+
+msgid "Золото й рівні цього рану буде втрачено. Вийти?"
+msgstr "Gold and levels from this run will be lost. Quit?"
+
+msgid "Так, вийти в меню"
+msgstr "Yes, to the menu"
+
+msgid "Ні, повернутись"
+msgstr "No, go back"
+
+msgid "Зілля Мирослави"
+msgstr "Myroslava's Potions"
+
+msgid "Купити (кращі — з вищим рівнем)"
+msgstr "Buy (better ones need a higher level)"
+
+msgid "Твоя торба"
+msgstr "Your bag"
+
+msgid "Порожньо. Купи зілля — воно саме стане в комірку."
+msgstr "Empty. Buy a potion — it goes into the slot by itself."
+
+msgid "З %d рівня"
+msgstr "From level %d"
+
+msgid "%d зол."
+msgstr "%d gold"
+
+msgid "Куплено: %s"
+msgstr "Bought: %s"
+
+msgid "  •  у комірці"
+msgstr "  •  in slot"
+
+msgid "У комірці: %s"
+msgstr "In slot: %s"
+
+msgid "Продано: %s"
+msgstr "Sold: %s"
+
+msgid "%d м"
+msgstr "%d m"
+
+msgid "Воскресіння не отримано"
+msgstr "Revive not received"
+
+msgid "Продовжити ран з половиною здоров'я?"
+msgstr "Continue the run with half health?"
+
+msgid "Воскреснути (реклама)"
+msgstr "Revive (ad)"
+
+msgid "Завершити ран"
+msgstr "End run"
+
+msgid "шкода"
+msgstr "damage"
+
+msgid "золото"
+msgstr "gold"
+
+msgid "ПЕРЕМОГА!"
+msgstr "VICTORY!"
+
+msgid "ПОРАЗКА"
+msgstr "DEFEAT"
+
+msgid "Час: %d:%02d"
+msgstr "Time: %d:%02d"
+
+msgid "×2 золота за відео"
+msgstr "×2 gold for a video"
+
+msgid "Золото ×2 отримано"
+msgstr "×2 gold received"
+
+msgid "×2 золота вже взято"
+msgstr "×2 gold already taken"
+
+msgid "Набір без реклами"
+msgstr "No-ads pack"
+
+msgid "Набір героя"
+msgstr "Hero pack"
+
+msgid "Набір скарбника"
+msgstr "Treasurer pack"
+
+msgid "Жменя гемів"
+msgstr "Handful of gems"
+
+msgid "Мішечок гемів"
+msgstr "Pouch of gems"
+
+msgid "Скриня гемів"
+msgstr "Chest of gems"
+
+msgid "Відновити покупки"
+msgstr "Restore purchases"
+
+msgid "Геми"
+msgstr "Gems"
+
+msgid "%s гемів"
+msgstr "%s gems"
+
+msgid "Обмін гемів на золото"
+msgstr "Exchange gems for gold"
+
+msgid "Обмін"
+msgstr "Exchange"
+
+msgid "%s золота"
+msgstr "%s gold"
+
+msgid "Стартові набори (кожен — один раз)"
+msgstr "Starter packs (each only once)"
+
+msgid "З'являться через %d год %d хв"
+msgstr "Available in %d h %d min"
+
+msgid "Куплено"
+msgstr "Purchased"
+
+msgid "Без реклами"
+msgstr "No ads"
+
+msgid "Прибирає банер і рекламу між ранами.\nРолики за нагороду лишаються за бажанням."
+msgstr "Removes the banner and ads between runs.\nRewarded videos stay optional."
+
+msgid "%s золота (реклама вже прибрана)"
+msgstr "%s gold (ads already removed)"
+
+msgid "%s золота + прибрати банер і рекламу між ранами"
+msgstr "%s gold + remove the banner and ads between runs"
+
+msgid "%s золота (герой уже є — замість нього золото)"
+msgstr "%s gold (you already have the hero — gold instead)"
+
+msgid "%s + %s золота"
+msgstr "%s + %s gold"
+
+msgid "Обмін виконано: +%s золота"
+msgstr "Exchange complete: +%s gold"
+
+msgid "Набір отримано!"
+msgstr "Pack received!"
+
+msgid "+%d гемів"
+msgstr "+%d gems"
+
+msgid "Рекламу прибрано"
+msgstr "Ads removed"
+
+msgid "Перевіряємо покупки…"
+msgstr "Checking purchases…"
+
+msgid "Покупки відновлено"
+msgstr "Purchases restored"
+
+msgid "Покупок для відновлення не знайдено"
+msgstr "No purchases to restore"
+
+msgid "Швидкий клинок і ривок крізь ворогів. Лють росте з кожним ударом."
+msgstr "A quick blade and a dash through enemies. Fury grows with every hit."
+
+msgid "Меч і щит. Найбільше здоров'я й броні, оглушує щитом, стоїть стіною."
+msgstr "Sword and shield. The most health and armor, stuns with the shield, stands like a wall."
+
+msgid "Чари здалеку. Прийоми живляться маною — вона сама відновлюється."
+msgstr "Ranged spells. Moves run on mana — it regenerates on its own."
+
+msgid "Прудкий стрілець: тримає дистанцію й косить натовп віялом стріл."
+msgstr "A nimble marksman: keeps distance and mows down crowds with a fan of arrows."
+
+msgid "Чари природи, а в бою — Ведмідь-броненосець чи прудкий вовк Фенрір."
+msgstr "Nature magic, and in battle — an armored Bear or a swift Fenrir wolf."
+
+msgid "Ага, новенький! Я — Дарина. Тридцять зим одягаю героїв Прихистку, тож слухай уважно: у підземеллі вчитися буде пізно."
+msgstr "Aha, a newcomer! I'm Daryna. I've been dressing Haven's heroes for thirty winters, so listen closely: down in the dungeon it's too late to learn."
+
+msgid "Головне правило: ким ти є — вирішує зброя в руках. Меч — і ти мечник. Меч зі щитом — танк. Посох — маг, лук — лучник, а посох друїда навчить ставати звіром."
+msgstr "The main rule: who you are is decided by the weapon in your hands. A sword — you're a swordsman. Sword and shield — a tank. A staff — a mage, a bow — an archer, and the druid staff will teach you to become a beast."
+
+msgid "Броня лише підсилює. Вдягнеш латну куртку танка й візьмеш посох — будеш магом у залізі: міцним, але щитом не вдариш. А в мантії мага з мечем — жодного закляття."
+msgstr "Armor only makes you stronger. Put on a tank's plate jacket and take a staff — you'll be a mage in iron: sturdy, but no shield bashing. And in a mage's robe with a sword — not a single spell."
+
+msgid "Тож бери зброю свого класу й сет броні до неї — вони підсилюють одне одного. Старійшина за перші доручення дасть досить золота саме на це."
+msgstr "So take your class weapon and its armor set — they strengthen each other. The Elder will give you enough gold for exactly that for your first errands."
+
+msgid "Передумаєш — вертайся. Клас змінюється будь-коли: просто візьми в руки іншу зброю. Ну що, кого з тебе зробимо?"
+msgstr "Change your mind — come back. You can switch class anytime: just pick up a different weapon. Well, what shall we make of you?"
+
+msgid "Знову ти! Пам'ятай: клас вирішує зброя в руках, а броня — підсилює. Що візьмеш сьогодні?"
+msgstr "You again! Remember: the weapon in hand decides your class, and armor strengthens it. What will you take today?"
+
+msgid "Наставниця Дарина"
+msgstr "Mentor Daryna"
+
+msgid "Далі ▸"
+msgstr "Next ▸"
+
+msgid "Ясно!"
+msgstr "Got it!"
+
+msgid "Нагадай"
+msgstr "Remind me"
+
+msgid "У руках ✓"
+msgstr "In hand ✓"
+
+msgid "Взяти в руки"
+msgstr "Wield"
+
+msgid "Зброя %d"
+msgstr "Weapon %d"
+
+msgid "Сет на тобі ✓"
+msgstr "Set equipped ✓"
+
+msgid "Вдягти сет"
+msgstr "Wear set"
+
+msgid "Сет броні %d"
+msgstr "Armor set %d"
+
+msgid "Тепер ти — %s! Відчуваєш, як зброя лягає в руку? Нові прийоми вже чекають у бою."
+msgstr "Now you're a %s! Feel how the weapon sits in your hand? New moves are waiting for you in battle."
+
+msgid "Сет «%s» на тобі. Сидить як влитий!"
+msgstr "The \"%s\" set is on you. Fits like a glove!"
+
+msgid " Але зважай: у руках зброя класу «%s», тож і прийоми — його. Броня лише підсилює."
+msgstr " But mind this: you're holding a %s weapon, so your moves are of that class. The armor only makes you stronger."
+
+msgid "Характеристика"
+msgstr "Attribute"
+
+msgid "Посилення прийому"
+msgstr "Move upgrade"
+
+msgid "Суперпасивка"
+msgstr "Super passive"
+
+msgid "Суперздібність"
+msgstr "Super ability"
+
+msgid "Ключовий талант"
+msgstr "Key talent"
+
+msgid "Здібності в бою"
+msgstr "Battle abilities"
+
+msgid "Гілка діє лише зі зброєю\nсвого класу в руках."
+msgstr "The branch works only with\nits class weapon in hand."
+
+msgid "\n★ твій клас"
+msgstr "\n★ your class"
+
+msgid "%s • рівень %d"
+msgstr "%s • level %d"
+
+msgid "Вільних очок: %d"
+msgstr "Free points: %d"
+
+msgid "Скинути все (безкоштовно)"
+msgstr "Reset everything (free)"
+
+msgid "Скинути за %s золота"
+msgstr "Reset for %s gold"
+
+msgid "%s • %s • ранг %d з %d"
+msgstr "%s • %s • rank %d of %d"
+
+msgid "Ключовий талант сильно міняє стиль бою — зваж плюси й мінуси."
+msgstr "A key talent changes your fighting style a lot — weigh the pros and cons."
+
+msgid "Після вивчення постав її в слот: «Здібності в бою». У бою — удар, 2 здібності й перекат."
+msgstr "After learning it, put it into a slot: \"Battle abilities\". In battle: attack, 2 abilities and roll."
+
+msgid "Діє лише зі зброєю класу «%s» у руках."
+msgstr "Works only with a %s weapon in hand."
+
+msgid "✔ Вивчено повністю"
+msgstr "✔ Fully learned"
+
+msgid "Гаразд"
+msgstr "Okay"
+
+msgid "Вивчити (1 очко)"
+msgstr "Learn (1 point)"
+
+msgid "Наступний ранг (1 очко)"
+msgstr "Next rank (1 point)"
+
+msgid "Немає вільних очок — здобудь новий рівень."
+msgstr "No free points — reach a new level."
+
+msgid "Це кільце відкриється, коли в гілку «%s» буде вкладено %d очок (зараз %d)."
+msgstr "This ring opens once the %s branch has %d points (now %d)."
+
+msgid "Спершу вивчи сусідній талант ближче до центру."
+msgstr "First learn the neighboring talent closer to the center."
+
+msgid "Скинути таланти?"
+msgstr "Reset talents?"
+
+msgid "Усі очки повернуться, і ти зможеш розподілити їх заново."
+msgstr "All points will return and you can spend them again."
+
+msgid " Перше скидання — безкоштовне."
+msgstr " The first reset is free."
+
+msgid " Ціна: %s золота. Кожне наступне скидання — удвічі дорожче."
+msgstr " Price: %s gold. Each next reset costs twice as much."
+
+msgid "Скинути"
+msgstr "Reset"
+
+msgid "Не вистачає золота."
+msgstr "Not enough gold."
+
+msgid "Без зброї в руках здібностей немає — лише кулаки й перекат. Візьми зброю класу в спорядженні."
+msgstr "Without a weapon you have no abilities — only fists and the roll. Take a class weapon in your gear."
+
+msgid "Здібності в бою — %s"
+msgstr "Battle abilities — %s"
+
+msgid "У бою — удар, 2 здібності й перекат. Обери слот, потім натисни відкриту здібність. Закриті відкриваються суперталантами гілки."
+msgstr "In battle: attack, 2 abilities and roll. Pick a slot, then tap an unlocked ability. Locked ones unlock with the branch's super talents."
+
+msgid "Готово"
+msgstr "Done"
+
+msgid "Слот %d"
+msgstr "Slot %d"
+
+msgid "Відкривається суперталантом гілки"
+msgstr "Unlocked by the branch's super talent"
+
+msgid "порожньо"
+msgstr "empty"
+
+msgid "Постріл"
+msgstr "Shot"
+
+msgid "Вибух по площі"
+msgstr "Area blast"
+
+msgid "Конус полум'я"
+msgstr "Cone of flame"
+
+msgid "Ближній замах"
+msgstr "Melee swing"
+
+msgid "Ланцюг блискавки"
+msgstr "Chain lightning"
+
+msgid "Вихор навколо себе"
+msgstr "Whirlwind around you"
+
+msgid "Зона на землі"
+msgstr "Ground zone"
+
+msgid "Меч — два замахи й удар ногою"
+msgstr "Sword — two swings and a kick"
+
+msgid "Сокира — круговий удар довкола себе"
+msgstr "Axe — a circular strike around you"
+
+msgid "Тризуб — укол, що прошиває ряд ворогів"
+msgstr "Trident — a thrust that pierces a row of enemies"
+
+msgid "Парні клинки — кожен замах б'є двічі"
+msgstr "Twin blades — every swing hits twice"
+
+msgid "Кинджали — швидкі уколи з вибухом довкола цілі"
+msgstr "Daggers — quick stabs with a burst around the target"
+
+msgid "Тесак — важкий удар, що оглушає"
+msgstr "Cleaver — a heavy blow that stuns"
+
+msgid "Посох — арканні стріли самі шукають ціль"
+msgstr "Staff — arcane bolts seek the target"
+
+msgid "Посох — крига сповільнює, а третій уламок заморожує"
+msgstr "Staff — ice slows, the third shard freezes"
+
+msgid "Посох — отруйна куля лишає хмару"
+msgstr "Staff — a poison orb leaves a cloud"
+
+msgid "Посох — блискавка перескакує між ворогами"
+msgstr "Staff — lightning jumps between enemies"
+
+msgid "Книга — рунна печать під ворогом вибухає"
+msgstr "Book — a rune seal under the enemy explodes"
+
+msgid "Карти — віяло карт прошиває ворогів"
+msgstr "Cards — a fan of cards pierces enemies"
+
+msgid "отрута"
+msgstr "poison"
+
+msgid "підпал"
+msgstr "burn"
+
+msgid "сповільнення"
+msgstr "slow"
+
+msgid "мітка"
+msgstr "mark"
+
+msgid "Тимчасова модель зброї — справжню підключимо пізніше"
+msgstr "Temporary weapon model — the real one comes later"
+
+msgid "Збройня"
+msgstr "Armory"
+
+msgid "Арсенал: %s"
+msgstr "Arsenal: %s"
+
+msgid "Спорядити"
+msgstr "Equip"
+
+msgid "Пострілів/с"
+msgstr "Shots/s"
+
+msgid "Перезарядка"
+msgstr "Reload"
+
+msgid "%.1f с"
+msgstr "%.1f s"
+
+msgid "Чари раз на"
+msgstr "Casts every"
+
+msgid "%.2f с"
+msgstr "%.2f s"
+
+msgid "Особливе:"
+msgstr "Special:"
+
+msgid "Дальність"
+msgstr "Reach"
+
+msgid "Дуга"
+msgstr "Arc"
+
+msgid "Раз на"
+msgstr "Every"
+
+msgid "Пробиває"
+msgstr "Pierces"
+
+msgid "Рубати"
+msgstr "Chop"
+
+msgid "Дерево"
+msgstr "Wood"
+
+msgid "Добувати"
+msgstr "Mine"
+
+msgid "Камінь"
+msgstr "Stone"
+
+msgid "Зібрати"
+msgstr "Gather"
+
+msgid "Трави"
+msgstr "Herbs"
+
+msgid "Відкрити скриню"
+msgstr "Open chest"
+
+msgid "Скриня вдома"
+msgstr "Home chest"
+
+msgid "Загублена скриня! +%d золота%s"
+msgstr "Lost chest! +%d gold%s"
+
+msgid "  (лишилось %d)"
+msgstr "  (%d left)"
+
+msgid "  — усі знайдено!"
+msgstr "  — all found!"
+
+msgid "Рівень %d  •  досвід %d/%d%s"
+msgstr "Level %d  •  XP %d/%d%s"
+
+msgid "  •  очок талантів: %d"
+msgstr "  •  talent points: %d"
+
+msgid "У похід: "
+msgstr "For the run: "
+
+msgid "✔ Повернись %s"
+msgstr "✔ Return %s"
+
+msgid "Говорити"
+msgstr "Talk"
+
+msgid "У данж"
+msgstr "To dungeon"
+
+msgid "Здати (%s)"
+msgstr "Turn in (%s)"
+
+msgid "Взяти завдання"
+msgstr "Accept quest"
+
+msgid "До побачення"
+msgstr "Goodbye"
+
+msgid "Нове завдання: %s"
+msgstr "New quest: %s"
+
+msgid "Відкрито: %s — %s"
+msgstr "Unlocked: %s — %s"
+
+msgid "Завдання виконано! %s"
+msgstr "Quest complete! %s"
+
+msgid "Спорядження класів"
+msgstr "Class gear"
+
+msgid "Кузня"
+msgstr "Forge"
+
+msgid "Вдягни нові речі — кнопка спорядження праворуч угорі"
+msgstr "Equip your new items — the gear button is at the top right"
+
+msgid "Завдання виконано — повернись %s"
+msgstr "Quest complete — return %s"
+
+msgid "Поговори %s — у нього є завдання"
+msgstr "Talk %s — there's a quest"
+
+msgid "Рівень %d! Очки талантів чекають у Мудреця"
+msgstr "Level %d! Talent points await at the Sage"
+
+msgid "Нові речі в торбі! Відкрий спорядження"
+msgstr "New items in your bag! Open your gear"
+
+msgid "Старійшина Остап"
+msgstr "Elder Ostap"
+
+msgid "зі Старійшиною Остапом"
+msgstr "with Elder Ostap"
+
+msgid "до Старійшини Остапа"
+msgstr "to Elder Ostap"
+
+msgid "Прихисток завжди радий мандрівникам. Тут ти відпочинеш, підготуєшся — і знову рушиш у підземелля."
+msgstr "The Haven always welcomes travelers. Rest here, prepare — and head back into the dungeons."
+
+msgid "з Наставницею Дариною"
+msgstr "with Mentor Daryna"
+
+msgid "до Наставниці Дарини"
+msgstr "to Mentor Daryna"
+
+msgid "Обрати героя"
+msgstr "Choose hero"
+
+msgid "Таланти"
+msgstr "Talents"
+
+msgid "Ласкаво прошу в казарму! Тут стоїть спорядження мечника, танка, мага, лучника й друїда, а в колі можна тренувати таланти. Ким ти є — вирішує зброя в руках."
+msgstr "Welcome to the barracks! Here is gear for a swordsman, tank, mage, archer and druid, and in the circle you can train talents. Who you are is decided by the weapon in your hands."
+
+msgid "Коваль Богдан"
+msgstr "Blacksmith Bohdan"
+
+msgid "з Ковалем Богданом"
+msgstr "with Blacksmith Bohdan"
+
+msgid "до Коваля Богдана"
+msgstr "to Blacksmith Bohdan"
+
+msgid "Заходь, горн гарячий! Добра зброя — половина перемоги: кую, гартую й даю обрати, з чим іти в бій."
+msgstr "Come in, the forge is hot! A good weapon is half the victory: I forge, temper and let you choose what to take into battle."
+
+msgid "Мудрець Велимир"
+msgstr "Sage Velymyr"
+
+msgid "з Мудрецем Велимиром"
+msgstr "with Sage Velymyr"
+
+msgid "до Мудреця Велимира"
+msgstr "to Sage Velymyr"
+
+msgid "Золото, здобуте в підземеллях, я перетворюю на силу. Тут прокачуються таланти твого героя."
+msgstr "I turn gold earned in the dungeons into power. Here your hero's talents grow."
+
+msgid "Аукціоніст Мирон"
+msgstr "Auctioneer Myron"
+
+msgid "з Аукціоністом Мироном"
+msgstr "with Auctioneer Myron"
+
+msgid "до Аукціоніста Мирона"
+msgstr "to Auctioneer Myron"
+
+msgid "Аукціон"
+msgstr "Auction"
+
+msgid "Аукціон Прихистку відчинено! Купуй речі від інших, виставляй свої — торгуємо чесно."
+msgstr "The Haven auction is open! Buy items from others, list your own — we trade fairly."
+
+msgid "Зіллярка Мирослава"
+msgstr "Potion maker Myroslava"
+
+msgid "із Зілляркою Мирославою"
+msgstr "with Potion maker Myroslava"
+
+msgid "до Зіллярки Мирослави"
+msgstr "to Potion maker Myroslava"
+
+msgid "Зілля свіжі, щойно з казана! Зцілення, мана, прудкість, сила й кам'яна шкіра — кращі для досвідченіших."
+msgstr "Fresh potions, straight from the cauldron! Healing, mana, swiftness, strength and stone skin — better ones for the more experienced."
+
+msgid "Торговка Олеся"
+msgstr "Trader Olesia"
+
+msgid "з Торговкою Олесею"
+msgstr "with Trader Olesia"
+
+msgid "до Торговки Олесі"
+msgstr "to Trader Olesia"
+
+msgid "Крамниця"
+msgstr "Shop"
+
+msgid "Геми, скрині, набори — у мене є все, що допоможе в дорозі. Заходь частіше!"
+msgstr "Gems, chests, packs — I have everything to help you on the road. Come by often!"
+
+msgid "Вартовий Іван"
+msgstr "Guard Ivan"
+
+msgid "з Вартовим Іваном"
+msgstr "with Guard Ivan"
+
+msgid "до Вартового Івана"
+msgstr "to Guard Ivan"
+
+msgid "Брама Прихистку відчинена для чесних людей. Тримайся доріг — за мурами неспокійно."
+msgstr "The gates of the Haven are open to honest folk. Stick to the roads — it's restless beyond the walls."
+
+msgid "Пастух Тарас"
+msgstr "Shepherd Taras"
+
+msgid "з Пастухом Тарасом"
+msgstr "with Shepherd Taras"
+
+msgid "до Пастуха Тараса"
+msgstr "to Shepherd Taras"
+
+msgid "Мої альпаки — найлагідніші на всю долину. Тільки вовків вони чомусь не люблять."
+msgstr "My alpacas are the gentlest in the whole valley. For some reason they just don't like wolves."
+
+msgid "Фермер Гнат"
+msgstr "Farmer Hnat"
+
+msgid "з Фермером Гнатом"
+msgstr "with Farmer Hnat"
+
+msgid "до Фермера Гната"
+msgstr "to Farmer Hnat"
+
+msgid "Земля тут добра, якби не круки та кабани. Заходь, коли матимеш час."
+msgstr "The land here is good, if not for the crows and boars. Drop by when you have time."
+
+msgid "Мірошник Омелько"
+msgstr "Miller Omelko"
+
+msgid "з Мірошником Омельком"
+msgstr "with Miller Omelko"
+
+msgid "до Мірошника Омелька"
+msgstr "to Miller Omelko"
+
+msgid "Вітряк крутиться — значить, світ живий. Поки вітер дме, борошно буде."
+msgstr "The windmill turns — so the world is alive. As long as the wind blows, there will be flour."
+
+msgid "Пан Ярослав"
+msgstr "Lord Yaroslav"
+
+msgid "з Паном Ярославом"
+msgstr "with Lord Yaroslav"
+
+msgid "до Пана Ярослава"
+msgstr "to Lord Yaroslav"
+
+msgid "Мій маєток бачив кращі часи. Дорога небезпечна, а дочка — моя єдина радість."
+msgstr "My estate has seen better days. The road is dangerous, and my daughter is my only joy."
+
+msgid "з Оксаною"
+msgstr "with Oksana"
+
+msgid "до Оксани"
+msgstr "to Oksana"
+
+msgid "Я нікуди без тебе не піду. Тільки не залишай мене, будь ласка."
+msgstr "I'm not going anywhere without you. Just please don't leave me."
+
+msgid "Мисливець Лесь"
+msgstr "Hunter Les"
+
+msgid "з Мисливцем Лесем"
+msgstr "with Hunter Les"
+
+msgid "до Мисливця Леся"
+msgstr "to Hunter Les"
+
+msgid "Ліс повен звіра й клопоту. Хто слухає ліс, той повертається додому."
+msgstr "The forest is full of beasts and trouble. Those who listen to the forest come home."
+
+msgid "Друїдка Велеслава"
+msgstr "Druidess Veleslava"
+
+msgid "з Друїдкою Велеславою"
+msgstr "with Druidess Veleslava"
+
+msgid "до Друїдки Велеслави"
+msgstr "to Druidess Veleslava"
+
+msgid "Кожне дерево тут пам'ятає мене. Іди тихо, друже, і ліс тебе не скривдить."
+msgstr "Every tree here remembers me. Walk softly, friend, and the forest won't harm you."
+
+msgid "Десятник Гордій"
+msgstr "Foreman Hordii"
+
+msgid "з Десятником Гордієм"
+msgstr "with Foreman Hordii"
+
+msgid "до Десятника Гордія"
+msgstr "to Foreman Hordii"
+
+msgid "Камінь не любить поспіху. Але й понад план стояти не можна."
+msgstr "Stone doesn't like haste. But we can't fall behind schedule either."
+
+msgid "Гробар Ігнат"
+msgstr "Gravedigger Ihnat"
+
+msgid "з Гробарем Ігнатом"
+msgstr "with Gravedigger Ihnat"
+
+msgid "до Гробаря Ігната"
+msgstr "to Gravedigger Ihnat"
+
+msgid "Тридцять років я доглядаю це місце. Тут тихо — чи, радше, було тихо."
+msgstr "I've tended this place for thirty years. It's quiet here — or rather, it used to be."
+
+msgid "Відьма Мара"
+msgstr "Witch Mara"
+
+msgid "з Відьмою Марою"
+msgstr "with Witch Mara"
+
+msgid "до Відьми Мари"
+msgstr "to Witch Mara"
+
+msgid "Не лякайся, любий, я не кусаюсь. Хіба що ти зірвеш мою траву без питання."
+msgstr "Don't be afraid, dear, I don't bite. Unless you pick my herbs without asking."
+
+msgid "Сотник Данило"
+msgstr "Captain Danylo"
+
+msgid "з Сотником Данилом"
+msgstr "with Captain Danylo"
+
+msgid "до Сотника Данила"
+msgstr "to Captain Danylo"
+
+msgid "Тут кордон. За цією лінією — лише ті, хто вміє стояти насмерть."
+msgstr "This is the border. Beyond this line are only those who can stand to the death."
+
+msgid "Нагорода"
+msgstr "Reward"
+
+msgid "Обери одну річ"
+msgstr "Choose one item"
+
+msgid "Мета"
+msgstr "Objective"
+
+msgid "Торкнись речі, щоб побачити, що вона дає."
+msgstr "Tap an item to see what it does."
+
+msgid "%d досвіду"
+msgstr "%d XP"
+
+msgid "випадкова річ"
+msgstr "random item"
+
+msgid "підготовка"
+msgstr "preparation"
+
+msgid ". Набір «%s»"
+msgstr ". Set \"%s\""
+
+msgid "Карта (M)"
+msgstr "Map (M)"
+
+msgid "Пн"
+msgstr "N"
+
+msgid "Знайдено: %s"
+msgstr "Found: %s"
+
+msgid "Торкнись землі — герой піде туди. Торкнись ворога — вдарить."
+msgstr "Tap the ground — your hero walks there. Tap an enemy — your hero strikes."
+
+msgid "Журнал завдань (J)"
+msgstr "Quest journal (J)"
+
+msgid "Карта світу (M)"
+msgstr "World map (M)"
+
+msgid "до жителя"
+msgstr "to the villager"
+
+msgid "Веду: %s"
+msgstr "Tracking: %s"
+
+msgid "тут безпечно: бої заборонені"
+msgstr "safe here: no fighting"
+
+msgid "рівень ворогів %d–%d"
+msgstr "enemy levels %d–%d"
+
+msgid "+%d золота"
+msgstr "+%d gold"
+
+msgid "+%d досвіду"
+msgstr "+%d XP"
+
+msgid "Прихисток: тут безпечно"
+msgstr "Haven: you're safe here"
+
+msgid "Ти за межею міста — бережись!"
+msgstr "You're outside town — watch out!"
+
+msgid "Аукціон: купили %s — забери золото в Мирона"
+msgstr "Auction: %s sold — collect your gold from Myron"
+
+msgid "виконано"
+msgstr "complete"
+
+msgid "Забрати нагороду"
+msgstr "Claim reward"
+
+msgid "рівень %d"
+msgstr "level %d"
+
+msgid "(У журналі забагато завдань — заверши якесь із них.)"
+msgstr "(Your journal is full — finish one of your quests first.)"
+
+msgid "Інше (%d)"
+msgstr "Other (%d)"
+
+msgid "у процесі"
+msgstr "in progress"
+
+msgid "Нове завдання: %s — іди за золотою стрілкою"
+msgstr "New quest: %s — follow the golden arrow"
+
+msgid "Обери одну з речей — торкнись її іконки"
+msgstr "Pick one of the items — tap its icon"
+
+msgid "Отримано: %s"
+msgstr "Received: %s"
+
+msgid "Поговори %s — є завдання"
+msgstr "Talk %s — there's a quest"
+
+msgid "з жителем"
+msgstr "with a villager"
+
+msgid "Куди: зовсім поряд"
+msgstr "Right nearby"
+
+msgid "на північ"
+msgstr "north"
+
+msgid "на північний схід"
+msgstr "northeast"
+
+msgid "на схід"
+msgstr "east"
+
+msgid "на південний схід"
+msgstr "southeast"
+
+msgid "на південь"
+msgstr "south"
+
+msgid "на південний захід"
+msgstr "southwest"
+
+msgid "на захід"
+msgstr "west"
+
+msgid "на північний захід"
+msgstr "northwest"
+
+msgid "Куди: %d м %s"
+msgstr "Go: %d m %s"
+
+msgid "Вдягни нові речі —\nкнопка спорядження праворуч"
+msgstr "Equip your new items —\nthe gear button is on the right"
+
+msgid "Ти втратив свідомість…"
+msgstr "You passed out…"
+
+msgid "Ти опритомнів у Прихистку"
+msgstr "You woke up in the Haven"
+
+msgid "Журнал завдань   %d / %d"
+msgstr "Quest journal   %d / %d"
+
+msgid "Взяті завдання"
+msgstr "Active quests"
+
+msgid "Поки порожньо. Поговори з жителями — над головою того, у кого є справа, світиться знак «!»."
+msgstr "Nothing yet. Talk to the villagers — a \"!\" glows above those who have a job."
+
+msgid "Можна взяти (%d)"
+msgstr "Available (%d)"
+
+msgid "Усе, що відкрите для твого рівня, вже взято. Виросту — з'являться нові справи."
+msgstr "Everything open at your level is already taken. New jobs appear as you grow."
+
+msgid "Виконано завдань: %d"
+msgstr "Quests completed: %d"
+
+msgid "Де: "
+msgstr "Where: "
+
+msgid "Дає: "
+msgstr "From: "
+
+msgid "житель"
+msgstr "villager"
+
+msgid "✔ Усе виконано — повернись %s"
+msgstr "✔ All done — return %s"
+
+msgid "Веду туди ✔"
+msgstr "Tracking ✔"
+
+msgid "Показати шлях"
+msgstr "Show the way"
+
+msgid "Точно відмовитись?"
+msgstr "Really abandon it?"
+
+msgid "Відмовитись"
+msgstr "Abandon"
+
+msgid "підготовка до походу"
+msgstr "run preparation"
+
+msgid "річ"
+msgstr "item"
+
+msgid "на вибір:"
+msgstr "choose from:"
+
+msgid "Взяти"
+msgstr "Take"
+
+msgid "%s іде за тобою"
+msgstr "%s is following you"
+
+msgid "%s у безпеці"
+msgstr "%s is safe"
+
+msgid "Хтось наближається — захисти %s!"
+msgstr "Someone's coming — protect %s!"
+
+msgid "Карта світу — Долина Прихистку"
+msgstr "World map — Haven Valley"
+
+msgid "рівні %s"
+msgstr "levels %s"
+
+msgid "Ти зараз: %s"
+msgstr "You are here: %s"
+
+msgid "Позначки"
+msgstr "Markers"
+
+msgid "Нове завдання"
+msgstr "New quest"
+
+msgid "Завдання можна здати"
+msgstr "Quest ready to turn in"
+
+msgid "Завдання взято"
+msgstr "Quest in progress"
+
+msgid "Куди йти за завданням"
+msgstr "Quest destination"
+
+msgid "Портал у підземелля"
+msgstr "Dungeon portal"
+
+msgid "Ти"
+msgstr "You"
+
+msgid "Золотий «!» над головою жителя — є завдання. Натисни M або Esc, щоб закрити карту."
+msgstr "A golden \"!\" above a villager — there's a quest. Press M or Esc to close the map."
+
+msgid "Не зараз"
+msgstr "Not now"
+
+msgid "Комірка порожня — поклади зілля в торбі"
+msgstr "Slot is empty — put a potion in it from your bag"
+
+msgid "Ще %d с"
+msgstr "%d s left"
+
+msgid "Опік: рана не гоїться"
+msgstr "Burn: the wound won't heal"
+
+msgid "Здоров'я вже повне"
+msgstr "Health is already full"
+
+msgid "Тобі мана не потрібна"
+msgstr "You don't need mana"
+
+msgid "Мана вже повна"
+msgstr "Mana is already full"
+
+msgid "НЕ УХИЛЯЙСЯ"
+msgstr "DON'T DODGE"
+
+msgid "ТЕСТОВА РЕКЛАМА\n(%s)"
+msgstr "TEST AD\n(%s)"
+
+msgid "за нагороду"
+msgstr "rewarded"
+
+msgid "між ранами"
+msgstr "between runs"
+
+msgid "Заглушка на ПК — на телефоні тут справжній ролик"
+msgstr "PC placeholder — a real video plays here on the phone"
+
+msgid "Отримати нагороду"
+msgstr "Get reward"
+
+msgid "Закрити (без нагороди)"
+msgstr "Close (no reward)"
+
+msgid "ТЕСТОВИЙ БАНЕР (заглушка на ПК)"
+msgstr "TEST BANNER (PC placeholder)"
+
+msgid "Немає зв'язку з Google Play"
+msgstr "No connection to Google Play"
+
+msgid "Покупка недоступна"
+msgstr "Purchase unavailable"
+
+msgid "Покупку скасовано"
+msgstr "Purchase cancelled"
+
+msgid "Помилка оплати"
+msgstr "Payment error"
+
+msgid "Оплата очікується — товар прийде після оплати"
+msgstr "Payment pending — the item arrives after payment"
+
+msgid "Покупку не підтверджено, спробуємо пізніше"
+msgstr "Purchase not confirmed, we'll try again later"
+
+msgid "ТЕСТОВА ПОКУПКА (Google Play)"
+msgstr "TEST PURCHASE (Google Play)"
+
+msgid "Заглушка на ПК — гроші не списуються.\nНа телефоні тут справжнє вікно оплати."
+msgstr "PC placeholder — no money is charged.\nThe real payment window appears here on the phone."
+
+msgid "Скасувати"
+msgstr "Cancel"
+
+msgid "Низька"
+msgstr "Low"
+
+msgid "%d FPS  •  %s  •  %d%%  •  викл. %d  •  %d тис. тр."
+msgstr "%d FPS  •  %s  •  %d%%  •  draws %d  •  %dk tris"
+
+msgid "Права половина екрана крутить камеру, короткий дотик по ній — удар."
+msgstr "The right half of the screen turns the camera, a short tap on it — attack."
+
+msgid "Стрільці не бачать крізь стіни: зайди за ріг, щоб сховатись."
+msgstr "Ranged enemies can't see through walls: step around a corner to hide."
+
+msgid "Вороги помічають героя не одразу — у кожного своя дальність агро."
+msgstr "Enemies don't notice you right away — each has its own aggro range."
+
+msgid "Після боса відчиняється вихід: на базу або на рівень складніше."
+msgstr "After the boss an exit opens: back to base or a level harder."
+
+msgid "За кожен рівень героя в данжі — нова здібність на вибір."
+msgstr "Each hero level in a dungeon gives a new ability to choose."
+
+msgid "Торкнись жителя чи вогнища — герой підійде й заговорить."
+msgstr "Tap a villager or a campfire — your hero walks up and talks."
+
+msgid "Тримай палець на землі — герой іде за ним. Джойстик — у лівому нижньому куті."
+msgstr "Hold your finger on the ground — the hero follows it. The joystick is in the bottom-left corner."
+
+msgid "Бій лише за межами міста: у Прихистку безпечно."
+msgstr "Fighting happens only outside town: the Haven is safe."
+
+msgid "Карта світу — клавіша M, журнал завдань — клавіша J."
+msgstr "World map — M key, quest journal — J key."
+
+msgid "Завантаження"
+msgstr "Loading"
+
+msgid "%s\nГотую світ… %d с"
+msgstr "%s\nPreparing the world… %d s"
+
+msgid "Завантаження триває довше, ніж зазвичай. Якщо нічого не змінюється — закрий гру й запусти знову."
+msgstr "Loading is taking longer than usual. If nothing changes, close the game and start it again."
+
+msgid "окремих залежностей у роботі не видно (компілюються скрипти)"
+msgstr "no separate dependencies in progress (scripts are compiling)"
+
+msgid "Лють %d%%"
+msgstr "Fury %d%%"
+
+msgid "Фенікс витрачено"
+msgstr "Phoenix spent"
+
+msgid "Фенікс готовий"
+msgstr "Phoenix ready"
+
+msgid "Рунна Нова готова!"
+msgstr "Rune Nova ready!"
+
+msgid "Рунний Заряд %d/%d"
+msgstr "Rune Charge %d/%d"
+
+msgid "Димова завіса!"
+msgstr "Smoke veil!"
+
+msgid "Клони через %d вбивств"
+msgstr "Clones in %d kills"
+
+msgid "Розберуть миттю"
+msgstr "Will sell in a flash"
+
+msgid "Куплять за кілька хвилин"
+msgstr "Will sell in a few minutes"
+
+msgid "Доведеться почекати"
+msgstr "You'll have to wait"
+
+msgid "Куплять нескоро"
+msgstr "Won't sell soon"
+
+msgid "Купець Тимко"
+msgstr "Merchant Tymko"
+
+msgid "Мисливиця Ярина"
+msgstr "Huntress Yaryna"
+
+msgid "Мандрівник Орест"
+msgstr "Wanderer Orest"
+
+msgid "Ткаля Мотря"
+msgstr "Weaver Motria"
+
+msgid "Рибалка Панас"
+msgstr "Fisher Panas"
+
+msgid "Травниця Зоряна"
+msgstr "Herbalist Zoriana"
+
+msgid "Возій Гнат"
+msgstr "Carter Hnat"
+
+msgid "Лицарка Дарина"
+msgstr "Dame Daryna"
+
+msgid "ще %d год"
+msgstr "%d h left"
+
+msgid "ще %d хв"
+msgstr "%d min left"
+
+msgid "Бракує золота"
+msgstr "Not enough gold"
+
+msgid "Цю річ уже забрали"
+msgstr "Someone already took that item"
+
+msgid "Усі %d місць зайняті"
+msgstr "All %d slots are taken"
+
+msgid "Цієї речі вже немає в торбі"
+msgstr "That item is no longer in your bag"
+
+msgid "Цю річ уже купили — забери золото"
+msgstr "Someone already bought it — collect your gold"
+
+msgid "Такого лота вже немає"
+msgstr "That lot is gone"
+
+msgid "Вечеря в «Золотому Кабані»"
+msgstr "Dinner at the Golden Boar"
+
+msgid "Повечеряти"
+msgstr "Have dinner"
+
+msgid "Вечеря"
+msgstr "Dinner"
+
+msgid "+20% здоров'я в наступному поході"
+msgstr "+20% health on your next run"
+
+msgid "Ситна вечеря! У наступному поході — на 20% більше здоров'я."
+msgstr "A hearty dinner! Your next run gives you 20% more health."
+
+msgid "Ти вже ситий — вечеря чекає наступного походу."
+msgstr "You're already full — dinner will wait for your next run."
+
+msgid "Гостре лезо"
+msgstr "Keen edge"
+
+msgid "Нагострити"
+msgstr "Sharpen"
+
+msgid "+15% шкоди в наступному поході"
+msgstr "+15% damage on your next run"
+
+msgid "Зброя гостра як бритва! У наступному поході — на 15% більше шкоди."
+msgstr "Your weapon is razor sharp! 15% more damage on your next run."
+
+msgid "Зброя вже нагострена — гостріша не стане."
+msgstr "Your weapon is already sharpened — it can't get any sharper."
+
+msgid "Зілля зцілення"
+msgstr "Healing potion"
+
+msgid "Зварити зілля"
+msgstr "Brew a potion"
+
+msgid "казан варить зілля зцілення в торбу"
+msgstr "the cauldron brews a healing potion into your bag"
+
+msgid "Зілля готове — воно в торбі."
+msgstr "The potion is ready — it's in your bag."
+
+msgid "Більше такого зілля в торбу не влізе."
+msgstr "No room for more of this potion in your bag."
+
+msgid "Золото"
+msgstr "Gold"
+
+msgid "Потрібно: %s (у тебе %d)"
+msgstr "Need: %s (you have %d)"
+
+msgid "вечеря: +20% здоров'я"
+msgstr "dinner: +20% health"
+
+msgid "гостре лезо: +15% шкоди"
+msgstr "keen edge: +15% damage"
+
+msgid "Лиса"
+msgstr "Bald"
+
+msgid "Їжачок"
+msgstr "Buzz cut"
+
+msgid "Проділ"
+msgstr "Side part"
+
+msgid "Довге"
+msgstr "Long"
+
+msgid "Гульки"
+msgstr "Buns"
+
+msgid "Коротке"
+msgstr "Short"
+
+msgid "Шолом"
+msgstr "Helmet"
+
+msgid "Груди"
+msgstr "Chest"
+
+msgid "Талісман"
+msgstr "Talisman"
+
+msgid "Кільце"
+msgstr "Ring"
+
+msgid "Звичайна"
+msgstr "Common"
+
+msgid "Незвичайна"
+msgstr "Uncommon"
+
+msgid "Рідкісна"
+msgstr "Rare"
+
+msgid "Епічна"
+msgstr "Epic"
+
+msgid "Легендарна"
+msgstr "Legendary"
+
+msgid "Швидкість атаки"
+msgstr "Attack speed"
+
+msgid "Критичний удар"
+msgstr "Critical strike"
+
+msgid "Швидкість руху"
+msgstr "Movement speed"
+
+msgid "Мана"
+msgstr "Mana"
+
+msgid "Відновлення мани"
+msgstr "Mana regen"
+
+msgid "/с"
+msgstr "/s"
+
+msgid "Перезарядка вмінь"
+msgstr "Cooldown reduction"
+
+msgid "Відновлення здоров'я"
+msgstr "Health regen"
+
+msgid "Будь-хто"
+msgstr "Anyone"
+
+msgid "Сет Мечника"
+msgstr "Swordsman's Set"
+
+msgid "Сет Вартового Брами"
+msgstr "Gatewarden Set"
+
+msgid "Сет Сталевого Лева"
+msgstr "Steel Lion Set"
+
+msgid "Сет Кривавого Місяця"
+msgstr "Blood Moon Set"
+
+msgid "Сет Короля Клинків"
+msgstr "Blade King Set"
+
+msgid "Сет Вартового"
+msgstr "Warden's Set"
+
+msgid "Сет Залізної Стіни"
+msgstr "Iron Wall Set"
+
+msgid "Сет Кам'яного Бастіону"
+msgstr "Stone Bastion Set"
+
+msgid "Сет Гірського Велетня"
+msgstr "Mountain Giant Set"
+
+msgid "Сет Невмирущого Титана"
+msgstr "Undying Titan Set"
+
+msgid "Сет Учня магії"
+msgstr "Apprentice Mage Set"
+
+msgid "Сет Зоряного Адепта"
+msgstr "Star Adept Set"
+
+msgid "Сет Сапфірового Мага"
+msgstr "Sapphire Mage Set"
+
+msgid "Сет Вогню Безодні"
+msgstr "Abyssfire Set"
+
+msgid "Сет Архімага Рун"
+msgstr "Rune Archmage Set"
+
+msgid "Сет Стрільця"
+msgstr "Marksman's Set"
+
+msgid "Сет Лісового Слідопита"
+msgstr "Forest Pathfinder Set"
+
+msgid "Сет Яструбиного Ока"
+msgstr "Hawkeye Set"
+
+msgid "Сет Грозового Мисливця"
+msgstr "Storm Hunter Set"
+
+msgid "Сет Драконячого Вогню"
+msgstr "Dragonfire Set"
+
+msgid "Сет Хранителя лісу"
+msgstr "Forest Keeper Set"
+
+msgid "Сет Мохового Шамана"
+msgstr "Moss Shaman Set"
+
+msgid "Сет Терновий"
+msgstr "Thorn Set"
+
+msgid "Сет Місячного Вовка"
+msgstr "Moon Wolf Set"
+
+msgid "Сет Світового Дерева"
+msgstr "World Tree Set"
+
+msgid "Лляна сорочка"
+msgstr "Linen shirt"
+
+msgid "Шкіряна куртка"
+msgstr "Leather jacket"
+
+msgid "Куртка з наплічником"
+msgstr "Jacket with pauldron"
+
+msgid "Мантія мандрівника"
+msgstr "Traveler's robe"
+
+msgid "Лляні штани"
+msgstr "Linen trousers"
+
+msgid "Шкіряні штани"
+msgstr "Leather trousers"
+
+msgid "Постоли"
+msgstr "Rawhide shoes"
+
+msgid "Чоботи слідопита"
+msgstr "Pathfinder's boots"
+
+msgid "Каптур слідопита"
+msgstr "Pathfinder's hood"
+
+msgid "Каптур чарівника"
+msgstr "Wizard's hood"
+
+msgid "Залізний меч"
+msgstr "Iron sword"
+
+msgid "Сокира лісоруба"
+msgstr "Woodcutter's axe"
+
+msgid "Сталевий клинок"
+msgstr "Steel blade"
+
+msgid "Тальвар"
+msgstr "Talwar"
+
+msgid "Бойова сокира"
+msgstr "Battle axe"
+
+msgid "Шанс 8%, що удар влучить двічі."
+msgstr "8% chance for a hit to strike twice."
+
+msgid "Різник"
+msgstr "The Butcher"
+
+msgid "Критичний удар відкриває рану: ворог втрачає ще 30% цієї шкоди за 3 с."
+msgstr "A critical hit opens a wound: the enemy loses another 30% of that damage over 3 s."
+
+msgid "Дворучний меч героя"
+msgstr "Hero's greatsword"
+
+msgid "Удар по ворогу з повним здоров'ям сильніший на 30%."
+msgstr "Hits on enemies at full health are 30% stronger."
+
+msgid "Гарпун-глефа"
+msgstr "Harpoon glaive"
+
+msgid "5% завданої шкоди повертається здоров'ям."
+msgstr "5% of damage dealt returns as health."
+
+msgid "Парні клинки"
+msgstr "Twin blades"
+
+msgid "Шанс 15% вдарити двічі."
+msgstr "15% chance to strike twice."
+
+msgid "Сокира Кривавого Місяця"
+msgstr "Blood Moon Axe"
+
+msgid "Нижче 35% здоров'я удари сильніші на 35%; крит відкриває рану."
+msgstr "Below 35% health your hits are 35% stronger; crits open wounds."
+
+msgid "6% шкоди повертається здоров'ям, шанс 12% вдарити двічі."
+msgstr "6% of damage returns as health, 12% chance to strike twice."
+
+msgid "Буря клинків"
+msgstr "Blade Storm"
+
+msgid "+6% криту; крит відкриває глибоку рану (40% шкоди за 3 с)."
+msgstr "+6% crit; crits open a deep wound (40% damage over 3 s)."
+
+msgid "Булава й гербовий щит"
+msgstr "Mace and crest shield"
+
+msgid "Молот і баштовий щит"
+msgstr "Hammer and tower shield"
+
+msgid "Коли тебе б'ють, найближчий ворог отримує 40% твоєї шкоди."
+msgstr "When you are hit, the nearest enemy takes 40% of your damage."
+
+msgid "Клинок і Егіда лицаря"
+msgstr "Blade and Knight's Aegis"
+
+msgid "Шанс 12% відповісти ударом щита всім поруч; −5% отриманої шкоди."
+msgstr "12% chance to strike back with your shield at everyone nearby; −5% damage taken."
+
+msgid "Молот Гори й Сонячний щит"
+msgstr "Mountain Hammer and Sun Shield"
+
+msgid "Шипи 60%, −8% отриманої шкоди, кожна перемога лікує 2%."
+msgstr "Thorns 60%, −8% damage taken, every kill heals 2%."
+
+msgid "Жезл учня"
+msgstr "Apprentice wand"
+
+msgid "Дубовий посох"
+msgstr "Oak staff"
+
+msgid "Сапфіровий посох"
+msgstr "Sapphire staff"
+
+msgid "Шанс 8%, що закляття перескочить блискавкою ще на 3 ворогів."
+msgstr "8% chance for a spell to jump as lightning to 3 more enemies."
+
+msgid "Прийоми перезаряджаються на 8% швидше."
+msgstr "Abilities recharge 8% faster."
+
+msgid "Кожне п'яте закляття вилітає подвійним."
+msgstr "Every fifth spell comes out doubled."
+
+msgid "Посох Безодні"
+msgstr "Staff of the Abyss"
+
+msgid "Стріли з живого полум'я; критичні чари сильніші на 30%."
+msgstr "Bolts of living flame; critical spells hit 30% harder."
+
+msgid "Ланцюгова блискавка 12%, критичні чари сильніші на 30%."
+msgstr "Chain lightning 12%, critical spells hit 30% harder."
+
+msgid "Ясеневий лук"
+msgstr "Ash bow"
+
+msgid "Лук Яструба"
+msgstr "Hawk bow"
+
+msgid "Шанс 8%, що вилетить одразу три стріли."
+msgstr "8% chance to fire three arrows at once."
+
+msgid "Грозовий лук"
+msgstr "Storm bow"
+
+msgid "Мультипостріл 12%; постріли далі за 7 м сильніші на 20%."
+msgstr "Multishot 12%; shots from beyond 7 m are 20% stronger."
+
+msgid "Лук Драконячого Вогню"
+msgstr "Dragonfire bow"
+
+msgid "Мультипостріл 15%; крит підпалює рану (30% шкоди за 3 с)."
+msgstr "Multishot 15%; crits set the wound on fire (30% damage over 3 s)."
+
+msgid "Посох гаю"
+msgstr "Grove staff"
+
+msgid "Терновий посох"
+msgstr "Thorn staff"
+
+msgid "У звірячій подобі +10% шкоди й +5% швидкості."
+msgstr "In beast form: +10% damage and +5% speed."
+
+msgid "Посох Місячного Вовка"
+msgstr "Moon Wolf staff"
+
+msgid "Серія укусів Фенріра довша на 2; дух звіра +10%."
+msgstr "Fenrir's bite combo is 2 longer; beast spirit +10%."
+
+msgid "Посох Світового Дерева"
+msgstr "World Tree staff"
+
+msgid "Дух звіра +20%, вампіризм 5%, ведмідь міцніший на 15%."
+msgstr "Beast spirit +20%, 5% lifesteal, the bear is 15% tougher."
+
+msgid "Шолом мечника"
+msgstr "Swordsman's helm"
+
+msgid "Стьобанка мечника"
+msgstr "Swordsman's gambeson"
+
+msgid "Штани мечника з наколінниками"
+msgstr "Swordsman's trousers with knee guards"
+
+msgid "Чоботи мечника"
+msgstr "Swordsman's boots"
+
+msgid "Залізний шолом вартового"
+msgstr "Warden's iron helm"
+
+msgid "Латна куртка вартового"
+msgstr "Warden's plate jacket"
+
+msgid "Важкі поножі вартового"
+msgstr "Warden's heavy greaves"
+
+msgid "Окуті чоботи вартового"
+msgstr "Warden's iron-shod boots"
+
+msgid "Каптур учня магії"
+msgstr "Apprentice mage hood"
+
+msgid "Мантія учня магії"
+msgstr "Apprentice mage robe"
+
+msgid "Шаровари учня магії"
+msgstr "Apprentice mage pants"
+
+msgid "Черевики учня магії"
+msgstr "Apprentice mage shoes"
+
+msgid "Каптур стрільця"
+msgstr "Marksman's hood"
+
+msgid "Куртка стрільця"
+msgstr "Marksman's jacket"
+
+msgid "Штани стрільця"
+msgstr "Marksman's trousers"
+
+msgid "Чоботи стрільця"
+msgstr "Marksman's boots"
+
+msgid "Каптур хранителя лісу"
+msgstr "Forest keeper's hood"
+
+msgid "Мантія хранителя лісу"
+msgstr "Forest keeper's robe"
+
+msgid "Штани хранителя лісу"
+msgstr "Forest keeper's trousers"
+
+msgid "Чоботи хранителя лісу"
+msgstr "Forest keeper's boots"
+
+msgid "Шолом Вартового Брами"
+msgstr "Gatewarden helm"
+
+msgid "Нагрудник Вартового Брами"
+msgstr "Gatewarden cuirass"
+
+msgid "Поножі Вартового Брами"
+msgstr "Gatewarden greaves"
+
+msgid "Чоботи Вартового Брами"
+msgstr "Gatewarden boots"
+
+msgid "Шолом Сталевого Лева"
+msgstr "Steel Lion helm"
+
+msgid "Нагрудник Сталевого Лева"
+msgstr "Steel Lion cuirass"
+
+msgid "Поножі Сталевого Лева"
+msgstr "Steel Lion greaves"
+
+msgid "Чоботи Сталевого Лева"
+msgstr "Steel Lion boots"
+
+msgid "Шолом Кривавого Місяця"
+msgstr "Blood Moon helm"
+
+msgid "Нагрудник Кривавого Місяця"
+msgstr "Blood Moon cuirass"
+
+msgid "Поножі Кривавого Місяця"
+msgstr "Blood Moon greaves"
+
+msgid "Чоботи Кривавого Місяця"
+msgstr "Blood Moon boots"
+
+msgid "Шолом Короля Клинків"
+msgstr "Blade King helm"
+
+msgid "Нагрудник Короля Клинків"
+msgstr "Blade King cuirass"
+
+msgid "Поножі Короля Клинків"
+msgstr "Blade King greaves"
+
+msgid "Чоботи Короля Клинків"
+msgstr "Blade King boots"
+
+msgid "Шолом Залізної Стіни"
+msgstr "Iron Wall helm"
+
+msgid "Нагрудник Залізної Стіни"
+msgstr "Iron Wall cuirass"
+
+msgid "Поножі Залізної Стіни"
+msgstr "Iron Wall greaves"
+
+msgid "Чоботи Залізної Стіни"
+msgstr "Iron Wall boots"
+
+msgid "Шолом Кам'яного Бастіону"
+msgstr "Stone Bastion helm"
+
+msgid "Нагрудник Кам'яного Бастіону"
+msgstr "Stone Bastion cuirass"
+
+msgid "Поножі Кам'яного Бастіону"
+msgstr "Stone Bastion greaves"
+
+msgid "Чоботи Кам'яного Бастіону"
+msgstr "Stone Bastion boots"
+
+msgid "Шолом Гірського Велетня"
+msgstr "Mountain Giant helm"
+
+msgid "Нагрудник Гірського Велетня"
+msgstr "Mountain Giant cuirass"
+
+msgid "Поножі Гірського Велетня"
+msgstr "Mountain Giant greaves"
+
+msgid "Чоботи Гірського Велетня"
+msgstr "Mountain Giant boots"
+
+msgid "Шолом Невмирущого Титана"
+msgstr "Undying Titan helm"
+
+msgid "Нагрудник Невмирущого Титана"
+msgstr "Undying Titan cuirass"
+
+msgid "Поножі Невмирущого Титана"
+msgstr "Undying Titan greaves"
+
+msgid "Чоботи Невмирущого Титана"
+msgstr "Undying Titan boots"
+
+msgid "Шолом Зоряного Адепта"
+msgstr "Star Adept helm"
+
+msgid "Нагрудник Зоряного Адепта"
+msgstr "Star Adept cuirass"
+
+msgid "Поножі Зоряного Адепта"
+msgstr "Star Adept greaves"
+
+msgid "Чоботи Зоряного Адепта"
+msgstr "Star Adept boots"
+
+msgid "Шолом Сапфірового Мага"
+msgstr "Sapphire Mage helm"
+
+msgid "Нагрудник Сапфірового Мага"
+msgstr "Sapphire Mage cuirass"
+
+msgid "Поножі Сапфірового Мага"
+msgstr "Sapphire Mage greaves"
+
+msgid "Чоботи Сапфірового Мага"
+msgstr "Sapphire Mage boots"
+
+msgid "Шолом Вогню Безодні"
+msgstr "Abyssfire helm"
+
+msgid "Нагрудник Вогню Безодні"
+msgstr "Abyssfire cuirass"
+
+msgid "Поножі Вогню Безодні"
+msgstr "Abyssfire greaves"
+
+msgid "Чоботи Вогню Безодні"
+msgstr "Abyssfire boots"
+
+msgid "Шолом Архімага Рун"
+msgstr "Rune Archmage helm"
+
+msgid "Нагрудник Архімага Рун"
+msgstr "Rune Archmage cuirass"
+
+msgid "Поножі Архімага Рун"
+msgstr "Rune Archmage greaves"
+
+msgid "Чоботи Архімага Рун"
+msgstr "Rune Archmage boots"
+
+msgid "Шолом Лісового Слідопита"
+msgstr "Forest Pathfinder helm"
+
+msgid "Нагрудник Лісового Слідопита"
+msgstr "Forest Pathfinder cuirass"
+
+msgid "Поножі Лісового Слідопита"
+msgstr "Forest Pathfinder greaves"
+
+msgid "Чоботи Лісового Слідопита"
+msgstr "Forest Pathfinder boots"
+
+msgid "Шолом Яструбиного Ока"
+msgstr "Hawkeye helm"
+
+msgid "Нагрудник Яструбиного Ока"
+msgstr "Hawkeye cuirass"
+
+msgid "Поножі Яструбиного Ока"
+msgstr "Hawkeye greaves"
+
+msgid "Чоботи Яструбиного Ока"
+msgstr "Hawkeye boots"
+
+msgid "Шолом Грозового Мисливця"
+msgstr "Storm Hunter helm"
+
+msgid "Нагрудник Грозового Мисливця"
+msgstr "Storm Hunter cuirass"
+
+msgid "Поножі Грозового Мисливця"
+msgstr "Storm Hunter greaves"
+
+msgid "Чоботи Грозового Мисливця"
+msgstr "Storm Hunter boots"
+
+msgid "Шолом Драконячого Вогню"
+msgstr "Dragonfire helm"
+
+msgid "Нагрудник Драконячого Вогню"
+msgstr "Dragonfire cuirass"
+
+msgid "Поножі Драконячого Вогню"
+msgstr "Dragonfire greaves"
+
+msgid "Чоботи Драконячого Вогню"
+msgstr "Dragonfire boots"
+
+msgid "Шолом Мохового Шамана"
+msgstr "Moss Shaman helm"
+
+msgid "Нагрудник Мохового Шамана"
+msgstr "Moss Shaman cuirass"
+
+msgid "Поножі Мохового Шамана"
+msgstr "Moss Shaman greaves"
+
+msgid "Чоботи Мохового Шамана"
+msgstr "Moss Shaman boots"
+
+msgid "Шолом Терновий"
+msgstr "Thorn helm"
+
+msgid "Нагрудник Терновий"
+msgstr "Thorn cuirass"
+
+msgid "Поножі Терновий"
+msgstr "Thorn greaves"
+
+msgid "Чоботи Терновий"
+msgstr "Thorn boots"
+
+msgid "Шолом Місячного Вовка"
+msgstr "Moon Wolf helm"
+
+msgid "Нагрудник Місячного Вовка"
+msgstr "Moon Wolf cuirass"
+
+msgid "Поножі Місячного Вовка"
+msgstr "Moon Wolf greaves"
+
+msgid "Чоботи Місячного Вовка"
+msgstr "Moon Wolf boots"
+
+msgid "Шолом Світового Дерева"
+msgstr "World Tree helm"
+
+msgid "Нагрудник Світового Дерева"
+msgstr "World Tree cuirass"
+
+msgid "Поножі Світового Дерева"
+msgstr "World Tree greaves"
+
+msgid "Чоботи Світового Дерева"
+msgstr "World Tree boots"
+
+msgid "Річ"
+msgstr "Item"
+
+msgid "шанс подвійного удару %s%%"
+msgstr "%s%% chance to strike twice"
+
+msgid "крит відкриває рану (%s%% шкоди)"
+msgstr "crits open a wound (%s%% damage)"
+
+msgid "шипи %s%%"
+msgstr "thorns %s%%"
+
+msgid "−%s%% отриманої шкоди"
+msgstr "−%s%% damage taken"
+
+msgid "ланцюгова блискавка %s%%"
+msgstr "chain lightning %s%%"
+
+msgid "+%s%% до криту"
+msgstr "+%s%% crit damage"
+
+msgid "мультипостріл %s%%"
+msgstr "multishot %s%%"
+
+msgid "+%s%% пострілам здалеку"
+msgstr "+%s%% to long-range shots"
+
+msgid "дух звіра +%s%%"
+msgstr "beast spirit +%s%%"
+
+msgid "вампіризм %s%%"
+msgstr "lifesteal %s%%"
+
+msgid "Усе як є"
+msgstr "Everything as is"
+
+msgid "Без землі"
+msgstr "No ground"
+
+msgid "Без будівель і міста"
+msgstr "No buildings or town"
+
+msgid "Без рослин і декору (партії)"
+msgstr "No plants or decor (batches)"
+
+msgid "Без жителів, тварин і ворогів"
+msgstr "No villagers, animals or enemies"
+
+msgid "Без героя"
+msgstr "No hero"
+
+msgid "Без частинок і вогню"
+msgstr "No particles or fire"
+
+msgid "Без інтерфейсу"
+msgstr "No interface"
+
+msgid "3D у роздільності 30%"
+msgstr "3D at 30% resolution"
+
+msgid "Тест швидкості %d з %d: %s… (не ходіть)"
+msgstr "Speed test %d of %d: %s… (don't move)"
+
+msgid "ТЕСТ ШВИДКОСТІ — зробіть знімок екрана"
+msgstr "SPEED TEST — take a screenshot"
+
+msgid "%s • %s • екран %dx%d %.0f Гц • %s, 3D %d%%"
+msgstr "%s • %s • screen %dx%d %.0f Hz • %s, 3D %d%%"
+
+msgid "%s: %.0f FPS (%.1f мс)%s"
+msgstr "%s: %.0f FPS (%.1f ms)%s"
+
+msgid "Мале"
+msgstr "Minor"
+
+msgid "Добре"
+msgstr "Good"
+
+msgid "Велике"
+msgstr "Greater"
+
+msgid "Могутнє"
+msgstr "Mighty"
+
+msgid "зілля зцілення"
+msgstr "healing potion"
+
+msgid "Відновлює %d%% здоров'я."
+msgstr "Restores %d%% health."
+
+msgid "зілля мани"
+msgstr "mana potion"
+
+msgid "Відновлює %d%% мани."
+msgstr "Restores %d%% mana."
+
+msgid "зілля прудкості"
+msgstr "swiftness potion"
+
+msgid "+%d%% швидкості на %d с."
+msgstr "+%d%% speed for %d s."
+
+msgid "зілля сили"
+msgstr "strength potion"
+
+msgid "+%d%% шкоди на %d с."
+msgstr "+%d%% damage for %d s."
+
+msgid "кам'яне зілля"
+msgstr "stone potion"
+
+msgid "На %d%% менше шкоди по тобі на %d с."
+msgstr "Take %d%% less damage for %d s."
+
+msgid "З %d-го рівня"
+msgstr "From level %d"
+
+msgid "Торба повна"
+msgstr "Bag is full"
+
+msgid "Загляни завтра — вправа нова."
+msgstr "Drop by tomorrow — there'll be a new drill."
+
+msgid "Добра робота. Завтра приходь знову — справи в Прихистку не закінчуються."
+msgstr "Good work. Come back tomorrow — there's always something to do in the Haven."
+
+msgid "гем"
+msgstr "gem"
+
+msgid "геми"
+msgstr "gems"
+
+msgid "гемів"
+msgstr "gems"
+
+msgid "річ на вибір"
+msgstr "item of your choice"
+
+msgid "Завдання виконано: %s"
+msgstr "Quest complete: %s"
+
+msgid "Не відходь далеко, я боюся!"
+msgstr "Don't go far, I'm scared!"
+
+msgid "Дякую, що прийшов за мною…"
+msgstr "Thank you for coming for me…"
+
+msgid "Тільки не кидай мене тут!"
+msgstr "Just don't leave me here!"
+
+msgid "Он уже видно міські мури!"
+msgstr "Look, the town walls are already in sight!"
+
+msgid "Рекс"
+msgstr "Rex"
+
+msgid "Пампуха"
+msgstr "Pampukha"
+
+msgid "Староста чекає"
+msgstr "The Elder awaits"
+
+msgid "Ласкаво просимо до Прихистку, мандрівнику! Я Іван, вартовий брами. Таких, як ти, тут зустрічають не з хлібом-сіллю, а зі списком справ — бо за мурами неспокійно. Біжи до Старійшини Остапа — прямо вулицею, через ринок, він біля порталу. А за добрий почин він тебе не обділить."
+msgstr "Welcome to the Haven, traveler! I'm Ivan, the gate guard. Folks like you aren't greeted with bread and salt here, but with a to-do list — it's restless beyond the walls. Run to Elder Ostap — straight down the street, past the market, he's by the portal. He won't leave you empty-handed for a good start."
+
+msgid "Старійшина Остап — біля великого порталу: вулицею через ринок і до кінця Алеї героїв. Не барись!"
+msgstr "Elder Ostap is by the great portal: down the street past the market to the end of the Heroes' Alley. Don't dawdle!"
+
+msgid "Ага, новий мандрівник! Іван уже встиг передати, що ти йдеш. Ось, візьми — для початку тобі знадобиться хоч щось на голову. Обирай, ким хочеш стати: від цього залежить, що ти носитимеш."
+msgstr "Aha, a new traveler! Ivan already sent word you were coming. Here, take this — you'll need something for your head to start with. Choose who you want to be: it decides what you'll wear."
+
+msgid "Дійти до Старійшини Остапа біля порталу"
+msgstr "Reach Elder Ostap by the portal"
+
+msgid "Чисті луки"
+msgstr "Clear the meadows"
+
+msgid "Луки за брамою колись були найкращим пасовиськом, а тепер там кишить слиз і руді лисиці. Діти бояться виходити за браму. Прожени їх — шестеро, не більше, і луки знову стануть нашими. Не бійся: вони слабкі."
+msgstr "The meadows beyond the gate were once the best pasture, and now they're crawling with slime and red foxes. The children are afraid to leave. Drive them off — six, no more, and the meadows are ours again. Don't be afraid: they're weak."
+
+msgid "Слиз і лисиці — на луках, просто за брамою на південь. Шестеро, не більше."
+msgstr "Slimes and foxes are in the meadows, just south of the gate. Six, no more."
+
+msgid "Тепер дітям можна гратися на траві. Дякую! Ось тобі ще річ, що стане в пригоді. Обирай уважно — повернути не вийде. Тепер зайди в кузню до Богдана — він давно шукає когось із міцними руками."
+msgstr "Now the children can play on the grass. Thank you! Here's something that will come in handy. Choose carefully — you can't give it back. Now go to Bohdan's forge — they've long been looking for someone with strong hands."
+
+msgid "Прогнати слиз і лисиць на луках"
+msgstr "Drive the slimes and foxes from the meadows"
+
+msgid "Залізо для ковальні"
+msgstr "Iron for the forge"
+
+msgid "Хлопче, гарна сталь починається з доброї руди. На східному краї лук, де каміння виходить із землі, іржавіють уламки старого заліза — вони ще годяться. Зібрав би мені п'ять шматків — я б тобі за це щось викував."
+msgstr "Good steel starts with good ore, lad. At the eastern edge of the meadows, where stones break through the soil, scraps of old iron are rusting — they're still good. Bring me five pieces and I'll forge you something for it."
+
+msgid "Іржаве залізо блищить поміж каміння на східному краї лук. П'ять шматків."
+msgstr "Rusty iron glints among the stones at the eastern edge of the meadows. Five pieces."
+
+msgid "Оце залізо! Гляди, як дзвенить. Добре, що я знайшов того, хто не боїться трохи пройтись. Ось штани — міцні, обирай, що тобі до вподоби. І ще: Мудрець Велимир питав, чи не заглянеш до нього."
+msgstr "Now that's iron! Listen to it ring. Good thing I found someone who isn't afraid of a little walk. Here are trousers — sturdy ones, pick what you like. Also: Sage Velymyr asked if you'd drop by."
+
+msgid "Підібрати залізо"
+msgstr "Pick up iron"
+
+msgid "Зібрати уламки заліза на лузі"
+msgstr "Gather iron scraps in the meadow"
+
+msgid "Лугові трави"
+msgstr "Meadow herbs"
+
+msgid "Мої настоянки закінчуються. На заході лук, де ще не було бою, росте сріблястий дзвінок — він світиться на сонці. Збери шість стебел, і я зроблю з них щось корисне. Лише не мни квітів, будь ласка."
+msgstr "My tinctures are running out. In the western meadow, where there's been no fighting, silverbell grows — it glows in the sun. Gather six stems and I'll make something useful of them. Just don't crush the flowers, please."
+
+msgid "Сріблястий дзвінок росте на західному боці лук, трохи далі від брами."
+msgstr "Silverbell grows on the western side of the meadows, a bit farther from the gate."
+
+msgid "Чудово, свіжі й цілі! Дякую. А тобі — взуття мандрівника: у ньому легше йти далеко. Обирай. А тепер покажися Наставниці Дарині в казармі — вона вирішить, чи ти готовий."
+msgstr "Wonderful, fresh and whole! Thank you. And for you — traveler's footwear: it makes long walks easier. Choose. Now go show yourself to Mentor Daryna in the barracks — she'll decide whether you're ready."
+
+msgid "Зібрати траву"
+msgstr "Gather herbs"
+
+msgid "Зібрати сріблясті дзвінки на лузі"
+msgstr "Gather silverbells in the meadow"
+
+msgid "Випробування сталлю"
+msgstr "Trial by steel"
+
+msgid "Ти вже в обновках, а це не прикраса. Покажи, що вмієш: на лузі блукає Іржавий Кабан — старий, злий і міцний. Перевір на ньому, ким ти став. Вдягни все, що отримав, і йди — а повернешся, я дам тобі справжню зброю класу."
+msgstr "You're in new gear now, and it's not just decoration. Show what you can do: the Rusty Boar roams the meadow — old, mean and tough. Test what you've become on him. Wear everything you've received and go — come back and I'll give you a real class weapon."
+
+msgid "Іржавого Кабана видно на півдні лук. Він сильніший за звичайних, не поспішай."
+msgstr "The Rusty Boar is seen in the south of the meadows. He's stronger than usual, don't rush."
+
+msgid "Живий і навіть не подряпаний! Тепер тримай зброю — вона вирішує, ким ти будеш у бою. Обирай, що тобі ближче: меч, щит, жезл, лук чи посох. Далі — по-дорослому: Пастух Тарас за брамою не дає ради з вовками, а Старійшина чує стогін із порталу."
+msgstr "Alive and not even scratched! Now take a weapon — it decides who you'll be in battle. Pick what suits you: sword, shield, wand, bow or staff. From here on it's grown-up work: Shepherd Taras beyond the gate can't handle the wolves, and the Elder hears moaning from the portal."
+
+msgid "Вдягнути отримані речі (кнопка спорядження)"
+msgstr "Equip the items you received (gear button)"
+
+msgid "Перемогти Іржавого Кабана"
+msgstr "Defeat the Rusty Boar"
+
+msgid "Іржавий Кабан"
+msgstr "Rusty Boar"
+
+msgid "Обхід лук"
+msgstr "Meadow patrol"
+
+msgid "Мої хлопці не встигають оглядати луки: то слиз, то вовки. Піди по колу: східний край, південь, західний — і гляди, чи нічого не порушено. Просто пройдись, а мені розкажеш, що там."
+msgstr "My lads can't keep up with the meadows: slimes one day, wolves the next. Make the rounds: the eastern edge, the south, the western edge — and see that nothing's amiss. Just walk it, and tell me what's there."
+
+msgid "Три точки: схід, південь, захід лук. Просто дійди до кожної."
+msgstr "Three points: east, south and west of the meadows. Just reach each one."
+
+msgid "Чисто? Тоді можна спати спокійно. Дякую за обхід — ось тобі за труд."
+msgstr "All clear? Then I can sleep easy. Thanks for the patrol — here's for your trouble."
+
+msgid "Дійти до східного краю лук"
+msgstr "Reach the eastern edge of the meadows"
+
+msgid "Дійти до південного краю"
+msgstr "Reach the southern edge"
+
+msgid "Дійти до західного краю"
+msgstr "Reach the western edge"
+
+msgid "Лисяче хутро"
+msgstr "Fox fur"
+
+msgid "Щоб ти знав, найкраще хутро в цій долині — лисяче. Руде, м'яке, не лізе. Шкурок п'ять — і я продам їх так, що й тобі лишиться на чарку. Хіба що лисиці не дадуться!"
+msgstr "Just so you know, the best fur in this valley is fox. Red, soft, doesn't shed. Five pelts — and I'll sell them so well there'll be something left for a drink for you. Unless the foxes won't give in!"
+
+msgid "Лисячі шкурки — з лисиць на луках. Не з кожної, але з більшості."
+msgstr "Fox pelts come from foxes in the meadows. Not from every one, but from most."
+
+msgid "Бачиш, яка краса! Ось твоя частка. Заходь ще — торгівля ніколи не стоїть на місці."
+msgstr "Look at that beauty! Here's your share. Come again — trade never stands still."
+
+msgid "Здобути лисяче хутро"
+msgstr "Get fox fur"
+
+msgid "Слизова настоянка"
+msgstr "Slime tincture"
+
+msgid "Слиз із лук — найкращий закріплювач для зілля, якщо знати як його брати. Пара склянок осаду з маленьких слизняків — і я зварю тобі міцне зілля. Тільки не принось його в долонях, бо роз'їсть."
+msgstr "Meadow slime is the best fixative for potions, if you know how to collect it. A couple of jars of residue from little slimes — and I'll brew you a strong potion. Just don't carry it in your hands, it eats through."
+
+msgid "Осад із слизу беруть лише з живих слизняків, інакше згущується."
+msgstr "Slime residue can only be taken from live slimes, otherwise it thickens."
+
+msgid "Ідеальна консистенція. Тримай, це корисніше за золото — принаймні для мене."
+msgstr "Perfect consistency. Here, this is more useful than gold — for me, at least."
+
+msgid "Слизовий осад"
+msgstr "Slime residue"
+
+msgid "Здобути слизовий осад"
+msgstr "Get slime residue"
+
+msgid "Ікла для точила"
+msgstr "Tusks for the grindstone"
+
+msgid "Кабанячі ікла — найкращі для точила: тверді, але не крихкі. Їх треба чотири. Кабани гуляють біля ферми та в лісі — вони злі, але ти вже не новачок."
+msgstr "Boar tusks are the best for a grindstone: hard but not brittle. I need four. Boars roam near the farm and in the forest — they're mean, but you're no longer a beginner."
+
+msgid "Кабани вештаються навколо ферми. Береш ікла лише з тих, що упали."
+msgstr "Boars wander around the farm. Take tusks only from the fallen ones."
+
+msgid "Гарні ікла! Тепер точило нагострить що завгодно. Ось, візьми — і не забувай навідуватись."
+msgstr "Fine tusks! Now the grindstone will sharpen anything. Here, take this — and don't forget to visit."
+
+msgid "Кабанячі ікла"
+msgstr "Boar tusks"
+
+msgid "Здобути кабанячі ікла"
+msgstr "Get boar tusks"
+
+msgid "Забутий форпост"
+msgstr "The forgotten outpost"
+
+msgid "На самому півдні, де закінчуються луки, стоїть старий сторожовий пост. Мої попередники покинули його, а ріг лишився. Дійди й засурми — нехай знають, що ми ще пильнуємо. Лише обережно: вовки теж туди заглядають."
+msgstr "At the very south, where the meadows end, stands an old watch post. My predecessors abandoned it, but the horn remains. Go and blow it — let them know we're still on watch. Just be careful: wolves wander there too."
+
+msgid "Форпост стоїть на південному краю долини, понад двісті кроків від брами."
+msgstr "The outpost stands at the southern edge of the valley, more than two hundred paces from the gate."
+
+msgid "Чув звідси ріг! Добра робота. Тепер і далекі села знають, що тут хтось є."
+msgstr "Heard the horn all the way here! Good work. Now even the far villages know someone is here."
+
+msgid "Дійти до старого форпосту"
+msgstr "Reach the old outpost"
+
+msgid "Засурмити"
+msgstr "Blow the horn"
+
+msgid "Засурмити в ріг на форпості"
+msgstr "Blow the horn at the outpost"
+
+msgid "Вовки біля загону"
+msgstr "Wolves by the paddock"
+
+msgid "Ці вовки вже третю ніч кружляють біля мого загону. Альпаки тремтять, не їдять. Прожени їх, вояче — чотирьох буде досить, інші злякаються."
+msgstr "Those wolves have been circling my paddock for three nights. The alpacas are trembling, they won't eat. Drive them off, warrior — four will be enough, the rest will get scared."
+
+msgid "Вовки блукають на лугах біля загону. Лише чотири."
+msgstr "Wolves roam the meadows near the paddock. Only four."
+
+msgid "Нарешті тихо. Бачиш, альпаки заспокоїлись? Дякую тобі, мандрівнику."
+msgstr "Quiet at last. See how the alpacas have calmed down? Thank you, traveler."
+
+msgid "Прогнати вовків від загону"
+msgstr "Drive the wolves away from the paddock"
+
+msgid "Годівниці"
+msgstr "Feeders"
+
+msgid "Мої альпаки не їдять, поки не наситяться... звісно, це жарт. Мені просто бракує рук: насип їм корму в чотири годівниці довкола загону — і я нарешті присяду."
+msgstr "My alpacas won't eat until they're full… that's a joke, of course. I just don't have enough hands: pour feed into the four feeders around the paddock — and I'll finally sit down."
+
+msgid "Годівниці стоять довкола загону. Корм я вже залишив поряд."
+msgstr "The feeders stand around the paddock. I've left the feed nearby."
+
+msgid "Ось так! Тепер вони їстимуть цілий день. Золота вам, добра людино."
+msgstr "There you go! Now they'll eat all day. Gold to you, good soul."
+
+msgid "Насипати корму"
+msgstr "Pour feed"
+
+msgid "Насипати корму в годівниці"
+msgstr "Pour feed into the feeders"
+
+msgid "Збіглий альпака"
+msgstr "Runaway alpaca"
+
+msgid "Пампуха — моя найкраща альпака — втекла вчора вночі. Каже одна жінка, що бачила її біля старої межі, на півдні. Приведи її назад — тільки не лякай. Вона любить, коли з нею ласкаво."
+msgstr "Pampukha — my finest alpaca — ran off last night. A woman says she saw her by the old boundary, in the south. Bring her back — just don't scare her. She likes to be treated gently."
+
+msgid "Пампуха пасеться на південному сході лук. Підійди й поклич її — вона піде за тобою."
+msgstr "Pampukha is grazing in the southeast of the meadows. Walk up and call her — she'll follow you."
+
+msgid "Пампуха! Ти моя пустунка! Ну дякую, друже, ти не уявляєш, як це для мене важливо. До речі, Фермер Гнат на заході лютує — круки доїдають його жито. Підсоби йому."
+msgstr "Pampukha! You little rascal! Thank you, friend, you have no idea how much this means to me. By the way, Farmer Hnat in the west is fuming — crows are eating up his rye. Lend him a hand."
+
+msgid "Привести Пампуху до загону"
+msgstr "Bring Pampukha to the paddock"
+
+msgid "Круки на ниві"
+msgstr "Crows in the field"
+
+msgid "Дивись, що ці чорні розбійники роблять з моїм житом! Я вже й опудало ставив — вони на нього сідають і сміються. Прожени їх звідти, будь ласка. Шестеро, не менше."
+msgstr "Look what those black bandits are doing to my rye! I put up a scarecrow — they sit on it and laugh. Drive them off, please. Six, no fewer."
+
+msgid "Круки літають над полем — стріляй, коли підлетять близько."
+msgstr "Crows fly over the field — shoot when they come close."
+
+msgid "Нарешті спокій над житом! Гарний ти хлопець, тримай за труд."
+msgstr "Peace over the rye at last! You're a good lad, here's for your work."
+
+msgid "Прогнати круків із ниви"
+msgstr "Drive the crows from the field"
+
+msgid "Врожай моркви"
+msgstr "Carrot harvest"
+
+msgid "Сезон збирати моркву, а в мене спина не та, та й помічників нема. Назбирай вісім морквин на південному полі — і я приготую тобі такий суп, що пальчики оближеш."
+msgstr "It's carrot season, but my back isn't what it used to be, and I've no helpers. Pick eight carrots in the southern field — and I'll make you a soup so good you'll lick your fingers."
+
+msgid "Морква росте на полі за хатою, на захід від колодязя. Вісім штук, не пошкодь стеблин."
+msgstr "Carrots grow in the field behind the house, west of the well. Eight of them, don't damage the stalks."
+
+msgid "Гарна морква! Бачиш, які гладкі? Обід за мною. А поки що візьми це."
+msgstr "Fine carrots! See how smooth they are? Lunch is on me. Meanwhile, take this."
+
+msgid "Висмикнути"
+msgstr "Pull up"
+
+msgid "Назбирати моркви на полі"
+msgstr "Pick carrots in the field"
+
+msgid "Дикі кабани"
+msgstr "Wild boars"
+
+msgid "Кабани риють мою ріллю — цілі смуги вивернули! Це не жарти: якщо так піде далі, буду голодувати взимку. Чотири кабани — і земля відпочине."
+msgstr "Boars are digging up my fields — whole strips torn up! No joke: if this goes on, I'll starve in winter. Four boars — and the land can rest."
+
+msgid "Кабани риють поле на околиці ферми."
+msgstr "Boars are digging in the field on the edge of the farm."
+
+msgid "Тепер поле лишилось цілим. Дякую, добродію, це справжня послуга."
+msgstr "Now the field is safe. Thank you, kind sir, that's a real favor."
+
+msgid "Прогнати диких кабанів"
+msgstr "Drive off the wild boars"
+
+msgid "Загублений Рекс"
+msgstr "Lost Rex"
+
+msgid "Мій пес Рекс пішов за якимось запахом і не повернувся. Бачили його на узліссі, на заході, біля старої стежки. Приведи його додому — він слухняний, піде за тобою, лише підійди й поклич."
+msgstr "My dog Rex followed some scent and never came back. He was seen at the forest edge, in the west, by the old trail. Bring him home — he's obedient, he'll follow you, just walk up and call him."
+
+msgid "Рекса востаннє бачили на заході, на узліссі. Він піде за тобою."
+msgstr "Rex was last seen in the west, at the forest edge. He will follow you."
+
+msgid "Рекс! Ти ж мій розумник! Ох, мандрівнику, як же я тобі вдячний. Не знаю, як віддячити… А мірошник Омелько бідкався, що вітер розкидав снопи з воза. Сходи до млина."
+msgstr "Rex! My clever boy! Oh traveler, I'm so grateful. I don't know how to repay you… And Miller Omelko was fretting that the wind scattered sheaves off his cart. Go to the mill."
+
+msgid "Привести Рекса на ферму"
+msgstr "Bring Rex to the farm"
+
+msgid "Снопи для млина"
+msgstr "Sheaves for the mill"
+
+msgid "Борошно сьогодні не змелеш: жорна стоять, снопів нема. Назбирай шість снопів довкола — вітер розкидав з воза. Я б і сам, та вітряк не залишиш."
+msgstr "No flour will be ground today: the millstones stand still, there are no sheaves. Gather six sheaves around — the wind scattered them off the cart. I'd do it myself, but I can't leave the windmill."
+
+msgid "Снопи розкидані довкола млина. Шість штук."
+msgstr "The sheaves are scattered around the mill. Six of them."
+
+msgid "От тепер зможу змолоти! Дякую, ось тобі за допомогу."
+msgstr "Now I can grind! Thank you, here's something for your help."
+
+msgid "Взяти сніп"
+msgstr "Take sheaf"
+
+msgid "Зібрати розкидані снопи"
+msgstr "Gather the scattered sheaves"
+
+msgid "Вовки біля млина"
+msgstr "Wolves by the mill"
+
+msgid "Вночі на дорозі до млина вили вовки — аж мурашки по спині. Помели я вчора й не зміг, бо боявся йти. Прогони п'ятьох, добродію, і дорога знову буде вільна."
+msgstr "At night wolves howled on the road to the mill — gave me chills. I couldn't grind yesterday, afraid to go. Drive off five of them, good sir, and the road will be free again."
+
+msgid "Вовки блукають на дорозі навколо млина."
+msgstr "Wolves roam the road around the mill."
+
+msgid "Тихо, нарешті! Тримай: це борошно на чорний день, а це за працю. І ще чув: у пана Ярослава на сході біда — дочка пропала. Поспіши до маєтку."
+msgstr "Quiet at last! Here: this flour is for a rainy day, and this for your work. Also, I heard there's trouble at Lord Yaroslav's in the east — his daughter is missing. Hurry to the manor."
+
+msgid "Розігнати вовків біля млина"
+msgstr "Drive off the wolves by the mill"
+
+msgid "Зникла Оксана"
+msgstr "Oksana is missing"
+
+msgid "Мандрівнику, прошу тебе. Моя дочка Оксана пішла вчора по трави до лісу — і не повернулась. Слуги кажуть, що бачили на узліссі вовків. Мисливець Лесь, що живе на заході, знає ліс як свої п'ять пальців. Знайди його й дізнайся, що бачив."
+msgstr "Traveler, I beg you. My daughter Oksana went into the forest for herbs yesterday — and didn't come back. The servants say they saw wolves at the forest edge. Hunter Les, who lives in the west, knows the forest like the back of his hand. Find him and learn what he saw."
+
+msgid "Мисливець Лесь живе на заході, на узліссі. Швидше, поки не пізно."
+msgstr "Hunter Les lives in the west, at the forest edge. Hurry, before it's too late."
+
+msgid "Оксана… мала моя Оксана. Кажеш, Лесь щось знайшов? Тоді не гайся."
+msgstr "Oksana… my little Oksana. You say Les found something? Then don't delay."
+
+msgid "Знайти мисливця Леся на узліссі"
+msgstr "Find Hunter Les at the forest edge"
+
+msgid "Сліди в хащах"
+msgstr "Tracks in the thicket"
+
+msgid "Дівчину бачив один пастух: пішла в хащі за грибами й... ось тут її сліди. Вони ведуть углиб, до старого вовчого лігва, на північному заході. Там завжди повно вовків. Скажу чесно: сам би не пішов. Але ти — ходи. Біля лігва вовки кружляють, — як побачиш, не гай часу."
+msgstr "A shepherd saw the girl: she went into the thicket for mushrooms and… here are her tracks. They lead deeper, to the old wolf den, in the northwest. It's always full of wolves there. I'll be honest: I wouldn't go myself. But you — go. Wolves circle the den — when you see them, don't waste time."
+
+msgid "Лігво — глибоко на північному заході, між скель. Йди по стежці."
+msgstr "The den is deep in the northwest, among the rocks. Follow the trail."
+
+msgid "Живою знайшов? Ох, дякувати богам. Не гайся — проведи її до Старійшини, там безпечно."
+msgstr "You found her alive? Oh, thank the gods. Don't delay — take her to the Elder, it's safe there."
+
+msgid "Знайти лігво вовків (північний захід)"
+msgstr "Find the wolf den (northwest)"
+
+msgid "Розігнати вовків біля Оксани"
+msgstr "Drive off the wolves around Oksana"
+
+msgid "Додому, до Старійшини"
+msgstr "Home, to the Elder"
+
+msgid "Ох… ти знайшов мене! Я так боялась! Вони кружляли і кружляли… Благаю, відведи мене звідси, скоріше. Йдемо до Старійшини Остапа в Прихисток — там нас ніхто не зачепить. Тільки не кидай мене, будь ласка!"
+msgstr "Oh… you found me! I was so scared! They kept circling and circling… Please take me away from here, quickly. Let's go to Elder Ostap in the Haven — no one will touch us there. Just don't leave me, please!"
+
+msgid "Тримайся поряд, я боюся! Веди мене до Старійшини."
+msgstr "Stay close, I'm scared! Take me to the Elder."
+
+msgid "Остапе, прошу, захисти мене! Мені тільки б до тата… Дякую тобі, мій герой, ти урятував мені життя."
+msgstr "Ostap, please, protect me! I only want to get to my father… Thank you, my hero, you saved my life."
+
+msgid "Провести Оксану до Старійшини Остапа"
+msgstr "Escort Oksana to Elder Ostap"
+
+msgid "Вдячність маєтку"
+msgstr "The manor's gratitude"
+
+msgid "Оксана в безпеці, і це завдяки тобі. Її батько, Ярослав, місця собі не знаходить. Піди до маєтку на схід — він захоче особисто подякувати."
+msgstr "Oksana is safe, and it's thanks to you. Her father, Yaroslav, is beside himself. Go to the manor in the east — he'll want to thank you in person."
+
+msgid "Маєток Ярослава — на сході долини, за перехрестям."
+msgstr "Yaroslav's manor is in the east of the valley, past the crossroads."
+
+msgid "Моя дівчинка вдома, жива! Мандрівнику, я не знаю, чим тебе віддячити. Бери — це найкраще, що в мене є."
+msgstr "My girl is home, alive! Traveler, I don't know how to repay you. Take this — it's the best I have."
+
+msgid "Прийти до маєтку Ярослава"
+msgstr "Come to Yaroslav's manor"
+
+msgid "Розбійники на дорозі"
+msgstr "Bandits on the road"
+
+msgid "Крім дочки, у мене ще біда — розбійники на торговій дорозі. Вчора вкрали віз із зерном, позавчора — теж. Мої люди бояться виходити за браму. Прибери шістьох, і дорога знову стане вільною."
+msgstr "Besides my daughter, I have another trouble — bandits on the trade road. Yesterday they stole a cart of grain, and the day before too. My people are afraid to leave the gate. Get rid of six, and the road will be free again."
+
+msgid "Розбійники ховаються біля маєтку й дороги, що веде до перехрестя."
+msgstr "Bandits hide near the manor and along the road to the crossroads."
+
+msgid "Дорога вільна! Тепер купці знову приїдуть. Тримай свою винагороду."
+msgstr "The road is free! Now the merchants will come again. Take your reward."
+
+msgid "Прибрати розбійників із дороги"
+msgstr "Clear the bandits from the road"
+
+msgid "Родинна скринька"
+msgstr "The family casket"
+
+msgid "Серед того, що вкрали розбійники, була скринька моєї покійної дружини. Нічого цінного, але пам'ять… Мені сказали, що її кинули біля перехрестя, під старим каменем. Знайди й принеси — буду дуже вдячний."
+msgstr "Among the things the bandits stole was my late wife's casket. Nothing valuable, but the memory… I was told they dumped it by the crossroads, under an old stone. Find it and bring it back — I'd be very grateful."
+
+msgid "Скринька лежить біля перехрестя на захід від маєтку, під каменем."
+msgstr "The casket lies by the crossroads west of the manor, under a stone."
+
+msgid "Вона! Цілісінька… Дякую тобі, мандрівнику. Це більше, ніж золото. Мисливець Лесь на узліссі просив прислати когось тямущого — звір там геть знахабнів."
+msgstr "It's hers! Not a scratch… Thank you, traveler. This is worth more than gold. Hunter Les at the forest edge asked for someone capable — the beasts there have grown far too bold."
+
+msgid "Взяти скриньку"
+msgstr "Take the casket"
+
+msgid "Знайти скриньку біля перехрестя"
+msgstr "Find the casket by the crossroads"
+
+msgid "Вовчі шкури"
+msgstr "Wolf pelts"
+
+msgid "Хто полює у лісі, той знає ціну доброї шкури. Вовки цього року жирні й пухнасті. Потрібно шість шкур — як з'єднаю їх, вийде тепла ковдра на всю зиму. Берись, доки вовки не вимерзли."
+msgstr "Whoever hunts in the forest knows the worth of a good pelt. Wolves are fat and fluffy this year. I need six pelts — stitched together, they'll make a warm blanket for the whole winter. Get to it before the wolves freeze."
+
+msgid "Вовки вешкаються по всьому лісі. З кожного не береш — лише з найбільших."
+msgstr "Wolves roam all over the forest. Don't take from every one — only from the biggest."
+
+msgid "Оце добротні шкури! Розкішна ковдра вийде. Ось, твоя частка, ти заслужив."
+msgstr "Now these are fine pelts! It'll make a splendid blanket. Here's your share, you've earned it."
+
+msgid "Вовча шкура"
+msgstr "Wolf pelt"
+
+msgid "Здобути вовчі шкури"
+msgstr "Get wolf pelts"
+
+msgid "Пастки на узліссі"
+msgstr "Traps at the forest edge"
+
+msgid "Лисиці ходять за моїми курми, а пастки тривають довго. Розстав чотири довкола — я залишив залізні поруч, залишилося лише розкласти. Слідкуй, щоб мотузка була натягнута."
+msgstr "Foxes go after my hens, and traps take a long time. Set four around — I left the iron ones nearby, you only need to lay them out. Make sure the cord is taut."
+
+msgid "Місця для пасток я позначив на узліссі. Лише розклади."
+msgstr "I've marked the spots for traps at the forest edge. Just lay them out."
+
+msgid "Чудово розставлено! Тепер лисиці мене не потурбують. Тримай, це від мене."
+msgstr "Beautifully set! Now the foxes won't bother me. Here, this is from me."
+
+msgid "Поставити пастку"
+msgstr "Set trap"
+
+msgid "Поставити пастки на узліссі"
+msgstr "Set traps at the forest edge"
+
+msgid "Ікластий Вожак"
+msgstr "The Tusked Alpha"
+
+msgid "Тут завівся кабан-велетень — хтось його вже прозвав Ікластим Вожаком. Він розгромив два мисливські табори й хату старого Гордія. Мені самому не впоратись. Допоможи: ти ще молодий, але швидкий."
+msgstr "A giant boar has turned up here — someone has already nicknamed it the Tusked Alpha. It wrecked two hunting camps and old Hordii's house. I can't handle it alone. Help me: you're still young, but quick."
+
+msgid "Вожак тримається в хащах на північ від мого табору."
+msgstr "The Alpha keeps to the thickets north of my camp."
+
+msgid "Він упав? Ну ти даєш! Слава про тебе піде по всьому лісі. Друїдка Велеслава з хащів каже, що ліс хворіє. Сходи до неї."
+msgstr "It fell? Well, aren't you something! Your fame will spread through the whole forest. Druidess Veleslava from the thicket says the forest is sick. Go to her."
+
+msgid "Перемогти Ікластого Вожака"
+msgstr "Defeat the Tusked Alpha"
+
+msgid "Світні гриби"
+msgstr "Glowing mushrooms"
+
+msgid "Ліс хворіє, друже. Я бачу це в корінні. Щоб вилікувати його, мені потрібні світні гриби — вони ростуть у вологій тіні навколо поляни. Шість штук, і я зможу зварити відвар. Дбай, щоб не торкатись мух: вони отруйні."
+msgstr "The forest is sick, friend. I see it in the roots. To heal it, I need glowing mushrooms — they grow in the damp shade around the glade. Six of them, and I can brew a decoction. Take care not to touch the toadstools: they're poisonous."
+
+msgid "Світні гриби росте навколо моєї поляни, у вологому затінку."
+msgstr "Glowing mushrooms grow around my glade, in the damp shade."
+
+msgid "Дякую тобі, друже. Тепер ліс має шанс. Це від мене, носи — і хай ліс тебе береже."
+msgstr "Thank you, friend. Now the forest has a chance. This is from me, wear it — and may the forest keep you."
+
+msgid "Зібрати гриб"
+msgstr "Pick mushroom"
+
+msgid "Зібрати світні гриби біля поляни"
+msgstr "Gather glowing mushrooms near the glade"
+
+msgid "Хвороба лісу"
+msgstr "The forest's sickness"
+
+msgid "Плюваки й грибники розплодились не за правилами — їх щось підживлює. Вони плюються кислотою й псують дерева. Прибери шістьох, і ми побачимо, що буде далі. Тільки не стань на їхній слизький слід."
+msgstr "Spitters and mushroomlings have multiplied against all rules — something is feeding them. They spit acid and spoil the trees. Get rid of six, and we'll see what happens next. Just don't step in their slimy trail."
+
+msgid "Плюваки сидять у глибині лісу, на півночі від поляни."
+msgstr "Spitters lurk deep in the forest, north of the glade."
+
+msgid "Менше стало отрути. Тепер трохи легше дихати. Дякую."
+msgstr "Less poison now. It's a bit easier to breathe. Thank you."
+
+msgid "Прибрати плюваків і грибників"
+msgstr "Clear out spitters and mushroomlings"
+
+msgid "Камені предків"
+msgstr "Stones of the ancestors"
+
+msgid "У цьому лісі є три давні камені, що тримають його живим. Коли вони тьмяніють — ліс слабне. Торкнись кожного, і вони засвітяться знову. Лише не ломи їх, тут кожен камінь — пам'ять."
+msgstr "There are three ancient stones in this forest that keep it alive. When they dim, the forest weakens. Touch each one and they'll glow again. Just don't break them, every stone here is a memory."
+
+msgid "Камені стоять на півдні, заході й сході від моєї поляни."
+msgstr "The stones stand south, west and east of my glade."
+
+msgid "Відчуваю, як ліс відгукується! Ти зробив добру справу, друже. Прийми цей дар."
+msgstr "I can feel the forest answering! You've done a good deed, friend. Accept this gift."
+
+msgid "Торкнутись каменя"
+msgstr "Touch the stone"
+
+msgid "Оживити три камені предків"
+msgstr "Revive the three ancestor stones"
+
+msgid "Поламане дерево"
+msgstr "The broken tree"
+
+msgid "Одне з наших дерев-вартових зламалося й тепер ходить, мов навіжене. Ліс не вибачить нам, якщо воно впаде на когось. Заспокой його — на жаль, лише сталлю."
+msgstr "One of our sentinel trees has broken and now walks like a madman. The forest won't forgive us if it falls on someone. Calm it — sadly, only with steel."
+
+msgid "Ходяче дерево блукає десь на північ від поляни."
+msgstr "The walking tree wanders somewhere north of the glade."
+
+msgid "Ліс видихнув. Дякую, воїне. Ось, візьми — тобі тепер потрібніше. А гробар Ігнат на півночі не спить уже тиждень: на цвинтарі ворушаться мертві."
+msgstr "The forest breathes out. Thank you, warrior. Here, take this — you need it more now. And Gravedigger Ihnat in the north hasn't slept for a week: the dead are stirring in the graveyard."
+
+msgid "Заспокоїти поламане дерево"
+msgstr "Calm the broken tree"
+
+msgid "Гноми в штольні"
+msgstr "Gnomes in the diggings"
+
+msgid "Вони вилізли з нижніх ходів і тепер патрулюють мою каменярню! Мої хлопці розбіглися, а в мене план з видобутку. Прибери вісьмох — а там побачимо, що з цим робити."
+msgstr "They crawled out of the lower tunnels and now patrol my quarry! My lads ran off, and I've got a mining quota. Get rid of eight — and then we'll see what to do."
+
+msgid "Гноми шмигають по каменярні й біля входу до шахти."
+msgstr "Gnomes scurry around the quarry and near the mine entrance."
+
+msgid "Тихіше стало, слава каменю. Тримай свою платню, хай і невелику."
+msgstr "Quieter now, praise the stone. Here's your pay, small as it is."
+
+msgid "Прогнати гномів із каменярні"
+msgstr "Drive the gnomes from the quarry"
+
+msgid "Руда для горна"
+msgstr "Ore for the furnace"
+
+msgid "Мій горн вже тиждень холодний — бо вся руда в забої. Нагорі, де осипалось, лежить залишок видобутку, жирний і блискучий. Збери вісім шматків — відлили б із них хоч пару кувалд."
+msgstr "My furnace has been cold for a week — all the ore is down in the face. Up top, where it caved in, some of the yield is lying around, rich and shiny. Gather eight chunks — enough to cast a couple of sledgehammers."
+
+msgid "Руда лежить на осипах біля каменярні, дивись під ноги."
+msgstr "The ore lies on the scree near the quarry, watch your step."
+
+msgid "Оце руда так руда! Відкували б з неї що завгодно. Дякую, мандрівнику."
+msgstr "Now that's ore! You could forge anything from it. Thank you, traveler."
+
+msgid "Підібрати руду"
+msgstr "Pick up ore"
+
+msgid "Зібрати руду на осипах"
+msgstr "Gather ore on the scree"
+
+msgid "Залізний вартовий"
+msgstr "The iron sentinel"
+
+msgid "У забої оживає старий вартовий — залізний голем, що стоїть тут ще з тих часів, коли ми не народилися. Він нікого не пускає. Знайди його й зламай — інакше шахта так і лишиться закритою."
+msgstr "An old sentinel has come alive in the face — an iron golem that's stood here since before we were born. It lets no one through. Find it and break it — or the mine stays closed."
+
+msgid "Голем стоїть на осипах у центрі каменярні. Він повільний, але б'є дуже боляче."
+msgstr "The golem stands on the scree in the middle of the quarry. It's slow but hits very hard."
+
+msgid "Він упав! Нарешті ми можемо знову працювати. Тримай, ти це заслужив. Відьма Мара з болота на південному сході шукає сміливця. Платить щедро, не бійся."
+msgstr "It's down! At last we can work again. Take this, you've earned it. Witch Mara from the swamp in the southeast is looking for someone brave. She pays well, don't be shy."
+
+msgid "Зламати залізного вартового"
+msgstr "Break the iron sentinel"
+
+msgid "Тотеми орків"
+msgstr "Orc totems"
+
+msgid "На сході, біля скель, оселилися орки. Вони поставили три тотеми й тепер викликають якусь нечисть. Зруйнуй їх — спочатку розбери охорону, інакше не підступишся. Тотеми дерев'яні, горять, як хмиз."
+msgstr "Orcs have settled in the east, by the cliffs. They've put up three totems and are summoning some foul thing. Destroy them — deal with the guards first, or you won't get near. The totems are wooden, they burn like brushwood."
+
+msgid "Тотеми стоять у таборі орків на сході, біля підніжжя скель."
+msgstr "The totems stand in the orc camp in the east, at the foot of the cliffs."
+
+msgid "Дим бачив! Орки, мабуть, сердиті, але нехай. Ось тобі за мужність."
+msgstr "I saw the smoke! The orcs must be angry, but let them. Here's for your courage."
+
+msgid "Прибрати орків-вартових"
+msgstr "Take out the orc guards"
+
+msgid "Зруйнувати тотем"
+msgstr "Destroy totem"
+
+msgid "Зруйнувати тотеми орків"
+msgstr "Destroy the orc totems"
+
+msgid "Неспокійні кістки"
+msgstr "Restless bones"
+
+msgid "Я копаю могили тридцять років, і мертві завжди лежали тихо. А тепер... вони виходять. Вісім кістяків повзуть вночі з гробів. Допоможи, добродію, я старий — не маю сили."
+msgstr "I've been digging graves for thirty years, and the dead always lay quiet. And now… they're coming out. Eight skeletons crawl from their coffins at night. Help me, good sir, I'm old — I haven't the strength."
+
+msgid "Кістяки блукають поміж надгробків. Вони не люблять світла."
+msgstr "Skeletons wander among the headstones. They don't like light."
+
+msgid "Помер спокій! Завтра піду копати нову могилу, а тепер можна й по чарці. Дякую."
+msgstr "Peace has returned! Tomorrow I'll dig a new grave, and now we can have a drink. Thank you."
+
+msgid "Упокоїти неспокійні кістки"
+msgstr "Lay the restless bones to rest"
+
+msgid "Квіти на могили"
+msgstr "Flowers for the graves"
+
+msgid "У мене таке прохання, що й соромно просити: назбирай квітів, поклади на чотири могили. Це могили дітей, що померли в голодний рік. Ніхто, крім мене, до них не ходить."
+msgstr "I have a request I'm almost ashamed to ask: gather some flowers and lay them on four graves. They're the graves of children who died in the hungry year. No one but me visits them."
+
+msgid "Квіти ростуть на узліссі біля цвинтаря, могили — по колу."
+msgstr "Flowers grow at the forest edge by the graveyard, the graves are all around."
+
+msgid "Тепер вони не самотні. Дякую тобі, добра душе. Це для тебе, не відмовляйся."
+msgstr "Now they're not alone. Thank you, kind soul. This is for you, don't refuse."
+
+msgid "Зірвати квітку"
+msgstr "Pick flower"
+
+msgid "Зібрати польові квіти"
+msgstr "Gather wildflowers"
+
+msgid "Покласти квітку"
+msgstr "Lay a flower"
+
+msgid "Покласти квіти на могили"
+msgstr "Lay flowers on the graves"
+
+msgid "Іржавий ключ"
+msgstr "The rusty key"
+
+msgid "Склеп біля східної огорожі зачинений з давніх-давен. Ключ, кажуть, носить на шиї один із кістлявих магів. Забери його, відчини замок — подивимось, що там таке ховають. Тільки ж не лізь у склеп сам: там не для сміливців."
+msgstr "The crypt by the eastern fence has been locked for ages. They say one of the bony mages wears the key around its neck. Take it and open the lock — let's see what's hidden there. But don't go into the crypt alone: it's no place for the faint-hearted."
+
+msgid "Ключ носить кістяк-чаклун. Склеп — біля східної огорожі цвинтаря."
+msgstr "The key is carried by a skeleton sorcerer. The crypt is by the eastern fence of the graveyard."
+
+msgid "Шось там було, відчуваю. Але нехай. Ти зробив своє, а я — своє. Тримай. Десятник Гордій із каменярні на північному сході теж гукає на допомогу."
+msgstr "There was something in there, I can feel it. But never mind. You did your part, and I'll do mine. Here. Foreman Hordii from the quarry in the northeast is also calling for help."
+
+msgid "Забрати ключ у кістлявого мага"
+msgstr "Take the key from the bony mage"
+
+msgid "Відчинити склеп"
+msgstr "Open the crypt"
+
+msgid "Жаб'ячі лапки"
+msgstr "Frog legs"
+
+msgid "Маю замовлення на дуже складне зілля, а для нього потрібні лапки болотних жаб. Шість штук, не менше. Гляди, вони стрибучі й кусачі — не лови голими руками."
+msgstr "I've got an order for a very tricky potion, and it needs swamp frog legs. Six, no fewer. Mind you, they're jumpy and bitey — don't catch them with bare hands."
+
+msgid "Болотні жаби стрибають по краю болота. Лапки — з тих, що не втекли."
+msgstr "Swamp frogs hop along the edge of the swamp. Legs from the ones that didn't get away."
+
+msgid "Свіжі, ще тепленькі! Я зроблю з них шедевр. А ось і твоя частка."
+msgstr "Fresh, still warm! I'll make a masterpiece out of these. And here's your share."
+
+msgid "Жаб'яча лапка"
+msgstr "Frog leg"
+
+msgid "Здобути жаб'ячі лапки"
+msgstr "Get frog legs"
+
+msgid "Болотні лілеї"
+msgstr "Swamp lilies"
+
+msgid "Мені потрібні лілеї, що ростуть лише там, де вода темна, а повітря густе. П'ять квітів — не більше. Зривай обережно: вони легко в'януть, а мені потрібна свіжа пелюстка."
+msgstr "I need lilies that grow only where the water is dark and the air is thick. Five flowers, no more. Pick them carefully: they wilt easily, and I need a fresh petal."
+
+msgid "Лілеї світяться у воді на півдні болота."
+msgstr "The lilies glow in the water in the south of the swamp."
+
+msgid "Блакитні, живі… Ти справжній знавець. Прийми цей оберіг."
+msgstr "Blue, alive… You're a true expert. Accept this charm."
+
+msgid "Зірвати лілею"
+msgstr "Pick lily"
+
+msgid "Зібрати болотні лілеї"
+msgstr "Gather swamp lilies"
+
+msgid "Болотна нечисть"
+msgstr "Swamp vermin"
+
+msgid "П'явки й крабі розплодились так, що мої ставочки вже не мої. Прогони шістьох, і я зможу ловити пуголовків без сторожі."
+msgstr "Leeches and crabs have bred so much that my little ponds aren't mine anymore. Drive off six, and I can catch tadpoles without a guard."
+
+msgid "Нечисть сидить на мілководді й вздовж стежки."
+msgstr "The vermin sit in the shallows and along the path."
+
+msgid "Чисто. Тепер можна й чарівництвом займатись. Дякую."
+msgstr "All clean. Now I can do some witchery. Thank you."
+
+msgid "Прогнати болотну нечисть"
+msgstr "Drive off the swamp vermin"
+
+msgid "Ритуал при місяці"
+msgstr "Moonlight ritual"
+
+msgid "Щоб снадобище подіяло, треба запалити три свічки там, де болото шепоче. Це давній ритуал, мій дід його робив. Шкода, що в мене кісточки болять — підеш за мене?"
+msgstr "For the brew to work, three candles must be lit where the swamp whispers. It's an old ritual, my grandfather did it. Shame my bones ache — will you go for me?"
+
+msgid "Три місця шепоту — на півночі, сході й півдні від моєї хатини."
+msgstr "Three whispering places — north, east and south of my hut."
+
+msgid "Відчуваю, як загудів сам воздух. Ось тобі, дорогенький, оберіг і ще дещо. Пан Ярослав присилав гонця: розбійники знову підняли голови. Повертайся до маєтку."
+msgstr "I can feel the very air hum. Here, dearie, a charm and something else. Lord Yaroslav sent a messenger: the bandits are raising their heads again. Go back to the manor."
+
+msgid "Запалити свічку"
+msgstr "Light candle"
+
+msgid "Запалити ритуальні свічки"
+msgstr "Light the ritual candles"
+
+msgid "Лігво розбійників"
+msgstr "The bandit den"
+
+msgid "Дорожніх злодіїв я прогнав, але ватага ще існує. Їхній табір — далеко на заході, у видолинку між скель. Розбери їх там, а на пам'ять візьми що знайдеш. Це небезпечно, будь готовий."
+msgstr "I drove off the road thieves, but the gang still exists. Their camp is far in the west, in a hollow among the rocks. Deal with them there, and keep whatever you find as a memento. It's dangerous, be ready."
+
+msgid "Табір розбійників — на заході долини. Це вже глибока глушина."
+msgstr "The bandit camp is in the west of the valley. It's deep wilderness."
+
+msgid "Ти це зробив! Тепер ніхто не загрожуватиме нашим дорогам. Прийми це з вдячністю."
+msgstr "You did it! Now no one will threaten our roads. Accept this with gratitude."
+
+msgid "Дійти до табору розбійників (захід)"
+msgstr "Reach the bandit camp (west)"
+
+msgid "Розбити охорону табору"
+msgstr "Smash the camp guards"
+
+msgid "Припаси розбійників"
+msgstr "The bandits' supplies"
+
+msgid "Їхні склади — це їх міць. Знищ три склади з припасами — без них розбійники довго не протримаються. Підпали їх факелом, скриньки вже просякли маслом."
+msgstr "Their stores are their strength. Destroy three supply stores — without them the bandits won't last long. Set them on fire with a torch, the crates are already soaked in oil."
+
+msgid "Склади стоять поряд із наметами в таборі."
+msgstr "The stores stand next to the tents in the camp."
+
+msgid "Горить ватага — буквально! Тепер вони там зазнають, що таке голод. Ось, візьми."
+msgstr "The gang is burning — literally! Now they'll learn what hunger is. Here, take this."
+
+msgid "Підпалити склад"
+msgstr "Set the store on fire"
+
+msgid "Підпалити склади розбійників"
+msgstr "Burn the bandits' stores"
+
+msgid "Голова розбійників"
+msgstr "The bandit leader"
+
+msgid "Ватажок усе ще на волі. Це він організував напади і вбив двох моїх слуг. Знайди його в таборі й закінч цю справу. Він тримається за велику секиру й не любить розмовляти."
+msgstr "The chief is still free. He organized the raids and killed two of my servants. Find him in the camp and finish it. He holds a huge axe and doesn't like talking."
+
+msgid "Ватажок сидить посеред табору, оточений охороною."
+msgstr "The chief sits in the middle of the camp, surrounded by guards."
+
+msgid "Скінчено. Тепер я можу спати спокійно. Дякую, друже, ти зробив більше, ніж твоє золото. На перевалі, на самій півночі, тримає лінію Сотник Данило. Йому потрібен саме такий боєць."
+msgstr "It's over. Now I can sleep in peace. Thank you, friend, you've done more than your gold is worth. Up at the pass, in the far north, Captain Danylo holds the line. They need exactly a fighter like you."
+
+msgid "Перемогти ватажка розбійників"
+msgstr "Defeat the bandit chief"
+
+msgid "Берсерки перевалу"
+msgstr "Berserkers of the pass"
+
+msgid "Я Данило, сотник перевалу. Ми тримаємо тут лінію, але берсерки з півночі підступають щоночі. Щоб вистояти, треба прорідити їхні лави. Шість голів — і ми протримаємось ще місяць."
+msgstr "I'm Danylo, captain of the pass. We hold the line here, but northern berserkers close in every night. To hold out, we must thin their ranks. Six heads — and we'll last another month."
+
+msgid "Берсерки — на північному схилі, біля нашого табору."
+msgstr "Berserkers are on the northern slope, near our camp."
+
+msgid "Хоробрий воїн! Ось тобі запас, що лишився від минулої облоги. Спасибі."
+msgstr "Brave warrior! Here's a supply left over from the last siege. Thank you."
+
+msgid "Прорідити берсерків і шаманів"
+msgstr "Thin out berserkers and shamans"
+
+msgid "Білі вовки"
+msgstr "White wolves"
+
+msgid "Білі вовки — найкращі розвідники нашого ворога. Якщо їх не лишиться, берсерки йтимуть наосліп. П'ять шкур — і вистачить, і в нас на зиму тепло."
+msgstr "White wolves are our enemy's best scouts. Without them the berserkers will march blind. Five pelts — that'll do, and we'll be warm for the winter too."
+
+msgid "Білі вовки бігають по снігу, шукай їх на схилах."
+msgstr "White wolves run across the snow, look for them on the slopes."
+
+msgid "Зима буде теплою! Дякую тобі, воїне. А це — від мене."
+msgstr "It'll be a warm winter! Thank you, warrior. And this is from me."
+
+msgid "Біла вовча шкура"
+msgstr "White wolf pelt"
+
+msgid "Здобути білі шкури"
+msgstr "Get white pelts"
+
+msgid "Сигнальні вогнища"
+msgstr "Signal fires"
+
+msgid "Сигнальні вогнища на перевалі потухли ще за минулих облог. Підпали три — і вони попередять мої застави, коли прийде ворог. Кресало — з собою, лише пройди за вогнем."
+msgstr "The signal fires on the pass went out during the last sieges. Light three — and they'll warn my outposts when the enemy comes. Take the flint with you, just walk to each fire."
+
+msgid "Три вогнища стоять вздовж перевалу, на північному заході, сході й півночі."
+msgstr "Three fires stand along the pass, in the northwest, east and north."
+
+msgid "Вогні горять! Тепер ми знатимемо наперед. Ось, візьми, це від всього гарнізону."
+msgstr "The fires are burning! Now we'll know in advance. Here, take this, from the whole garrison."
+
+msgid "Запалити вогнище"
+msgstr "Light signal fire"
+
+msgid "Запалити сигнальні вогнища"
+msgstr "Light the signal fires"
+
+msgid "Велетень на перевалі"
+msgstr "A giant on the pass"
+
+msgid "Із ущелини вийшов велетень. Він проходить крізь наші стріли, як крізь комарів. Якщо він дійде до табору, нам кінець. Зупини його, воїне — ти нашу єдину надію."
+msgstr "A giant came out of the ravine. He walks through our arrows like through mosquitoes. If he reaches the camp, we're done for. Stop him, warrior — you're our only hope."
+
+msgid "Велетень блукає ущелиною на північ від табору."
+msgstr "The giant roams the ravine north of the camp."
+
+msgid "Він упав! Ми врятовані! Ось і найкраща з наших нагород."
+msgstr "He fell! We're saved! Here's the finest of our rewards."
+
+msgid "Перемогти велетня"
+msgstr "Defeat the giant"
+
+msgid "Велетень ущелини"
+msgstr "The ravine giant"
+
+msgid "Перед спуском"
+msgstr "Before the descent"
+
+msgid "Не поспішай у склепи з голими руками. Зайди спершу до зіллярки Мирослави — її ятка на ринку, біля фонтана. Скажи, що від мене: вона дасть із собою зілля й навчить, як ним користуватися."
+msgstr "Don't rush into the crypts empty-handed. First drop by Potion maker Myroslava — her stall is at the market, by the fountain. Tell her I sent you: she'll give you potions to take along and teach you how to use them."
+
+msgid "Мирослава торгує зіллям на ринку, біля фонтана. Без зілля в склепи не пущу."
+msgstr "Myroslava sells potions at the market, by the fountain. I won't let you into the crypts without potions."
+
+msgid "Від Остапа? Тоді перші зілля — за мій рахунок. Одне вже в комірці: у бою тисни кружечок із пляшечкою. Інші ставиш у комірку через торбу, там же можна продати чи викинути. Кращі зілля зварю, як підростеш: з п'ятого рівня, а далі з десятого."
+msgstr "From Ostap? Then your first potions are on me. One is already in the slot: in battle, press the round button with the bottle. Put others into the slot from your bag, where you can also sell or discard them. I'll brew better potions as you grow: from level five, and then from level ten."
+
+msgid "Знайти зіллярку Мирославу на ринку"
+msgstr "Find Potion maker Myroslava at the market"
+
+msgid "Тиша під каплицею"
+msgstr "Silence beneath the chapel"
+
+msgid "Вхід до склепів — великий портал у кінці Алеї героїв. Третю ніч з нього чути стогін, а гробар Микола спустився туди — і не повернувся. Спустись, знайди його сліди й проклади собі шлях крізь першу залу."
+msgstr "The way into the crypts is the great portal at the end of the Heroes' Alley. For three nights moaning has come from it, and Gravedigger Mykola went down there — and never returned. Go down, find his tracks and fight your way through the first hall."
+
+msgid "Портал до склепів — у кінці Алеї героїв, за ринком."
+msgstr "The portal to the crypts is at the end of the Heroes' Alley, past the market."
+
+msgid "Живий! І приніс Миколину лопату... Значить, він пішов глибше. Ми не залишимо його там."
+msgstr "Alive! And you brought Mykola's shovel… So he went deeper. We won't leave him there."
+
+msgid "Пройти рівень склепів (портал у місті)"
+msgstr "Beat a crypt level (portal in town)"
+
+msgid "Знайти сліди гробаря Миколи в склепах"
+msgstr "Find traces of Gravedigger Mykola in the crypts"
+
+msgid "Загартування"
+msgstr "Tempering"
+
+msgid "Сталь гартують у бою, хлопче. Пройдися склепами — дай мечу відчути кістку. Повернешся — нагострю так, що різатиме тіні."
+msgstr "Steel is tempered in battle, lad. Walk the crypts — let your sword feel bone. Come back and I'll hone it so it cuts shadows."
+
+msgid "Двадцять п'ять ворогів у склепах — і я твоєму мечу дам нове жало."
+msgstr "Twenty-five enemies in the crypts — and I'll give your sword a new edge."
+
+msgid "Чую, як дзвенить! Відтепер моє точило — твоє: перед походом заходь, нагострю за кілька монет."
+msgstr "Hear it ring! From now on my grindstone is yours: drop by before a run and I'll sharpen it for a few coins."
+
+msgid "Перемогти ворогів у склепах"
+msgstr "Defeat enemies in the crypts"
+
+msgid "Зілля з туману"
+msgstr "A potion against the mist"
+
+msgid "У склепах повзе туман, що висмоктує життя. Я хочу знати, чи зілля зцілення його долає. Випий одне, коли тебе поранять (кружечок із пляшечкою), і прийди розкажи."
+msgstr "A life-draining mist creeps through the crypts. I want to know if a healing potion overcomes it. Drink one when you're wounded (the round button with the bottle) and come tell me."
+
+msgid "Випий зілля зцілення з комірки, коли здоров'я неповне, і прийди сказати, як воно."
+msgstr "Drink a healing potion from your slot when your health isn't full, then come and tell me how it was."
+
+msgid "Діє! Тепер мій казан до твоїх послуг: за дрібку золота зварю тобі зілля прямо в торбу."
+msgstr "It works! Now my cauldron is at your service: for a pinch of gold I'll brew a potion straight into your bag."
+
+msgid "Випити зілля зцілення пораненим"
+msgstr "Drink a healing potion while wounded"
+
+msgid "Трофеї для крамниці"
+msgstr "Trophies for the shop"
+
+msgid "Кажуть, мерці там тримають при собі чимало добра. Принеси мені три речі, що впадуть із них, — подивлюсь, що там за майстри були."
+msgstr "They say the dead down there keep plenty of goods on them. Bring me three things that drop from them — I'll see what craftsmen made them."
+
+msgid "Три речі з ворогів — зброя чи броня, що впаде під ноги."
+msgstr "Three items from enemies — weapon or armor that falls at your feet."
+
+msgid "Оце робота! Залиш собі — мені досить подивитись. А ось тобі за клопіт."
+msgstr "Now that's craftsmanship! Keep them — I only needed a look. And here's for your trouble."
+
+msgid "Підібрати 3 речі, що впали з ворогів"
+msgstr "Pick up 3 items dropped by enemies"
+
+msgid "Ситий воїн витримує більше. Корчмар уже знає тебе — сідай за стіл біля таверни перед кожним походом."
+msgstr "A well-fed warrior lasts longer. The innkeeper knows you now — sit at the table by the tavern before every run."
+
+msgid "Пройди ще один рівень склепів — і вечеря за мною."
+msgstr "Beat one more crypt level — and dinner's on me."
+
+msgid "Смачного! Відтепер вечеря в таверні додає сил перед походом."
+msgstr "Enjoy! From now on, dinner at the tavern gives you strength before a run."
+
+msgid "Пройти ще один рівень склепів"
+msgstr "Beat one more crypt level"
+
+msgid "Сліди Миколи"
+msgstr "Mykola's tracks"
+
+msgid "Лопата лежала біля зламаної печаті. Хтось зламав її зсередини. Йди глибше — знайди, хто там прокинувся."
+msgstr "The shovel lay by a broken seal. Someone broke it from the inside. Go deeper — find out who woke up there."
+
+msgid "Хранитель Склепів — на дні першого підземелля."
+msgstr "The Keeper of the Crypts is at the bottom of the first dungeon."
+
+msgid "Хранитель Склепів... Отже, легенди правдиві. Микола живий — він ховався в бічній ніші. Дякую тобі."
+msgstr "The Keeper of the Crypts… So the legends are true. Mykola is alive — he was hiding in a side niche. Thank you."
+
+msgid "Перемогти Хранителя Склепів"
+msgstr "Defeat the Keeper of the Crypts"
+
+msgid "Знайти Миколу"
+msgstr "Find Mykola"
+
+msgid "Набита рука"
+msgstr "A practiced hand"
+
+msgid "Справжній воїн росте в бою. Перемож шістдесят ворогів — і я навчу тебе ще дечого."
+msgstr "A true warrior grows in battle. Defeat sixty enemies — and I'll teach you a thing or two."
+
+msgid "Шістдесят ворогів у данжах — не поспішай, але й не барись."
+msgstr "Sixty enemies in dungeons — no rush, but don't dawdle."
+
+msgid "Відчуваєш, як окріпла рука? Так і має бути."
+msgstr "Feel how your arm has grown stronger? That's how it should be."
+
+msgid "Перемогти ворогів у данжах"
+msgstr "Defeat enemies in dungeons"
+
+msgid "Нічна варта"
+msgstr "Night watch"
+
+msgid "Мерці знову лізуть нагору. Прорідь їх."
+msgstr "The dead are crawling up again. Thin them out."
+
+msgid "Перемогти ворогів у данжі"
+msgstr "Defeat enemies in a dungeon"
+
+msgid "Розвідка"
+msgstr "Reconnaissance"
+
+msgid "Глянь, що діється на нижніх рівнях."
+msgstr "Take a look at what's happening on the lower levels."
+
+msgid "Пройти рівні данжу"
+msgstr "Beat dungeon levels"
+
+msgid "Здобич для міста"
+msgstr "Loot for the town"
+
+msgid "Олеся платить за трофеї — принеси щось цінне."
+msgstr "Olesia pays for trophies — bring something valuable."
+
+msgid "Підібрати речі з ворогів"
+msgstr "Pick up items from enemies"
+
+msgid "Велика облава"
+msgstr "The great hunt"
+
+msgid "Їх стало забагато. Час для великої облави."
+msgstr "There are too many of them. Time for a great hunt."
+
+msgid "Міцний корпус"
+msgstr "Sturdy frame"
+
+msgid "+25 до здоров'я і стільки ж лікує одразу."
+msgstr "+25 health, and heals that much right away."
+
+msgid "Аптечка"
+msgstr "First-aid kit"
+
+msgid "+1 здоров'я за секунду, поки триває похід."
+msgstr "+1 health per second for the rest of the run."
+
+msgid "Легкий крок"
+msgstr "Light step"
+
+msgid "+8% швидкості руху."
+msgstr "+8% movement speed."
+
+msgid "Сила"
+msgstr "Strength"
+
+msgid "+12% шкоди від усього."
+msgstr "+12% damage from everything."
+
+msgid "Влучність"
+msgstr "Accuracy"
+
+msgid "+6% шансу критичного удару (він б'є майже вдвічі)."
+msgstr "+6% critical chance (a crit hits for almost double)."
+
+msgid "Вампіризм"
+msgstr "Lifesteal"
+
+msgid "5% завданої шкоди повертається тобі здоров'ям."
+msgstr "5% of damage dealt returns to you as health."
+
+msgid "-10% шкоди, яку отримуєш."
+msgstr "-10% damage taken."
+
+msgid "Тактика"
+msgstr "Tactics"
+
+msgid "-12% перезарядки здібностей."
+msgstr "-12% ability cooldown."
+
+msgid "Спритність"
+msgstr "Agility"
+
+msgid "-18% перезарядки перекату."
+msgstr "-18% roll cooldown."
+
+msgid "Ширший замах"
+msgstr "Wider swing"
+
+msgid "+20% ширини удару й трохи більша дальність."
+msgstr "+20% swing width and a bit more reach."
+
+msgid "Важка рука"
+msgstr "Heavy hand"
+
+msgid "Удари відкидають ворогів помітно далі."
+msgstr "Hits knock enemies back noticeably farther."
+
+msgid "Швидкі руки"
+msgstr "Quick hands"
+
+msgid "+12% швидкості ударів."
+msgstr "+12% attack speed."
+
+msgid "Невгамовна лють"
+msgstr "Restless fury"
+
+msgid "Лють накопичується на 30% швидше — ривки частіші."
+msgstr "Fury builds 30% faster — dashes come more often."
+
+msgid "Таран"
+msgstr "Battering ram"
+
+msgid "Ривок Люті б'є на 60% сильніше й пролітає далі."
+msgstr "The Fury Dash hits 60% harder and flies farther."
+
+msgid "Вихор б'є на 25% сильніше й ширше."
+msgstr "Whirlwind hits 25% harder and wider."
+
+msgid "Пробивний набій"
+msgstr "Piercing rounds"
+
+msgid "Куля прошиває ще одного ворога наскрізь."
+msgstr "Bullets pierce one more enemy."
+
+msgid "Розширений магазин"
+msgstr "Extended magazine"
+
+msgid "+40% набоїв у магазині."
+msgstr "+40% rounds in the magazine."
+
+msgid "Швидка перезарядка"
+msgstr "Quick reload"
+
+msgid "-25% часу перезарядки."
+msgstr "-25% reload time."
+
+msgid "Подвійний постріл"
+msgstr "Double shot"
+
+msgid "Кожен постріл випускає ще одну кулю поруч."
+msgstr "Every shot fires an extra bullet alongside."
+
+msgid "Точний приціл"
+msgstr "Precise aim"
+
+msgid "Удвічі менший розкид і +10% шкоди."
+msgstr "Half the spread and +10% damage."
+
+msgid "+15% темпу стрільби."
+msgstr "+15% fire rate."
+
+msgid "Розривні кулі"
+msgstr "Explosive bullets"
+
+msgid "Куля вибухає й зачіпає тих, хто поруч із ціллю."
+msgstr "A bullet explodes and hits those near the target."
+
+msgid "Мічені цілі отримують ще на 15% більше шкоди."
+msgstr "Marked targets take 15% more damage on top."
+
+msgid "Густий дим"
+msgstr "Thick smoke"
+
+msgid "Димова граната тримається на секунду довше."
+msgstr "The smoke grenade lasts a second longer."
+
+msgid "Швидкі чари"
+msgstr "Quick spells"
+
+msgid "+15% швидкості чаклування."
+msgstr "+15% casting speed."
+
+msgid "Подвійні чари"
+msgstr "Double spells"
+
+msgid "Ще один снаряд, руна чи карта — у сусіднього ворога; блискавка — ще одною гілкою."
+msgstr "One more projectile, rune or card at a neighboring enemy; lightning gets another fork."
+
+msgid "Пронизливі чари"
+msgstr "Piercing spells"
+
+msgid "Снаряди й карти прошивають ще одного ворога, блискавка перескакує далі, руни ширші."
+msgstr "Projectiles and cards pierce one more enemy, lightning jumps farther, runes are wider."
+
+msgid "Могутні чари"
+msgstr "Mighty spells"
+
+msgid "Сила зброї +30%: довша заморозка, більші хмари й печаті, сильніші карти й перескоки блискавки."
+msgstr "Weapon power +30%: longer freeze, bigger clouds and seals, stronger cards and lightning jumps."
+
+msgid "Жар кола"
+msgstr "Ring heat"
+
+msgid "Вогняне коло палить на 30% сильніше й ширше."
+msgstr "The ring of fire burns 30% hotter and wider."
+
+msgid "Попіл Фенікса"
+msgstr "Phoenix ash"
+
+msgid "Фенікс повертає на 20% більше здоров'я."
+msgstr "The Phoenix restores 20% more health."
+
+msgid "Руна нищення"
+msgstr "Rune of ruin"
+
+msgid "Рунна нова б'є на 30% сильніше й ширше."
+msgstr "Rune Nova hits 30% harder and wider."
+
+msgid "Швидкий заряд"
+msgstr "Quick charge"
+
+msgid "Рунний заряд вибухає на один удар раніше."
+msgstr "Rune charge bursts one hit sooner."
+
+msgid "+1% шкоди й +1 здоров'я"
+msgstr "+1% damage and +1 health"
+
+msgid "+3 здоров'я й +0.6 броні"
+msgstr "+3 health and +0.6 armor"
+
+msgid "Інтелект"
+msgstr "Intellect"
+
+msgid "+1% сили чар і +1.5 мани"
+msgstr "+1% spell power and +1.5 mana"
+
+msgid "+0.8% швидкості атаки й +0.3% критичного удару"
+msgstr "+0.8% attack speed and +0.3% critical strike"
+
+msgid "Дух"
+msgstr "Spirit"
+
+msgid "+0.8% шкоди, +1.5 здоров'я, +0.1 відновлення"
+msgstr "+0.8% damage, +1.5 health, +0.1 regen"
+
+msgid "Швидка рука"
+msgstr "Quick hand"
+
+msgid "Буревій"
+msgstr "Tempest"
+
+msgid "Вихор б'є на 15% сильніше й перезаряджається на 5% швидше за ранг."
+msgstr "Whirlwind hits 15% harder and recharges 5% faster per rank."
+
+msgid "Нестримний ривок"
+msgstr "Unstoppable dash"
+
+msgid "Ривок крізь ворогів завдає на 20% більше шкоди за ранг."
+msgstr "The dash through enemies deals 20% more damage per rank."
+
+msgid "Слабке місце"
+msgstr "Weak spot"
+
+msgid "Подвійний удар"
+msgstr "Double strike"
+
+msgid "Шанс 6% за ранг, що удар зброєю влучить двічі."
+msgstr "6% chance per rank for a weapon hit to strike twice."
+
+msgid "Сила велетня"
+msgstr "Giant's strength"
+
+msgid "Спрага крові"
+msgstr "Bloodthirst"
+
+msgid "2% завданої шкоди за ранг повертається здоров'ям."
+msgstr "2% of damage dealt per rank returns as health."
+
+msgid "СУПЕРЗДІБНІСТЬ: стрибаєш до ворогів і з розмаху б'єш об землю — шкода й оглушення довкола."
+msgstr "SUPER ABILITY: leap at your enemies and smash the ground — damage and stun around you."
+
+msgid "Кровопуск"
+msgstr "Bloodletting"
+
+msgid "Критичний удар відкриває рану: ворог втрачає ще 25% за ранг від цієї шкоди за 3 секунди."
+msgstr "A critical hit opens a wound: the enemy loses another 25% per rank of that damage over 3 seconds."
+
+msgid "Тріумф"
+msgstr "Triumph"
+
+msgid "Кожна перемога лікує 1.5% здоров'я за ранг."
+msgstr "Every kill heals 1.5% health per rank."
+
+msgid "СУПЕРЗДІБНІСТЬ: могутній клич — 8 секунд +30% шкоди й +25% швидкості атаки, вороги поруч відлітають."
+msgstr "SUPER ABILITY: a mighty cry — +30% damage and +25% attack speed for 8 seconds, nearby enemies are thrown back."
+
+msgid "Лють загнаного"
+msgstr "Cornered fury"
+
+msgid "Нижче 35% здоров'я удари сильніші на 15% за ранг."
+msgstr "Below 35% health your hits are 15% stronger per rank."
+
+msgid "Кат"
+msgstr "Executioner"
+
+msgid "Удар по ворогу з повним здоров'ям сильніший на 15% за ранг."
+msgstr "Hits on enemies at full health are 15% stronger per rank."
+
+msgid "Берсерк"
+msgstr "Berserker"
+
+msgid "Чим менше здоров'я, тим швидше б'єш (до +40%), але броня вдвічі слабша."
+msgstr "The lower your health, the faster you strike (up to +40%), but armor is half as strong."
+
+msgid "Легенда арени"
+msgstr "Arena legend"
+
+msgid "Скляна гармата"
+msgstr "Glass cannon"
+
+msgid "+35% шкоди, але на 20% менше здоров'я."
+msgstr "+35% damage, but 20% less health."
+
+msgid "Щільна шкура"
+msgstr "Thick hide"
+
+msgid "Друге дихання"
+msgstr "Second wind"
+
+msgid "Важкий щит"
+msgstr "Heavy shield"
+
+msgid "Удар щитом сильніший на 20% і перезаряджається на 6% швидше за ранг."
+msgstr "Shield Bash hits 20% harder and recharges 6% faster per rank."
+
+msgid "Непохитність"
+msgstr "Steadfast"
+
+msgid "Стіна щитів триває на 1.5 с довше за ранг, поштовх сильніший."
+msgstr "Shield Wall lasts 1.5 s longer per rank and its shove is stronger."
+
+msgid "Шипи"
+msgstr "Thorns"
+
+msgid "Коли тебе б'ють, найближчий ворог отримує у відповідь 30% твоєї шкоди за ранг."
+msgstr "When you are hit, the nearest enemy takes 30% of your damage per rank in return."
+
+msgid "Гранітна плоть"
+msgstr "Granite flesh"
+
+msgid "Останній рубіж"
+msgstr "Last stand"
+
+msgid "Нижче 35% здоров'я броня більша на 30% за ранг."
+msgstr "Below 35% health your armor is 30% higher per rank."
+
+msgid "СУПЕРЗДІБНІСТЬ: б'єш щитом об землю — розлам біжить уперед, оглушуючи й ранячи всіх на лінії."
+msgstr "SUPER ABILITY: slam your shield into the ground — a fissure races forward, stunning and wounding everyone in its line."
+
+msgid "Контрудар"
+msgstr "Counterstrike"
+
+msgid "Шанс 8% за ранг: отримавши удар, одразу відповідаєш щитом усім поруч (шкода й оглушення)."
+msgstr "8% chance per rank: when hit, you immediately answer with your shield to everyone nearby (damage and stun)."
+
+msgid "Цілюще зілля"
+msgstr "Healing brew"
+
+msgid "Зілля лікують на 25% сильніше за ранг."
+msgstr "Potions heal 25% more per rank."
+
+msgid "СУПЕРЗДІБНІСТЬ: мчиш уперед зі щитом, збиваючи й відкидаючи всіх на шляху; кого вріжеш — оглушено."
+msgstr "SUPER ABILITY: charge forward behind your shield, knocking down everyone in the way; whoever you crash into is stunned."
+
+msgid "Тіло велетня"
+msgstr "Giant's body"
+
+msgid "Рятівний удар"
+msgstr "Saving blow"
+
+msgid "Кожна перемога лікує 2% здоров'я за ранг."
+msgstr "Every kill heals 2% health per rank."
+
+msgid "Кам'яна шкіра"
+msgstr "Stone skin"
+
+msgid "Броня +40% і здоров'я +10%, але рухаєшся на 12% повільніше."
+msgstr "Armor +40% and health +10%, but you move 12% slower."
+
+msgid "Бастіон"
+msgstr "Bastion"
+
+msgid "Запас мани"
+msgstr "Mana reserve"
+
+msgid "Медитація"
+msgstr "Meditation"
+
+msgid "Пекельне коло"
+msgstr "Infernal ring"
+
+msgid "Вогняне коло палить на 20% сильніше за ранг."
+msgstr "The ring of fire burns 20% hotter per rank."
+
+msgid "Резонанс посоха"
+msgstr "Staff resonance"
+
+msgid "Особлива здібність посоха сильніша на 15% за ранг."
+msgstr "The staff's special ability is 15% stronger per rank."
+
+msgid "Знання рун"
+msgstr "Rune lore"
+
+msgid "Ланцюгова блискавка"
+msgstr "Chain lightning"
+
+msgid "Шанс 6% за ранг, що влучання чарами перескочить блискавкою ще на 3 ворогів."
+msgstr "6% chance per rank for a spell hit to jump as lightning to 3 more enemies."
+
+msgid "Мудрість віків"
+msgstr "Wisdom of ages"
+
+msgid "Живлення"
+msgstr "Nourishment"
+
+msgid "СУПЕРЗДІБНІСТЬ: вибух криги довкола заморожує й ранить ворогів."
+msgstr "SUPER ABILITY: a burst of ice around you freezes and wounds enemies."
+
+msgid "Перевантаження"
+msgstr "Overload"
+
+msgid "Ясність"
+msgstr "Clarity"
+
+msgid "СУПЕРЗДІБНІСТЬ: з неба падають місячні зорі на ворогів."
+msgstr "SUPER ABILITY: moon stars fall from the sky onto your enemies."
+
+msgid "Тріщина реальності"
+msgstr "Crack in reality"
+
+msgid "Критичні чари сильніші на 15% за ранг."
+msgstr "Critical spells are 15% stronger per rank."
+
+msgid "Удар блискавки"
+msgstr "Lightning strike"
+
+msgid "Перше влучання по свіжому ворогу сильніше на 15% за ранг."
+msgstr "The first hit on a fresh enemy is 15% stronger per rank."
+
+msgid "Арканний щит"
+msgstr "Arcane shield"
+
+msgid "Половину шкоди по тобі забирає мана замість здоров'я."
+msgstr "Half the damage you take comes out of mana instead of health."
+
+msgid "Володар чар"
+msgstr "Master of spells"
+
+msgid "Кровна магія"
+msgstr "Blood magic"
+
+msgid "Прийоми коштують здоров'я, а не ману; +15% здоров'я."
+msgstr "Moves cost health instead of mana; +15% health."
+
+msgid "Сила натягу"
+msgstr "Draw strength"
+
+msgid "Легкі ноги"
+msgstr "Light feet"
+
+msgid "Широке віяло"
+msgstr "Wide fan"
+
+msgid "Віяло стріл: +2 стріли й +10% шкоди за ранг."
+msgstr "Arrow Fan: +2 arrows and +10% damage per rank."
+
+msgid "Вибухова стріла"
+msgstr "Explosive arrow"
+
+msgid "Пробивний постріл сильніший на 25% і перезаряджається на 10% швидше за ранг."
+msgstr "Piercing Shot is 25% stronger and recharges 10% faster per rank."
+
+msgid "Мультипостріл"
+msgstr "Multishot"
+
+msgid "Шанс 7% за ранг, що з лука вилетить одразу три стріли."
+msgstr "7% chance per rank for the bow to fire three arrows at once."
+
+msgid "Котяча грація"
+msgstr "Feline grace"
+
+msgid "Відскок"
+msgstr "Backflip"
+
+msgid "Перекат перезаряджається на 10% швидше за ранг."
+msgstr "Roll recharges 10% faster per rank."
+
+msgid "СУПЕРЗДІБНІСТЬ: злива стріл падає з неба на ворогів довкола цілі."
+msgstr "SUPER ABILITY: a downpour of arrows falls from the sky on the enemies around the target."
+
+msgid "Влучне око"
+msgstr "Keen eye"
+
+msgid "Постріли по ворогах далі за 7 м сильніші на 15% за ранг."
+msgstr "Shots at enemies beyond 7 m are 15% stronger per rank."
+
+msgid "Мисливська витривалість"
+msgstr "Hunter's stamina"
+
+msgid "СУПЕРЗДІБНІСТЬ: ставиш пастку — ворог, що наступить, сковується, а всіх поруч ранить вибух."
+msgstr "SUPER ABILITY: set a trap — the enemy that steps on it is bound, and the blast wounds everyone nearby."
+
+msgid "Постріл у серце"
+msgstr "Heartshot"
+
+msgid "Критичні постріли сильніші на 15% за ранг."
+msgstr "Critical shots are 15% stronger per rank."
+
+msgid "Нюх скарбошукача"
+msgstr "Treasure hunter's nose"
+
+msgid "+10% золота з ворогів за ранг."
+msgstr "+10% gold from enemies per rank."
+
+msgid "Мертве око"
+msgstr "Deadeye"
+
+msgid "+8% критичного удару, критичні вдвічі сильніші, але без криту шкода менша на 15%."
+msgstr "+8% critical chance and crits hit twice as hard, but non-crits deal 15% less damage."
+
+msgid "Привид лісу"
+msgstr "Forest ghost"
+
+msgid "Легенда лука"
+msgstr "Legend of the bow"
+
+msgid "Шкура ведмедя"
+msgstr "Bear hide"
+
+msgid "Шепіт лісу"
+msgstr "Whisper of the forest"
+
+msgid "Важка лапа"
+msgstr "Heavy paw"
+
+msgid "Ведмідь: удари лапою й розбіг сильніші на 15%, здоров'я ведмедя +8% за ранг."
+msgstr "Bear: paw swipes and charge are 15% stronger, bear health +8% per rank."
+
+msgid "Ненаситність Фенріра"
+msgstr "Fenrir's hunger"
+
+msgid "Фенрір: серія укусів довша на 1 (до 7), Кровотік сильніший на 15% за ранг."
+msgstr "Fenrir: the bite combo is 1 longer (up to 7), Rend is 15% stronger per rank."
+
+msgid "Дикість"
+msgstr "Savagery"
+
+msgid "Дух звіра"
+msgstr "Beast spirit"
+
+msgid "У звірячій подобі +8% шкоди й +4% швидкості за ранг."
+msgstr "In beast form: +8% damage and +4% speed per rank."
+
+msgid "Серце лісу"
+msgstr "Heart of the forest"
+
+msgid "Голод звіра"
+msgstr "Beast's hunger"
+
+msgid "СУПЕРЗДІБНІСТЬ ФЕНРІРА: кличе двох примарних вовків — 8 секунд вони кидаються на ворогів поруч."
+msgstr "FENRIR SUPER ABILITY: call two spirit wolves — for 8 seconds they attack nearby enemies."
+
+msgid "Регенерація лісу"
+msgstr "Forest regeneration"
+
+msgid "Травник"
+msgstr "Herbalist"
+
+msgid "СУПЕРЗДІБНІСТЬ ФЕНРІРА: виття під місяцем — вороги довкола в жаху завмирають і кровоточать."
+msgstr "FENRIR SUPER ABILITY: a howl under the moon — nearby enemies freeze in terror and bleed."
+
+msgid "Кровожерність"
+msgstr "Bloodlust"
+
+msgid "Ікла"
+msgstr "Fangs"
+
+msgid "Критичні удари сильніші на 15% за ранг."
+msgstr "Critical hits are 15% stronger per rank."
+
+msgid "Дике серце"
+msgstr "Wild heart"
+
+msgid "+12% шкоди й броні, відновлення вдвічі сильніше, але мана відновлюється вдвічі повільніше."
+msgstr "+12% damage and armor, regeneration twice as strong, but mana regenerates half as fast."
+
+msgid "Альфа"
+msgstr "Alpha"
+
+msgid " за ранг"
+msgstr " per rank"
+
+msgid "-%d%% отриманої шкоди"
+msgstr "-%d%% damage taken"
+
+msgid "+%d%% вампіризму"
+msgstr "+%d%% lifesteal"
+
+msgid "Вітряк"
+msgstr "Windmill"
+
+msgid "Хата мисливця"
+msgstr "Hunter's cabin"
+
+msgid "Галявина друїдів"
+msgstr "Druid glade"
+
+msgid "Табір орків"
+msgstr "Orc camp"
+
+msgid "Шахта"
+msgstr "Mine"
+
+msgid "Хатина відьми"
+msgstr "Witch's hut"
+
+msgid "Лігво вовків"
+msgstr "Wolf den"
+
+msgid "Роздоріжжя"
+msgstr "Crossroads"
+
+msgid "Застава"
+msgstr "Outpost"
+
+msgid "Скільки за кошик яблук?"
+msgstr "How much for a basket of apples?"
+
+msgid "Дорогувато, поступіться!"
+msgstr "Bit pricey, come down!"
+
+msgid "Загорніть оцей горщик."
+msgstr "Wrap up that pot for me."
+
+msgid "Чи свіжі трави?"
+msgstr "Are the herbs fresh?"
+
+msgid "А тканина добра?"
+msgstr "Is the cloth any good?"
+
+msgid "Чув? Вовки знов біля загону."
+msgstr "Heard? Wolves by the paddock again."
+
+msgid "На Аукціоні нині гарні лоти!"
+msgstr "Good lots at the Auction today!"
+
+msgid "Кажуть, з порталу знову стогін…"
+msgstr "They say the portal is moaning again…"
+
+msgid "Коваль викував диво-меч."
+msgstr "The smith forged a wonder of a sword."
+
+msgid "Староста шукає відважних."
+msgstr "The Elder is looking for the brave."
+
+msgid "Гарного дня!"
+msgstr "Have a good day!"
+
+msgid "Поспішаю на ринок."
+msgstr "Off to the market."
+
+msgid "Піду гляну на Аукціон."
+msgstr "I'll go have a look at the Auction."
+
+msgid "Слава героям Прихистку!"
+msgstr "Glory to the heroes of the Haven!"
+
+msgid "Ну й погода сьогодні!"
+msgstr "What weather today!"
+
+msgid "Чекаю на друга."
+msgstr "Waiting for a friend."
+
+msgid "Гарно в нас біля фонтана."
+msgstr "It's lovely by our fountain."
+
+msgid "Скоро почнуться торги."
+msgstr "The bidding starts soon."
+
+msgid "Брама під охороною."
+msgstr "The gate is guarded."
+
+msgid "За мурами — обережно."
+msgstr "Careful beyond the walls."
+
+msgid "У місті спокій."
+msgstr "All quiet in town."
+
+msgid "Кувати зброю й броню"
+msgstr "Forge weapons and armor"
+
+msgid "Тренуватися: таланти"
+msgstr "Train: talents"
+
+msgid "Луки Прихистку"
+msgstr "Haven Meadows"
+
+msgid "Ферма Гната"
+msgstr "Hnat's Farm"
+
+msgid "Маєток Ярослава"
+msgstr "Yaroslav's Manor"
+
+msgid "Ліс Шепотіння"
+msgstr "Whispering Forest"
+
+msgid "Каменярня"
+msgstr "Quarry"
+
+msgid "Старий цвинтар"
+msgstr "Old Graveyard"
+
+msgid "Болото Бульбашок"
+msgstr "Bubbling Swamp"
+
+msgid "Табір Рудого Вовка"
+msgstr "Red Wolf Camp"
+
+msgid "Гірський перевал"
+msgstr "Mountain Pass"
+
+msgid "Вовк"
+msgstr "Wolf"
+
+msgid "Вожак зграї"
+msgstr "Pack leader"
+
+msgid "Руда лисиця"
+msgstr "Red fox"
+
+msgid "Дикі землі"
+msgstr "Wildlands"
+
+msgid "%s · рівень %d–%d"
+msgstr "%s · level %d–%d"
+
+msgid "Українська"
+msgstr "Українська"
+
+msgid "Перша кров"
+msgstr "First Blood"
+
+msgid "Переможи першого ворога."
+msgstr "Defeat your first enemy."
+
+msgid "Мисливець на нечисть"
+msgstr "Monster hunter"
+
+msgid "Переможи 250 ворогів."
+msgstr "Defeat 250 enemies."
+
+msgid "Гроза орди"
+msgstr "Scourge of the horde"
+
+msgid "Переможи 2500 ворогів."
+msgstr "Defeat 2500 enemies."
+
+msgid "Переможець боса"
+msgstr "Boss slayer"
+
+msgid "Переможи боса."
+msgstr "Defeat a boss."
+
+msgid "Легенда підземель"
+msgstr "Legend of the dungeons"
+
+msgid "Переможи 20 босів."
+msgstr "Defeat 20 bosses."
+
+msgid "Невловимий"
+msgstr "Untouchable"
+
+msgid "Зроби 30 вдалих перекатів."
+msgstr "Perform 30 perfect rolls."
+
+msgid "Перший крок"
+msgstr "First step"
+
+msgid "Пройди перше підземелля."
+msgstr "Beat the first dungeon."
+
+msgid "Пів шляху"
+msgstr "Halfway there"
+
+msgid "Пройди 7 підземель."
+msgstr "Beat 7 dungeons."
+
+msgid "Володар рун"
+msgstr "Lord of runes"
+
+msgid "Пройди всі 14 підземель."
+msgstr "Beat all 14 dungeons."
+
+msgid "Бувалий"
+msgstr "Seasoned"
+
+msgid "Досягни 10-го рівня."
+msgstr "Reach level 10."
+
+msgid "Вершина майстерності"
+msgstr "Pinnacle of mastery"
+
+msgid "Досягни 30-го рівня."
+msgstr "Reach level 30."
+
+msgid "Мудрість предків"
+msgstr "Ancestral wisdom"
+
+msgid "Вклади 10 очок у таланти."
+msgstr "Put 10 points into talents."
+
+msgid "Помічник"
+msgstr "Helper"
+
+msgid "Виконай перше завдання."
+msgstr "Complete your first quest."
+
+msgid "Друг містян"
+msgstr "Friend of the town"
+
+msgid "Виконай 20 завдань."
+msgstr "Complete 20 quests."
+
+msgid "Герой Прихистку"
+msgstr "Hero of the Haven"
+
+msgid "Виконай 50 завдань."
+msgstr "Complete 50 quests."
+
+msgid "Гарна знахідка"
+msgstr "Nice find"
+
+msgid "Здобудь рідкісну річ."
+msgstr "Get a rare item."
+
+msgid "Пурпурове сяйво"
+msgstr "Purple glow"
+
+msgid "Здобудь епічну річ."
+msgstr "Get an epic item."
+
+msgid "Справжня легенда"
+msgstr "True legend"
+
+msgid "Здобудь легендарну річ."
+msgstr "Get a legendary item."
+
+msgid "Озброєний до зубів"
+msgstr "Armed to the teeth"
+
+msgid "Вдягни речі в усі вісім комірок."
+msgstr "Equip items in all eight slots."
+
+msgid "Учень коваля"
+msgstr "Smith's apprentice"
+
+msgid "Покращ речі в коваля 10 разів."
+msgstr "Upgrade items at the smith 10 times."
+
+msgid "Повна скарбничка"
+msgstr "Full coffers"
+
+msgid "Назбирай 10 000 золота."
+msgstr "Collect 10,000 gold."
+
+msgid "Алхімік"
+msgstr "Alchemist"
+
+msgid "Випий 25 зілля."
+msgstr "Drink 25 potions."
+
+msgid "Досягнення здобуто"
+msgstr "Achievement unlocked"
+
+msgid "Мова"
+msgstr "Language"
+
+msgid "Досягнення"
+msgstr "Achievements"
+
+msgid "Графіка: Авто (%s)"
+msgstr "Graphics: Auto (%s)"
+
+msgid "Графіка: %s"
+msgstr "Graphics: %s"
+
+msgid "Лічильник FPS: так"
+msgstr "FPS counter: on"
+
+msgid "Лічильник FPS: ні"
+msgstr "FPS counter: off"
+
+msgid "Музика: увімкнено"
+msgstr "Music: on"
+
+msgid "Музика: вимкнено"
+msgstr "Music: off"
+
+msgid "Звуки: увімкнено"
+msgstr "Sounds: on"
+
+msgid "Звуки: вимкнено"
+msgstr "Sounds: off"
+
+msgid "Здобуто %d із %d"
+msgstr "Earned %d of %d"
+
+msgid "Здобуто"
+msgstr "Earned"
+
+msgid "Набоїв"
+msgstr "Magazine"
+
+msgid "ТАВЕРНА"
+msgstr "TAVERN"
+
+msgid "АУКЦІОН"
+msgstr "AUCTION"
+
+msgid "ТОРГИ"
+msgstr "BIDDING"
+
+msgid "СКРИНЯ"
+msgstr "STASH"
+
+msgid "КУЗНЯ"
+msgstr "FORGE"
+
+msgid "КАЗАРМА"
+msgstr "BARRACKS"

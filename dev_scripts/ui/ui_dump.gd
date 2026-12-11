@@ -71,12 +71,16 @@ func _name_of(c: Control) -> String:
 		s = String((c.get_script() as Script).resource_path).get_file()
 	var text := ""
 	if c is Label:
-		text = (c as Label).text
+		text = _shown(c, (c as Label).text)
 	elif c is Button:
-		text = (c as Button).text
+		text = _shown(c, (c as Button).text)
 	if text != "":
 		s += " «%s»" % text.left(40).replace("\n", " ")
 	return s
+
+## Напис так, як його покаже рушій (мова гри враховується: «Закрити» -> «Close»).
+static func _shown(node: Control, text: String) -> String:
+	return String(node.atr(text)) if text != "" and node.can_auto_translate() else text
 
 func _control(c: Control, tint: Color, clips: Array, layer: int, layers: Dictionary) -> void:
 	var r := c.get_global_rect()
@@ -198,41 +202,43 @@ func _button(b: Button, r: Rect2, tint: Color, clips: Array, layer: int, layers:
 			icon_rect = Rect2(inner.position + Vector2(0, (inner.size.y - side) * 0.5), Vector2(side, side))
 			text_rect = inner.grow_individual(-side - 4, 0, 0, 0)
 		_texture(b.icon, icon_rect, tint, clips, layer, layers, [], "fit")
-	if b.text != "":
+	var shown := _shown(b, b.text)
+	if shown != "":
 		var font := b.get_theme_font("font")
 		var size := b.get_theme_font_size("font_size")
 		var color := b.get_theme_color("font_disabled_color" if b.disabled else "font_color")
-		var width := font.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var width := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		if width > text_rect.size.x + 2.0 and b.autowrap_mode == TextServer.AUTOWRAP_OFF:
-			problems.append("текст ширший за кнопку: «%s» %.0f > %.0f" % [b.text, width, text_rect.size.x])
-		_lines(b.text, font, size, color * tint, b.get_theme_color("font_outline_color") * tint, b.get_theme_constant("outline_size"),
+			problems.append("текст ширший за кнопку: «%s» %.0f > %.0f" % [shown, width, text_rect.size.x])
+		_lines(shown, font, size, color * tint, b.get_theme_color("font_outline_color") * tint, b.get_theme_constant("outline_size"),
 			text_rect, int(b.alignment), VERTICAL_ALIGNMENT_CENTER, b.autowrap_mode != TextServer.AUTOWRAP_OFF, clips, layer, layers)
 
 func _text_of(l: Label, r: Rect2, tint: Color, clips: Array, layer: int, layers: Dictionary) -> void:
-	if l.text == "":
+	var shown := _shown(l, l.text)
+	if shown == "":
 		return
 	var font := l.get_theme_font("font")
 	var size := l.get_theme_font_size("font_size")
 	var color := l.get_theme_color("font_color")
 	var wrap := l.autowrap_mode != TextServer.AUTOWRAP_OFF
 	if not wrap and not l.clip_text:
-		var width := font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var width := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		var parent := l.get_parent() as Control
 		if width > l.size.x + 2.0:
-			problems.append("текст ширший за напис: «%s» %.0f > %.0f" % [l.text.left(40), width, l.size.x])
+			problems.append("текст ширший за напис: «%s» %.0f > %.0f" % [shown.left(40), width, l.size.x])
 		elif parent != null and parent.get_parent() is Button and width > (parent.get_parent() as Control).size.x + 1.0:
-			problems.append("текст вилазить за плитку: «%s» %.0f > %.0f" % [l.text.left(40), width, (parent.get_parent() as Control).size.x])
+			problems.append("текст вилазить за плитку: «%s» %.0f > %.0f" % [shown.left(40), width, (parent.get_parent() as Control).size.x])
 	if wrap:
 		# Рядки — рівно такі, як їх розклав сам напис (за межами окремих знаків).
 		var rows := {}
-		for i in l.text.length():
+		for i in shown.length():
 			var box := l.get_character_bounds(i)
 			if box.size.x <= 0.0:
 				continue
 			var key := int(round(box.position.y))
 			if not rows.has(key):
 				rows[key] = [box.position.x, ""]
-			rows[key][1] += l.text[i]
+			rows[key][1] += shown[i]
 		var out: Array = []
 		var keys := rows.keys()
 		keys.sort()
@@ -247,7 +253,7 @@ func _text_of(l: Label, r: Rect2, tint: Color, clips: Array, layer: int, layers:
 		_push(layers, layer, {"t": "text", "lines": out, "size": size, "c": _color(color * tint), "oc": _color(l.get_theme_color("font_outline_color") * tint),
 			"os": l.get_theme_constant("outline_size"), "weight": weight, "h": line_h}, clips)
 		return
-	_lines(l.text, font, size, color * tint, l.get_theme_color("font_outline_color") * tint, l.get_theme_constant("outline_size"),
+	_lines(shown, font, size, color * tint, l.get_theme_color("font_outline_color") * tint, l.get_theme_constant("outline_size"),
 		r, int(l.horizontal_alignment), int(l.vertical_alignment), wrap, clips, layer, layers)
 
 func _lines(text: String, font: Font, size: int, color: Color, outline: Color, outline_size: int, r: Rect2,

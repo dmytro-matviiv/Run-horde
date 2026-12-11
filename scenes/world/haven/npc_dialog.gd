@@ -153,7 +153,7 @@ func show_line(speaker: String, text: String, choices: Array, npc_id: StringName
 	var sub := ""
 	if quest.has("title"):
 		var note := String(quest.get("note", ""))
-		sub = "«%s»" % String(quest.title) + ("" if note == "" else "\n" + note)
+		sub = "«%s»" % Loc.t(String(quest.title)) + ("" if note == "" else "\n" + Loc.t(note))
 	_subtitle.text = sub
 	_subtitle.visible = sub != ""
 	_text.text = text
@@ -181,7 +181,7 @@ func _show_goals(goals: Array) -> void:
 		var count := ""
 		if need > 1:
 			count = "  ×%d" % need if have < 0 else "  %d / %d" % [have, need]
-		line.text = ("✔ " if done else "• ") + String(goal[0]) + count
+		line.text = ("✔ " if done else "• ") + Loc.t(String(goal[0])) + count
 		_goals.add_child(line)
 
 ## Головна кнопка — на всю ширину, решта — поруч під нею. «До побачення» заміняє хрестик,
@@ -270,7 +270,7 @@ func _chip(entry: Dictionary) -> Control:
 			color = UiTheme.currency_color(&"gem")
 		"xp":
 			icon = ArtSlots.kit_icon("meta_start_level")
-			text = "%d досвіду" % int(entry.amount)
+			text = Loc.t("%d досвіду") % int(entry.amount)
 			color = Color(0.6, 0.9, 1.0)
 		"random":
 			icon = ArtSlots.kit_icon("menu_chest")
@@ -362,7 +362,7 @@ func _slot(entry: Dictionary, index: int) -> Button:
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(caption)
-	var title := ItemDb.title_of(item) + ("" if hero_class == "" else " · " + hero_class)
+	var title := ItemDb.title_of(item) + ("" if hero_class == "" else " · " + Loc.t(hero_class))
 	_pick_texts.append(title + "\n" + _item_details(item))
 	button.pressed.connect(func() -> void: _on_pick(index))
 	return button
@@ -381,12 +381,12 @@ func _item_details(item: Dictionary) -> String:
 		var info: Dictionary = ItemDb.STATS.get(stat, {})
 		if info.is_empty():
 			continue
-		parts.append("%s +%d%s" % [String(info.title), int(stats[stat]), String(info.suffix)])
+		parts.append("%s +%d%s" % [Loc.t(String(info.title)), int(stats[stat]), Loc.t(String(info.suffix))])
 	var base := ItemDb.base_of(item)
 	var set_id := String(base.get("set", ""))
 	var text := ", ".join(parts)
 	if set_id != "" and ItemDb.SETS.has(set_id):
-		text += ". Набір «%s»" % String(ItemDb.SETS[set_id].title)
+		text += Loc.t(". Набір «%s»") % Loc.t(String(ItemDb.SETS[set_id].title))
 	return text
 
 ## --- Висота ---

@@ -89,7 +89,7 @@ func tick(delta: float) -> void:
 			hero.stun(float(config.get("stun", 1.6)))
 	if _label != null:
 		_label.global_position = hero.global_position + Vector3.UP * 2.6
-		_label.text = "Холод %d/%d" % [int(_cold), int(freeze)] if _cold >= 1.0 else ""
+		_label.text = Loc.t("Холод %d/%d") % [int(_cold), int(freeze)] if _cold >= 1.0 else ""
 		_label.modulate = COLOR.lerp(Color(0.3, 0.5, 1.0), _cold / freeze)
 	if _time_left <= 0.0:
 		_clear()

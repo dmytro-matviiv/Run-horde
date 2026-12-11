@@ -46,4 +46,4 @@ func get_charge_ratio() -> float:
 func get_status_text() -> String:
 	if _charge >= CHARGE_NEEDED - 0.01:
 		return "Рунна Нова готова!"
-	return "Рунний Заряд %d/%d" % [int(_charge), int(CHARGE_NEEDED)]
+	return Loc.t("Рунний Заряд %d/%d") % [int(_charge), int(CHARGE_NEEDED)]

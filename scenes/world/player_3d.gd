@@ -2144,7 +2144,7 @@ func drink_potion() -> String:
 	if id.is_empty() or Potions.count(id) <= 0:
 		return "Комірка порожня — поклади зілля в торбі"
 	if _potion_wait > 0.0:
-		return "Ще %d с" % ceili(_potion_wait)
+		return Loc.t("Ще %d с") % ceili(_potion_wait)
 	var power := Potions.power(id)
 	var kind := Potions.kind_of(id)
 	match kind:
@@ -2179,6 +2179,7 @@ func drink_potion() -> String:
 	AudioManager.play(&"potion_open")
 	AudioManager.play_later(0.22, &"potion_drink")
 	AudioManager.play_later(0.65, &"heal" if kind == "heal" else &"potion_buff")
+	Achievements.count("potions")
 	potion_used.emit(id, Potions.count(id))
 	return ""
 
@@ -2990,6 +2991,7 @@ func _on_perfect_dodge() -> void:
 	_dodge_cooldown_left = 0.0
 	CombatVfx.hitstop(get_tree(), PERFECT_SLOWMO, PERFECT_SLOWMO_SCALE)
 	CombatVfx.shockwave(get_parent(), global_position, 2.2, PERFECT_COLOR, 0.45)
+	Achievements.count("dodges")
 	perfect_dodge.emit()
 
 ## Звідки герой почав перекат, якщо це було щойно (не давніше за window

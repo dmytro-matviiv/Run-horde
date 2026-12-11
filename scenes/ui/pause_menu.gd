@@ -40,23 +40,19 @@ func _ready() -> void:
 	var panel := $Panel as Control
 	panel.offset_top = 0.0
 	panel.offset_bottom = 0.0
-	_add_audio_toggles()
+	_add_settings_button()
 
-## Вимикачі музики та звуків — під рукою і посеред бою.
-func _add_audio_toggles() -> void:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
-	for music: bool in [true, false]:
-		var toggle := Button.new()
-		toggle.custom_minimum_size = Vector2(190, 44)
-		toggle.add_theme_font_size_override("font_size", 14)
-		UiTheme.art_secondary(toggle)
-		AudioManager.bind_toggle(toggle, music)
-		row.add_child(toggle)
+## Налаштування (звук, графіка, мова, досягнення) — і посеред бою.
+func _add_settings_button() -> void:
+	var button := Button.new()
+	button.text = "Налаштування"
+	button.custom_minimum_size = Vector2(0, 52)
+	button.add_theme_font_size_override("font_size", 18)
+	UiTheme.art_secondary(button)
+	button.pressed.connect(func() -> void: SettingsDialog.open(get_parent()))
 	var box := $Panel/VBoxContainer as VBoxContainer
-	box.add_child(row)
-	box.move_child(row, quit_button.get_index())
+	box.add_child(button)
+	box.move_child(button, quit_button.get_index())
 
 func _style_text(label: Label, color: Color) -> void:
 	label.add_theme_font_override("font", UiTheme.font(700))
@@ -80,7 +76,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		resumed.emit()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not SettingsDialog.is_open():
 		resumed.emit()
 
 func _on_resume_pressed() -> void:

@@ -60,7 +60,7 @@ func _ready() -> void:
 
 	# Напис, як над будівлями міста: що це і що дасть.
 	_label = Label3D.new()
-	_label.text = "%s\n%s" % [info.title, info.text]
+	_label.text = "%s\n%s" % [Loc.t(info.title), Loc.t(info.text)]
 	_label.font_size = 80
 	_label.pixel_size = 0.005
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

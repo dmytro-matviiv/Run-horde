@@ -71,7 +71,7 @@ func _place(view: Vector2) -> void:
 	var half := inner.size * 0.5
 	var reach := minf(half.x / maxf(absf(_direction.x), 0.001), half.y / maxf(absf(_direction.y), 0.001))
 	_at = inner.get_center() + _direction * reach
-	_distance.text = "%d м" % int(round(flat.length()))
+	_distance.text = Loc.t("%d м") % int(round(flat.length()))
 	_distance.position = _at - _direction * 38.0 - _distance.size * 0.5
 
 func _draw() -> void:

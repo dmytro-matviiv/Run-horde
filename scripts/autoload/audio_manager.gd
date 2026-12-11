@@ -352,20 +352,6 @@ func set_sound_enabled(enabled: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(SOUND_BUS), not enabled)
 	_save_settings()
 
-## Робить з кнопки вимикач "Музика" чи "Звуки" (меню й пауза).
-## Викликати до add_child: тоді клацання лунає вже після перемикання.
-func bind_toggle(button: Button, music: bool) -> void:
-	var refresh := func() -> void:
-		var on: bool = _music_on if music else _sound_on
-		button.text = "%s: %s" % ["Музика" if music else "Звуки", "увімкнено" if on else "вимкнено"]
-	button.pressed.connect(func() -> void:
-		if music:
-			set_music_enabled(not _music_on)
-		else:
-			set_sound_enabled(not _sound_on)
-		refresh.call())
-	refresh.call()
-
 func _make_bus(title: StringName) -> int:
 	var index := AudioServer.get_bus_index(title)
 	if index < 0:

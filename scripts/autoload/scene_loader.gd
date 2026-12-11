@@ -222,9 +222,9 @@ func _show_wait_text() -> void:
 	if seconds == _shown_seconds:
 		return
 	_shown_seconds = seconds
-	_hint_label.text = "%s\nГотую світ… %d с" % [_hint_text, seconds]
+	_hint_label.text = Loc.t("%s\nГотую світ… %d с") % [Loc.t(_hint_text), seconds]
 	if _stall >= LONG_WAIT_AFTER:
-		_hint_label.text += "\nЗавантаження триває довше, ніж зазвичай. Якщо нічого не змінюється — закрий гру й запусти знову."
+		_hint_label.text += "\n" + Loc.t("Завантаження триває довше, ніж зазвичай. Якщо нічого не змінюється — закрий гру й запусти знову.")
 
 ## Діагностика: смужка стоїть — що саме ще вантажиться. Через printerr, щоб рядок одразу потрапив у журнал гри.
 func _report_stall(real: float) -> void:

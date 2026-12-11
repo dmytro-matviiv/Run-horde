@@ -201,8 +201,6 @@ static func nodes() -> Dictionary:
 					node.parents.append(sorted[0].id)
 					if sorted.size() > 1 and absf(sorted[1].angle - angle) < absf(sorted[0].angle - angle) + 1.5:
 						node.parents.append(sorted[1].id)
-				if node.text == "":
-					node.text = describe(node.effects) + (" за ранг" if int(node.max) > 1 else "")
 				_cache[node.id] = node
 				placed.append(node)
 			previous = placed
@@ -210,6 +208,13 @@ static func nodes() -> Dictionary:
 
 static func get_node(id: String) -> Dictionary:
 	return nodes().get(id, {})
+
+## Опис вузла мовою гри: написаний вручну або складений з ефектів (щоразу
+## заново — після зміни мови кешований текст лишився б старим).
+static func node_text(node: Dictionary) -> String:
+	if String(node.text) != "":
+		return String(node.text)
+	return describe(node.effects) + (Loc.t(" за ранг") if int(node.max) > 1 else "")
 
 static func branch_nodes(branch: String) -> Array:
 	var result := []
@@ -224,14 +229,14 @@ static func describe(effects: Dictionary) -> String:
 	for key: String in effects:
 		var value: float = float(effects[key])
 		if ATTRIBUTES.has(key):
-			parts.append("+%d %s" % [int(value), String(ATTRIBUTES[key].title).to_lower()])
+			parts.append("+%d %s" % [int(value), Loc.t(String(ATTRIBUTES[key].title)).to_lower()])
 		elif ItemDb.STATS.has(key):
 			var stat: Dictionary = ItemDb.STATS[key]
-			parts.append("+%s%s %s" % [_num(value), stat.suffix, String(stat.title).to_lower()])
+			parts.append("+%s%s %s" % [_num(value), Loc.t(stat.suffix), Loc.t(String(stat.title)).to_lower()])
 		elif key == "damage_reduction":
-			parts.append("-%d%% отриманої шкоди" % int(value))
+			parts.append(Loc.t("-%d%% отриманої шкоди") % int(value))
 		elif key == "lifesteal":
-			parts.append("+%d%% вампіризму" % int(value))
+			parts.append(Loc.t("+%d%% вампіризму") % int(value))
 	return ", ".join(parts)
 
 static func _num(value: float) -> String:

@@ -70,7 +70,7 @@ func tick(delta: float) -> void:
 			var off := h.global_position - _center
 			off.y = 0.0
 			hero_in = off.length() < float(config.get("radius", 1.5))
-		_label.text = ("ЗЛАМАЙ ПРУТ І ВИЙДИ!  %d" % ceili(_left_time)) if hero_in else "Вибрався!"
+		_label.text = (Loc.t("ЗЛАМАЙ ПРУТ І ВИЙДИ!  %d") % ceili(_left_time)) if hero_in else "Вибрався!"
 		_label.modulate = Color(1.0, 0.85, 0.35) if hero_in else Color(0.5, 1.0, 0.5)
 	if _left_time <= 0.0:
 		var hero := player()
