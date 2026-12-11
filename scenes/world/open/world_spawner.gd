@@ -323,6 +323,14 @@ func hunt(ids: Array, from: Vector3, center: Vector2, radius: float) -> Dictiona
 			best = {"pos": pos, "node": null}
 	return best
 
+## Чи б'ється зараз герой із босом (для музики бою).
+func boss_fighting() -> bool:
+	for camp in camps:
+		for enemy: Enemy3D in camp.alive:
+			if is_instance_valid(enemy) and enemy.kind == Enemy3D.Kind.BOSS and enemy.is_alive() and enemy.is_aggro():
+				return true
+	return false
+
 func _fighting(camp: Dictionary) -> bool:
 	for enemy: Enemy3D in camp.alive:
 		if enemy.is_aggro():

@@ -33,6 +33,7 @@ var _chest_refresh_timer := 0.0
 var _chest_message_left := 0.0   # поки > 0, щосекундне оновлення не затирає повідомлення
 
 func _ready() -> void:
+	AudioManager.play_music(&"town")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Тло — своє для меню (menu.jpg), поки його немає — зала героїв,
 	# трохи притемнена, щоб панель меню була головною. Суцільний фон зі

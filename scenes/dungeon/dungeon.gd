@@ -217,6 +217,7 @@ var _run_over := false
 ## застиглий екран. Карта прохідності печеться в окремому потоці.
 func _ready() -> void:
 	SceneLoader.hold()
+	AudioManager.play_music(&"dungeon")
 	_level_index = GameState.dungeon_level
 	var level := DungeonLevels.get_level(_level_index)
 	_level = level
@@ -649,6 +650,7 @@ func _start_boss_encounter() -> void:
 	if _boss_started:
 		return
 	_boss_started = true
+	AudioManager.play_music(&"boss")
 	var boss_def: Dictionary = _level.boss
 	if _throne != null:
 		await _throne_intro(boss_def)
@@ -1201,6 +1203,8 @@ func _on_enemy_died(position: Vector3, xp_reward: int, kind: Enemy3D.Kind, is_el
 	GameState.add_hero_xp((80 if kind == Enemy3D.Kind.BOSS else 3) + GameState.dungeon_level, false)
 	player.add_mana(player.MANA_PER_KILL)
 	var is_boss := kind == Enemy3D.Kind.BOSS
+	if is_boss:
+		AudioManager.play_music(&"dungeon")
 	# Золото й досвід вилітають фонтаном і зараховуються, коли долетять до
 	# героя (_on_loot_collected). Еліта сипле втричі щедріше.
 	var gold := int(round((GOLD_PER_BOSS if is_boss else GOLD_PER_KILL) * _gold_scale * (ELITE_GOLD if is_elite else 1)))

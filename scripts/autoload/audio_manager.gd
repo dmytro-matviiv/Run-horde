@@ -29,7 +29,16 @@ const SOUNDS := {
 	&"purchase": preload("res://assets/audio/sfx_purchase.wav"),
 }
 
-const MUSIC := preload("res://assets/audio/music_dungeon.wav")
+## Музика за місцем: місто (і головне меню), ліс і дикі землі, данж, бій з босом.
+const MUSIC := {
+	&"town": preload("res://assets/audio/music_town.wav"),
+	&"forest": preload("res://assets/audio/music_forest.wav"),
+	&"dungeon": preload("res://assets/audio/music_dungeon.wav"),
+	&"boss": preload("res://assets/audio/music_boss.wav"),
+}
+## Скільки секунд один трек перетікає в інший.
+const MUSIC_FADE := 1.5
+const SILENT_DB := -60.0
 
 ## Налаштування кожного звуку: гучність (дБ, 0 = як записано),
 ## мінімальний проміжок між повторами (сек), скільки копій може
@@ -61,6 +70,10 @@ var _next_voice := 0
 var _last_played: Dictionary = {}          # StringName -> час останнього запуску
 var _duck_until := 0.0
 var _music_player: AudioStreamPlayer
+var _music_next: AudioStreamPlayer
+var _music_id: StringName = &""
+var _music_on := true
+var _music_tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # звук грає й на паузі (вибір апгрейду)
@@ -70,15 +83,9 @@ func _ready() -> void:
 		_voices.append(player)
 		_voice_sound.append(&"")
 
-	_music_player = AudioStreamPlayer.new()
-	# Петля задається на самому потоці: WAV без неї грав би один раз.
-	# Працюємо з копією, а не з константою — міняти спільний ресурс не можна.
-	var music: AudioStreamWAV = MUSIC.duplicate()
-	music.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	_music_player.stream = music
-	_music_player.volume_db = MUSIC_DB
-	add_child(_music_player)
-	_music_player.play()
+	_music_player = _make_music_player()
+	_music_next = _make_music_player()
+	play_music(&"town")
 
 	# Будь-яка кнопка, що з'явиться в грі, сама почне клацати.
 	get_tree().node_added.connect(_on_node_added)
@@ -109,10 +116,52 @@ func play(id: StringName, pitch_jitter: float = 0.12) -> void:
 	_last_played[id] = now
 
 func set_music_enabled(enabled: bool) -> void:
+	_music_on = enabled
 	if enabled and not _music_player.playing:
+		_music_player.volume_db = MUSIC_DB
 		_music_player.play()
 	elif not enabled:
+		if _music_tween != null:
+			_music_tween.kill()
 		_music_player.stop()
+		_music_next.stop()
+
+## Перемикає музику плавним переходом. Той самий трек не перезапускається.
+func play_music(id: StringName) -> void:
+	if id == _music_id or not MUSIC.has(id):
+		return
+	_music_id = id
+	if _music_tween != null:
+		_music_tween.kill()
+	# Новий трек грає на вільному плеєрі, старий тим часом стихає.
+	var old := _music_player
+	_music_player = _music_next
+	_music_next = old
+	# Петля задається на самому потоці: WAV без неї грав би один раз.
+	# Працюємо з копією — міняти спільний ресурс не можна.
+	var music: AudioStreamWAV = (MUSIC[id] as AudioStreamWAV).duplicate()
+	music.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	music.loop_end = music.data.size() / 2 if music.format == AudioStreamWAV.FORMAT_16_BITS else int(music.get_length() * music.mix_rate)
+	_music_player.stream = music
+	if not _music_on:
+		return
+	_music_player.volume_db = SILENT_DB if old.playing else MUSIC_DB
+	_music_player.play()
+	if not old.playing:
+		return
+	_music_tween = create_tween().set_parallel(true)
+	_music_tween.tween_property(_music_player, "volume_db", MUSIC_DB, MUSIC_FADE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_music_tween.tween_property(old, "volume_db", SILENT_DB, MUSIC_FADE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	_music_tween.chain().tween_callback(old.stop)
+
+func current_music() -> StringName:
+	return _music_id
+
+func _make_music_player() -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.volume_db = MUSIC_DB
+	add_child(player)
+	return player
 
 func _current_duck() -> float:
 	return DUCK_DB if Time.get_ticks_msec() / 1000.0 < _duck_until else 0.0

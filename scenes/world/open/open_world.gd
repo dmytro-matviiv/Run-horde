@@ -838,6 +838,15 @@ func _refresh_bag() -> void:
 	var ready := Boons.summary()
 	_bag.text = "" if ready == "" else "У похід: " + ready
 
+# --- музика ---
+
+## Бос поруч — музика бою, у Прихистку — міська, за межею — лісова.
+func _update_music() -> void:
+	if _spawner != null and _spawner.boss_fighting():
+		AudioManager.play_music(&"boss")
+	else:
+		AudioManager.play_music(&"town" if _safe else &"forest")
+
 # --- райони, безпека ---
 
 func _update_zone(first: bool = false) -> void:
@@ -925,6 +934,7 @@ func _process(delta: float) -> void:
 	if _guide_wait <= 0.0:
 		_guide_wait = GUIDE_REFRESH
 		_refresh_guide()
+		_update_music()
 	_update_guide()
 	if _ticker_wait > 0.0:
 		_ticker_wait -= delta
