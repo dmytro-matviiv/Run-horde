@@ -39,6 +39,7 @@ func on_hit(player: Node, _enemy: Node, _amount: float, _heavy: bool) -> void:
 	_hits = 0
 	_bursting = true
 	CombatVfx.shockwave(player.get_parent(), player.global_position, RADIUS, NOVA_COLOR, 0.35)
+	AudioManager.play(&"ab_arcane")
 	for enemy: Enemy3D in player.enemies_in_radius(RADIUS):
 		var push: Vector3 = enemy.global_position - player.global_position
 		push.y = 0.0

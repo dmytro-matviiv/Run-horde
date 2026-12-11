@@ -88,6 +88,7 @@ func on_death() -> void:
 		_hint.queue_free()
 
 func resolve() -> void:
+	sfx(&"ab_horn", 3.0)
 	var reach := float(config.get("call", 24.0))
 	var time := float(config.get("time", 10.0))
 	var haste := float(config.get("haste", 1.35))

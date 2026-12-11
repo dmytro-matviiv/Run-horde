@@ -183,6 +183,30 @@ func _remove_node(key: String) -> void:
 			(hooks.left as Callable).call(node)
 		(node as Node).queue_free()
 
+## Звук роботи з річчю завдання: камінь, трава, вогонь, ріг...
+func _work_sound(kind: String) -> void:
+	var event := &"pickup"
+	var gain := 3.0
+	match kind:
+		"ore", "rune_stone":
+			event = &"hit_stone"
+		"herb", "lily", "flower", "mushroom", "hay", "carrot":
+			event = &"step_grass"
+			gain = 8.0
+		"chest":
+			event = &"chest_open"
+		"totem", "crate", "beacon", "candle":
+			event = &"fire_burst"
+		"horn":
+			event = &"ab_horn"
+		"grave", "crypt":
+			event = &"stone_break"
+		"trap":
+			event = &"spikes"
+		"trough":
+			event = &"ab_water"
+	AudioManager.play(event, -1.0, gain)
+
 ## Гравець натиснув кнопку дії біля речі завдання.
 func interact(spot: HavenSpot) -> void:
 	var node := spot as QuestNode
@@ -190,6 +214,7 @@ func interact(spot: HavenSpot) -> void:
 		return
 	_taken[node.key] = true
 	player.play_work(node.global_position)
+	_work_sound(node.node_kind)
 	var spec: Dictionary = NODE_KINDS.get(node.node_kind, {})
 	var color: Color = spec.get("glow", Color.WHITE)
 	var at := node.global_position

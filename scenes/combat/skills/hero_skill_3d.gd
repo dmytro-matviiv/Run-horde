@@ -41,11 +41,25 @@ func is_ready(player: Node) -> bool:
 func try_use(player: Node) -> bool:
 	if not is_ready(player) or not _use(player):
 		return false
+	_play_sound()
 	# Здібність "Тактика" з походу скорочує перезарядку всіх умінь.
 	_cooldown_left = cooldown * player.skill_cooldown_factor()
 	if player.has_method("skill_cd_factor"):
 		_cooldown_left *= player.skill_cd_factor(id)
 	return true
+
+## Звук застосування (SoundMap.SKILL); вихор свистить кілька разів поспіль.
+func _play_sound() -> void:
+	var event := AudioManager.Map.skill(id)
+	if event == &"cry":
+		var gender := String(GameState.character.get("look", {}).get("gender", "male"))
+		AudioManager.play(&"hurt_female" if gender == "female" else &"hurt_male", 0.03, 2.0, 0.85)
+		AudioManager.play(&"swing_heavy")
+	elif event == &"whirl":
+		for i in 3:
+			AudioManager.play_later(i * 0.28, &"swing_heavy", 0.0, 1.0 + i * 0.08)
+	else:
+		AudioManager.play(event)
 
 func tick(player: Node, delta: float) -> void:
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)

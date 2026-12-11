@@ -29,6 +29,7 @@ func _ready() -> void:
 
 func _on_claim_pressed() -> void:
 	GameState.claim_offline_gold(1)
+	AudioManager.play(&"gold")
 	_close()
 
 func _on_claim_double_pressed() -> void:
@@ -37,6 +38,7 @@ func _on_claim_double_pressed() -> void:
 
 func _on_ad_reward_granted() -> void:
 	GameState.claim_offline_gold(2)
+	AudioManager.play(&"gold")
 	_close()
 
 ## Ролик не завантажився або його закрили — звичайне "Забрати" лишається.

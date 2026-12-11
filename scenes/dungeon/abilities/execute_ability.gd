@@ -34,6 +34,7 @@ func tick(delta: float) -> void:
 		_mark.no_depth_test = true
 		_mark.modulate = COLOR
 		world().add_child(_mark)
+		sfx(&"ab_dark", 3.0)
 	if _mark != null:
 		if not (low and near):
 			_clear()

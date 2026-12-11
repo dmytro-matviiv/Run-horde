@@ -33,6 +33,7 @@ func on_kill(player: Node, enemy: Node) -> void:
 	_marks.erase(enemy.get_instance_id())
 	var center: Vector3 = enemy.global_position
 	CombatVfx.shockwave(player.get_parent(), center, BURST_RADIUS, MARK_COLOR, 0.4)
+	AudioManager.play_at(&"ab_dark", center)
 	for other: Enemy3D in player.enemies_in_radius(BURST_RADIUS + center.distance_to(player.global_position), false):
 		if other.global_position.distance_to(center) <= BURST_RADIUS:
 			player.deal_damage(other, BURST_DAMAGE, Vector3.ZERO, false, id)

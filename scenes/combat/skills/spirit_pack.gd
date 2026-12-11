@@ -81,6 +81,7 @@ func _update(player: Node, delta: float) -> void:
 			entry[1] = BITE_GAP
 			entry[3] = 0.45
 			_animate(entry, &"Attack_Bite")
+			AudioManager.play_at(&"wolf_attack", wolf.global_position, -4.0)
 			player.deal_damage(target, BITE, to.normalized() * 0.8, false, id)
 		elif float(entry[3]) <= 0.0:
 			_animate(entry, &"Gallop" if running else &"Idle")

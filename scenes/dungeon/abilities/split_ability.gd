@@ -10,6 +10,7 @@ func _init() -> void:
 	cooldown = 0.0
 
 func on_death() -> void:
+	sfx(&"hit_slime", 3.0)
 	var child := enemy.definition.duplicate(true)
 	child.hp = float(child.get("hp", 30.0)) * float(config.get("hp", 0.45))
 	child.height = float(child.get("height", 1.5)) * 0.72

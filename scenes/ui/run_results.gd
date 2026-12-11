@@ -381,7 +381,7 @@ func _animate_in(victory: bool, total_label: Label, rows: Array, best: float, fi
 	tween.tween_callback(func() -> void:
 		if victory:
 			_burst(_rect(RIBBON).get_center(), Color(1.0, 0.85, 0.35))
-		AudioManager.play(&"gold" if victory else &"explosion", 0.1))
+		AudioManager.play(&"quest_complete" if victory else &"ab_horn"))
 
 	# Числа набігають (уся шкода й золото) — одночасно зі шкалами.
 	var total := float(_data.get("total_damage", 0.0))

@@ -14,3 +14,4 @@ func on_strike() -> void:
 	var hero := player()
 	if hero != null and is_instance_valid(hero) and hero.has_method("sear"):
 		hero.sear(float(config.get("time", 5.0)))
+		AudioManager.play(&"ignite")

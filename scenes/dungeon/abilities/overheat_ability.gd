@@ -38,6 +38,7 @@ func tick(delta: float) -> void:
 		_steam_left -= delta
 		if _steam_left <= 0.0:
 			_steam_left = 0.35
+			sfx(&"sizzle")
 			CombatVfx.smoke_puff(world(), enemy.global_position + Vector3.UP * enemy.target_height * 0.95
 				+ Vector3(randf_range(-0.3, 0.3), 0.0, randf_range(-0.3, 0.3)), STEAM, 1.1)
 		if _phase_left <= 0.0:

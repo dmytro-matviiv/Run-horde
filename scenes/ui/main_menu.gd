@@ -34,6 +34,8 @@ var _chest_message_left := 0.0   # поки > 0, щосекундне оновл
 
 func _ready() -> void:
 	AudioManager.play_music(&"town")
+	AudioManager.set_ambient(&"")
+	AudioManager.surface_provider = Callable()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Тло — своє для меню (menu.jpg), поки його немає — зала героїв,
 	# трохи притемнена, щоб панель меню була головною. Суцільний фон зі
@@ -286,6 +288,7 @@ func _on_chest_pressed() -> void:
 
 func _on_chest_ad_reward() -> void:
 	GameState.claim_chest_reward()
+	AudioManager.play(&"chest_open")
 	_update_gold_label()
 	_update_chest_button()
 

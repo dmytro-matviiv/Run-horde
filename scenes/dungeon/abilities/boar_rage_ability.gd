@@ -26,6 +26,7 @@ func on_damaged() -> void:
 	CombatVfx.flash_model(enemy, COLOR, 0.15)
 	if _stacks == int(config.get("stacks", 6)):
 		CombatVfx.shockwave(world(), enemy.global_position, 1.6, COLOR, 0.3)
+		sfx(&"voice_boar_aggro", 3.0)
 
 func tick(delta: float) -> void:
 	super.tick(delta)

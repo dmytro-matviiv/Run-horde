@@ -47,6 +47,7 @@ func on_lethal() -> bool:
 	enemy.play_once(["Collapse"])
 	CombatVfx.shockwave(world(), enemy.global_position, 3.5, COLOR, 0.5)
 	CombatVfx.impact(world(), enemy.global_position + Vector3.UP * 0.8, Color(0.9, 0.88, 0.8), true)
+	AudioManager.play(&"boss_phase")
 	_scatter_bones()
 	_spawn_skull()
 	return true
@@ -84,6 +85,7 @@ func _finish() -> void:
 func _rise() -> void:
 	_step = Step.RISING
 	_time = RISE_TIME
+	AudioManager.play(&"boss_roar")
 	# Череп повертається в купу — прибираємо без нагороди.
 	if _skull != null and is_instance_valid(_skull) and _skull.is_alive():
 		_skull.xp_reward = 0

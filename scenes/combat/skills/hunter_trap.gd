@@ -44,6 +44,7 @@ func _update(player: Node, delta: float) -> void:
 		var push: Vector3 = enemy.global_position - spot
 		push.y = 0.0
 		player.deal_damage(enemy, DAMAGE, push.normalized() * 3.0, true, id)
+	AudioManager.play_at(&"spikes", spot, 4.0)
 	CombatVfx.shockwave(player.get_parent(), spot, RADIUS, color, 0.35)
 	Fx.puff(player.get_parent(), spot + Vector3.UP * 0.3, Color(0.9, 0.5, 0.2), 1.6)
 	player.shake_camera(0.1)

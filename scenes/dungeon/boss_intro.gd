@@ -172,6 +172,7 @@ func _visual_bounds(instance: Node3D) -> AABB:
 	return bounds
 
 func _punch_title() -> void:
+	AudioManager.play(&"slam")
 	_title_label.pivot_offset = _title_label.size * 0.5
 	var tween := _title_label.create_tween()
 	tween.tween_property(_title_label, "scale", Vector2(1.15, 1.15), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

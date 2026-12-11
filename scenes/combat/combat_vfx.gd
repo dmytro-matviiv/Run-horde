@@ -567,6 +567,8 @@ static func make_trail(color: Color, lifetime: float) -> CPUParticles3D:
 ## спалахує на мить і зникає.
 static func lightning(parent: Node, points: Array[Vector3], color: Color, width: float = 0.32,
 		life: float = 0.2) -> void:
+	if not points.is_empty():
+		AudioManager.play_at(&"magic_hit_lightning", points[points.size() - 1], -3.0)
 	var path: Array[Vector3] = []
 	for i in points.size() - 1:
 		var from: Vector3 = points[i]
@@ -648,6 +650,7 @@ static func _ribbon(holder: Node3D, path: Array[Vector3], width: float, material
 ## Блискавка з неба (Місячна буря): розряд падає в точку, по підлозі
 ## розбігаються іскри розряду й лишається темна пропалина.
 static func sky_beam(parent: Node, position: Vector3, color: Color) -> void:
+	AudioManager.play_at(&"ab_holy", position, -4.0)
 	var top := position + Vector3(randf_range(-0.8, 0.8), 9.0, randf_range(-0.8, 0.8))
 	var points: Array[Vector3] = [top, position + Vector3.UP * 0.05]
 	lightning(parent, points, color, 0.4, 0.3)
@@ -1298,6 +1301,7 @@ static func _get_particle_mesh(size: float) -> QuadMesh:
 ## Удар об землю (фізичний: стрибок, гупання, ривок у землю): тріщини,
 ## камінці й пил — без вогню й магічних кіл.
 static func ground_hit(parent: Node, position: Vector3, radius: float) -> void:
+	AudioManager.play_at(&"slam", position)
 	impact_decal(parent, position, radius, Color(0.42, 0.39, 0.34))
 
 ## Клуб диму (телепорт, зникнення, поява): колір магії зберігається.

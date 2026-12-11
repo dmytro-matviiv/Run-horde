@@ -28,6 +28,7 @@ func tick(delta: float) -> void:
 	if offset.length() > float(config.get("reach", 1.8)):
 		return
 	_opened = true
+	sfx(&"chest_open")
 	if hero.has_method("heal"):
 		hero.heal(float(hero.get("max_hp")) * float(config.get("heal", 0.2)))
 	var dungeon := hero.get_parent()

@@ -18,6 +18,7 @@ func on_death() -> void:
 	var radius := float(config.get("radius", 2.6))
 	var hurt := damage()
 	var hero := player()
+	AudioManager.play_at(&"stone_break", center)
 	var marker := CombatVfx.make_telegraph(COLOR, radius, PI, true)
 	parent.add_child(marker)
 	marker.global_position = Vector3(center.x, DungeonBuilder.floor_at(center.x, center.z) + 0.05, center.z)

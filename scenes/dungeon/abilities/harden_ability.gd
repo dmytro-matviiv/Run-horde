@@ -31,6 +31,7 @@ func tick(delta: float) -> void:
 		_stacks = 0
 		_paint()
 		CombatVfx.impact(world(), enemy.global_position + Vector3.UP * enemy.target_height * 0.6, COLOR, false)
+		sfx(&"stone_break", -4.0)
 
 func damage_cut() -> float:
 	return minf(_stacks * float(config.get("step", 0.12)), float(config.get("max", 0.7)))

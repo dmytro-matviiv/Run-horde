@@ -91,6 +91,7 @@ func _impact(position: Vector3, collider: Variant) -> void:
 		queue_free()
 		return
 	# Об стіну — дрібні іскри, щоб було видно, куди пішла куля.
+	AudioManager.play_at(&"shot_hit", position, -6.0)
 	_explode(position)
 	Fx.projectile_hit(get_parent(), position, color)
 	queue_free()

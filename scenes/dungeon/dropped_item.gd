@@ -23,6 +23,8 @@ static func create(drop: Dictionary, player: Node3D) -> DroppedItem:
 func _ready() -> void:
 	var color := ItemDb.color_of(item)
 	var rarity_index := ItemDb.RARITIES.find(String(item.get("rarity", "common")))
+	var loot_sounds: Array[StringName] = [&"loot_common", &"loot_common", &"loot_rare", &"loot_rare", &"loot_legendary"]
+	AudioManager.play(loot_sounds[clampi(rarity_index, 0, loot_sounds.size() - 1)])
 	# Стовп світла: вищий і яскравіший для кращої рідкості.
 	var beam := MeshInstance3D.new()
 	var cylinder := CylinderMesh.new()

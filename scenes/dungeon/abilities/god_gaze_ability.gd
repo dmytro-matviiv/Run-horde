@@ -64,6 +64,7 @@ func tick(delta: float) -> void:
 		CombatVfx.flash_model(hero.get("model"), Color(0.6, 0.6, 0.55), 1.5)
 		CombatVfx.impact(world(), hero.global_position + Vector3.UP, COLOR, true)
 		hero.take_damage(damage())
+		AudioManager.play(&"ab_holy")
 		if hero.has_method("stun"):
 			hero.stun(float(config.get("stun", 2.0)))
 

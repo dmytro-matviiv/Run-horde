@@ -17,3 +17,4 @@ func on_strike() -> void:
 		return
 	if float(hero.drain_mana(float(config.get("amount", 8.0)))) > 0.0:
 		CombatVfx.glow_orb(world(), hero.global_position + Vector3.UP, enemy, enemy.target_height * 0.5, COLOR, 0.3)
+		sfx(&"ab_arcane", -4.0)

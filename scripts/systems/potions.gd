@@ -132,6 +132,7 @@ static func slot() -> String:
 ## Поставити зілля в комірку (порожній рядок — звільнити).
 static func set_slot(id: String) -> void:
 	GameState.haven["potion_slot"] = id
+	AudioManager.play(&"pickup")
 	if not id.is_empty():
 		QuestBook.report("slot")
 	GameState.quests_changed.emit()
@@ -149,8 +150,11 @@ static func buy_problem(id: String) -> String:
 
 static func buy(id: String) -> bool:
 	if not buy_problem(id).is_empty():
+		AudioManager.play(&"ui_error")
 		return false
 	GameState.gold -= price(id)
+	AudioManager.play(&"buy")
+	AudioManager.play_later(0.18, &"potion_open", -6.0)
 	add(id, 1)
 	return true
 
@@ -158,5 +162,6 @@ static func sell(id: String) -> bool:
 	if count(id) <= 0:
 		return false
 	GameState.gold += sell_price(id)
+	AudioManager.play(&"sell")
 	remove(id, 1)
 	return true

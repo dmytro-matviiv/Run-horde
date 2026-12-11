@@ -18,6 +18,7 @@ var _marker: Node3D
 
 static func spawn(world: Node, center: Vector3, player: Node3D, pool_radius: float, damage_per_tick: float, seconds: float, pool_color: Color) -> HazardPool:
 	var pool := HazardPool.new()
+	AudioManager.play_at(&"sizzle", center)
 	pool.radius = pool_radius
 	pool.tick_damage = damage_per_tick
 	pool.lifetime = seconds

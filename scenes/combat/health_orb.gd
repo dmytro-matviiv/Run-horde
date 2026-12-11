@@ -68,5 +68,6 @@ func _physics_process(delta: float) -> void:
 func _pick() -> void:
 	_player.heal(_player.max_hp * HEAL_SHARE)
 	CombatVfx.impact(get_parent(), _player.global_position + Vector3.UP * 0.9, COLOR, false)
-	AudioManager.play(&"pickup")
+	AudioManager.play(&"orb")
+	AudioManager.play(&"heal", -1.0, -3.0)
 	queue_free()

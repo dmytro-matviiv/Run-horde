@@ -27,6 +27,7 @@ var _strips: Array[MeshInstance3D] = []
 static func spawn(owner: Node3D, player: Node3D, count: int, length: float, active_time: float,
 		turn_speed: float, damage: float, color: Color) -> HazardBeams:
 	var beams := HazardBeams.new()
+	AudioManager.play_at(&"ab_arcane", owner.global_position)
 	beams._owner = owner
 	beams._player = player
 	beams._count = count

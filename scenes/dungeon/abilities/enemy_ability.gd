@@ -104,6 +104,11 @@ func is_busy() -> bool:
 func damage() -> float:
 	return enemy.damage * float(config.get("damage", 1.0))
 
+## Звук прийому біля самого ворога.
+func sfx(event: StringName, gain_db: float = 0.0) -> void:
+	if enemy != null and is_instance_valid(enemy):
+		AudioManager.play_at(event, enemy.global_position, gain_db)
+
 func player() -> Node3D:
 	return enemy.get_player()
 

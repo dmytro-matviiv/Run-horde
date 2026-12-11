@@ -107,6 +107,7 @@ func _make_label(text: String, size: int, color: Color) -> Label3D:
 	return label
 
 func on_death() -> void:
+	sfx(&"stone_break", 3.0)
 	for item: Dictionary in _pending:
 		if is_instance_valid(item.mark):
 			item.mark.queue_free()

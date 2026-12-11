@@ -30,6 +30,7 @@ func tick(delta: float) -> void:
 	offset.y = 0.0
 	if offset.length() <= float(config.get("radius", 2.4)):
 		hero.take_damage(damage())
+		AudioManager.play(&"sizzle")
 
 func _build() -> void:
 	var radius := float(config.get("radius", 2.4))

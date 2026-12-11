@@ -259,6 +259,7 @@ const TURN_ANIM_ANGLE := 0.35
 var _attack_left := 0.0
 var _aggro := false
 var _dying := false
+var _boss_stride := 0.0
 var _health_bar: HealthBar3D
 var _sleeping := false
 
@@ -423,10 +424,27 @@ func configure_boss(source: Dictionary, hp_scale: float, damage_scale: float) ->
 		add_child(aura)
 		aura.configure(definition.aura, target_height)
 
+## Звуки: сім'я гуків (voice_<сім'я>_aggro/attack/hurt/die) і матеріал тіла.
+var _sound_family: StringName = &"beast"
+var _sound_material: StringName = &"flesh"
+
+func sound_material() -> StringName:
+	return _sound_material
+
+## Гук ворога; боси й еліта — нижчим голосом, боси ще й гучніше.
+func _voice(sound: StringName, chance: float = 1.0) -> void:
+	if randf() >= chance:
+		return
+	var boss := kind == Kind.BOSS
+	var pitch := 0.82 if boss else (0.9 if elite != null else 1.0)
+	AudioManager.play_at(StringName("voice_%s_%s" % [_sound_family, sound]), global_position, 4.0 if boss else 0.0, pitch)
+
 func setup(player: Node3D, model_scene: PackedScene) -> void:
 	_player = player
 	_model = model_scene.instantiate()
 	add_child(_model)
+	_sound_family = AudioManager.Map.family(definition)
+	_sound_material = AudioManager.Map.material(definition)
 	paint_model(_model, definition.get("tint", Color.WHITE), definition.get("glow", Color.BLACK))
 	_normalize_size()
 	_model_rest_y = _model.position.y
@@ -843,6 +861,10 @@ func emerge(seconds: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(_model, "position:y", rest, seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_hold_still(seconds)
+	if kind == Kind.BOSS:
+		AudioManager.play(&"boss_roar")
+	else:
+		_voice(&"aggro", 0.5)
 	alert()
 
 ## Чи наводиться сюди приціл: автоприціл героя й самонавідні чари.
@@ -1093,6 +1115,7 @@ func _use_abilities(distance: float) -> bool:
 		return false
 	for ability in abilities:
 		if (_attack_left <= 0.0 or ability.instant) and ability.ready_to_use() and ability.try_use(distance):
+			AudioManager.play_at(AudioManager.Map.ability_cast(ability.id), global_position)
 			return true
 	return false
 
@@ -1131,8 +1154,17 @@ func _move(delta: float) -> void:
 		velocity.x = own_velocity.x
 		velocity.z = own_velocity.z
 	_knockback = _knockback.move_toward(Vector3.ZERO, KNOCKBACK_DECAY * delta)
+	if kind == Kind.BOSS and moving and _grounded:
+		_boss_footstep(Vector2(velocity.x, velocity.z).length() * pace * delta)
 	_path_step = false
 	_separate(delta)
+
+## Важкі кроки боса: земля гуде тим частіше, що швидше він іде.
+func _boss_footstep(distance: float) -> void:
+	_boss_stride += distance
+	if _boss_stride >= 1.9:
+		_boss_stride = 0.0
+		AudioManager.play_at(&"boss_step", global_position)
 
 ## Рух крізь стіни (привид): без фізики, просто зсув; висота — підлога.
 func _move_phasing(delta: float) -> void:
@@ -1286,6 +1318,7 @@ func _update_aggro(distance: float) -> void:
 	if not _aggro and (hunting or distance <= aggro_range):
 		_aggro = true
 		_repath_left = 0.0   # помітив — одразу прокладає маршрут
+		_voice(&"aggro", 1.0 if kind == Kind.BOSS else 0.6)
 	elif _aggro and distance > leash_range and not hunting:
 		_aggro = false
 
@@ -1486,6 +1519,7 @@ func _begin_windup() -> void:
 	_windup_left = _windup_total
 	velocity.x = 0.0
 	velocity.z = 0.0
+	_voice(&"attack", 0.8 if kind == Kind.BOSS else 0.25)
 	# Свої удари по черзі ("attack_anims": правою, лівою...), інакше — що є.
 	var attack_anims: Array = definition.get("attack_anims", [])
 	if not attack_anims.is_empty():
@@ -1531,6 +1565,7 @@ func _resolve_attack() -> void:
 		if ability.id == _special:
 			_special = ""
 			ability.resolve()
+			AudioManager.play_at(AudioManager.Map.ability_hit(ability.id), global_position)
 			return
 	if definition.has("candle_throw") and phases != null and phases.phase >= 3 and _player != null:
 		_throw_candle()
@@ -1540,6 +1575,7 @@ func _resolve_attack() -> void:
 	if _special == "summon":
 		_special = ""
 		CombatVfx.shockwave(get_parent(), global_position, 3.5, SUMMON_COLOR, 0.5)
+		AudioManager.play_at(&"ab_summon", global_position)
 		summon_requested.emit(global_position, SUMMON_COUNT)
 		return
 	if _special == "volley":
@@ -1558,6 +1594,8 @@ func _resolve_attack() -> void:
 			strike_landed = _player.take_damage(damage * 1.5)
 		else:
 			_check_late_dodge(true)
+		if strike_landed:
+			AudioManager.play(&"enemy_hit")
 		for ability in abilities:
 			ability.on_strike()
 		return
@@ -1570,6 +1608,9 @@ func _resolve_attack() -> void:
 	else:
 		strike_landed = false
 		_check_late_dodge(false)
+	AudioManager.play_at(&"enemy_swing", global_position)
+	if strike_landed:
+		AudioManager.play(&"enemy_hit")
 	for ability in abilities:
 		ability.on_strike()
 
@@ -1605,6 +1646,7 @@ func _release_shot() -> void:
 		target += Vector3(run.x, 0.0, run.z) * flight * lead
 	var direction := target - shot.global_position
 	var origin := shot.global_position
+	AudioManager.play_at(AudioManager.Map.shot(definition), origin)
 	_arm_shot(shot)
 	shot.launch(direction, _player, get_parent())
 	# Залп: ще кілька снарядів віялом навколо основного.
@@ -1647,6 +1689,7 @@ func _fire_volley() -> void:
 	var origin := global_position + Vector3.UP * (target_height * 0.6 + hover) + _model_forward() * 1.2
 	var direction := _player.global_position + Vector3.UP - origin
 	var count := maxi(volley, 3)
+	AudioManager.play_at(AudioManager.Map.shot(definition), origin, 2.0)
 	for i in count:
 		var angle := lerpf(-0.5, 0.5, float(i) / float(count - 1))
 		_spawn_shot(origin, direction.rotated(Vector3.UP, angle))
@@ -1666,6 +1709,7 @@ func _light_fuse() -> void:
 	_fuse_left = FUSE_TIME
 	velocity.x = 0.0
 	velocity.z = 0.0
+	AudioManager.play_at(&"fuse", global_position)
 	_show_telegraph(EXPLODE_RADIUS, PI, _blast_color(), true)
 	_play_once(["Jump", "Headbutt", "Punch", "Bite_Front"])
 
@@ -1692,6 +1736,7 @@ func _explode() -> void:
 	_fuse_left = -1.0
 	_hide_telegraph()
 	var parent := get_parent()
+	AudioManager.play_at(&"explosion", global_position)
 	CombatVfx.shockwave(parent, global_position, EXPLODE_RADIUS, _blast_color(), 0.35)
 	var rig := get_tree().get_first_node_in_group(&"camera_rig")
 	if rig != null:
@@ -2031,6 +2076,7 @@ func take_damage(amount: float, knockback: Vector3 = Vector3.ZERO, crit: bool = 
 			_bone_shield_left = 0.0
 			_bone_shield_wait = float(definition.bone_shield.get("cooldown", 3.0))
 			_drop_absorb()
+			AudioManager.play_at(&"hit_bone", global_position, 3.0)
 			CombatVfx.impact(get_parent(), global_position + Vector3.UP * target_height * 0.6, BONE_SHIELD_COLOR, true)
 			CombatVfx.shockwave(get_parent(), global_position, 1.6, BONE_SHIELD_COLOR, 0.3)
 			last_hit_source = &""
@@ -2057,6 +2103,7 @@ func take_damage(amount: float, knockback: Vector3 = Vector3.ZERO, crit: bool = 
 		amount *= float(definition.get("charge", {}).get("stun_damage", 1.0))
 	if _shield_hp > 0.0:
 		_shield_hp = maxf(_shield_hp - amount, 0.0)
+		AudioManager.play_at(&"hit_armor", global_position)
 		if _health_bar != null:
 			_health_bar.set_ratio(_shield_hp / _shield_max)
 			_health_bar.flash()
@@ -2107,6 +2154,8 @@ func take_damage(amount: float, knockback: Vector3 = Vector3.ZERO, crit: bool = 
 		CombatVfx.damage_number(parent, global_position + Vector3.UP * (target_height + 0.35), amount, crit)
 	var quiet := quiet_next or _expiring
 	quiet_next = false
+	if not quiet and current_hp > 0.0:
+		_voice(&"hurt", 0.2)
 
 	# Бос і голем важкі: їх майже не зрушити й лише сильним ударом збити
 	# замах. Таран, що мчить, не зупинити нічим.
@@ -2251,6 +2300,7 @@ func _break_shield(melted: bool) -> void:
 		_health_bar.set_color(ENEMY_BAR_COLOR)
 		_health_bar.set_ratio(current_hp / max_hp)
 	var color := Color(1.0, 0.55, 0.2) if melted else Color(0.7, 0.9, 1.0)
+	AudioManager.play_at(&"sizzle" if melted else &"ice_shatter", global_position, 3.0)
 	CombatVfx.impact(get_parent(), global_position + Vector3.UP * target_height * 0.6, color, true)
 	CombatVfx.shockwave(get_parent(), global_position, 2.4, color, 0.4)
 
@@ -2262,6 +2312,8 @@ func _wake() -> void:
 	_dormant = false
 	_aggro = true
 	_repath_left = 0.0
+	AudioManager.play_at(&"stone_break", global_position)
+	_voice(&"aggro")
 	for node in _model.find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).material_overlay = null
 	if _visor != null:
@@ -2353,6 +2405,15 @@ func _die() -> void:
 	# Мертвий ворог більше не заступає дорогу.
 	collision_layer = 0
 	var parent := get_parent()
+	if not _expiring:
+		if kind == Kind.BOSS:
+			AudioManager.play(&"boss_death")
+		_voice(&"die")
+		if kind == Kind.BOSS or elite != null:
+			# Важка туша гепається на землю в кінці анімації смерті.
+			var fell_at := global_position
+			get_tree().create_timer(0.7, false).timeout.connect(func() -> void:
+				AudioManager.play_at(&"body_fall", fell_at, 4.0))
 	# Смерть — лише клуб пилу (без світних іскор: це не магія).
 	Fx.puff(parent, global_position + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 2.2 if kind == Kind.BOSS else 1.0)
 	died.emit(global_position, xp_reward)

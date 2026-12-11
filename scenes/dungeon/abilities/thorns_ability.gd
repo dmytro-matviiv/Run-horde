@@ -26,6 +26,7 @@ func tick(delta: float) -> void:
 		return
 	_prick_left = float(config.get("every", 0.8))
 	if hero.take_damage(damage()):
+		AudioManager.play(&"hit_wood")
 		CombatVfx.impact(world(), hero.global_position + Vector3.UP * 0.6, COLOR, false)
 		if hero.has_method("apply_slow"):
 			hero.apply_slow(float(config.get("slow", 0.6)), 1.0)

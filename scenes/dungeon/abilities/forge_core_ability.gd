@@ -29,6 +29,8 @@ func tick(delta: float) -> void:
 	flicker.tween_property(_glow, "light_energy", 1.8, 0.2)
 	flicker.tween_property(_glow, "light_energy", 2.8, 0.25)
 	CombatVfx.shockwave(world(), enemy.global_position, 3.0, COLOR, 0.5)
+	sfx(&"anvil", 6.0)
+	sfx(&"fire_burst")
 
 func filter_damage(amount: float, _heavy: bool) -> float:
 	return amount * (float(config.get("factor", 1.5)) if _opened else 1.0)

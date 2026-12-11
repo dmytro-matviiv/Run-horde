@@ -542,6 +542,7 @@ func _drop_items(position: Vector3, level: int, is_boss: bool, is_elite: bool) -
 func _on_item_picked(item: Dictionary) -> void:
 	QuestBook.report("loot")
 	AudioManager.play(&"pickup")
+	AudioManager.play(&"equip_leather", -1.0, -6.0)
 	item_found.emit(item)
 
 func _on_loot_collected(kind: int, amount: int) -> void:
@@ -550,4 +551,4 @@ func _on_loot_collected(kind: int, amount: int) -> void:
 		GameState.add_gold(amount)
 		loot_gold.emit(amount)
 	else:
-		AudioManager.play(&"pickup")
+		AudioManager.play(&"xp")

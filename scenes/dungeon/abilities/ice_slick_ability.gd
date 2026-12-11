@@ -40,6 +40,7 @@ func on_strike() -> void:
 	world().add_child(patch)
 	patch.global_position = spot + Vector3.UP * 0.03
 	_patches.append({"node": patch, "spot": spot, "left": float(config.get("life", 7.0))})
+	sfx(&"ice_shatter", -5.0)
 
 func tick(delta: float) -> void:
 	super.tick(delta)

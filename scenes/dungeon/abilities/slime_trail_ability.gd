@@ -36,3 +36,4 @@ func tick(delta: float) -> void:
 	var puddle := PUDDLE_SCRIPT.spawn(world(), here, player(), float(config.get("radius", 0.8)),
 		float(config.get("slow", 0.7)), float(config.get("time", 3.0)))
 	_puddles.append(puddle)
+	sfx(&"hit_slime", -9.0)

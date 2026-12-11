@@ -58,6 +58,7 @@ func _physics_process(_delta: float) -> void:
 
 func _open() -> void:
 	_opened = true
+	AudioManager.play(&"chest_open")
 	_chest.scale = Vector3.ONE
 	# Закриту скриню замінює відкрита — того ж розміру й так само повернута.
 	var closed_size := _footprint(_chest)

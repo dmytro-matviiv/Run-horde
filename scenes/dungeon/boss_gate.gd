@@ -97,7 +97,7 @@ func _seal() -> void:
 		shape.position = edge.center + Vector3(0, BARRIER_HEIGHT * 0.5, 0)
 		_barrier_body.add_child(shape)
 	add_child(_barrier_body)
-	AudioManager.play(&"explosion", 0.05)
+	AudioManager.play(&"gate_close")
 	var rig := get_tree().get_first_node_in_group(&"camera_rig")
 	if rig != null:
 		rig.shake(0.15)
@@ -106,6 +106,7 @@ func _seal() -> void:
 ## Бос упав — ворота більше нема сенсу тримати.
 func open() -> void:
 	_state = State.OPENED
+	AudioManager.play(&"gate_open")
 	if _barrier_body != null:
 		_barrier_body.queue_free()
 		_barrier_body = null

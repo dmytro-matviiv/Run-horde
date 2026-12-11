@@ -132,6 +132,7 @@ var _screen_loadout := ""
 
 func _ready() -> void:
 	SceneLoader.hold()
+	_setup_sound()
 	_npc_defs = WorldNpcs.all()
 	_plan_places()
 	player.set_torch_enabled(false)
@@ -185,6 +186,54 @@ func _ready() -> void:
 	await get_tree().process_frame
 	SceneLoader.release()
 	_show_click_hint()
+
+# --- звук місцевості ---
+
+## Карта ґрунту світу: R — стежка, G — скеля, B — бруківка, A — сніг.
+const SURFACE_MAP := "res://assets/textures/world/control.png"
+var _surface_img: Image
+
+func _setup_sound() -> void:
+	var texture := load(SURFACE_MAP) as Texture2D
+	if texture != null:
+		_surface_img = texture.get_image()
+		if _surface_img != null and _surface_img.is_compressed() and _surface_img.decompress() != OK:
+			_surface_img = null
+	AudioManager.surface_provider = _surface_at
+
+## По чому ступає герой.
+func _surface_at(at: Vector3) -> StringName:
+	var soft := &"grass"
+	if _surface_img != null:
+		var side := _surface_img.get_width()
+		var x := clampi(int((at.x + WorldData.HALF) / WorldData.SIZE * side), 0, side - 1)
+		var y := clampi(int((at.z + WorldData.HALF) / WorldData.SIZE * side), 0, side - 1)
+		var ground := _surface_img.get_pixel(x, y)
+		if ground.a > 0.5:
+			return &"snow"
+		if ground.b > 0.5:
+			return &"cobble"
+		if ground.g > 0.5:
+			return &"stone"
+		if ground.r > 0.5:
+			soft = &"gravel" if _zone_id == "quarry" else &"dirt"
+	if WorldData.shared().slope_at(at.x, at.z) > 0.8:
+		return &"stone"
+	if _zone_id == "swamp":
+		return &"wet"
+	return soft
+
+func _ambient_here() -> StringName:
+	if _safe:
+		return &"town"
+	if _surface_at(player.global_position) == &"snow":
+		return &"snow"
+	match _zone_id:
+		"swamp":
+			return &"swamp"
+		"quarry", "graveyard", "pass", "forge":
+			return &"wind"
+	return &"forest"
 
 ## Перші запуски: коротка підказка про керування.
 func _show_click_hint() -> void:
@@ -382,7 +431,9 @@ func _spawn_portal(at: Vector3, chunk: Node3D) -> void:
 	chunk.add_child(_portal)
 	_portal.global_position = at
 	_portal.set_player(player)
-	_portal.player_near.connect(func() -> void: _on_near(_portal))
+	_portal.player_near.connect(func() -> void:
+		AudioManager.play(&"portal")
+		_on_near(_portal))
 	_portal.player_left.connect(func() -> void: _on_left(_portal))
 
 func _spawn_boon(id: String, at: Vector3, chunk: Node3D) -> void:
@@ -846,6 +897,7 @@ func _update_music() -> void:
 		AudioManager.play_music(&"boss")
 	else:
 		AudioManager.play_music(&"town" if _safe else &"forest")
+	AudioManager.set_ambient(_ambient_here())
 
 # --- райони, безпека ---
 
@@ -859,6 +911,8 @@ func _update_zone(first: bool = false) -> void:
 		_zone_id = String(zone.id)
 		var sub := "тут безпечно: бої заборонені" if zone.id == "town" else "рівень ворогів %d–%d" % [int(zone.lv0), int(zone.lv1)]
 		_show_zone(String(zone.name), sub)
+		if not first:
+			AudioManager.play(&"ui_open", -1.0, -3.0)
 		if _mini_map != null:
 			_mini_map.set_zone_name(String(zone.name))
 		_prepare_models(at)
@@ -1044,6 +1098,7 @@ func _use_spot(spot: HavenSpot) -> void:
 		_quest_world.interact(spot)
 		return
 	if spot.kind == "stash":
+		AudioManager.play(&"chest_open", -1.0, -4.0)
 		GameState.set_meta(&"inventory_stash", true)
 		open_screen(INVENTORY_SCENE)
 		return
@@ -1056,9 +1111,12 @@ func _use_spot(spot: HavenSpot) -> void:
 	var problem := Boons.problem(spot.id)
 	if problem != "":
 		_show_toast(problem, Color(1.0, 0.7, 0.55))
+		AudioManager.play(&"ui_error")
 		return
 	Boons.craft(spot.id)
 	player.play_work(spot.global_position)
+	var work := {"meal": &"sizzle", "sharp": &"anvil", "potion": &"potion_open"}
+	AudioManager.play(work.get(spot.id, &"pickup"), -1.0, 4.0)
 	var color := {"meal": Color(1.0, 0.6, 0.25), "sharp": Color(0.8, 0.9, 1.0), "potion": Color(0.45, 1.0, 0.5)}[spot.id] as Color
 	Fx.wave(self, spot.global_position + Vector3.UP * 0.1, 1.8, color, 0.5)
 	Fx.puff(self, spot.global_position + Vector3.UP * 0.8, color, 0.7, 0.2)
@@ -1069,6 +1127,7 @@ func _use_spot(spot: HavenSpot) -> void:
 
 func _talk(npc: HavenNpc) -> void:
 	_talking = npc
+	AudioManager.play(&"dialog")
 	QuestBook.report("talk", 1, npc.id)
 	var choices: Array = []
 	var text: String = npc.info.line
@@ -1123,6 +1182,7 @@ func _on_dialog_choice(choice: String) -> void:
 	if choice.begins_with("accept:"):
 		var id := choice.get_slice(":", 1)
 		if QuestBook.accept(id):
+			AudioManager.play(&"quest_accept")
 			# Стрілка одразу веде до щойно взятого завдання.
 			GameState.haven["tracked_quest"] = id
 			_guide_wait = 0.0
@@ -1146,6 +1206,8 @@ func _on_dialog_choice(choice: String) -> void:
 		var reward := QuestBook.complete(id, _dialog.picked)
 		if reward.is_empty():
 			return
+		AudioManager.play(&"quest_complete")
+		AudioManager.play_later(0.5, &"gold")
 		_gold_badge.set_amount(GameState.gold)
 		_gems_badge.set_amount(GameState.gems)
 		var boon := String(reward.get("boon", ""))

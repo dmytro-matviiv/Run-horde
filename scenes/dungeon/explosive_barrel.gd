@@ -138,7 +138,8 @@ func _blast() -> void:
 	CombatVfx.shockwave(parent, center, BLAST_RADIUS, BLAST_COLOR, 0.4)
 	CombatVfx.impact(parent, center + Vector3.UP * 0.7, BLAST_COLOR, true)
 	CombatVfx.impact(parent, center + Vector3.UP * 1.3, Color(1.0, 0.85, 0.4), true)
-	AudioManager.play(&"explosion")
+	AudioManager.play_at(&"barrel", global_position)
+	AudioManager.play_at(&"wood_break", global_position)
 	var rig := get_tree().get_first_node_in_group(&"camera_rig")
 	if rig != null:
 		rig.shake(0.22)

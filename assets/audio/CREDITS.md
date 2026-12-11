@@ -1,0 +1,44 @@
+# Звуки гри
+
+Записи з opengameart.org з ліцензією CC0, завантажені 11.12.2026.
+Базова адреса файлів: https://opengameart.org/sites/default/files/
+
+- `sfx/` — ефекти (`<подія>_<номер>.wav`), список подій у `scripts/systems/sound_bank.gd`;
+- `amb/` — фон місцевості, `music/` — музика;
+- перезібрати: `dev_scripts/make_sounds.py` (Blender), яка подія звучить коли — `scripts/systems/sound_map.gd`.
+
+## Набори
+
+- **ambient**: `Forest_Ambience.mp3`, `forest_birds.7z`, `crickets_1.mp3`, `wind woosh loop.ogg`, `dark_cavern_ambient_001.ogg`, `dark_cavern_ambient_002.ogg`, `crowd_shouting_0.ogg`
+- **apparel**: `weapons-apparel.zip`
+- **beasts**: `wolf_monster_6.mp3`, `bear.zip`, `boar_0.ogg`, `crow_caw.wav`, `dog.7z`
+- **boom**: `NenadSimic - Muffled Distant Explosion.wav`, `25-CC0-bang-sfx.zip`
+- **bottles**: `qubodup-bottle-and-drink-sounds.7z`
+- **creature**: `80-CC0-creature-SFX_0.zip`
+- **creature2**: `80-CC0-creature-sfx-2.zip`
+- **electric**: `charge.wav`, `chargestart.wav`, `crackleelectricityloop.wav`, `deathboom.wav`, `groundhit.wav`, `hit.wav`, `shieldhit.wav`
+- **ghost**: `qubodup-GhostMoans.zip`
+- **hits**: `independent_nu_ljudbank-hits_and_punches.7z`
+- **impact**: `impact_-_starninjas.zip`
+- **jingle**: `winfretless_0.ogg`, `completetask_0.mp3`, `gmae.wav`
+- **kenney_rpg**: `RPGsounds_Kenney.zip`
+- **kenney_ui**: `kenney_interfaceSounds.zip`
+- **magic**: `magical_1_0.ogg`, `magical_2.ogg`, `magical_3.ogg`, `magical_4.ogg`, `magical_5.ogg`, `magical_6_0.ogg`, `magical_7_0.ogg`, `freeze.wav`, `icespells.zip`, `teleport.wav`, `healing.ogg`, `teleport.ogg`, `electricspell.ogg`, `electricspell2.ogg`, `PortalSFX.zip`
+- **metalwood**: `100-CC0-wood-metal-SFX.zip`
+- **monsters**: `monster_sfx_pack.zip`, `monster_sfx_pack_2.zip`, `monster-sounds-volume-2.zip`
+- **mud**: `25-CC0-mud-sfx.zip`
+- **music**: `The_Old_Tower_Inn.mp3`, `Loop_Market_Day_0.mp3`, `beautiful_forest_16bit_44.1khz_1.ogg`, `dungeon002_0.ogg`, `Juhani Junkala - Epic Boss Battle [Seamlessly Looping].wav`, `CleytonRX - Battle RPG Theme_1.mp3`
+- **props**: `open chest_0.wav`, `stone_door.ogg`, `iron_door_0.ogg`, `forger_0.ogg`, `winch.zip`
+- **roar**: `monster_roar.wav`
+- **rpg**: `rpg_sound_pack.zip`
+- **rpg80**: `80-CC0-RPG-SFX_0.zip`
+- **sfx100**: `100-CC0-SFX_0.zip`, `sfx_100_v2.zip`
+- **skeleton**: `skeleton1sfx_0.wav`, `skeleton2sfx_0.wav`, `bones_rattle.zip`
+- **steps_fantozzi**: `Fantozzi-footsteps.7z`
+- **steps_snow**: `corsica_s-walking_in_snow.7z`
+- **steps_tiny**: `[kdd]DifferentSteps_0.zip`
+- **swishes**: `swishes.zip`
+- **sword**: `sword_-_starninjas_1.zip`, `sword_clash_-_starninjas_0.zip`
+- **tiny**: `tinysized.zip`
+- **troll**: `troll-roars_0.ogg`, `troll-idle-noises_0.ogg`
+- **water**: `water-splash-slime-sfx.zip`

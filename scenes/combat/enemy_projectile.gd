@@ -158,6 +158,7 @@ func _missed(position: Vector3) -> void:
 		on_miss = Callable()
 
 func _burst(position: Vector3) -> void:
+	AudioManager.play_at(&"shot_hit", position)
 	if shape == "blade":
 		CombatVfx.impact(get_parent(), position, Color(0.9, 0.9, 0.95), false)
 	else:

@@ -39,6 +39,7 @@ func tick(delta: float) -> void:
 			node.global_position += to.normalized() * float(config.get("speed", 1.1)) * delta
 		if to.length() <= radius and hero.has_method("set_smog"):
 			hero.set_smog(0.2, float(config.get("miss", 0.45)))
+			AudioManager.play(&"sizzle")
 
 func _belch() -> void:
 	var cloud := Node3D.new()

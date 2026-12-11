@@ -29,5 +29,6 @@ func on_death() -> void:
 			continue
 		other.damage *= 1.0 + float(config.get("power", 0.3))
 		other.heal(other.max_hp * float(config.get("heal", 0.25)))
+		sfx(&"ab_holy")
 		other._model.scale *= 1.0 + float(config.get("grow", 0.12))
 		CombatVfx.glow_orb(world(), enemy.global_position + Vector3.UP, other, other.target_height * 0.6, COLOR, 0.4)

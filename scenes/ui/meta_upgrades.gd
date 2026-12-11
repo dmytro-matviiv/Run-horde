@@ -181,7 +181,9 @@ func _build_row(id: StringName, title: String, per_level: String) -> Control:
 	return card
 
 func _on_buy_pressed(id: StringName) -> void:
+	var before := GameState.get_meta_level(_hero_id, id)
 	GameState.buy_meta_upgrade(_hero_id, id)
+	AudioManager.play(&"meta_upgrade" if GameState.get_meta_level(_hero_id, id) > before else &"ui_error")
 	_rebuild()
 
 func _on_back_pressed() -> void:

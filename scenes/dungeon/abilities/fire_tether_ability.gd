@@ -44,6 +44,7 @@ func tick(delta: float) -> void:
 		_burn_left = float(config.get("every", 0.4))
 		if hero.take_damage(damage()):
 			CombatVfx.impact(world(), p, COLOR, false)
+			AudioManager.play_at(&"sizzle", p)
 
 ## Пару тримає той, у кого менший id (щоб ланцюг був один).
 func _find_partner() -> void:

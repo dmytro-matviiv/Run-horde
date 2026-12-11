@@ -189,6 +189,7 @@ func _open_portal(entry: Dictionary) -> void:
 func _emerge(position: Vector3, definition: Dictionary) -> void:
 	CombatVfx.shockwave(self, position, 1.4, PORTAL_COLOR, 0.35)
 	CombatVfx.impact(self, position + Vector3.UP * 0.4, PORTAL_COLOR, false)
+	AudioManager.play_at(&"teleport", position, -4.0)
 	var enemy: Enemy3D = _spawn.call(position, definition)
 	enemy.hunting = true
 	enemy.emerge(EMERGE_TIME)
@@ -276,12 +277,13 @@ func _close_barrier() -> void:
 		shape.position = edge.center + Vector3(0, BARRIER_HEIGHT * 0.5, 0)
 		_barrier_body.add_child(shape)
 	add_child(_barrier_body)
-	AudioManager.play(&"explosion", 0.05)
+	AudioManager.play(&"gate_close")
 	var rig := get_tree().get_first_node_in_group(&"camera_rig")
 	if rig != null:
 		rig.shake(0.12)
 
 func _open_barrier() -> void:
+	AudioManager.play(&"gate_open")
 	if _barrier_body != null:
 		_barrier_body.queue_free()
 		_barrier_body = null

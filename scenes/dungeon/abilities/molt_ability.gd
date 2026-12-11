@@ -20,6 +20,7 @@ func on_damaged() -> void:
 		return
 	_molted = true
 	var spot := enemy.global_position
+	sfx(&"stone_break")
 	var definition: Dictionary = enemy.definition
 	enemy.spawn_requested.emit(spot, {
 		"name": "Порожній панцир", "model": definition.model, "kind": "totem",

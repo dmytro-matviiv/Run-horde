@@ -22,6 +22,7 @@ func on_strike() -> void:
 	var origin := enemy.global_position
 	var direction := hero.global_position - origin
 	direction.y = 0.0
+	sfx(&"hit_bone", 3.0)
 	direction = direction.normalized() if direction.length() > 0.2 else enemy.facing_vector()
 	var length := float(config.get("length", 9.0))
 	var width := float(config.get("width", 1.3))

@@ -48,6 +48,7 @@ func tick(delta: float) -> void:
 func _set_frozen(on: bool) -> void:
 	_frozen = on
 	enemy.move_speed = _base_speed
+	sfx(&"ab_ice" if on else &"stone_break", -3.0)
 	for node in CombatVfx.body_meshes(enemy):
 		(node as GeometryInstance3D).material_overlay = _stone if on else null
 	if on:

@@ -35,6 +35,7 @@ func on_death() -> void:
 		marker.queue_free()
 		# Плоть лопається хмарою отрути — без вогняного вибуху й тріщин.
 		CombatVfx.shockwave(parent, center, radius, COLOR, 0.4)
+		AudioManager.play_at(&"explosion", center)
 		var rig := tree.get_first_node_in_group(&"camera_rig")
 		if rig != null:
 			rig.shake(0.15)

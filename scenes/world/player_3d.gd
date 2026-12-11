@@ -544,6 +544,7 @@ func _ready() -> void:
 	add_child(_health_bar)
 	_health_bar.setup(ALLY_BAR_COLOR, BAR_HEIGHT, true)
 	_add_torch_light()
+	AudioManager.set_listener(self)
 
 # --- хто в грі: герой, зброя, таланти ---
 
@@ -863,6 +864,7 @@ func _enter_form(kind: StringName) -> void:
 	# Ведмідь реве, Фенрір виє — поки не побіг і не вдарив.
 	play_form_action(&"Howl", 0.9)
 	_form_cancel_on_move = true
+	AudioManager.play(&"form_bear" if kind == &"bear" else &"form_wolf")
 	# Кнопки: прийоми форми + та сама кнопка форми (щоб повернутись).
 	_human_skills = _skills.duplicate()
 	var toggle: HeroSkill3D = null
@@ -898,6 +900,7 @@ func _exit_form() -> void:
 		_form_model.queue_free()
 	_form_model = null
 	_form_anim = null
+	AudioManager.play(&"form_back")
 	_form_strike_left = 0.0
 	_form_slow_left = 0.0
 	if _model_instance != null:
@@ -1028,6 +1031,7 @@ func play_form_action(anim: StringName, seconds: float, from := 0.0, slow := fal
 func play_form_dash(seconds: float) -> void:
 	if form == &"" or _form_anim == null:
 		return
+	AudioManager.play(&"ab_whoosh")
 	_form_loop(&"Gallop", 1.9)
 	_form_strike_left = seconds
 	_form_strike_total = seconds
@@ -1060,6 +1064,9 @@ func _form_attack() -> void:
 		_facing_angle = aim
 	var gap := (BEAR_STRIKE_GAP if bear else FENRIR_STRIKE_GAP) / maxf(attack_speed(), 0.1)
 	_attack_cooldown_left = gap
+	AudioManager.play(&"swing_heavy" if bear else &"swing_dagger")
+	if randf() < 0.4:
+		AudioManager.play(&"bear_attack" if bear else &"wolf_attack")
 	var hit_any := false
 	for enemy: Enemy3D in _form_prey(aim, reach, half_arc):
 		var offset := enemy.global_position - global_position
@@ -1695,6 +1702,7 @@ func reload() -> void:
 		return
 	_reload_left = weapon_def.reload_time * _reload_factor / maxf(attack_speed(), 0.1)
 	_fire("KickShot", true)
+	AudioManager.play(&"equip_bow" if weapon_def.style_3d == "bow" else &"gun_reload")
 
 ## Постріл, якщо ствол готовий: не в перезарядці, минула затримка після
 ## попереднього і є набої.
@@ -1720,6 +1728,10 @@ func _shoot() -> void:
 		direction = (_target.global_position + Vector3.UP * 0.9 - _muzzle_position()).normalized()
 	var moving := Vector2(velocity.x, velocity.z).length() > 1.0
 	_fire("SlashShot", moving)
+	AudioManager.play(&"bow_shot" if weapon_def.style_3d == "bow" else &"gun_shot")
+	if weapon_def.style_3d == "bow" and _ammo > 0:
+		# Наступна стріла лягає на тятиву — трохи пізніше за постріл.
+		AudioManager.play_later(_fire_left * 0.45, &"bow_draw", -8.0)
 
 	var parent := get_parent()
 	var muzzle := _muzzle_position()
@@ -1799,6 +1811,7 @@ func _release_spell() -> void:
 	if _target != null and is_instance_valid(_target) and _target.is_alive():
 		target = _target
 		direction = (_target.global_position + Vector3.UP * _target.target_height * 0.55 - origin).normalized()
+	AudioManager.play(StringName("cast_" + weapon_def.spell))
 	Spells3D.cast(self, weapon_def, origin, direction, target)
 	if talent("overload") > 0.0 and _cast_count % 5 == 0:
 		Spells3D.cast(self, weapon_def, origin, direction.rotated(Vector3.UP, 0.12), target)
@@ -1862,6 +1875,7 @@ func dodge() -> void:
 	# Нема сил — нема перекату (смужка витривалості блимає).
 	if stamina < ROLL_STAMINA:
 		stamina_changed.emit(-1.0, MAX_STAMINA)
+		AudioManager.play(&"ui_error", -1.0, -6.0)
 		return
 	# Болас Ватажка сплутав ноги — перекату нема.
 	if _bola_left > 0.0:
@@ -1896,6 +1910,7 @@ func dodge() -> void:
 	if form == &"":
 		model.rotation.y = _facing_angle
 	_fire("RollShot")
+	AudioManager.play(&"roll")
 	CombatVfx.shockwave(get_parent(), global_position, 1.1, Color(0.85, 0.8, 0.7, 0.7), 0.3)
 
 ## Здібності героя — для кнопок на екрані.
@@ -1909,6 +1924,7 @@ func use_skill(index: int = 0) -> void:
 	# Коло мовчання Рунного писаря: здібності не застосовуються.
 	if _silenced_left > 0.0:
 		CombatVfx.shockwave(get_parent(), global_position, 0.9, Color(0.35, 0.9, 1.0, 0.8), 0.2)
+		AudioManager.play(&"ui_error", -1.0, -6.0)
 		return
 	# Спершу скидаємо удар, який герой робив, і лише потім застосовуємо
 	# здібність: вона сама може задати рух (ривок люті), і зачищати його
@@ -1925,6 +1941,7 @@ func use_skill(index: int = 0) -> void:
 			return
 	elif uses_mana() and mana < SKILL_MANA_COST:
 		CombatVfx.flash_model(model, Color(0.35, 0.55, 1.0), 0.15)
+		AudioManager.play(&"ui_error", -1.0, -6.0)
 		return
 	_attack_step = -1
 	_lunge_left = 0.0
@@ -2129,7 +2146,8 @@ func drink_potion() -> String:
 	if _potion_wait > 0.0:
 		return "Ще %d с" % ceili(_potion_wait)
 	var power := Potions.power(id)
-	match Potions.kind_of(id):
+	var kind := Potions.kind_of(id)
+	match kind:
 		"heal":
 			# Опік пекельного пса: рана не гоїться.
 			if _sear_left > 0.0:
@@ -2158,7 +2176,9 @@ func drink_potion() -> String:
 	_potion_wait = Potions.COOLDOWN
 	CombatVfx.flash_model(model, color.lerp(Color.WHITE, 0.3), 0.3)
 	Fx.wave(get_parent(), global_position + Vector3.UP * 0.1, 2.0, color, 0.45)
-	AudioManager.play(&"pickup")
+	AudioManager.play(&"potion_open")
+	AudioManager.play_later(0.22, &"potion_drink")
+	AudioManager.play_later(0.65, &"heal" if kind == "heal" else &"potion_buff")
 	potion_used.emit(id, Potions.count(id))
 	return ""
 
@@ -2280,9 +2300,41 @@ func _physics_process(delta: float) -> void:
 		health_changed.emit(current_hp, max_hp)
 
 	move_and_slide()
+	_footsteps(delta)
 	_update_facing(direction, delta)
 	_update_animation(delta)
 	_update_target_marker()
+
+## Пройдене від останнього кроку; крик болю мовчить під час тіків горіння.
+var _step_distance := 0.8
+var _quiet_hurt := false
+
+## Кроки: звук щоразу, як герой пройшов крок, — за поверхнею під ногами.
+func _footsteps(delta: float) -> void:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed < 0.6 or _roll_left > 0.0 or _lunge_left > 0.0 or _knock_left > 0.0 or not is_on_floor():
+		_step_distance = 0.8   # перший крок після зупинки — майже одразу
+		return
+	_step_distance += speed * delta
+	var stride := 1.45 if speed > 3.0 else 0.95
+	if form == &"bear":
+		stride = 1.8
+	elif form != &"":
+		stride = 1.0
+	if _step_distance < stride:
+		return
+	_step_distance -= stride
+	if form == &"bear":
+		AudioManager.play(&"step_bear")
+		return
+	if form != &"":
+		AudioManager.play(&"step_paw")
+		return
+	AudioManager.play(StringName("step_" + AudioManager.surface_at(global_position)))
+	# У латах ще й дзенькіт.
+	var chest: Dictionary = ItemDb.equipped_items().get("chest", {})
+	if not chest.is_empty() and String(ItemDb.base_of(chest).get("class", "")) in ["knight", "tank"]:
+		AudioManager.play(&"step_armor")
 
 func _tick_timers(delta: float) -> void:
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
@@ -2589,6 +2641,8 @@ func _update_attack(delta: float) -> void:
 ## Слід удару за його формою: дуга, повне коло довкола героя або прямий
 ## укол уперед.
 func _attack_vfx(step: Dictionary, reverse: bool) -> void:
+	var swing := AudioManager.Map.swing(weapon_def.style_3d if weapon_def != null else "sword")
+	AudioManager.play(swing, -1.0, 1.5 if step.heavy else 0.0, 0.85 if step.heavy else 1.0)
 	var color := HEAVY_COLOR if step.heavy else SLASH_COLOR
 	var origin := global_position + Vector3.UP * 1.0
 	# Розсіч: легкий удар — тонкий швидкий серп, важкий — широкий, фініш
@@ -2757,6 +2811,7 @@ func deal_damage(enemy: Enemy3D, multiplier: float, knockback: Vector3, heavy: b
 	if passive != null:
 		amount = passive.modify_damage(self, enemy, amount)
 	enemy.last_hit_source = source
+	_impact_sound(enemy, crit, heavy, source)
 	enemy.take_damage(amount, knockback * _knockback_factor, crit, heavy)
 	# Скільки здоров'я ворог справді втратив (щит, тотем і добивання
 	# вже враховані).
@@ -2777,6 +2832,29 @@ func deal_damage(enemy: Enemy3D, multiplier: float, knockback: Vector3, heavy: b
 	if not enemy.is_alive():
 		passive.on_kill(self, enemy)
 	return crit
+
+## Звук влучання: за зброєю героя, а в ближньому бою ще й за тим, із чого
+## ворог (кістка, камінь, слиз...). Тіки шкоди за часом — мовчки.
+func _impact_sound(enemy: Enemy3D, crit: bool, heavy: bool, source: StringName) -> void:
+	if source != &"weapon" and source != &"form" and not heavy and not crit:
+		return
+	var style := weapon_def.style_3d if weapon_def != null else "sword"
+	var event := &"hit_blade"
+	if form != &"":
+		event = &"claw_hit"
+	elif style == "staff":
+		event = StringName("magic_hit_" + weapon_def.spell)
+	elif style == "pistol" or style == "rifle":
+		event = &"bullet_hit"
+	elif enemy.sound_material() != &"flesh":
+		event = StringName("hit_" + enemy.sound_material())
+	elif style == "bow":
+		event = &"arrow_hit"
+	elif style == "axe" or style == "cleaver":
+		event = &"hit_blunt"
+	AudioManager.play_at(event, enemy.global_position)
+	if crit:
+		AudioManager.play_at(&"hit_crit", enemy.global_position)
 
 ## Лише сильний удар (ногою) на мить пригальмовує гру й ледь трусить
 ## камеру. Звичайні помахи — без цього: на кожному ударі це
@@ -2875,6 +2953,11 @@ func take_damage(amount: float) -> bool:
 	if _has_shrine(&"guard"):
 		amount *= SHRINE_GUARD_FACTOR
 	current_hp = maxf(current_hp - amount, 0.0)
+	if _quiet_hurt:
+		AudioManager.play(&"sizzle")
+	else:
+		AudioManager.play(_gendered("hurt"))
+		AudioManager.play(&"hurt_body")
 	_on_hurt_procs()
 	_invulnerable_left = HURT_INVULNERABLE
 	_combat_left = COMBAT_MEMORY
@@ -2895,8 +2978,14 @@ func take_damage(amount: float) -> bool:
 		_die()
 	return true
 
+## Крик болю чи смерті — чоловічий або жіночий, за виглядом героя.
+func _gendered(kind: String) -> StringName:
+	var gender := String(GameState.character.get("look", {}).get("gender", "male"))
+	return StringName(kind + ("_female" if gender == "female" else "_male"))
+
 func _on_perfect_dodge() -> void:
 	_perfect_this_roll = true
+	AudioManager.play(&"perfect_dodge")
 	_perfect_crit_left = PERFECT_CRIT_TIME
 	_dodge_cooldown_left = 0.0
 	CombatVfx.hitstop(get_tree(), PERFECT_SLOWMO, PERFECT_SLOWMO_SCALE)
@@ -2954,6 +3043,7 @@ func _die() -> void:
 	if _target_marker != null:
 		_target_marker.visible = false
 	animation_tree.set("parameters/Dead/blend_amount", 1.0)
+	AudioManager.play(_gendered("death"))
 	if form != &"" and _form_anim != null and _form_anim.has_animation(&"Death"):
 		_form_anim.speed_scale = 1.0
 		_form_anim.play(&"Death", 0.1)
@@ -2969,6 +3059,7 @@ func knock_down(push: Vector3, seconds: float) -> void:
 	_attack_step = -1
 	_abort_attacks()
 	_fire("HitShot")
+	AudioManager.play(&"body_fall")
 	CombatVfx.shockwave(get_parent(), global_position, 1.2, Color(0.9, 0.85, 0.7, 0.8), 0.3)
 
 ## Золотий пил (жало золотої оси): +GOLD_DUST_STEP отриманої шкоди за
@@ -2996,6 +3087,8 @@ var _bola_marker: MeshInstance3D
 func ignite(damage_per_tick: float, seconds: float) -> void:
 	if _dead:
 		return
+	if _burn_left <= 0.0:
+		AudioManager.play(&"ignite")
 	_burn_left = maxf(_burn_left, seconds)
 	_burn_damage = maxf(_burn_damage if _burn_left > 0.0 else 0.0, damage_per_tick)
 	if _burn_fx == null:
@@ -3116,7 +3209,9 @@ func _tick_village_effects(delta: float) -> void:
 		_burn_tick -= delta
 		if _burn_tick <= 0.0:
 			_burn_tick = 0.5
+			_quiet_hurt = true
 			take_damage(_burn_damage)
+			_quiet_hurt = false
 		if _burn_left <= 0.0 and _burn_fx != null:
 			_burn_fx.emitting = false
 	if _blind > 0.0:
@@ -3396,6 +3491,7 @@ func stun(seconds: float) -> void:
 	_roll_left = 0.0
 	_knock_left = maxf(_knock_left, seconds)
 	_knock_velocity = Vector3.ZERO
+	AudioManager.play(&"stunned")
 	_attack_step = -1
 	_abort_attacks()
 	if _stun_stars == null:
@@ -3421,6 +3517,7 @@ func revive(hp_fraction: float, shield_seconds: float) -> void:
 	_attack_step = -1
 	_roll_left = 0.0
 	velocity = Vector3.ZERO
+	AudioManager.play(&"shrine")
 	animation_tree.set("parameters/Dead/blend_amount", 0.0)
 	_form_strike_left = 0.0
 	current_hp = max_hp * hp_fraction

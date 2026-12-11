@@ -706,21 +706,34 @@ static func equip(uid: String) -> void:
 	if item.is_empty() or not can_equip(item):
 		return
 	var slot := slot_of(item)
-	unequip(slot)
+	unequip(slot, true)
 	GameState.inventory.erase(item)
 	GameState.equipped_store.append(item)
 	GameState.equipment[slot] = uid
+	_equip_sound(item, slot)
 	GameState.equipment_changed.emit()
 	if slot == "weapon" and String(base_of(item).get("class", "")) != "":
 		QuestBook.report("equip")
 	QuestBook.refresh_worn()
 	SaveManager.save_game()
 
-## Зняти річ зі слоту в торбу.
-static func unequip(slot: String) -> void:
+## Звук вдягання — за зброєю чи важкістю обладунку.
+static func _equip_sound(item: Dictionary, slot: String) -> void:
+	var base := base_of(item)
+	var style := ""
+	if slot == "weapon":
+		style = WeaponPool.get_def(StringName(String(base.get("weapon", "")))).style_3d
+		if String(base.get("model", "")).contains("axe"):
+			style = "axe"
+	AudioManager.play(AudioManager.Map.equip(slot, style, String(base.get("class", ""))))
+
+## Зняти річ зі слоту в торбу. silent — без звуку (заміна речі чи продаж).
+static func unequip(slot: String, silent: bool = false) -> void:
 	var uid := String(GameState.equipment.get(slot, ""))
 	if uid == "":
 		return
+	if not silent:
+		AudioManager.play(&"unequip")
 	for item: Dictionary in GameState.equipped_store.duplicate():
 		if item.uid == uid:
 			GameState.equipped_store.erase(item)
@@ -787,8 +800,11 @@ static func upgrade(uid: String) -> bool:
 		return false
 	var cost := upgrade_cost(item)
 	if GameState.gold < cost:
+		AudioManager.play(&"ui_error")
 		return false
 	GameState.gold -= cost
+	AudioManager.play(&"forge")
+	AudioManager.play_later(0.55, &"forge_done")
 	if not item.has("raw"):
 		item["raw"] = (item.get("stats", {}) as Dictionary).duplicate()
 	item["plus"] = plus_of(item) + 1
@@ -824,7 +840,8 @@ static func sell(uid: String) -> int:
 		return 0
 	for slot: String in GameState.equipment.keys():
 		if String(GameState.equipment[slot]) == uid:
-			unequip(slot)
+			unequip(slot, true)
+	AudioManager.play(&"sell")
 	var price := sell_price(item)
 	GameState.inventory.erase(item)
 	GameState.gold += price

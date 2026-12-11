@@ -307,6 +307,7 @@ func _refresh() -> void:
 		_enter_button.disabled = false
 
 func _on_enter_pressed() -> void:
+	AudioManager.play(&"portal")
 	level_chosen.emit(_index)
 	queue_free()
 

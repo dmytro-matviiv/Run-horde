@@ -94,6 +94,7 @@ func add_button(text: String, primary: bool = true, on_press: Callable = Callabl
 	button.custom_minimum_size = Vector2(width, 56 if primary else 50)
 	button.add_theme_font_size_override("font_size", 20 if primary else 18)
 	if primary:
+		button.set_meta(&"sfx", &"ui_confirm")
 		UiTheme.art_primary(button)
 	else:
 		UiTheme.art_secondary(button)

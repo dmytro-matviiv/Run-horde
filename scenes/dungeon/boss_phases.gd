@@ -115,7 +115,7 @@ func _enter_phase(next: int) -> void:
 	var rig := get_tree().get_first_node_in_group(&"camera_rig")
 	if rig != null:
 		rig.shake(0.3)
-	AudioManager.play(&"explosion")
+	AudioManager.play(&"boss_phase")
 	# Перехід фази не проскочити: бос оглушений (саме час бити) і кличе
 	# своїх слуг — у 2-й фазі менше, в останній більше.
 	_boss.stun_for(float(_boss.definition.get("phase_stun", 1.8)))

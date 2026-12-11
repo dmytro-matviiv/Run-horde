@@ -28,6 +28,7 @@ var _shell: Node3D
 static func launch(world: Node, from: Vector3, to: Vector3, player: Node3D, radius: float, damage: float,
 		color: Color, pool_seconds: float = 0.0, shell_scene: PackedScene = null, owner: Enemy3D = null) -> LobShell:
 	var lob := LobShell.new()
+	AudioManager.play_at(&"swing_heavy", from, -3.0)
 	lob._from = from
 	lob._to = Vector3(to.x, DungeonBuilder.floor_at(to.x, to.z), to.z)
 	lob._radius = radius
@@ -75,7 +76,7 @@ func _explode() -> void:
 	CombatVfx.shockwave(world, _to, _radius, _color, 0.35)
 	CombatVfx.impact_decal(world, _to, _radius * 0.8, _color, 0.3)
 	CombatVfx.impact(world, _to + Vector3.UP * 0.5, _color, true)
-	AudioManager.play(&"explosion", 0.15)
+	AudioManager.play_at(&"explosion", _to)
 	# Кинуте до смерті долітає й вибухає — видовищно, але кривдника вже
 	# нема, тож не ранить і не лишає калюжі.
 	var owner_alive := _owner == null or (is_instance_valid(_owner) and _owner.is_alive())

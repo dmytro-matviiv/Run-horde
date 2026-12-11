@@ -50,6 +50,7 @@ static func _merge_of(other: Enemy3D) -> EnemyAbility:
 	return null
 
 func _merge(mates: Array) -> void:
+	sfx(&"ab_fire", 3.0)
 	var group: Array = [enemy] + mates
 	var center := Vector3.ZERO
 	for member: Enemy3D in group:

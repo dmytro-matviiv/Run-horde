@@ -90,7 +90,7 @@ func _activate() -> void:
 	var parent := get_parent()
 	CombatVfx.sky_beam(parent, global_position, info.color)
 	CombatVfx.shockwave(parent, global_position, 2.6, info.color, 0.5)
-	AudioManager.play(&"level_up")
+	AudioManager.play(&"shrine")
 	# Руна згасає, напис лишається блідим — святилище вже порожнє.
 	var fade := _rune.create_tween()
 	fade.tween_property(_rune, "scale", Vector3.ZERO, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)

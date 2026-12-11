@@ -79,6 +79,7 @@ static func make_frost(radius: float) -> MeshInstance3D:
 
 ## Розмерз: кристали розлітаються уламками, що падають і тануть.
 static func shatter(parent: Node, position: Vector3, height: float) -> void:
+	AudioManager.play_at(&"ice_shatter", position)
 	if parent == null or not parent.is_inside_tree():
 		return
 	var shards := CPUParticles3D.new()

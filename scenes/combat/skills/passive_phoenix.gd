@@ -31,6 +31,8 @@ func on_lethal(player: Node) -> bool:
 	player.heal(player.max_hp * (HEAL_PART + bonus))
 	player.grant_invulnerable(INVULNERABLE)
 	# Відродження — один вогняний цвіт довкола неї (набір Obssidian).
+	AudioManager.play(&"fire_burst", -1.0, 3.0)
+	AudioManager.play(&"shrine")
 	Fx.signature(player.get_parent(), "inferno_bloom", player.global_position + Vector3.UP * 3.0,
 		player.global_position, 0.2, 1.5)
 	player.shake_camera(0.25)

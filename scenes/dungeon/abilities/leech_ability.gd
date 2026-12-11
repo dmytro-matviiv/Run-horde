@@ -29,6 +29,7 @@ func on_strike() -> void:
 	_offset = Vector3(cos(angle), 0.0, sin(angle)) * 0.5
 	enemy.collision_layer = 0
 	CombatVfx.impact(world(), hero.global_position + Vector3.UP * 0.6, COLOR, false)
+	sfx(&"hit_slime", 3.0)
 
 func is_busy() -> bool:
 	return _attached_left > 0.0

@@ -104,3 +104,4 @@ func on_death() -> void:
 			thread.queue_free()
 	_threads.clear()
 	CombatVfx.shockwave(world(), enemy.global_position, 3.0, COLOR, 0.4)
+	sfx(&"ab_arcane")

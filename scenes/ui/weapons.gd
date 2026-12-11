@@ -356,10 +356,12 @@ func _on_buy_pressed() -> void:
 	if GameState.buy_weapon(id):
 		AudioManager.play(&"purchase", 0.0)
 		GameState.equip_weapon(_hero_id, id)
+		AudioManager.play(AudioManager.Map.equip("weapon", _current().style_3d, ""))
 	_refresh()
 
 func _on_equip_pressed() -> void:
-	GameState.equip_weapon(_hero_id, _current().id)
+	if GameState.equip_weapon(_hero_id, _current().id):
+		AudioManager.play(AudioManager.Map.equip("weapon", _current().style_3d, ""))
 	_refresh()
 
 func _on_back_pressed() -> void:

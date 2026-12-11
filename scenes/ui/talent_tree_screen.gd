@@ -377,7 +377,6 @@ func _celebrate(id: String) -> void:
 	var button: Control = _buttons[id]
 	button.scale = Vector2.ONE * 1.4
 	button.create_tween().tween_property(button, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	AudioManager.play(&"purchase", 0.0)
 
 func _on_reset() -> void:
 	var cost := TalentTree.reset_cost()
@@ -386,6 +385,7 @@ func _on_reset() -> void:
 		(" Перше скидання — безкоштовне." if cost == 0 else " Ціна: %s золота. Кожне наступне скидання — удвічі дорожче." % UiTheme.format_amount(cost)))
 	dialog.add_button("Скинути", true, func() -> void:
 		if not TalentTree.reset():
+			AudioManager.play(&"ui_error")
 			dialog.add_text("Не вистачає золота.", 15, Color(1.0, 0.5, 0.45))
 			return
 		dialog.close())

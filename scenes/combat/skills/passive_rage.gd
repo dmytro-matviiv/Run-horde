@@ -35,4 +35,8 @@ func tick(player: Node, delta: float) -> void:
 	_add(PER_SECOND * delta * player.rage_gain_factor())
 
 func _add(amount: float) -> void:
+	var before := _charge
 	_charge = clampf(_charge + amount, 0.0, 1.0)
+	if before < 1.0 and _charge >= 1.0:
+		# Лють набралась — "Ривок Люті" готовий.
+		AudioManager.play(&"upgrade_pick", 0.0, 0.0, 0.8)

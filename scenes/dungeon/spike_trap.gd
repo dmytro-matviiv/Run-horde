@@ -90,6 +90,7 @@ func _raise() -> void:
 		_marker.queue_free()
 		_marker = null
 	_spikes.visible = true
+	AudioManager.play_at(&"spikes", global_position)
 	var tween := create_tween()
 	tween.tween_property(_spikes, "position:y", RAISED_Y, 0.07)
 

@@ -293,6 +293,7 @@ static func learn(id: String) -> bool:
 	if not can_learn(id):
 		return false
 	GameState.talents[id] = rank(id) + 1
+	AudioManager.play(&"talent_learn")
 	GameState.talents_changed.emit()
 	SaveManager.save_game()
 	return true
@@ -308,6 +309,7 @@ static func reset() -> bool:
 		return false
 	GameState.gold -= cost
 	GameState.talents = {}
+	AudioManager.play(&"talent_reset")
 	GameState.talent_resets += 1
 	GameState.skill_loadout = {}
 	GameState.talents_changed.emit()

@@ -34,6 +34,7 @@ func tick(delta: float) -> void:
 	super.tick(delta)
 	if not _started:
 		_started = true
+		sfx(&"ab_earth")
 		_dive(false)
 	match _step:
 		Step.UNDER:

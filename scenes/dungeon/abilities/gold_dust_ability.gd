@@ -15,3 +15,4 @@ func on_strike() -> void:
 	var hero := player()
 	if hero != null and is_instance_valid(hero) and hero.has_method("add_gold_dust"):
 		hero.add_gold_dust(int(config.get("stacks", 5)), float(config.get("time", 4.0)))
+		sfx(&"ab_coins", -6.0)

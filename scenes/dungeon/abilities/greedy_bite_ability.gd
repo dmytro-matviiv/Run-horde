@@ -28,6 +28,7 @@ func on_strike() -> void:
 	if taken <= 0:
 		return
 	_stolen += taken
+	sfx(&"ab_coins")
 	CombatVfx.glow_orb(world(), hero.global_position + Vector3.UP, enemy, enemy.target_height * 0.5, COLOR, 0.35)
 
 func on_death() -> void:

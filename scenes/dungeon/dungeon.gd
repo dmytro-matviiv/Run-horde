@@ -222,6 +222,7 @@ func _ready() -> void:
 	var level := DungeonLevels.get_level(_level_index)
 	_level = level
 	_theme = level.get("theme", DungeonBuilder.DEFAULT_THEME)
+	_setup_sound()
 	# Колір попереджень данжу: свій ("danger") або колір смолоскипів теми.
 	# Ним же фарбуються ВСІ червоні попередження здібностей (CombatVfx).
 	var torch: Color = _theme.get("torch", Color(1.0, 0.7, 0.35))
@@ -645,12 +646,22 @@ func _spawn_boss_gate() -> void:
 ## напис), і лише тоді бос виринає з підлоги в бій.
 var _boss_started := false
 
+## Фон і кроки за оздобленням данжу; крижані скарбниці — сніг і вітер.
+func _setup_sound() -> void:
+	var decor := String(_theme.get("decor", "crypt"))
+	var floor_color: Color = _theme.get("floor", Color.WHITE)
+	var cold := decor in ["vault", "citadel"] and floor_color.b > floor_color.r * 1.15
+	var floor_sound := &"snow" if cold else AudioManager.Map.dungeon_floor(decor)
+	AudioManager.surface_provider = func(_at: Vector3) -> StringName: return floor_sound
+	AudioManager.set_ambient(&"snow" if cold else AudioManager.Map.dungeon_ambient(decor))
+
 func _start_boss_encounter() -> void:
 	# Лише раз: повторний сигнал воріт не має кликати другого боса.
 	if _boss_started:
 		return
 	_boss_started = true
 	AudioManager.play_music(&"boss")
+	AudioManager.play(&"boss_intro")
 	var boss_def: Dictionary = _level.boss
 	if _throne != null:
 		await _throne_intro(boss_def)
@@ -720,6 +731,7 @@ func _throne_intro(boss_def: Dictionary) -> void:
 	boss.play_once(["StandUp"])
 	await get_tree().create_timer(2.3).timeout
 	boss.play_once(["Roar"])
+	AudioManager.play(&"boss_roar")
 	CombatVfx.shockwave(self, boss.global_position, 6.0, Color(0.6, 0.3, 1.0), 0.7)
 	player.shake_camera(0.3)
 	await get_tree().create_timer(1.2).timeout
@@ -871,7 +883,6 @@ func _on_arena_cleared(center: Vector3) -> void:
 
 ## Нагорода засідки: золото, досвід і ще одна здібність на вибір.
 func _on_chest_opened(position: Vector3) -> void:
-	AudioManager.play(&"purchase")
 	_loot.burst(position, LootSwarm.Kind.GOLD, int(round(ARENA_CHEST_GOLD * _gold_scale)), 10)
 	_loot.burst(position, LootSwarm.Kind.XP, ARENA_CHEST_XP, 4)
 	_offer_ability()
@@ -1252,6 +1263,7 @@ func _on_item_picked(item: Dictionary) -> void:
 	found_items.append(item)
 	QuestBook.report("loot")
 	AudioManager.play(&"pickup")
+	AudioManager.play(&"equip_leather", -1.0, -6.0)
 	_show_banner(ItemDb.title_of(item), "Знайдено — уже в торбі")
 
 func _on_loot_collected(kind: int, amount: int) -> void:
@@ -1259,7 +1271,7 @@ func _on_loot_collected(kind: int, amount: int) -> void:
 		AudioManager.play(&"gold")
 		_add_gold(amount)
 	else:
-		AudioManager.play(&"pickup")
+		AudioManager.play(&"xp")
 		_add_xp(amount)
 
 ## Бос упав: сповільнення, велика хвиля й трус камери.
@@ -1329,11 +1341,13 @@ func _show_ability_choice() -> void:
 	if choices.is_empty():
 		return
 	get_tree().paused = true
+	AudioManager.play(&"level_up")
 	var choice_ui: Node = LEVEL_UP_CHOICE_SCENE.instantiate()
 	choice_ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	hud.add_child(choice_ui)
 	choice_ui.setup_cards(_hero_level, choices)
 	var picked: StringName = await choice_ui.upgrade_chosen
+	AudioManager.play(&"upgrade_pick")
 	choice_ui.queue_free()
 	get_tree().paused = false
 	_run_upgrades[picked] = int(_run_upgrades.get(picked, 0)) + 1
@@ -1353,6 +1367,7 @@ func _open_exit() -> void:
 	if not wall.is_empty():
 		face = wall.face
 		inward = wall.inward
+	AudioManager.play(&"portal")
 	var gate := _make_exit_portal()
 	level_root.add_child(gate)
 	gate.position = Vector3(face.x, 0.0, face.z) + inward * PORTAL_WALL_OFFSET

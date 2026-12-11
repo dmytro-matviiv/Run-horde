@@ -75,6 +75,8 @@ func setup(player: Node) -> void:
 
 func _on_potion_pressed() -> void:
 	var problem: String = _player.drink_potion()
+	if problem != "":
+		AudioManager.play(&"ui_error")
 	if not problem.is_empty():
 		_potion_note.text = problem
 		_potion_note.visible = true
