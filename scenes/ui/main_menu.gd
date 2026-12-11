@@ -162,6 +162,15 @@ func _ready() -> void:
 	credits_button.pressed.connect(_on_credits_pressed)
 	settings_row.add_child(credits_button)
 
+	var audio_row := HBoxContainer.new()
+	audio_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	audio_row.add_theme_constant_override("separation", 10)
+	column.add_child(audio_row)
+	for music: bool in [true, false]:
+		var toggle := _make_menu_button("", Vector2(195, 42), 14)
+		AudioManager.bind_toggle(toggle, music)
+		audio_row.add_child(toggle)
+
 	_update_gold_label()
 	_update_chest_button()
 	_update_graphics_buttons()

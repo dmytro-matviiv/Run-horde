@@ -79,8 +79,6 @@ def raw(prefix, numbers, **kw):
     return [one(prefix + str(i), **kw) for i in numbers]
 
 
-TELE = MAG + "teleport.wav"
-
 EVENTS = {
     # ---------------- герой: замахи ----------------
     "swing_sword": raw(SW, [1, 3, 5, 9]) + [one(R + "battle/swing"), one(R + "battle/swing2")],
@@ -113,52 +111,60 @@ EVENTS = {
     "gun_reload": [seq(K + "metalClick", K + "metalLatch", gap=0.18)],
     "bullet_hit": [one(MW + "metal_hit_01", pitch=1.3), one(MW + "wood_hit_02", pitch=1.3)],
     # ---------------- герой: чари ----------------
-    "cast_arcane": [one(MAG + "magical_2"), one(MAG + "magical_5"), one(MAG + "magical_7_0")],
+    "cast_arcane": [mix((S2 + "air_03", {"pitch": 0.55, "lp": 5000}), (SW + "9", {"pitch": 0.5, "gain": -3})),
+                    mix((G + "spell_fire_06", {"cut": (0, 0.36), "pitch": 0.8, "lp": 4000, "fade": (0.01, 0.12)}), (SW + "7", {"pitch": 0.55, "gain": -2})),
+                    mix((S2 + "air_02", {"cut": (0, 0.28), "pitch": 0.6, "lp": 3500, "fade": (0.03, 0.14)}), (T + "tube-plastic-whoosh-02", {"gain": -2}))],
     "cast_frost": [one(MAG + "freeze", cut=(0, 0.9)), one("x/magic/icespells/ice")],
-    "cast_venom": [mix(WT + "slime_09", (MAG + "magical_6_0", {"gain": -6})), mix(WT + "bubble_03", WT + "slime_10")],
-    "cast_lightning": [one(EL + "groundhit"), one(T + "paralyzer-discharge-01", cut=(0, 0.6)), one(EL + "shieldhit", cut=(0, 0.7))],
-    "cast_rune": [one(MAG + "magical_1_0", pitch=1.1, cut=(0, 0.9)), one(MAG + "magical_4", cut=(0, 0.9))],
+    "cast_venom": [mix(WT + "slime_09", (S2 + "air_03", {"pitch": 0.5, "lp": 3000, "gain": -6})), mix(WT + "bubble_03", WT + "slime_10")],
+    "cast_lightning": [one(EL + "groundhit"), one(T + "paralyzer-discharge-01", cut=(0, 0.6)), one(T + "paralyzer-discharge-02", cut=(0, 0.6), pitch=0.8)],
+    "cast_rune": [mix((G + "stones_01", {"pitch": 0.75, "lp": 3500}), (SW + "8", {"pitch": 0.55, "gain": -3})),
+                  mix((G + "item_stone_01", {"pitch": 0.7}), (S2 + "air_03", {"pitch": 0.5, "lp": 4000, "gain": -4}))],
     "cast_cards": [mix(K + "bookFlip2", SW + "6"), mix(K + "bookFlip3", SW + "4"), mix(K + "bookFlip1", SW + "11")],
-    "magic_hit_arcane": v(G + "spell_", [1, 2]),
+    "magic_hit_arcane": [mix((HT + "16", {"gain": -5}), (S2 + "air_03", {"pitch": 0.8, "lp": 6000})),
+                         mix((HT + "18", {"gain": -5}), (S2 + "air_03", {"pitch": 0.65, "lp": 5000})),
+                         mix((G + "spell_01", {"cut": (0, 0.32), "lp": 5000, "fade": (0.0, 0.1)}), (HT + "20", {"gain": -8}))],
     "magic_hit_frost": v(S1 + "glass_", [1, 2, 3], gain=-3),
     "magic_hit_venom": v(WT + "slime_", [1, 3, 4]),
     "magic_hit_lightning": [one(EL + "hit", cut=(0, 0.5)), one(T + "paralyzer-discharge-02", cut=(0, 0.4))],
-    "magic_hit_rune": [one(S1 + "bell_02", pitch=1.6, cut=(0, 0.45)), one(MAG + "magical_5", pitch=1.5, cut=(0, 0.45))],
+    "magic_hit_rune": [mix((G + "stones_04", {"pitch": 0.9}), (HT + "16", {"gain": -6})), mix(G + "item_stone_02", (HT + "18", {"gain": -6}))],
     "magic_hit_cards": [mix(SW + "7", K + "bookPlace1"), mix(SW + "11", K + "bookPlace2")],
     # ---------------- герой: рух і стани ----------------
     "roll": [mix(R + "inventory/cloth", (SW + "6", {"pitch": 0.55})), mix(R + "inventory/cloth-heavy", (SW + "8", {"pitch": 0.6})),
              mix(K + "cloth1", (SW + "2", {"pitch": 0.55}))],
-    "perfect_dodge": [mix((S1 + "bell_02", {"pitch": 1.25}), (MAG + "magical_5", {"gain": -4}))],
+    "perfect_dodge": [seq((S2 + "air_02", {"cut": (0, 0.22), "rev": True, "pitch": 1.2, "lp": 7000}), (T + "tube-plastic-whoosh-01", {"pitch": 1.25}), gap=0.0),
+                      seq((S2 + "air_02", {"cut": (0, 0.2), "rev": True, "lp": 6000}), (SW + "9", {"pitch": 0.85}), gap=0.0)],
     "hurt_male": v(C2 + "human_", [1, 2, 3, 4]),
     "hurt_female": v(C2 + "human_", [1, 2, 3, 4], pitch=1.38),
     "hurt_body": [one(IM + "3"), one(HT + "16"), one(HT + "18"), one(HT + "20")],
     "death_male": [seq((C2 + "die_02", {}), (S1 + "slam_01", {"gain": -4}), gap=0.05)],
     "death_female": [seq((C2 + "die_02", {"pitch": 1.35}), (S1 + "slam_01", {"gain": -4}), gap=0.05)],
     "body_fall": [one(S1 + "slam_01"), one(S1 + "slam_04"), one(K + "dropLeather")],
-    "level_up": [mix(JG + "winfretless_0", (S1 + "bell_01", {"gain": -8}))],
-    "heal": [one(MAG + "healing", cut=(11.5, 12.7)), one(MAG + "healing", cut=(14.4, 15.65))],
+    "level_up": [one(JG + "winfretless_0")],
+    "heal": [mix((S2 + "air_02", {"cut": (0, 0.9), "pitch": 0.45, "lp": 2500, "fade": (0.15, 0.4)}), (ST + "leaves01", {"pitch": 0.9, "gain": -6})),
+             mix((S2 + "air_01", {"cut": (0, 1.0), "pitch": 0.5, "lp": 2500, "fade": (0.15, 0.4)}), (ST + "leaves02", {"pitch": 0.9, "gain": -6}))],
     "potion_open": [one(BT + "bottle-open-01"), one(BT + "bottle-open-02"), one(T + "bottle-glass-uncork-01")],
     "potion_drink": [seq(BT + "swallow-01", BT + "swallow-02"), seq(BT + "swallow-03", BT + "swallow-04"),
                      seq(BT + "swallow-05", BT + "swallow-02")],
-    "potion_buff": [one(MAG + "magical_3")],
-    "form_bear": [mix(BEAR + "bear_01", (MAG + "magical_7_0", {"gain": -8}))],
+    "potion_buff": [mix(WT + "bubble_01", (S2 + "air_02", {"cut": (0, 0.8), "pitch": 0.55, "lp": 3500, "fade": (0.1, 0.3), "gain": -3})),
+                    mix(WT + "bubble_02", (S2 + "air_01", {"cut": (0, 0.8), "pitch": 0.6, "lp": 3500, "fade": (0.1, 0.3), "gain": -3}))],
+    "form_bear": [mix(BEAR + "bear_01", (S2 + "air_02", {"cut": (0, 0.5), "rev": True, "pitch": 0.6, "lp": 3000, "gain": -6}))],
     "form_wolf": [mix("dl/beasts/wolf_monster_6", (C1 + "howl", {"gain": -4}))],
-    "form_back": [one(TELE, cut=(0, 1.2), pitch=1.15)],
+    "form_back": [seq((S2 + "air_02", {"cut": (0, 0.4), "rev": True, "lp": 4000}), (SW + "8", {"pitch": 0.6}), gap=0.0)],
     "bear_attack": [one(BEAR + "bear_02", pitch=1.1), mix(BEAR + "bear_01", SW + "9")],
     "wolf_attack": [one(DOG + "Dog Bark 1", pitch=0.78), one(DOG + "Dog Bark 2", pitch=0.75), one(DOG + "Dog Bark 3", pitch=0.8),
                     one(C2 + "attack_05", pitch=0.9)],
     "claw_hit": [mix(K + "knifeSlice2", HT + "13"), mix(T + "apple-cut-01", HT + "14"), mix(T + "apple-cut-02", HT + "17")],
     "ignite": [one(G + "spell_fire_07")],
     "frozen": [one("x/magic/icespells/ice", pitch=0.85)],
-    "stunned": [one(S1 + "bell_02", pitch=0.7, cut=(0, 0.7))],
+    "stunned": [mix((IM + "7", {"pitch": 0.7}), (SW + "3", {"pitch": 0.4, "gain": -4}))],
     # ---------------- здобич і нагороди ----------------
     "gold": [one(R + "inventory/coin"), one(R + "inventory/coin3"), one(K + "handleCoins2"), one(G + "item_coins_01"),
              one(G + "item_coins_03")],
     "xp": v(G + "item_gem_", [1, 2, 3]),
-    "orb": [mix(S1 + "plop_01", (MAG + "magical_5", {"gain": -8}))],
+    "orb": [mix(S1 + "plop_01", (G + "item_gem_02", {"gain": -10}))],
     "loot_common": [one(K + "dropLeather"), one(G + "item_misc_01"), one(G + "item_misc_02")],
-    "loot_rare": [mix(S1 + "bell_02", G + "item_gem_04")],
-    "loot_legendary": [mix(JG + "completetask_0", (S1 + "bell_03", {"gain": -5}))],
+    "loot_rare": [mix(G + "item_gem_04", (K + "handleCoins", {"gain": -6}))],
+    "loot_legendary": [mix((S1 + "gong_02", {"pitch": 1.1, "gain": -2}), (G + "item_gem_04", {"pitch": 0.9}), (K + "handleCoins2", {"gain": -4}))],
     "pickup": [one(R + "inventory/cloth"), one(K + "handleSmallLeather"), one(K + "handleSmallLeather2")],
     # ---------------- інвентар ----------------
     "equip_sword": [one(R + "battle/sword-unsheathe"), one(R + "battle/sword-unsheathe2"), one(R + "battle/sword-unsheathe4"),
@@ -167,7 +173,7 @@ EVENTS = {
                      one(A + "seax-unsheathe-03")],
     "equip_axe": [mix(A + "sheath-squeeze-01", R + "inventory/metal-small1"), mix(A + "seax-sheathe-03", R + "inventory/metal-small3")],
     "equip_bow": [seq(A + "arrow-return-to-quiver-02", A + "quiver-leather-squeeze-02", gap=0.0)],
-    "equip_staff": [mix(G + "item_wood_01", (MAG + "magical_5", {"gain": -9})), mix(G + "item_wood_03", (MAG + "magical_2", {"gain": -9}))],
+    "equip_staff": [mix(G + "item_wood_01", (SW + "9", {"pitch": 0.5, "gain": -8})), mix(G + "item_wood_03", (SW + "7", {"pitch": 0.5, "gain": -8}))],
     "equip_gun": [seq(K + "metalLatch", K + "metalClick", gap=0.08)],
     "equip_plate": [mix(R + "inventory/chainmail1", A + "belt-buckle-01"), mix(R + "inventory/chainmail2", A + "belt-buckle-04"),
                     mix(R + "inventory/armor-light", MW + "metal_sheet_04")],
@@ -178,29 +184,31 @@ EVENTS = {
     "sell": [one(K + "handleCoins"), one(R + "inventory/coin2")],
     "buy": [mix(K + "handleCoins2", R + "inventory/coin3")],
     "forge": [one(PR + "forger_0")],
-    "forge_done": [mix(S1 + "bell_01", (MAG + "magical_3", {"gain": -6}))],
-    "talent_learn": [mix((MAG + "magical_4", {"cut": (0, 1.4)}), (S1 + "bell_02", {"gain": -3}))],
-    "talent_reset": [seq((K + "bookFlip1", {}), (MAG + "magical_3", {"pitch": 0.8, "cut": (0, 1.0)}), gap=0.0)],
-    "meta_upgrade": [mix((MAG + "magical_1_0", {"cut": (0, 1.2)}), R + "inventory/coin")],
-    "upgrade_pick": [one(MAG + "magical_2")],
-    "quest_accept": [seq(K + "bookOpen", K + "bookFlip1", (S1 + "bell_02", {"gain": -6}), gap=0.02)],
-    "quest_complete": [mix(JG + "gmae", (S1 + "bell_01", {"gain": -7}))],
-    "quest_step": [one(U + "confirmation_001")],
+    "forge_done": [mix((MW + "metal_slam_01", {"gain": -3}), (S2 + "air_03", {"pitch": 0.9, "lp": 8000, "gain": -6}))],
+    "talent_learn": [mix((S1 + "gong_02", {"pitch": 0.85, "cut": (0, 1.4)}), (K + "bookFlip2", {"gain": -2}))],
+    "talent_reset": [seq(K + "bookFlip1", K + "bookFlip3", R + "inventory/cloth", gap=0.0)],
+    "meta_upgrade": [mix((MW + "metal_hit_02", {"pitch": 0.9}), R + "inventory/coin")],
+    "rage_ready": [mix((HT + "15", {"pitch": 0.7}), (S2 + "air_02", {"cut": (0, 0.5), "rev": True, "pitch": 0.5, "lp": 2000, "gain": -3}))],
+    "upgrade_pick": [mix(K + "bookPlace1", (G + "item_gem_02", {"gain": -4}))],
+    "quest_accept": [seq(K + "bookOpen", K + "bookFlip1", gap=0.02)],
+    "quest_complete": [one(JG + "gmae")],
+    "quest_step": [mix(K + "bookPlace2", (K + "metalClick", {"gain": -8}))],
     "dialog": [one(K + "bookFlip2"), one(K + "bookOpen"), one(K + "bookPlace3")],
     # ---------------- інтерфейс ----------------
-    "ui_click": [one(U + "select_001"), one(U + "select_002")],
+    "ui_click": [one(MW + "wood_hit_04", pitch=1.5, cut=(0, 0.08), lp=6000), one(MW + "wood_hit_02", pitch=1.6, cut=(0, 0.08), lp=6000)],
     "ui_open": [one(U + "open_001"), one(U + "maximize_003")],
     "ui_close": [one(U + "close_001"), one(U + "minimize_003")],
-    "ui_toggle": [one(U + "toggle_001")],
-    "ui_error": [one(U + "error_002"), one(U + "error_004")],
-    "ui_confirm": [one(U + "confirmation_002")],
+    "ui_toggle": [one(K + "metalClick", cut=(0, 0.14))],
+    "ui_error": [seq((MW + "wood_hit_03", {"pitch": 0.8, "cut": (0, 0.12), "fade": (0.0, 0.05)}), (MW + "wood_hit_03", {"pitch": 0.7, "cut": (0, 0.14), "fade": (0.0, 0.06)}), gap=0.03)],
+    "ui_confirm": [mix((K + "metalClick", {"gain": -2}), (K + "bookPlace1", {"gain": -6}))],
     # ---------------- світ і данж ----------------
     "chest_open": [mix(PR + "open chest_0", (K + "handleCoins", {"gain": -6}))],
     "gate_close": [seq((PR + "iron_door_0", {}), ("x/props/winch/winch - Marker 2", {"cut": (0, 1.45), "gain": -5}), gap=0.0)],
     "gate_open": [mix(PR + "stone_door", ("x/props/winch/winch - Region #1", {"gain": -6}))],
-    "portal": [one("x/magic/PortalSFX/PortalSFX/porta"), mix("x/magic/PortalSFX/PortalSFX/porta", MAG + "magical_5")],
-    "teleport": [one(TELE, cut=(0, 1.2))],
-    "shrine": [mix((MAG + "magical_7_0", {}), (MAG + "healing", {"cut": (19.9, 21.45), "gain": -4}))],
+    "portal": [mix((S2 + "air_01", {"pitch": 0.5, "lp": 3000, "fade": (0.2, 0.5)}), (BM, {"cut": (0, 1.0), "pitch": 1.5, "gain": -10})),
+               seq((S2 + "air_02", {"cut": (0, 0.5), "rev": True, "pitch": 0.7, "lp": 4000}), (BM, {"cut": (0, 0.9), "pitch": 1.3, "gain": -8}), gap=0.0)],
+    "teleport": [seq((S2 + "air_02", {"cut": (0, 0.45), "rev": True, "lp": 5000}), (IM + "2", {"pitch": 0.8}), gap=0.0)],
+    "shrine": [mix((S1 + "gong_01", {"pitch": 0.9, "gain": -3}), (S2 + "air_01", {"cut": (0, 1.6), "pitch": 0.45, "lp": 2500, "fade": (0.3, 0.6)}))],
     "spikes": [mix(MW + "metal_slam_01", K + "knifeSlice")],
     "barrel": [mix(BG + "bang_06", MW + "wood_breaking_01"), mix(BG + "bang_02", MW + "wood_breaking_02")],
     "wood_break": v(MW + "wood_breaking_", [1, 2]),
@@ -215,7 +223,7 @@ EVENTS = {
     # ---------------- вороги: загальне ----------------
     "enemy_swing": raw(SW, [2, 9, 13], pitch=0.7),
     "enemy_hit": [one(HT + n(i)) for i in [22, 23, 25, 27, 29]],
-    "shot_magic": [one(MAG + "magical_5", pitch=1.25, cut=(0, 0.5)), one(G + "spell_02", pitch=1.2)],
+    "shot_magic": [one(G + "spell_fire_02", cut=(0, 0.5), pitch=1.1, lp=5000), mix((S2 + "air_03", {"pitch": 0.8}), (SW + "10", {"pitch": 0.7}))],
     "shot_arrow": [one(A + "arrow-feathers-01", pitch=0.9), one(A + "arrow-feathers-02")],
     "shot_spit": v(C1 + "spit_", [1, 2, 3]),
     "shot_fire": [one(G + "spell_fire_06", cut=(0, 0.7)), one(G + "spell_fire_07")],
@@ -223,10 +231,12 @@ EVENTS = {
     # ---------------- вороги: чари за стихією ----------------
     "ab_fire": v(G + "spell_fire_", [2, 3, 5]),
     "ab_ice": [one(MAG + "freeze", pitch=0.85), one("x/magic/icespells/coldsnap", cut=(0, 1.6))],
-    "ab_dark": [mix((R + "NPC/shade/shade5", {"pitch": 0.75}), (MAG + "magical_6_0", {"pitch": 0.6})),
-                mix((R + "NPC/shade/shade9", {"pitch": 0.8}), (MAG + "magical_1_0", {"pitch": 0.55, "cut": (0, 1.2), "gain": -5}))],
-    "ab_arcane": [one(R + "battle/magic1"), one(MAG + "magical_4", pitch=0.85, cut=(0, 1.2)), one(MAG + "magical_2", pitch=0.8)],
-    "ab_nature": [mix(C2 + "weird_06", (MAG + "magical_6_0", {"gain": -6})), mix(C2 + "weird_07", WT + "slime_11")],
+    "ab_dark": [mix((R + "NPC/shade/shade5", {"pitch": 0.75}), (BM, {"cut": (0, 1.4), "pitch": 0.6, "gain": -8})),
+                mix((R + "NPC/shade/shade9", {"pitch": 0.8}), (S2 + "air_01", {"cut": (0, 1.4), "pitch": 0.35, "lp": 1500, "gain": -6}))],
+    "ab_arcane": [mix((G + "spell_fire_03", {"pitch": 0.7, "cut": (0, 1.1), "lp": 4000}), (BM, {"cut": (0, 0.9), "pitch": 1.2, "gain": -6})),
+                  mix((S2 + "air_01", {"cut": (0, 1.1), "pitch": 0.55, "lp": 3000, "fade": (0.05, 0.4)}), (G + "spell_fire_04", {"pitch": 0.65, "lp": 4000, "gain": -3})),
+                  mix((G + "stones_03", {"pitch": 0.7, "lp": 3000}), (S2 + "air_01", {"cut": (0, 1.0), "pitch": 0.5, "lp": 3000, "gain": -3}))],
+    "ab_nature": [mix(C2 + "weird_06", (ST + "leaves01", {"pitch": 0.7, "gain": -4})), mix(C2 + "weird_07", WT + "slime_11")],
     "ab_water": v(WT + "splash_", [1, 2, 11]),
     "ab_earth": [mix(G + "stones_03", (BM, {"cut": (0, 1.2), "pitch": 0.8})), mix(S2 + "stones_02", (BM, {"cut": (0, 1.0), "pitch": 0.7}))],
     "ab_metal": [mix(SC + "2", MW + "metal_hit_03"), mix(SC + "7", MW + "metal_slam_01")],
@@ -235,9 +245,10 @@ EVENTS = {
     "ab_howl": [one("dl/beasts/wolf_monster_6", pitch=0.85), one(C1 + "howl", pitch=0.8)],
     "ab_horn": [one(S1 + "gong_01"), one(S1 + "gong_02")],
     "ab_coins": [one(T + "coins-shake-01"), mix(K + "handleCoins", G + "item_coins_04")],
-    "ab_summon": [mix((MAG + "magical_7_0", {"pitch": 0.65}), (BM, {"cut": (0, 1.2), "gain": -6}))],
-    "ab_electric": [one(T + "paralyzer-discharge-02"), one(EL + "shieldhit", cut=(0, 1.0))],
-    "ab_holy": [mix(S1 + "bell_01", (MAG + "healing", {"cut": (14.4, 15.6), "gain": -4}))],
+    "ab_summon": [mix((BM, {"cut": (0, 1.2)}), (G + "stones_03", {"pitch": 0.7, "gain": -4}), (R + "NPC/shade/shade2", {"pitch": 0.6, "gain": -6}))],
+    "ab_electric": [one(T + "paralyzer-discharge-02"), one(EL + "groundhit", pitch=0.85)],
+    "ab_holy": [mix((S2 + "air_03", {"pitch": 0.55, "lp": 5000}), (SW + "3", {"pitch": 0.45, "gain": -2}), (IM + "1", {"gain": -9})),
+                mix((S2 + "air_02", {"cut": (0, 0.6), "pitch": 0.7, "lp": 5000, "fade": (0.02, 0.25)}), (IM + "3", {"pitch": 0.8, "gain": -9}))],
     "ab_smoke": v(S2 + "air_", [1, 2, 3]),
     "ab_chain": [one(G + "chain_01"), one(G + "chain_03"), mix(G + "chain_02", ("x/props/winch/winch - Marker #6", {"cut": (0, 0.8), "gain": -6}))],
     "fuse": [one(G + "spell_fire_07", pitch=1.4)],
@@ -323,7 +334,7 @@ VOICES = {
               "hurt": v(C2 + "human_", [5, 7], pitch=1.55), "die": [one(C2 + "die_02", pitch=1.5)]},
     "dragon": {"aggro": [one(C2 + "roar_05", pitch=0.8), one(C2 + "roar_04", pitch=0.75)], "attack": raw(M3 + "Monster-", [1, 2], pitch=0.75),
                "hurt": raw(M3 + "Monster-", [3, 8], pitch=0.8), "die": [one("dl/roar/monster_roar", cut=(0.1, 3.0), pitch=0.8)]},
-    "construct": {"aggro": [mix(S2 + "metal_01", (MAG + "magical_6_0", {"pitch": 0.6}))], "attack": [one(S2 + "metal_02", pitch=0.8)],
+    "construct": {"aggro": [mix(S2 + "metal_01", (G + "stones_02", {"pitch": 0.6}))], "attack": [one(S2 + "metal_02", pitch=0.8)],
                   "hurt": v(S2 + "metal_", [3, 4], pitch=0.85), "die": [mix(G + "stones_01", S1 + "metal_04")]},
     "mimic": {"aggro": [mix(MW + "wood_squeak_01", (C1 + "monster_02", {}))], "attack": [one(MW + "wood_slam_01"), one(MW + "wood_slam_02")],
               "hurt": v(MW + "wood_hit_", [8]), "die": [mix(MW + "wood_breaking_01", (C1 + "monster_04", {"pitch": 0.8}))]},
@@ -389,6 +400,17 @@ def part(rel, kw):
     if p != 1.0:
         x = np.interp(np.arange(0, len(x) - 1, p), np.arange(len(x)), x)
     x = trim(x)
+    if kw.get("rev"):
+        x = x[::-1].copy()
+    if "lp" in kw:
+        # м'який зріз високих, щоб шипіння не різало вухо
+        spec = np.fft.rfft(x)
+        spec *= 1.0 / (1.0 + (np.fft.rfftfreq(len(x), 1.0 / RATE) / kw["lp"]) ** 4)
+        x = np.fft.irfft(spec, len(x))
+    if "fade" in kw:
+        a, b = (min(int(t * RATE), len(x)) for t in kw["fade"])
+        x[:a] *= np.linspace(0, 1, a)
+        x[len(x) - b:] *= np.linspace(1, 0, b)
     x = x / (np.max(np.abs(x)) or 1.0)
     return x * 10 ** (kw.get("gain", 0.0) / 20)
 
@@ -515,6 +537,12 @@ for name, rel in MUSIC.items():
 
 with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
     json.dump(manifest, f, ensure_ascii=False, indent=1)
+with open(os.path.join(OUT, "sound_bank.gd"), "w", encoding="utf-8", newline="\n") as f:
+    f.write("extends RefCounted\n\n## Скільки варіантів у кожної події: assets/audio/sfx/<подія>_<n>.wav, n = 1..кількість.\n"
+            "## Файл створено скриптом збирання звуків — руками не редагувати.\n\nconst COUNTS := {\n")
+    for event in sorted(manifest):
+        f.write('\t&"%s": %d,\n' % (event, len(manifest[event])))
+    f.write("}\n")
 print("ПОДІЙ:", len(manifest), "файлів:", sum(len(v) for v in manifest.values()), "wav МБ:", round(total / 1e6, 1))
 print("ПОМИЛКИ:", len(errors))
 for e in errors[:40]:

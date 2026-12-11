@@ -75,7 +75,7 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 	var hidden_hair := false
 	for slot: String in gear:
 		for part: String in (gear[slot] as Dictionary).get("parts", []):
-			if part.contains("Head") or slot == "helmet":
+			if (part.contains("Head") or slot == "helmet") and _is_closed_helmet(part):
 				hidden_hair = true
 
 	var body: MeshInstance3D = null
@@ -91,8 +91,9 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 
 	var hair_color: Color = HAIR_COLORS[clampi(int(look.get("hair_color", 1)), 0, HAIR_COLORS.size() - 1)]
 	var hair: String = HAIRS[clampi(int(look.get("hair", 1)), 0, HAIRS.size() - 1)]
+	var hair_meshes: Array[MeshInstance3D] = []
 	if hair != "" and not hidden_hair:
-		_attach(PEOPLE + hair + ".gltf", skeleton, hair_color)
+		hair_meshes = _attach(PEOPLE + hair + ".gltf", skeleton, hair_color)
 	if look.get("beard", false) and gender == "male":
 		_attach(PEOPLE + "Hair_Beard.gltf", skeleton, hair_color)
 	for mesh in skeleton.get_children():
@@ -102,6 +103,7 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 	var prefix := "Female_" if gender == "female" else "Male_"
 	var parts: Array = []  # [[назва, [меші]], ...]
 	var families := PackedStringArray()  # моделі нагрудника й поножів
+	var headwear: Array[MeshInstance3D] = []  # каптури, капелюхи, вінці
 	for slot: String in gear:
 		var item: Dictionary = gear[slot]
 		var tint: Color = item.get("tint", RARITY_TINTS.get(item.get("rarity", "common"), Color.WHITE))
@@ -109,6 +111,8 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 			var path := OUTFITS + prefix + _gender_part(part, gender) + ".gltf"
 			if ResourceLoader.exists(path):
 				parts.append([part, _attach(path, skeleton, tint, item.get("rarity", "common"), String(item.get("skin", "")))])
+				if part.contains("Head") or slot == "helmet":
+					headwear.append_array(parts[-1][1])
 	for part: Array in parts:
 		var name := String(part[0])
 		if name.ends_with("_Body") or name.ends_with("_Legs"):
@@ -122,7 +126,79 @@ static func build(look: Dictionary, gear: Dictionary = {}) -> Node3D:
 		_colour_undersuit(body, gear)
 	_trim_legs_under_robe(parts, skeleton, gender)
 	_tuck_legs_under_chest(parts, skeleton, gender)
+	if not hair_meshes.is_empty() and not headwear.is_empty():
+		_tuck_hair(hair_meshes, headwear, skeleton, gender)
 	return root
+
+## Лицарські й танкові шоломи закривають голову цілком — зачіска зникає.
+## Каптури, капелюхи й вінці магів, друїдів і лучників її лишають.
+static func _is_closed_helmet(part: String) -> bool:
+	return part.begins_with("Sword") or part.begins_with("Tank")
+
+## Волосся, що проткнуло б каптур, притискається під тканину: від центру
+## черепа крізь кожну вершину пускаємо промінь і не даємо їй вийти далі за
+## внутрішній бік убору. Те, що з-під нього виглядає, лишається як було.
+const HAIR_GAP := 0.007
+static var _hooded_hair := {}
+
+static func _tuck_hair(hair: Array[MeshInstance3D], headwear: Array[MeshInstance3D], skeleton: Skeleton3D, gender: String) -> void:
+	var covers := gender
+	for mi in headwear:
+		covers += "|%d" % mi.mesh.get_rid().get_id()
+	var center := skeleton.get_bone_global_rest(skeleton.find_bone("Head")).origin + Vector3(0.0, 0.09, 0.005)
+	var shell: TriangleMesh = null
+	for mi in hair:
+		var source := mi.mesh as ArrayMesh
+		if source == null:
+			continue
+		var key := "%s|%d" % [covers, source.get_rid().get_id()]
+		if not _hooded_hair.has(key):
+			if shell == null:
+				shell = _shell_of(headwear, skeleton)
+			_hooded_hair[key] = _press_in(source, mi.skin, skeleton, shell, center)
+		mi.mesh = _hooded_hair[key]
+
+## Усі трикутники убору в позі спокою — для швидкого пошуку перетинів.
+static func _shell_of(meshes: Array[MeshInstance3D], skeleton: Skeleton3D) -> TriangleMesh:
+	var faces := PackedVector3Array()
+	for mi in meshes:
+		for surface in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(surface)
+			var points := _rest_points(arrays, mi.skin, skeleton)
+			for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				faces.append(points[index])
+	var shell := TriangleMesh.new()
+	shell.create_from_faces(faces)
+	return shell
+
+static func _press_in(source: ArrayMesh, skin: Skin, skeleton: Skeleton3D, shell: TriangleMesh, center: Vector3) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points := _rest_points(arrays, skin, skeleton)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var moved := vertices.duplicate()
+		for v in points.size():
+			var out := points[v] - center
+			var radius := out.length()
+			if radius < 0.001:
+				continue
+			var dir := out / radius
+			var hit: Dictionary = shell.intersect_ray(center, dir)
+			if hit.is_empty():
+				continue
+			var most := center.distance_to(hit.position) - HAIR_GAP
+			if radius <= most:
+				continue
+			var basis := _rest_basis(arrays, skin, skeleton, v, points.size())
+			moved[v] = vertices[v] + basis.inverse() * (dir * (most - radius))
+		arrays[Mesh.ARRAY_VERTEX] = moved
+		for channel in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+			arrays[channel] = null
+		var flags: int = source.call("surface_get_format", surface) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		result.surface_set_material(result.get_surface_count() - 1, source.surface_get_material(surface))
+	return result
 
 ## Підкладка під одягом — у колір тканини сету: у щілині під полами чи біля
 ## пояса видно ту саму тканину, а не бурі латки.

@@ -58,8 +58,25 @@ func _ready() -> void:
 	for id: StringName in [&"town", &"forest", &"snow", &"wind", &"cave", &"lava", &"water", &"swamp", &""]:
 		AudioManager.set_ambient(id)
 		await get_tree().create_timer(0.1).timeout
-	AudioManager.set_music_enabled(false)
-	AudioManager.set_music_enabled(true)
+	# Вимикачі в налаштуваннях: кожен перемикає свою шину й запам'ятовується.
+	for music: bool in [true, false]:
+		var toggle := Button.new()
+		AudioManager.bind_toggle(toggle, music)
+		add_child(toggle)
+		var title := "Музика" if music else "Звуки"
+		_check(toggle.text == title + ": увімкнено", "напис вимикача: " + toggle.text)
+		toggle.pressed.emit()
+		_check(toggle.text == title + ": вимкнено", "напис після вимкнення: " + toggle.text)
+		var saved := ConfigFile.new()
+		saved.load(AudioManager.SETTINGS_PATH)
+		_check(saved.get_value("audio", "music" if music else "sound", true) == false, title + ": вибір не збережено")
+		if not music:
+			_check(AudioServer.is_bus_mute(AudioServer.get_bus_index(AudioManager.SOUND_BUS)), "шину звуків не вимкнено")
+		toggle.pressed.emit()
+		_check(toggle.text == title + ": увімкнено", "напис після увімкнення: " + toggle.text)
+	_check(not AudioServer.is_bus_mute(AudioServer.get_bus_index(AudioManager.SOUND_BUS)), "шину звуків не повернуто")
+	for player: AudioStreamPlayer in AudioManager.find_children("*", "AudioStreamPlayer", true, false):
+		_check(player.bus == AudioManager.SOUND_BUS or player.bus == AudioManager.MUSIC_BUS, "програвач не на своїй шині: " + str(player.bus))
 
 	var button := Button.new()
 	button.text = "Назад"

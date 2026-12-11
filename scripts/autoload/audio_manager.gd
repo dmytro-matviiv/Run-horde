@@ -17,6 +17,11 @@ const SFX_PATH := "res://assets/audio/sfx/%s_%d.wav"
 const AMB_PATH := "res://assets/audio/amb/%s.ogg"
 const MUSIC_PATH := "res://assets/audio/music/%s.ogg"
 
+const MUSIC_BUS := &"Music"
+const SOUND_BUS := &"Sfx"
+## Вибір гравця: увімкнені музика та звуки.
+const SETTINGS_PATH := "user://audio.cfg"
+
 const VOICES := 20
 ## Ближче NEAR — повна гучність, далі FAR — не чути.
 const NEAR := 6.0
@@ -153,6 +158,7 @@ var _music_now := 0
 var _music_id: StringName = &""
 var _music_track: Dictionary = {}      # група -> номер наступного треку
 var _music_on := true
+var _sound_on := true
 var _music_tween: Tween
 
 var _amb: Array[AudioStreamPlayer] = []
@@ -163,8 +169,13 @@ var _bird_left := 4.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # звук грає й на паузі
+	_load_settings()
+	# Дві окремі шини, щоб музику й звуки можна було вимикати нарізно.
+	_make_bus(MUSIC_BUS)
+	AudioServer.set_bus_mute(_make_bus(SOUND_BUS), not _sound_on)
 	for i in VOICES:
 		var player := AudioStreamPlayer.new()
+		player.bus = SOUND_BUS
 		add_child(player)
 		_players.append(player)
 		_playing.append(&"")
@@ -173,11 +184,13 @@ func _ready() -> void:
 	for i in 2:
 		var music := AudioStreamPlayer.new()
 		music.volume_db = SILENT_DB
+		music.bus = MUSIC_BUS
 		add_child(music)
 		music.finished.connect(_on_music_finished.bind(music))
 		_music.append(music)
 		var ambient := AudioStreamPlayer.new()
 		ambient.volume_db = SILENT_DB
+		ambient.bus = SOUND_BUS
 		add_child(ambient)
 		_amb.append(ambient)
 	# Щоб у гущі бою сума звуків не "хрипіла".
@@ -325,10 +338,62 @@ func _duck(now: int) -> void:
 		_music_tween.tween_interval(DUCK_TIME)
 		_music_tween.tween_property(music, "volume_db", target, 0.8)
 
+# --- вимикачі ---
+
+func is_music_enabled() -> bool:
+	return _music_on
+
+func is_sound_enabled() -> bool:
+	return _sound_on
+
+## Звуки — це все, крім музики: ефекти, голоси, кроки, фон місцевості, меню.
+func set_sound_enabled(enabled: bool) -> void:
+	_sound_on = enabled
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(SOUND_BUS), not enabled)
+	_save_settings()
+
+## Робить з кнопки вимикач "Музика" чи "Звуки" (меню й пауза).
+## Викликати до add_child: тоді клацання лунає вже після перемикання.
+func bind_toggle(button: Button, music: bool) -> void:
+	var refresh := func() -> void:
+		var on: bool = _music_on if music else _sound_on
+		button.text = "%s: %s" % ["Музика" if music else "Звуки", "увімкнено" if on else "вимкнено"]
+	button.pressed.connect(func() -> void:
+		if music:
+			set_music_enabled(not _music_on)
+		else:
+			set_sound_enabled(not _sound_on)
+		refresh.call())
+	refresh.call()
+
+func _make_bus(title: StringName) -> int:
+	var index := AudioServer.get_bus_index(title)
+	if index < 0:
+		AudioServer.add_bus()
+		index = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(index, title)
+		AudioServer.set_bus_send(index, &"Master")
+	return index
+
+func _load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		return
+	_music_on = config.get_value("audio", "music", true)
+	_sound_on = config.get_value("audio", "sound", true)
+
+## Окремий файл: settings.cfg переписує PerfSettings.
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	config.set_value("audio", "music", _music_on)
+	config.set_value("audio", "sound", _sound_on)
+	config.save(SETTINGS_PATH)
+
 # --- музика ---
 
 func set_music_enabled(enabled: bool) -> void:
 	_music_on = enabled
+	_save_settings()
 	var player := _music[_music_now]
 	if enabled and not player.playing and player.stream != null:
 		player.volume_db = MUSIC_DB.get(_music_id, -12.0)

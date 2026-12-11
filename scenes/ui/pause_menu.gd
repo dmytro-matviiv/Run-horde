@@ -40,6 +40,23 @@ func _ready() -> void:
 	var panel := $Panel as Control
 	panel.offset_top = 0.0
 	panel.offset_bottom = 0.0
+	_add_audio_toggles()
+
+## Вимикачі музики та звуків — під рукою і посеред бою.
+func _add_audio_toggles() -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	for music: bool in [true, false]:
+		var toggle := Button.new()
+		toggle.custom_minimum_size = Vector2(190, 44)
+		toggle.add_theme_font_size_override("font_size", 14)
+		UiTheme.art_secondary(toggle)
+		AudioManager.bind_toggle(toggle, music)
+		row.add_child(toggle)
+	var box := $Panel/VBoxContainer as VBoxContainer
+	box.add_child(row)
+	box.move_child(row, quit_button.get_index())
 
 func _style_text(label: Label, color: Color) -> void:
 	label.add_theme_font_override("font", UiTheme.font(700))
