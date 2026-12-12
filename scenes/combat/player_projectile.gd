@@ -25,6 +25,15 @@ var pierce := 0
 ## Розрив на влучанні ("Розривні кулі"): радіус і частка шкоди сусідам.
 var explosion_radius := 0.0
 var explosion_damage := 0.0
+## Лук стріляє справжньою стрілою (порожньо — звичайна куля-трасер).
+var arrow_style: StringName = &""
+
+const ARROW_SCALE := 1.1
+## Модель зсунута назад, щоб у мить влучання вістря не проходило крізь ворога.
+const ARROW_BACK := 0.25
+
+static var _streak_mesh: CylinderMesh
+static var _streak_materials: Dictionary = {}
 
 ## Кого вже зачепили — щоб та сама куля не била одного двічі.
 var _hit_ids: Array = []
@@ -41,9 +50,19 @@ static func create(player: Node, multiplier: float, bullet_color: Color, push: f
 	bullet.damage_multiplier = multiplier
 	bullet.color = bullet_color
 	bullet.knockback = push
+	var weapon: Variant = player.get("weapon_def") if player != null else null
+	if weapon is WeaponDef:
+		bullet.arrow_style = (weapon as WeaponDef).arrow_style
 	return bullet
 
 func _ready() -> void:
+	var arrow := ArrowModels.instance(arrow_style) if arrow_style != &"" else null
+	if arrow != null:
+		arrow.scale = Vector3.ONE * ARROW_SCALE
+		arrow.position.z = ARROW_BACK
+		add_child(arrow)
+		add_child(_make_streak())
+		return
 	var tracer := MeshInstance3D.new()
 	tracer.mesh = _get_tracer_mesh()
 	tracer.material_override = _get_material(color)
@@ -105,6 +124,32 @@ func _explode(position: Vector3) -> void:
 		if _hit_ids.has(enemy.get_instance_id()):
 			continue
 		_player.deal_damage(enemy, explosion_damage, Vector3.ZERO, false)
+
+## Тонкий прозорий слід за стрілою: видно, куди вона летить, і колір вміння.
+func _make_streak() -> MeshInstance3D:
+	if _streak_mesh == null:
+		_streak_mesh = CylinderMesh.new()
+		_streak_mesh.top_radius = 0.0
+		_streak_mesh.bottom_radius = 0.035
+		_streak_mesh.height = 0.9
+		_streak_mesh.radial_segments = 4
+		_streak_mesh.rings = 1
+	var key := color.to_html()
+	if not _streak_materials.has(key):
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		material.albedo_color = Color(color, 0.32)
+		_streak_materials[key] = material
+	var streak := MeshInstance3D.new()
+	streak.mesh = _streak_mesh
+	streak.material_override = _streak_materials[key]
+	streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Гострим кінцем назад, одразу за оперенням.
+	streak.rotation.x = PI * 0.5
+	streak.position.z = ARROW_BACK + 0.5 * ARROW_SCALE + 0.42
+	return streak
 
 ## Витягнута коробочка — на швидкості читається як трасер.
 static func _get_tracer_mesh() -> BoxMesh:

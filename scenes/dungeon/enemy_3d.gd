@@ -1534,6 +1534,7 @@ func _begin_windup() -> void:
 		_charging_shot.bounces = int(definition.get("projectile", {}).get("bounces", 0))
 		add_child(_charging_shot)
 		_charging_shot.position = Vector3(0, target_height * 0.7, 0) + _model_forward() * 0.6
+		_charging_shot.rotation.y = atan2(-_model_forward().x, -_model_forward().z)
 		return
 
 	if _windup_slam:
@@ -1554,6 +1555,7 @@ func _process_windup(delta: float) -> void:
 	if _charging_shot != null and is_instance_valid(_charging_shot):
 		_charging_shot.set_charge(progress)
 		_charging_shot.position = Vector3(0, target_height * 0.7, 0) + _model_forward() * 0.6
+		_charging_shot.rotation.y = atan2(-_model_forward().x, -_model_forward().z)
 	if _windup_left <= 0.0:
 		_resolve_attack()
 

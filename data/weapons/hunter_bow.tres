@@ -29,4 +29,5 @@ bullet_speed = 38.0
 bullet_spread_deg = 1.0
 bullets_per_shot = 1
 model_scale = 1.0
+arrow_style = &"hunter"
 muzzle_offset = Vector3(0, 0, 0.1)

@@ -920,7 +920,7 @@ const LEVELS := [
 			"r": [
 				{"name": "Мисливець", "model": "res://assets/models/monsters/village/luchnyk.glb", "kind": "ranged",
 					"hp": 38.0, "damage": 11.0, "speed": 2.9, "height": 1.7, "xp": 7, "attack_anims": ["Weapon"],
-					"projectile": {"color": Color(0.78, 0.8, 0.86), "speed": 12.0, "volley": 1, "shape": "blade", "lead": 0.9},
+					"projectile": {"color": Color(0.78, 0.8, 0.86), "speed": 12.0, "volley": 1, "shape": "arrow", "lead": 0.9},
 					"abilities": [{"id": "disengage", "cooldown": 5.0, "first": 0.5, "near": 3.0, "distance": 4.0}]},
 			],
 			# Ворони — зграя; клюють в очі: край екрана темніє.

@@ -31,6 +31,7 @@ var on_hit: Callable
 ## "spear" — крижаний спис: довгий кристал, летить вістрям уперед.
 ## "blade" — метальний ніж/кунай: звичайна сталь, без магічного ореолу
 ## й сліду; влучання — іскри, а не вибух.
+## "arrow" — справжня стріла лучника (ArrowModels), так само без ореолу.
 var shape := ""
 ## Скільки разів відскакує від стін (Гартувальник: розпечені заклепки
 ## рикошетять — сховатись за колоною вже не досить).
@@ -58,6 +59,14 @@ static func create(shot_damage: float, shot_color: Color = COLOR, shot_speed: fl
 	return projectile
 
 func _ready() -> void:
+	if shape == "arrow":
+		_core = ArrowModels.instance(&"enemy")
+		if _core != null:
+			_core.position.z = 0.25
+			add_child(_core)
+			set_charge(0.0)
+			return
+		shape = "blade"
 	_core = MeshInstance3D.new()
 	var pointed := shape == "spear" or shape == "blade"
 	_core.mesh = _get_spear_mesh() if pointed else _get_core_mesh()
@@ -103,7 +112,7 @@ func launch(direction: Vector3, target: Node3D, world: Node) -> void:
 	_launched = true
 	if reach > 0.0:
 		_life = reach / maxf(speed, 0.1)
-	if (shape == "spear" or shape == "blade") and _velocity.length() > 0.01:
+	if (shape == "spear" or shape == "blade" or shape == "arrow") and _velocity.length() > 0.01:
 		look_at(global_position + _velocity, Vector3.UP)
 
 func _physics_process(delta: float) -> void:
@@ -159,7 +168,7 @@ func _missed(position: Vector3) -> void:
 
 func _burst(position: Vector3) -> void:
 	AudioManager.play_at(&"shot_hit", position)
-	if shape == "blade":
+	if shape == "blade" or shape == "arrow":
 		CombatVfx.impact(get_parent(), position, Color(0.9, 0.9, 0.95), false)
 	else:
 		Fx.projectile_hit(get_parent(), position, color)

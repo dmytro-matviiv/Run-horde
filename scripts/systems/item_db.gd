@@ -534,6 +534,8 @@ static func weapon_def(item: Dictionary) -> WeaponDef:
 			if ResourceLoader.exists(path):
 				def.model_scene = load(path)
 				def.model_scale = 1.0
+				if String(base.model).ends_with("_bow"):
+					def.arrow_style = StringName(String(base.model).trim_suffix("_bow"))
 				def.grip_rotation_deg = Vector3.ZERO
 				def.grip_offset = Vector3.ZERO
 				# Посох — рівно вертикально в кулаці лівої руки, збоку героя
