@@ -425,7 +425,7 @@ func _add_pause_button() -> void:
 	hud.add_child(gear)
 
 func _open_pause() -> void:
-	if _run_over or get_tree().paused or _pause_menu != null or _results != null:
+	if _run_over or get_tree().paused or _pause_menu != null or _results != null or SceneLoader.is_busy():
 		return
 	get_tree().paused = true
 	_pause_menu = PAUSE_MENU_SCENE.instantiate()
@@ -1873,14 +1873,9 @@ func _on_exit_pressed() -> void:
 	_show_results(true)
 
 ## Удар, перекат і вихір з клавіатури герой ловить сам (див. player_3d).
-## Esc — пауза (закриває її саме меню паузи: на паузі сюди нічого не
-## доходить).
+## Esc і «назад» на телефоні — пауза (закриває її саме меню паузи: на паузі
+## сюди нічого не доходить).
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_open_pause()
-
-## Системна кнопка "назад" на Android — теж пауза, а не миттєвий вихід.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_open_pause()

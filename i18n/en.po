@@ -5855,3 +5855,12 @@ msgstr "FORGE"
 
 msgid "КАЗАРМА"
 msgstr "BARRACKS"
+
+msgid "Гру зупинено. Прогрес збережено."
+msgstr "Game paused. Progress saved."
+
+msgid "До головного меню"
+msgstr "Main menu"
+
+msgid "Вийти в головне меню?"
+msgstr "Return to the main menu?"

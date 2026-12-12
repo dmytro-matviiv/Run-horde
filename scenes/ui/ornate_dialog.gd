@@ -106,6 +106,14 @@ func close() -> void:
 	closed.emit()
 	queue_free()
 
+## Esc і «назад» на телефоні закривають вікно; те, що не закривається повз рамку
+## (нагорода, воскресіння), натиск просто «з'їдає».
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if closable:
+			close()
+
 func _on_dim_input(event: InputEvent) -> void:
 	if closable and event is InputEventMouseButton and event.pressed:
 		close()

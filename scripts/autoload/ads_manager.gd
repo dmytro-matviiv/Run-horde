@@ -48,6 +48,11 @@ func _ready() -> void:
 		_load_interstitial()
 	MobileAds.initialize(listener)
 
+## Поки показується тестова реклама, Esc і «назад» не закривають гру під нею.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not get_tree().get_nodes_in_group(&"mock_ad").is_empty():
+		get_viewport().set_input_as_handled()
+
 ## Показує rewarded-відео. on_reward — гравець додивився до кінця;
 ## on_skipped — закрив достроково або ролик ще не завантажився.
 ## remove_ads на rewarded свідомо не впливає (розділ 8 ТЗ): платник має
@@ -149,6 +154,7 @@ func _show_mock_fullscreen(is_rewarded: bool, on_reward: Callable, on_skipped: C
 	overlay.color = Color(0.08, 0.08, 0.12, 0.95)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_mock_layer.add_child(overlay)
+	overlay.add_to_group(&"mock_ad")
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

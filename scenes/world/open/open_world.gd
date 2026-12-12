@@ -17,6 +17,7 @@ const CAMERA_TOUCH_SCENE := preload("res://scenes/ui/camera_touch.tscn")
 const COMBAT_BUTTONS_SCRIPT := preload("res://scenes/ui/combat_buttons.gd")
 const DUNGEON_SELECT_SCRIPT := preload("res://scenes/ui/dungeon_select.gd")
 const MAIN_MENU_PATH := "res://scenes/ui/main_menu.tscn"
+const PAUSE_MENU_SCENE := preload("res://scenes/ui/pause_menu.tscn")
 const DUNGEON_PATH := "res://scenes/dungeon/dungeon.tscn"
 const NPC_DIR := "res://scenes/world/haven/npcs/"
 const MENU_BUTTON_ART := "res://assets/ui/theme/button_menu.png"
@@ -75,6 +76,7 @@ var _hint: Label
 var _hint_panel: PanelContainer
 var _toast: Label
 var _dialog: NpcDialog
+var _pause_menu: Control
 var _select: Control
 var _bag: Label
 var _gear_button: Button
@@ -1589,6 +1591,8 @@ func _on_menu_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_PATH)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if has_screen():
+		return
 	if _select != null and is_instance_valid(_select):
 		return
 	if _journal != null and is_instance_valid(_journal):
@@ -1605,12 +1609,34 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") and _action_button.visible:
 		_on_action_pressed()
 	elif event.is_action_pressed("ui_cancel"):
+		# Esc і «назад» на телефоні: спершу закрити розмову, без неї — пауза.
+		get_viewport().set_input_as_handled()
 		if _dialog.visible:
 			_dialog.visible = false
 			_refresh_action()
 		else:
-			_on_menu_pressed()
+			_open_pause()
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not SettingsDialog.is_open():
-		_on_menu_pressed()
+## ПАУЗА у світі: сюди ведуть Esc і «назад»; у головне меню — лише кнопка.
+func _open_pause() -> void:
+	if _pause_menu != null or get_tree().paused or has_screen() or SceneLoader.is_busy():
+		return
+	player.set_move_input(Vector2.ZERO)
+	_remember_position()
+	SaveManager.save_game()
+	get_tree().paused = true
+	_pause_menu = PAUSE_MENU_SCENE.instantiate()
+	_pause_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud.add_child(_pause_menu)
+	_pause_menu.configure("Гру зупинено. Прогрес збережено.", "До головного меню",
+		"Вийти в головне меню?", "Так, вийти в меню")
+	_pause_menu.resumed.connect(_close_pause)
+	_pause_menu.quit_confirmed.connect(func() -> void:
+		_close_pause()
+		_on_menu_pressed())
+
+func _close_pause() -> void:
+	if _pause_menu != null:
+		_pause_menu.queue_free()
+		_pause_menu = null
+	get_tree().paused = false

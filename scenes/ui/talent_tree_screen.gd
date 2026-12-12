@@ -449,6 +449,13 @@ func _open_loadout() -> void:
 		_loadout_layer = null)
 	column.add_child(close)
 
+## Esc і «назад» спершу закривають вибір здібностей (далі — сам екран, див. BackKey).
+func _unhandled_input(event: InputEvent) -> void:
+	if _loadout_layer != null and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_loadout_layer.queue_free()
+		_loadout_layer = null
+
 func _loadout_set(set_id: String) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)

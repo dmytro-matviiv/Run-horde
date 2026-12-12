@@ -19,7 +19,6 @@ var _languages: Dictionary = {}
 var _child: Control          # відкриті поверх досягнення чи автори
 var _language := ""
 var _was_paused := false
-var _quit_on_back := true
 
 static func is_open() -> bool:
 	return _open != null and is_instance_valid(_open)
@@ -81,13 +80,10 @@ func _ready() -> void:
 	_language = Lang.current
 	_was_paused = get_tree().paused
 	get_tree().paused = true
-	_quit_on_back = get_tree().quit_on_go_back
-	get_tree().quit_on_go_back = false
 	_refresh()
 
 func _exit_tree() -> void:
 	get_tree().paused = _was_paused
-	get_tree().quit_on_go_back = _quit_on_back
 	if _open == self:
 		_open = null
 	# Склеєні в коді написи під вікном перекладуться лише після перемальовування.
@@ -98,11 +94,6 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		close()
-
-## Системна кнопка "назад" на телефоні — закрити вікно (верхнє).
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(_child):
 		close()
 
 func _show_over(window: Control) -> void:

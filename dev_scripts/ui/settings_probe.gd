@@ -73,9 +73,9 @@ func _gear(root: Node) -> Button:
 func _dialogs(root: Node) -> Array:
 	return root.find_children("*", "SettingsDialog", true, false)
 
-## Те саме, що робить рушій при системній кнопці «назад»: усім вузлам дерева.
+## Те саме, що рушій при системній кнопці «назад» (далі її розносить BackKey як Esc).
 func _back() -> void:
-	get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	get_tree().root.go_back_requested.emit()
 
 func _escape() -> void:
 	var cancel := InputEventAction.new()

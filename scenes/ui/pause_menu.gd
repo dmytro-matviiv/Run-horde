@@ -75,10 +75,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		resumed.emit()
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not SettingsDialog.is_open():
-		resumed.emit()
-
 func _on_resume_pressed() -> void:
 	resumed.emit()
 
