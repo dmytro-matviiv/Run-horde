@@ -1795,20 +1795,7 @@ func _results_data(victory: bool) -> Dictionary:
 	var total := 0.0
 	for value: float in meter.values():
 		total += value
-	var rows: Array = []
-	var skills: Array = player.get_skills()
-	for i in mini(skills.size(), 2):
-		var skill: HeroSkill3D = skills[i]
-		var icon := ArtSlots.skill_icon(skill.id)
-		if icon == null:
-			icon = ArtSlots.combat_icon(skill.icon_kind)
-		rows.append({"title": skill.title, "icon": ArtSlots.icon_or_placeholder(icon, skill.color),
-			"damage": float(meter.get(skill.id, 0.0)), "color": skill.color})
-	var weapon: WeaponDef = player.weapon_def
-	if weapon != null:
-		rows.append({"title": weapon.title,
-			"icon": ArtSlots.icon_or_placeholder(ArtSlots.weapon_icon(weapon.id, weapon.icon), weapon.color),
-			"damage": float(meter.get(&"weapon", 0.0)), "color": weapon.color})
+	var rows := _damage_rows(meter)
 	return {
 		"victory": victory,
 		"level_title": _level.title,
@@ -1817,8 +1804,77 @@ func _results_data(victory: bool) -> Dictionary:
 		"total_damage": total,
 		"hero_id": player.hero_def.id if player.hero_def != null else &"",
 		"rows": rows,
+		"loot": found_items,
 		"can_double": _run_gold > 0,
 	}
+
+## Удари, що йдуть від самої зброї: подвійний, контрудар, ланцюгова блискавка.
+const WEAPON_SOURCES: Array[StringName] = [&"weapon", &"double", &"counter", &"chain"]
+
+## Три найбільші джерела шкоди: зброя, вміння (і звірині прийоми друїда),
+## шипи. Якщо шкоди ще немає — поточні вміння й зброя з нулями.
+func _damage_rows(meter: Dictionary) -> Array:
+	var rows := {}
+	var order: Array = []
+	var weapon_row := _weapon_row()
+	for source: StringName in meter:
+		var key: StringName = &"weapon" if source in WEAPON_SOURCES else source
+		if not rows.has(key):
+			var row := weapon_row.duplicate() if key == &"weapon" else _source_row(key)
+			if row.is_empty():
+				continue
+			row["damage"] = 0.0
+			rows[key] = row
+			order.append(key)
+		rows[key].damage += float(meter[source])
+	var sorted: Array = []
+	var shown: Array = []
+	order = order.filter(func(key: StringName) -> bool: return rows[key].damage > 0.0)
+	order.sort_custom(func(a: StringName, b: StringName) -> bool: return rows[a].damage > rows[b].damage)
+	for key: StringName in order.slice(0, 3):
+		sorted.append(rows[key])
+		shown.append(key)
+	var spare: Array = [&"weapon"]
+	for skill: HeroSkill3D in player.get_skills():
+		spare.append(skill.id)
+	for key: StringName in spare:
+		if sorted.size() >= 3 or key in shown:
+			continue
+		var row := weapon_row.duplicate() if key == &"weapon" else _source_row(key)
+		if not row.is_empty():
+			row["damage"] = 0.0
+			sorted.append(row)
+	return sorted
+
+## Рядок зброї: назва й іконка саме тієї речі, що в руках.
+func _weapon_row() -> Dictionary:
+	var weapon: WeaponDef = player.weapon_def
+	if weapon == null:
+		return {}
+	var item: Dictionary = ItemDb.equipped_items().get("weapon", {})
+	var icon: Texture2D = ItemDb.icon_of(item) if not item.is_empty() else null
+	if icon == null:
+		icon = ArtSlots.weapon_icon(weapon.id, weapon.icon)
+	if icon == null:
+		icon = ArtSlots.combat_icon("attack")
+	var title: String = ItemDb.title_of(item) if not item.is_empty() else weapon.title
+	return {"title": title, "icon": ArtSlots.icon_or_placeholder(icon, weapon.color), "color": weapon.color}
+
+## Рядок вміння чи особливого джерела.
+func _source_row(source: StringName) -> Dictionary:
+	if source == &"form":
+		var beast := ArtSlots.skill_icon(&"fenrir_form" if player.form == &"fenrir" else &"bear_form")
+		return {"title": "Удари звіра", "icon": ArtSlots.icon_or_placeholder(beast, Color(0.6, 0.9, 0.4)),
+			"color": Color(0.6, 0.9, 0.4)}
+	if source == &"thorns":
+		return {"title": "Шипи", "icon": ArtSlots.kit_icon("stat_armor"), "color": Color(0.8, 0.8, 0.9)}
+	var skill := Skills3D.create_skill(source)
+	if skill == null:
+		return {}
+	var icon := ArtSlots.skill_icon(skill.id)
+	if icon == null:
+		icon = ArtSlots.combat_icon(skill.icon_kind)
+	return {"title": skill.title, "icon": ArtSlots.icon_or_placeholder(icon, skill.color), "color": skill.color}
 
 ## Жовта кнопка: відео — і золото походу ще раз.
 func _on_double_gold_pressed() -> void:

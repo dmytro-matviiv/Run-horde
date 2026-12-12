@@ -367,7 +367,7 @@ func _spawn_named(key: String, spec: Dictionary) -> void:
 	definition["no_elite"] = true
 	var at := _ground(QuestData.spawn_point(spec))
 	var enemy := spawner.spawn_mob(String(spec.mob), at, int(spec.level), at, false,
-		{"definition": definition, "as": String(spec.id), "elite": true})
+		{"definition": definition, "as": String(spec.id), "elite": true, "big_bar": true})
 	if enemy != null:
 		_mobs[key] = enemy
 		enemy.died.connect(_on_named_died.bind(key, String(spec.id)))

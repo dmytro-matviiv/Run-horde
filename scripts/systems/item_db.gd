@@ -888,6 +888,36 @@ static func describe_effects(effects: Dictionary) -> String:
 			parts.append(Loc.t(String(EFFECT_TITLES[key])) % value)
 	return ", ".join(parts)
 
+## Вага характеристик для оцінки «краще/гірше» (числа різного масштабу).
+const STAT_WEIGHTS := {"hp": 0.15, "armor": 1.0, "damage": 1.0, "attack_speed": 0.8, "crit": 1.0,
+	"move_speed": 0.8, "mana": 0.1, "mana_regen": 2.0, "cooldown": 1.2, "regen": 2.0}
+
+## Умовна «сила» речі одним числом.
+static func score(item: Dictionary) -> float:
+	var total := 0.0
+	var stats: Dictionary = item.get("stats", {})
+	for stat: String in stats:
+		total += float(stats[stat]) * float(STAT_WEIGHTS.get(stat, 1.0))
+	return total
+
+## Чи річ краща за вдягнену у своєму слоті (зброю порівнюємо лише того ж класу).
+static func is_upgrade(item: Dictionary) -> bool:
+	var slot := slot_of(item)
+	if slot == "":
+		return false
+	var slots: Array = ["ring1", "ring2"] if slot in ["ring1", "ring2"] else [slot]
+	var weakest := INF
+	for name: String in slots:
+		var worn := find(String(GameState.equipment.get(name, "")))
+		if worn.is_empty():
+			return can_equip(item)
+		if worn.uid == item.uid:
+			return false
+		if slot == "weapon" and String(base_of(worn).get("class", "")) != String(base_of(item).get("class", "")):
+			return false
+		weakest = minf(weakest, score(worn))
+	return can_equip(item) and score(item) > weakest
+
 ## Порівняння: стат -> різниця (нова мінус надіта в тому ж слоті).
 static func compare(item: Dictionary) -> Dictionary:
 	var current := find(String(GameState.equipment.get(slot_of(item), "")))

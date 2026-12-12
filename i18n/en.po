@@ -5864,3 +5864,24 @@ msgstr "Main menu"
 
 msgid "Вийти в головне меню?"
 msgstr "Return to the main menu?"
+
+msgid "Здобич: %d"
+msgstr "Loot: %d"
+
+msgid "Здобич"
+msgstr "Loot"
+
+msgid "Цього разу речі не випали"
+msgstr "No items dropped this time"
+
+msgid "Речей не знайдено"
+msgstr "No items found"
+
+msgid "Усе вже в торбі"
+msgstr "All in your bag already"
+
+msgid "Удари звіра"
+msgstr "Beast strikes"
+
+msgid "краще за вдягнене"
+msgstr "better than equipped"

@@ -81,6 +81,8 @@ var _select: Control
 var _bag: Label
 var _gear_button: Button
 var _frame: UnitFrame
+## Велика смуга боса чи іменного ворога, що напав.
+var _boss_bar: BossBar
 var _combat_buttons: Control
 var _zone_title: Label
 var _zone_sub: Label
@@ -578,6 +580,9 @@ func _build_hud() -> void:
 	})
 
 	# Рамка героя ліворуч угорі, як в Albion. Квести — лише в журналі (кнопка з сувоєм).
+	_boss_bar = BossBar.new()
+	hud.add_child(_boss_bar)
+
 	_frame = UnitFrame.new()
 	_frame.position = Vector2(10, 8)
 	hud.add_child(_frame)
@@ -903,6 +908,22 @@ func _refresh_bag() -> void:
 	var ready := Boons.summary()
 	_bag.text = "" if ready == "" else Loc.t("У похід: ") + ready
 
+## Найближчий бос (чи іменний ворог завдання), що б'ється з героєм.
+const BOSS_BAR_RANGE := 40.0
+
+func _update_boss_bar() -> void:
+	var nearest: Enemy3D = null
+	var best := BOSS_BAR_RANGE
+	for node in get_tree().get_nodes_in_group(&"big_bar"):
+		var enemy := node as Enemy3D
+		if enemy == null or not enemy.is_alive() or not enemy.is_aggro():
+			continue
+		var away := enemy.global_position.distance_to(player.global_position)
+		if away < best:
+			best = away
+			nearest = enemy
+	_boss_bar.watch(nearest)
+
 # --- музика ---
 
 ## Бос поруч — музика бою, у Прихистку — міська, за межею — лісова.
@@ -992,6 +1013,7 @@ func _on_touch_attack(held: bool) -> void:
 func _process(delta: float) -> void:
 	SeeThrough.update(camera_rig.camera, player)
 	_update_covers()
+	_update_boss_bar()
 	_auction_wait -= delta
 	if _auction_wait <= 0.0:
 		_auction_wait = AUCTION_CHECK

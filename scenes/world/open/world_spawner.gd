@@ -422,6 +422,8 @@ func spawn_mob(id: String, at: Vector3, level: int, home: Vector3 = Vector3.INF,
 	enemy.collision_layer = 4
 	enemy.collision_mask = 1 | 8
 	enemy.open_world = true
+	if is_boss or bool(options.get("big_bar", false)):
+		enemy.add_to_group(&"big_bar")
 	if is_boss:
 		enemy.configure_boss(definition, float(scale.hp), float(scale.damage))
 	else:

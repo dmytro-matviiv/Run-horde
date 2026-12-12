@@ -3,7 +3,8 @@ class_name RunResults
 
 ## ПІДСУМКИ ПОХОДУ — табличка гравця після перемоги (зелена) чи поразки
 ## (червона). Табличка вилітає згори, далі цифри "набігають" від нуля, а
-## шкали здібностей і зброї заповнюються по черзі.
+## шкали здібностей і зброї заповнюються по черзі. Праворуч — здобич походу:
+## картки речей з'являються по одній.
 ##
 ## Що на ній (координати — у пікселях вихідного арту, ART_CROP):
 ##   стрічка згори        — "ПЕРЕМОГА!" / "ПОРАЗКА";
@@ -18,7 +19,8 @@ class_name RunResults
 ##
 ## Дані — словник (див. Dungeon._show_results):
 ##   victory, level_title, seconds, gold, total_damage, hero_id,
-##   rows: [{title, icon, damage, color}] (дві здібності, потім зброя),
+##   rows: [{title, icon, damage, color}] — до трьох найбільших джерел шкоди,
+##   loot: речі, знайдені в поході (словники ItemDb),
 ##   can_double.
 
 signal home_pressed
@@ -68,6 +70,12 @@ var _double_button: Button
 var _buttons: Array[Button] = []
 var _shown_gold := 0
 var _double_done := false
+var _loot_cards: Array[Control] = []
+
+## Кольори панелі здобичі — під арт таблички: зелене сукно, золотий кант, вишневі комірки.
+const LOOT_FELT := Color(0.12, 0.3, 0.22, 0.97)
+const LOOT_GOLD := Color(0.9, 0.63, 0.24)
+const LOOT_SLOT := Color(0.24, 0.09, 0.19)
 
 func setup(data: Dictionary) -> void:
 	_data = data
@@ -82,15 +90,18 @@ func _ready() -> void:
 	add_child(dim)
 	dim.create_tween().tween_property(dim, "color:a", 0.62 if victory else 0.72, 0.35)
 
+	# Ліворуч табличка, праворуч панель здобичі — разом по центру екрана.
 	var view := get_viewport_rect().size
 	var art_size := Vector2(VICTORY_ART.get_size())
-	var height := minf(view.y * HEIGHT_SHARE, view.x * WIDTH_SHARE * art_size.y / art_size.x)
+	var loot_width := clampf(view.x * 0.25, 248.0, 330.0)
+	var gap := 8.0
+	var height := minf(view.y * HEIGHT_SHARE, (view.x * WIDTH_SHARE - loot_width - gap) * art_size.y / art_size.x)
 	var size := Vector2(height * art_size.x / art_size.y, height)
 	_scale = size.x / ART_CROP.size.x
 	_panel = Control.new()
 	_panel.size = size
 	_panel.pivot_offset = size * 0.5
-	_panel.position = (view - size) * 0.5
+	_panel.position = Vector2((view.x - size.x - gap - loot_width) * 0.5, (view.y - size.y) * 0.5)
 	add_child(_panel)
 	var art := TextureRect.new()
 	art.texture = VICTORY_ART if victory else DEFEAT_ART
@@ -116,6 +127,8 @@ func _ready() -> void:
 		fills.append(parts[0])
 		numbers.append(parts[1])
 	_build_buttons()
+	_build_loot(Rect2(_panel.position.x + size.x + gap, _panel.position.y + size.y * 0.07,
+		loot_width, size.y * 0.87), victory)
 	_animate_in(victory, total_label, rows, best, fills, numbers)
 
 # --- складові ---
@@ -335,6 +348,174 @@ func _invisible_button(source: Rect2) -> Button:
 	_buttons.append(button)
 	return button
 
+# --- здобич ---
+
+func _box(fill: Color, border: Color, width: int, radius: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = border
+	box.set_border_width_all(width)
+	box.set_corner_radius_all(radius)
+	box.anti_aliasing = true
+	return box
+
+func _text(text: String, size: int, color: Color, weight: int = 800, outline: int = 3) -> Label:
+	var label := Label.new()
+	label.text = text
+	UiTheme.hud_text(label, size, color)
+	label.add_theme_font_override("font", UiTheme.font(weight))
+	label.add_theme_constant_override("outline_size", outline)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+## Панель «Здобич»: заголовок і стовпчик карток, гортається пальцем.
+func _build_loot(rect: Rect2, victory: bool) -> void:
+	var loot: Array = _data.get("loot", [])
+	var frame := PanelContainer.new()
+	var felt := _box(LOOT_FELT, LOOT_GOLD, 4, 16)
+	felt.shadow_color = Color(0, 0, 0, 0.45)
+	felt.shadow_size = 10
+	felt.set_content_margin_all(10)
+	frame.add_theme_stylebox_override("panel", felt)
+	frame.position = rect.position
+	frame.size = rect.size
+	frame.name = "Loot"
+	add_child(frame)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	frame.add_child(column)
+
+	var ribbon := PanelContainer.new()
+	var gold := _box(Color(0.99, 0.77, 0.26), INK, 2, 10)
+	gold.content_margin_top = 4
+	gold.content_margin_bottom = 4
+	ribbon.add_theme_stylebox_override("panel", gold)
+	column.add_child(ribbon)
+	var head := Label.new()
+	head.text = Loc.t("Здобич: %d") % loot.size() if not loot.is_empty() else Loc.t("Здобич")
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_override("font", UiTheme.font(900))
+	head.add_theme_font_size_override("font_size", 22)
+	head.add_theme_color_override("font_color", INK)
+	ribbon.add_child(head)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 7)
+	scroll.add_child(list)
+
+	if loot.is_empty():
+		var empty := _text("Цього разу речі не випали" if victory else "Речей не знайдено", 16,
+			Color(1, 1, 1, 0.75), 700)
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.custom_minimum_size.y = 80
+		empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		list.add_child(empty)
+		return
+	# Найцінніше — зверху.
+	var sorted := loot.duplicate()
+	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return ItemDb.RARITIES.find(a.get("rarity", "common")) > ItemDb.RARITIES.find(b.get("rarity", "common")))
+	for item: Dictionary in sorted:
+		var card := _loot_card(item)
+		list.add_child(card)
+		card.modulate.a = 0.0
+		_loot_cards.append(card)
+	var note := _text("Усе вже в торбі", 13, Color(1, 1, 1, 0.6), 700, 2)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(note)
+
+## Картка речі: іконка в рамці кольору рідкості, назва, головні числа й
+## позначка, якщо річ краща за вдягнену.
+func _loot_card(item: Dictionary) -> Control:
+	var tint := ItemDb.color_of(item)
+	var card := PanelContainer.new()
+	var back := _box(Color(0.07, 0.18, 0.13, 0.95), tint.darkened(0.25), 2, 12)
+	back.set_content_margin_all(6)
+	card.add_theme_stylebox_override("panel", back)
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+
+	var slot := Panel.new()
+	slot.custom_minimum_size = Vector2(58, 58)
+	slot.add_theme_stylebox_override("panel", _box(LOOT_SLOT, tint, 3, 10))
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(slot)
+	var icon := TextureRect.new()
+	icon.texture = ItemDb.icon_of(item)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(icon)
+
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 1)
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(info)
+	var title := _text(ItemDb.title_of(item), 15, tint, 900)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD
+	title.custom_minimum_size.x = 100
+	info.add_child(title)
+	var stats := HFlowContainer.new()
+	stats.add_theme_constant_override("h_separation", 8)
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(stats)
+	var values: Dictionary = item.get("stats", {})
+	var shown := 0
+	for stat: String in ItemDb.STATS:
+		if int(values.get(stat, 0)) == 0 or shown >= 3:
+			continue
+		shown += 1
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override("separation", 2)
+		pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mark := UiTheme.make_bare_icon(ArtSlots.kit_icon(ItemDb.STATS[stat].icon), 16.0)
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pair.add_child(mark)
+		pair.add_child(_text("+%d%s" % [int(values[stat]), Loc.t(ItemDb.STATS[stat].suffix)], 13, Color(1, 1, 1, 0.92), 800, 2))
+		stats.add_child(pair)
+	if ItemDb.is_upgrade(item):
+		info.add_child(_better_mark())
+	return card
+
+## Зелена стрілочка вгору й підпис «краще за вдягнене».
+func _better_mark() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var arrow := Control.new()
+	arrow.custom_minimum_size = Vector2(12, 16)
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrow.draw.connect(func() -> void:
+		var tri := PackedVector2Array([Vector2(6, 2), Vector2(12, 11), Vector2(0, 11)])
+		arrow.draw_colored_polygon(tri, Color(0.55, 1.0, 0.45))
+		arrow.draw_rect(Rect2(4, 10, 4, 5), Color(0.55, 1.0, 0.45)))
+	row.add_child(arrow)
+	row.add_child(_text("краще за вдягнене", 13, Color(0.55, 1.0, 0.45), 900, 3))
+	return row
+
+## Картки вискакують по одній.
+func _reveal_loot() -> void:
+	var tween := create_tween()
+	for card in _loot_cards:
+		tween.tween_callback(func() -> void:
+			card.pivot_offset = card.size * 0.5
+			card.scale = Vector2.ONE * 0.6
+			AudioManager.play(&"pickup", -6.0))
+		tween.tween_property(card, "modulate:a", 1.0, 0.1)
+		tween.parallel().tween_property(card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_interval(0.05)
+
 # --- живе оновлення ---
 
 ## Золото подвоєно (або подвоювати не можна): жовта кнопка гасне.
@@ -409,6 +590,7 @@ func _animate_in(victory: bool, total_label: Label, rows: Array, best: float, fi
 			number.text = UiTheme.format_amount(int(value * damage)), 0.0, 1.0, BAR_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 	tween.tween_callback(func() -> void:
+		_reveal_loot()
 		for button in _buttons:
 			if button != _double_button or not _double_done:
 				button.disabled = false)
