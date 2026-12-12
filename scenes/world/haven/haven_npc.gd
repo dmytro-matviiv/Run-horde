@@ -33,9 +33,12 @@ const ROLES := {
 	&"merchant": {"name": "Торговка Олеся", "with": "з Торговкою Олесею", "to": "до Торговки Олесі",
 		"action": "shop", "button": "Крамниця",
 		"line": "Геми, скрині, набори — у мене є все, що допоможе в дорозі. Заходь частіше!"},
+	# Вартові на брамах (gate_0, gate_1…): показують дорогу до торгівців.
+	&"gate": {"name": "Вартовий брами", "with": "з вартовим", "to": "до вартового", "action": "", "button": "",
+		"line": "Стій, друже! Шукаєш когось із торгівців? Скажи — і я покажу дорогу.", "directions": true},
 	# Жителі відкритого світу: стоять поза містом, у кожного свої завдання.
 	&"guard": {"name": "Вартовий Іван", "with": "з Вартовим Іваном", "to": "до Вартового Івана", "action": "", "button": "",
-		"line": "Брама Прихистку відчинена для чесних людей. Тримайся доріг — за мурами неспокійно."},
+		"line": "Брама Прихистку відчинена для чесних людей. Тримайся доріг — за мурами неспокійно.", "asks_way": true},
 	&"shepherd": {"name": "Пастух Тарас", "with": "з Пастухом Тарасом", "to": "до Пастуха Тараса", "action": "", "button": "",
 		"line": "Мої альпаки — найлагідніші на всю долину. Тільки вовків вони чомусь не люблять."},
 	&"farmer": {"name": "Фермер Гнат", "with": "з Фермером Гнатом", "to": "до Фермера Гната", "action": "", "button": "",
@@ -89,7 +92,8 @@ var _on_screen: VisibleOnScreenNotifier3D
 static func create(npc_id: StringName, scene: PackedScene) -> HavenNpc:
 	var npc := HavenNpc.new()
 	npc.id = npc_id
-	npc.info = ROLES.get(npc_id, {"name": String(npc_id), "action": "", "button": "", "line": ""})
+	var role: StringName = &"gate" if WorldNpcs.is_gate(npc_id) else npc_id
+	npc.info = ROLES.get(role, {"name": String(npc_id), "action": "", "button": "", "line": ""})
 	npc._model = scene.instantiate()
 	npc.add_child(npc._model)
 	return npc

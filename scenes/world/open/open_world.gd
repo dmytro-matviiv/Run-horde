@@ -114,6 +114,8 @@ var _click_move: ClickMove
 var _guide_marker: Sprite3D
 var _guide_goal_cache: Array = []
 var _pointer: QuestPointer
+var _trail: GuideTrail                 # стрілки на землі, коли вартовий показує дорогу
+var _directions := {}                  # {"id", "pos", "left"} — куди веде вартовий
 var _equip_hint := false
 var _guide_wait := 0.0
 
@@ -1014,6 +1016,7 @@ func _process(delta: float) -> void:
 	SeeThrough.update(camera_rig.camera, player)
 	_update_covers()
 	_update_boss_bar()
+	_tick_directions(delta)
 	_auction_wait -= delta
 	if _auction_wait <= 0.0:
 		_auction_wait = AUCTION_CHECK
@@ -1165,6 +1168,11 @@ func _talk(npc: HavenNpc) -> void:
 	_talking = npc
 	AudioManager.play(&"dialog")
 	QuestBook.report("talk", 1, npc.id)
+	if not _directions.is_empty() and _directions.id == npc.id:
+		_stop_directions()
+	if bool(npc.info.get("directions", false)):
+		_show_directions(npc, String(npc.info.line))
+		return
 	var choices: Array = []
 	var text: String = npc.info.line
 	var rewards: Dictionary = {}
@@ -1198,8 +1206,10 @@ func _talk(npc: HavenNpc) -> void:
 		choices.append(["open", String(_npc_button(npc)), choices.is_empty()])
 	if String(npc.info.get("action2", "")) != "":
 		choices.append(["open2", String(npc.info.button2), false])
+	if bool(npc.info.get("asks_way", false)):
+		choices.append(["where", "Де торгівці?", choices.is_empty()])
 	choices.append(["bye", "До побачення", false])
-	_dialog.show_line(String(npc.info.name), text, choices, npc.id, about)
+	_dialog.show_line(String(npc.info.name), text, choices, _face_of(npc), about)
 	if not rewards.is_empty():
 		_dialog.show_rewards(rewards)
 	_action_button.visible = false
@@ -1219,6 +1229,7 @@ func _on_dialog_choice(choice: String) -> void:
 		var id := choice.get_slice(":", 1)
 		if QuestBook.accept(id):
 			AudioManager.play(&"quest_accept")
+			_stop_directions()
 			# Стрілка одразу веде до щойно взятого завдання.
 			GameState.haven["tracked_quest"] = id
 			_guide_wait = 0.0
@@ -1228,6 +1239,12 @@ func _on_dialog_choice(choice: String) -> void:
 			_talk(npc)
 			return
 		_dialog.visible = false
+	elif choice == "where" and npc != null and is_instance_valid(npc):
+		_show_directions(npc, "Кого шукаєш? Покажу дорогу.")
+		return
+	elif choice.begins_with("go:"):
+		_dialog.visible = false
+		_lead_to(choice.get_slice(":", 1))
 	elif choice == "next":
 		_offer_index += 1
 		if npc != null and is_instance_valid(npc):
@@ -1330,6 +1347,77 @@ func _build_guide() -> void:
 	hud.add_child(_pointer)
 	hud.move_child(_pointer, 0)
 	_pointer.setup(camera_rig.camera, player)
+	_trail = GuideTrail.new()
+	_trail.name = "GuideTrail"
+	add_child(_trail)
+	_trail.setup(player, streamer)
+
+# --- вартові показують дорогу ---
+
+## Куди вартовий може провести: куди, напис на кнопці, що він каже.
+const DIRECTIONS := [
+	["merchant", "Крамниця", "Крамниця — у Торговки Олесі"],
+	["smith", "Кузня", "Кузня — у Коваля Богдана"],
+	["alchemist", "Зілля", "Зілля варить Зіллярка Мирослава"],
+	["auctioneer", "Аукціон", "Аукціон веде Мирон"],
+	["sage", "Таланти", "Таланти — у Мудреця Велимира"],
+	["mentor", "Спорядження", "Спорядження — у Наставниці Дарини"],
+	["portal", "Портал", "Портал у підземелля — на півночі міста"],
+]
+const DIRECTIONS_ARRIVE := 3.8     # підійшов — стрілки більше не потрібні
+const DIRECTIONS_TIME := 150.0     # забув і пішов своєї — згасають самі
+
+func _show_directions(npc: HavenNpc, text: String) -> void:
+	var choices: Array = []
+	for way: Array in DIRECTIONS:
+		choices.append(["go:" + String(way[0]), String(way[1]), false])
+	choices.append(["bye", "До побачення", false])
+	_dialog.show_line(String(npc.info.name), text, choices, _face_of(npc))
+	_action_button.visible = false
+
+func _place_of(key: String) -> Vector3:
+	if key == "portal":
+		var p: Array = WorldLayoutData.DATA.portal
+		return Vector3(float(p[0]), float(p[1]), float(p[2]))
+	var def: Dictionary = _npc_defs.get(StringName(key), {})
+	if def.is_empty():
+		return Vector3.INF
+	var at: Vector3 = def.pos
+	return Vector3(at.x, at.y if at.y != 0.0 else streamer.height_at(at.x, at.z), at.z)
+
+## Почати вести: стрілки на землі вздовж вулиць і самоцвіт над місцем.
+func _lead_to(key: String) -> void:
+	var at := _place_of(key)
+	if at == Vector3.INF:
+		return
+	for way: Array in DIRECTIONS:
+		if String(way[0]) == key:
+			_show_toast(Loc.t("%s. Іди за золотими стрілками.") % Loc.t(String(way[2])), UiTheme.GOLD)
+	_directions = {"id": StringName(key), "pos": at, "left": DIRECTIONS_TIME}
+	_trail.lead_to(at)
+	_guide_wait = 0.0
+
+func _stop_directions() -> void:
+	if _directions.is_empty():
+		return
+	_directions = {}
+	_trail.lead_to(Vector3.INF)
+	_guide_wait = 0.0
+
+func _tick_directions(delta: float) -> void:
+	if _directions.is_empty():
+		return
+	_directions.left = float(_directions.left) - delta
+	var at: Vector3 = _directions.pos
+	var near := Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length() < DIRECTIONS_ARRIVE
+	if near or float(_directions.left) <= 0.0:
+		_stop_directions()
+
+## Чиє обличчя показати в розмові: своє, а як його немає — тієї моделі, що стоїть.
+func _face_of(npc: HavenNpc) -> StringName:
+	if NpcDialog.portrait_of(npc.id) != null:
+		return npc.id
+	return StringName(_npc_defs.get(npc.id, {}).get("look", npc.id))
 
 ## Раз на чверть секунди: куди вести, кого позначити, що показати на картах.
 func _refresh_guide() -> void:
@@ -1348,6 +1436,9 @@ func _refresh_guide() -> void:
 ## Мета стрілки: [точка у світі, підпис, живий ворог або null] або порожньо. Спершу — завдання,
 ## за яким стежимо; далі те, що можна здати; далі решта; нема жодного — хто має нове.
 func _guide_goal() -> Array:
+	# Спитав дорогу у вартового — ведемо туди, доки не дійде.
+	if not _directions.is_empty():
+		return [(_directions.pos as Vector3) + Vector3.UP * 3.4, "", null]
 	var actives := _ordered_actives()
 	var tracked := String(GameState.haven.get("tracked_quest", ""))
 	if not actives.is_empty() and String(actives[0].id) == tracked:

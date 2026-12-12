@@ -184,8 +184,8 @@ func _show_goals(goals: Array) -> void:
 		line.text = ("✔ " if done else "• ") + Loc.t(String(goal[0])) + count
 		_goals.add_child(line)
 
-## Головна кнопка — на всю ширину, решта — поруч під нею. «До побачення» заміняє хрестик,
-## тож лишається лише тоді, коли інших кнопок немає.
+## Головна кнопка — на всю ширину, решта — поруч під нею (багато — сіткою по дві).
+## «До побачення» заміняє хрестик, тож лишається лише тоді, коли інших кнопок немає.
 func _show_buttons(choices: Array) -> void:
 	_clear(_footer)
 	var shown: Array = choices.filter(func(c: Array) -> bool: return String(c[0]) != "bye")
@@ -201,8 +201,17 @@ func _show_buttons(choices: Array) -> void:
 	if not main.is_empty():
 		_footer.add_child(_button(main, true))
 	if not rest.is_empty():
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
+		var row: Container
+		if rest.size() > 3:
+			var grid := GridContainer.new()
+			grid.columns = 2
+			grid.add_theme_constant_override("h_separation", 6)
+			grid.add_theme_constant_override("v_separation", 6)
+			row = grid
+		else:
+			var box := HBoxContainer.new()
+			box.add_theme_constant_override("separation", 6)
+			row = box
 		_footer.add_child(row)
 		for choice: Array in rest:
 			row.add_child(_button(choice, false))

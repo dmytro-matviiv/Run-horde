@@ -1,9 +1,10 @@
 class_name Townsfolk
 extends Node3D
 
-## ГОРОДЯНИ ПРИХИСТКУ: ходять вулицями, торгуються біля яток і прилавка Аукціону, гомонять,
-## вартові стоять біля брам. Малюються лише ті, хто поруч із героєм (скільки — за якістю графіки),
-## а анімація йде лише в тих, кого видно. Крізь них можна пройти — місто не застрягає.
+## ГОРОДЯНИ ПРИХИСТКУ: ходять вулицями, торгуються біля яток і прилавка Аукціону, гомонять.
+## Малюються лише ті, хто поруч із героєм (скільки — за якістю графіки), а анімація йде лише
+## в тих, кого видно. Крізь них можна пройти — місто не застрягає. Вартові на брамах — окремо,
+## вони жителі, з якими можна говорити (world_npcs.gd).
 
 const NPC_DIR := "res://scenes/world/haven/npcs/"
 const LOOKS := ["folk_a", "folk_b", "folk_c", "folk_d", "folk_e", "folk_f"]
@@ -23,12 +24,11 @@ const LINES := {
 			"Коваль викував диво-меч.", "Староста шукає відважних."],
 	"walk": ["Гарного дня!", "Поспішаю на ринок.", "Піду гляну на Аукціон.", "Слава героям Прихистку!", "Ну й погода сьогодні!"],
 	"stand": ["Чекаю на друга.", "Гарно в нас біля фонтана.", "Скоро почнуться торги."],
-	"guard": ["Брама під охороною.", "За мурами — обережно.", "У місті спокій."],
 }
 
 class Citizen:
 	var look := ""
-	var kind := "spot"                   # "walk" | "spot" | "guard"
+	var kind := "spot"                   # "walk" | "spot"
 	var what := "stand"
 	var pos := Vector3.ZERO
 	var yaw := 0.0
@@ -80,15 +80,6 @@ func setup(player: Node3D) -> void:
 		c.yaw = deg_to_rad(float(s.yaw))
 		_people.append(c)
 		index += 1
-	for g: Dictionary in data.get("guard_posts", []):
-		var c := Citizen.new()
-		c.kind = "guard"
-		c.what = "guard"
-		c.look = "guard"
-		var p: Array = g.pos
-		c.pos = Vector3(p[0], p[1], p[2])
-		c.yaw = deg_to_rad(float(g.yaw))
-		_people.append(c)
 	_bubble = Label3D.new()
 	_bubble.font_size = 64
 	_bubble.pixel_size = 0.0055
@@ -179,8 +170,6 @@ func _idle_clip(c: Citizen) -> String:
 	match c.what:
 		"talk":
 			return "Idle_Talking"
-		"guard":
-			return "Idle_FoldArms"
 		"buy":
 			return "Idle" if int(c.pos.x) % 2 == 0 else "Idle_Talking"
 		"stand":

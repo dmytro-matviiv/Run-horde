@@ -5957,3 +5957,48 @@ msgstr "Jewelry can be worn from hero level %d."
 
 msgid "Нова річ 1-го рівня без покращень. Сильніші речі падають у данжах."
 msgstr "A new level 1 item with no upgrades. Stronger ones drop in dungeons."
+
+msgid "Вартовий брами"
+msgstr "Gate Guard"
+
+msgid "з вартовим"
+msgstr "with the guard"
+
+msgid "до вартового"
+msgstr "to the guard"
+
+msgid "Стій, друже! Шукаєш когось із торгівців? Скажи — і я покажу дорогу."
+msgstr "Hold, friend! Looking for one of the traders? Just ask and I'll show you the way."
+
+msgid "Де торгівці?"
+msgstr "Where are the traders?"
+
+msgid "Кого шукаєш? Покажу дорогу."
+msgstr "Who are you looking for? I'll show you the way."
+
+msgid "Портал"
+msgstr "Portal"
+
+msgid "Крамниця — у Торговки Олесі"
+msgstr "The shop belongs to Trader Olesia"
+
+msgid "Кузня — у Коваля Богдана"
+msgstr "Blacksmith Bohdan runs the forge"
+
+msgid "Зілля варить Зіллярка Мирослава"
+msgstr "Potion maker Myroslava brews the potions"
+
+msgid "Аукціон веде Мирон"
+msgstr "Myron runs the auction"
+
+msgid "Таланти — у Мудреця Велимира"
+msgstr "Sage Velymyr teaches talents"
+
+msgid "Спорядження — у Наставниці Дарини"
+msgstr "Mentor Daryna keeps the gear"
+
+msgid "Портал у підземелля — на півночі міста"
+msgstr "The dungeon portal is at the north end of town"
+
+msgid "%s. Іди за золотими стрілками."
+msgstr "%s. Follow the golden arrows."

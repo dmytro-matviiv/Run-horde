@@ -34,6 +34,14 @@ const FALLBACK := {
 	&"gravedigger": &"smith", &"witch": &"merchant", &"captain": &"sage", &"alchemist": &"merchant",
 }
 
+## Вартові на брамах: id gate_0, gate_1… на місцях із розстановки міста (guard_posts,
+## кут у градусах). Два вигляди — по черзі.
+const GATE_PREFIX := "gate_"
+const GATE_LOOKS: Array[StringName] = [&"guard_a", &"guard_b"]
+
+static func is_gate(id: StringName) -> bool:
+	return String(id).begins_with(GATE_PREFIX)
+
 ## Усі жителі: id -> {"pos": Vector3 (y — 0, якщо невідома), "yaw": float, "look": StringName}.
 static func all() -> Dictionary:
 	var result := {}
@@ -45,6 +53,13 @@ static func all() -> Dictionary:
 	for id: StringName in EXTRA:
 		var extra: Dictionary = EXTRA[id]
 		result[id] = {"pos": extra.pos, "yaw": float(extra.get("yaw", 0.0)), "look": look_of(id, StringName(extra.get("look", id)))}
+	var posts: Array = WorldLayoutData.DATA.get("guard_posts", [])
+	for i in posts.size():
+		var post: Dictionary = posts[i]
+		var at: Array = post.pos
+		var id := StringName(GATE_PREFIX + str(i))
+		result[id] = {"pos": Vector3(float(at[0]), float(at[1]), float(at[2])), "yaw": deg_to_rad(float(post.yaw)),
+			"look": look_of(id, GATE_LOOKS[i % GATE_LOOKS.size()])}
 	return result
 
 ## Яка модель стоятиме: власна, а як її ще немає — запасна.
