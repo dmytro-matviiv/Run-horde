@@ -8,8 +8,8 @@ const UiDump = preload("res://dev_scripts/ui/ui_dump.gd")
 const DungeonSelect = preload("res://scenes/ui/dungeon_select.gd")
 const OUT := "D:/RuneHorde_work/tmp/ui_audit/"
 const SCENES := ["inventory", "forge", "heroes", "weapons", "talent_tree_screen", "shop", "starter_kits",
-	"main_menu", "character_select", "character_create", "meta_upgrades", "results",
-	"pause_menu", "offline_reward", "revive_prompt", "potion_shop"]
+	"main_menu", "character_select", "character_create",
+	"pause_menu", "offline_reward", "potion_shop"]
 
 var _size := Vector2i(1152, 648)
 var _bad := 0

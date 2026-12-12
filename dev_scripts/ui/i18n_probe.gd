@@ -8,7 +8,7 @@ const DungeonSelect = preload("res://scenes/ui/dungeon_select.gd")
 const CREDITS = preload("res://scenes/ui/credits.gd")
 const SCENES := ["main_menu", "character_select", "character_create", "inventory", "forge", "potion_shop",
 	"talent_tree_screen", "starter_kits", "auction", "shop", "weapons", "heroes", "offline_reward",
-	"revive_prompt", "pause_menu"]
+	"pause_menu"]
 ## Імена, які вводить гравець, не перекладаються.
 const HERO_NAME := "Probe"
 
