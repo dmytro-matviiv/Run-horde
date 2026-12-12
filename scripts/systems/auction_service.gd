@@ -26,7 +26,9 @@ const OUTLOOK := [
 	{"ratio": 1.45, "wait": Vector2i(3600, 4 * 3600), "text": "Куплять нескоро"},
 ]
 const RARITY_WEIGHTS := {"common": 36.0, "uncommon": 32.0, "rare": 20.0, "epic": 9.0, "legendary": 3.0}
-const SLOTS := ["weapon", "helmet", "chest", "legs", "boots"]
+const SLOTS := ["weapon", "helmet", "chest", "legs", "boots", "ring", "amulet"]
+## Скільки лотів торгівців — прикраси (щонайменше).
+const JEWEL_LOTS := 3
 const TRADERS := ["Торговка Олеся", "Коваль Богдан", "Купець Тимко", "Мисливиця Ярина", "Мандрівник Орест",
 	"Ткаля Мотря", "Рибалка Панас", "Травниця Зоряна", "Возій Гнат", "Лицарка Дарина"]
 
@@ -181,11 +183,19 @@ static func tick(now: int = -1) -> PackedStringArray:
 	var market: Array = state.market
 	for lot: Dictionary in market.duplicate():
 		_fix_numbers(lot)
-		if int(lot.until) <= now or ItemDb.base_of(lot.item).is_empty():
+		# Торгівці продають лише речі 1-го рівня: старі лоти вищих рівнів прибираються.
+		if int(lot.until) <= now or ItemDb.base_of(lot.item).is_empty() or int(lot.item.level) > 1:
 			market.erase(lot)
 			changed = true
+	var jewels := 0
+	for lot: Dictionary in market:
+		if ItemDb.slot_of(lot.item) in ItemDb.JEWELRY_SLOTS:
+			jewels += 1
 	while market.size() < MARKET_SIZE:
-		market.append(_trader_lot(state, now))
+		var fresh := _trader_lot(state, now, jewels < JEWEL_LOTS)
+		if ItemDb.slot_of(fresh.item) in ItemDb.JEWELRY_SLOTS:
+			jewels += 1
+		market.append(fresh)
 		changed = true
 	var sold := PackedStringArray()
 	for lot: Dictionary in state.mine:
@@ -205,11 +215,11 @@ static func tick(now: int = -1) -> PackedStringArray:
 		SaveManager.save_game()
 	return sold
 
-static func _trader_lot(state: Dictionary, now: int) -> Dictionary:
+static func _trader_lot(state: Dictionary, now: int, jewel: bool = false) -> Dictionary:
 	var rarity := _pick_rarity()
-	var base_id := _pick_base(rarity)
-	var level := clampi(ItemDb.item_level() + randi_range(-1, 1), 1, DungeonLevels.get_level_count())
-	var item := ItemDb.roll(base_id, rarity, level)
+	var base_id := String(LootTable.jewel_bases(rarity).pick_random()) if jewel else _pick_base(rarity)
+	# Торгівці продають нові речі 1-го рівня з числами нижче середніх.
+	var item := ItemDb.roll(base_id, rarity, 1, ItemDb.MERCHANT_QUALITY)
 	var price := round_price(market_value(item) * randf_range(NPC_MARKUP.x, NPC_MARKUP.y))
 	var id := int(state.next)
 	state["next"] = id + 1

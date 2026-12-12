@@ -5885,3 +5885,75 @@ msgstr "Beast strikes"
 
 msgid "краще за вдягнене"
 msgstr "better than equipped"
+
+msgid "Мідний перстень"
+msgstr "Copper Ring"
+
+msgid "Перстень мисливця"
+msgstr "Hunter's Signet"
+
+msgid "Перстень вовчого ікла"
+msgstr "Wolf Fang Ring"
+
+msgid "Моховий перстень"
+msgstr "Mossy Ring"
+
+msgid "Перстень вітру"
+msgstr "Ring of Wind"
+
+msgid "Перстень мудреця"
+msgstr "Sage's Ring"
+
+msgid "Кривавий перстень"
+msgstr "Blood Ring"
+
+msgid "Перстень кам'яного вартового"
+msgstr "Stone Warden's Ring"
+
+msgid "Перстень крижаного змія"
+msgstr "Frost Wyrm Ring"
+
+msgid "Перстень Володаря тіней"
+msgstr "Shadow Lord's Ring"
+
+msgid "Дерев'яний оберіг"
+msgstr "Wooden Charm"
+
+msgid "Намисто з ікол"
+msgstr "Fang Necklace"
+
+msgid "Пір'яний оберіг"
+msgstr "Feather Charm"
+
+msgid "Рунний камінь"
+msgstr "Rune Stone"
+
+msgid "Око ворона"
+msgstr "Raven's Eye"
+
+msgid "Сонячний медальйон"
+msgstr "Sun Medallion"
+
+msgid "Серце горна"
+msgstr "Forge Heart"
+
+msgid "Крижана сльоза"
+msgstr "Frozen Tear"
+
+msgid "Око прадавнього дракона"
+msgstr "Ancient Dragon's Eye"
+
+msgid "Кільця"
+msgstr "Rings"
+
+msgid "Талісмани"
+msgstr "Talismans"
+
+msgid "прикраса"
+msgstr "jewelry"
+
+msgid "Прикраси можна вдягати з %d рівня героя."
+msgstr "Jewelry can be worn from hero level %d."
+
+msgid "Нова річ 1-го рівня без покращень. Сильніші речі падають у данжах."
+msgstr "A new level 1 item with no upgrades. Stronger ones drop in dungeons."

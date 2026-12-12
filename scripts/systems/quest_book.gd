@@ -158,6 +158,8 @@ static func complete(id: String, choice: int = -1) -> Dictionary:
 		made.append(ItemDb.roll(String(picked[0]), String(picked[1]), ItemDb.item_level()))
 	if quest.has("random"):
 		made.append(LootTable.roll_reward(maxi(int(quest.get("lv", 1)) - 1, 0), String(quest.random)))
+	if quest.has("jewel"):
+		made.append(LootTable.roll_jewel(maxi(int(quest.get("lv", 1)) - 1, 0), String(quest.jewel)))
 	var titles := []
 	for item: Dictionary in made:
 		ItemDb.give(item)
@@ -189,6 +191,8 @@ static func reward_text(quest: Dictionary) -> String:
 		parts.append(Loc.t("річ на вибір"))
 	if quest.has("random"):
 		parts.append(Loc.t("випадкова річ"))
+	if quest.has("jewel"):
+		parts.append(Loc.t("прикраса"))
 	var brews: Dictionary = quest.get("potions", {})
 	for potion: String in brews:
 		parts.append("%s ×%d" % [Potions.title(potion), int(brews[potion])])
@@ -206,6 +210,8 @@ static func reward_entries(quest: Dictionary) -> Dictionary:
 		fixed.append({"kind": "item", "base": String(entry[0]), "rarity": String(entry[1])})
 	if quest.has("random"):
 		fixed.append({"kind": "random", "rarity": String(quest.random)})
+	if quest.has("jewel"):
+		fixed.append({"kind": "jewel", "rarity": String(quest.jewel)})
 	if String(quest.get("boon", "")) != "":
 		fixed.append({"kind": "boon", "id": String(quest.boon)})
 	var brews: Dictionary = quest.get("potions", {})

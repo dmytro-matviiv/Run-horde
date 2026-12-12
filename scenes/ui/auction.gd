@@ -7,7 +7,7 @@ extends Control
 ## Усі дії — через AuctionService.
 
 const FILTERS := [["all", "Усе"], ["weapon", "Зброя"], ["helmet", "Шоломи"], ["chest", "Нагрудники"],
-	["legs", "Штани"], ["boots", "Взуття"]]
+	["legs", "Штани"], ["boots", "Взуття"], ["ring", "Кільця"], ["amulet", "Талісмани"]]
 const ROW_HEIGHT := 72.0
 const ICON := 56.0
 ## Крок зміни ціни: частка ринкової.
@@ -81,7 +81,7 @@ func _ready() -> void:
 	for entry: Array in FILTERS:
 		var button := Button.new()
 		button.text = entry[1]
-		button.custom_minimum_size = Vector2(140, 52)
+		button.custom_minimum_size = Vector2(140, 42)
 		button.add_theme_font_size_override("font_size", 16)
 		button.pressed.connect(func() -> void:
 			_filter = entry[0]
@@ -433,7 +433,7 @@ func _item_card(item: Dictionary, compare: bool) -> VBoxContainer:
 	scroll.add_child(body)
 
 	var stats: Dictionary = item.get("stats", {})
-	var worn := compare and GameState.equipment.has(ItemDb.slot_of(item))
+	var worn := compare and GameState.equipment.has(ItemDb.target_slot(item))
 	var diff := ItemDb.compare(item) if worn else {}
 	var keys := stats.keys()
 	for stat: String in diff:

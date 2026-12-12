@@ -16,9 +16,16 @@ class_name ItemDb
 
 const SLOTS := ["helmet", "chest", "legs", "boots", "weapon", "amulet", "ring1", "ring2"]
 const SLOT_TITLES := {"helmet": "Шолом", "chest": "Груди", "legs": "Штани", "boots": "Взуття", "weapon": "Зброя",
-	"amulet": "Талісман", "ring1": "Кільце", "ring2": "Кільце"}
+	"amulet": "Талісман", "ring1": "Кільце", "ring2": "Кільце", "ring": "Кільце"}
 ## Прикраси відкриваються з цього рівня.
 const JEWELRY_LEVEL := 10
+## Прикраси (кільце — на будь-яку з двох рук, талісман — на шию): на героєві їх не видно,
+## лише числа. Випадкових властивостей у них немає — той самий перстень завжди дає ті самі
+## характеристики, а скільки саме — залежить від рідкості й рівня (данжу, де здобуто).
+const JEWELRY_SLOTS := ["ring", "amulet"]
+## Розкид чисел нової речі: здобич — навколо середнього, у торгівців — нижче середнього.
+const DROP_QUALITY := Vector2(0.9, 1.1)
+const MERCHANT_QUALITY := Vector2(0.78, 0.9)
 
 const RARITIES := ["common", "uncommon", "rare", "epic", "legendary"]
 const RARITY_TITLES := {"common": "Звичайна", "uncommon": "Незвичайна", "rare": "Рідкісна", "epic": "Епічна", "legendary": "Легендарна"}
@@ -476,28 +483,73 @@ const BASES := {
 		"set": "druid_legendary", "rarity": "legendary", "base": {"armor": 4, "hp": 8}},
 	"druid_legendary_boots": {"slot": "boots", "title": "Чоботи Світового Дерева", "parts": ["Druid5_Feet"], "class": "druid",
 		"set": "druid_legendary", "rarity": "legendary", "base": {"armor": 2, "move_speed": 2, "regen": 1}},
+	# Прикраси: кільця й талісмани.
+	"ring_copper": {"slot": "ring", "title": "Мідний перстень", "class": "any",
+		"rarity": "common", "base": {"hp": 12}},
+	"ring_silver": {"slot": "ring", "title": "Перстень мисливця", "class": "any",
+		"rarity": "common", "base": {"crit": 2}},
+	"ring_fang": {"slot": "ring", "title": "Перстень вовчого ікла", "class": "any",
+		"rarity": "uncommon", "base": {"damage": 3, "attack_speed": 2}},
+	"ring_moss": {"slot": "ring", "title": "Моховий перстень", "class": "any",
+		"rarity": "uncommon", "base": {"hp": 10, "regen": 1}},
+	"ring_wind": {"slot": "ring", "title": "Перстень вітру", "class": "any",
+		"rarity": "rare", "base": {"attack_speed": 3, "move_speed": 2}},
+	"ring_sage": {"slot": "ring", "title": "Перстень мудреця", "class": "any",
+		"rarity": "rare", "base": {"mana": 10, "mana_regen": 1, "cooldown": 3}},
+	"ring_blood": {"slot": "ring", "title": "Кривавий перстень", "class": "any",
+		"rarity": "epic", "base": {"damage": 3, "crit": 2, "regen": 1}},
+	"ring_stone": {"slot": "ring", "title": "Перстень кам'яного вартового", "class": "any",
+		"rarity": "epic", "base": {"hp": 10, "armor": 3, "regen": 1}},
+	"ring_frost": {"slot": "ring", "title": "Перстень крижаного змія", "class": "any",
+		"rarity": "legendary", "base": {"damage": 3, "crit": 2, "cooldown": 3, "mana": 8}},
+	"ring_shadow": {"slot": "ring", "title": "Перстень Володаря тіней", "class": "any",
+		"rarity": "legendary", "base": {"damage": 4, "attack_speed": 3, "crit": 2, "move_speed": 2}},
+	"talisman_wood": {"slot": "amulet", "title": "Дерев'яний оберіг", "class": "any",
+		"rarity": "common", "base": {"hp": 15}},
+	"talisman_bone": {"slot": "amulet", "title": "Намисто з ікол", "class": "any",
+		"rarity": "common", "base": {"armor": 3}},
+	"talisman_feather": {"slot": "amulet", "title": "Пір'яний оберіг", "class": "any",
+		"rarity": "uncommon", "base": {"move_speed": 2, "attack_speed": 2}},
+	"talisman_rune": {"slot": "amulet", "title": "Рунний камінь", "class": "any",
+		"rarity": "uncommon", "base": {"damage": 3, "mana": 10}},
+	"talisman_raven": {"slot": "amulet", "title": "Око ворона", "class": "any",
+		"rarity": "rare", "base": {"crit": 3, "cooldown": 3}},
+	"talisman_sun": {"slot": "amulet", "title": "Сонячний медальйон", "class": "any",
+		"rarity": "rare", "base": {"hp": 14, "regen": 1, "armor": 2}},
+	"talisman_forge": {"slot": "amulet", "title": "Серце горна", "class": "any",
+		"rarity": "epic", "base": {"damage": 4, "armor": 3, "hp": 12}},
+	"talisman_tear": {"slot": "amulet", "title": "Крижана сльоза", "class": "any",
+		"rarity": "epic", "base": {"mana": 12, "mana_regen": 1, "cooldown": 3}},
+	"talisman_dragon": {"slot": "amulet", "title": "Око прадавнього дракона", "class": "any",
+		"rarity": "legendary", "base": {"damage": 4, "crit": 2, "hp": 16, "armor": 3}},
 }
 
 static var _counter := 0
 
-## Нова річ заготовки base потрібної рідкості (числа — випадкові в межах).
-static func roll(base_id: String, rarity: String = "common", level: int = 1) -> Dictionary:
+## Нова річ заготовки base потрібної рідкості (числа — випадкові в межах quality).
+static func roll(base_id: String, rarity: String = "common", level: int = 1, quality: Vector2 = DROP_QUALITY) -> Dictionary:
 	var base: Dictionary = BASES[base_id]
-	# У зброї рідкість своя, назавжди.
+	# У зброї й прикрас рідкість своя, назавжди.
 	rarity = String(base.get("rarity", rarity))
 	var power: float = RARITY_POWER.get(rarity, 1.0) * (1.0 + LEVEL_STEP * (level - 1))
 	var is_weapon := String(base.get("slot", "")) == "weapon"
+	var jewel := String(base.get("slot", "")) in JEWELRY_SLOTS
 	var stats := {}
 	for stat: String in base.base:
-		stats[stat] = maxi(1, roundi(float(base.base[stat]) * stat_power(stat, power, is_weapon) * randf_range(0.9, 1.1)))
+		# Прикраси ростуть із рівнем прямо (різницю між данжами видно), решта — за кривими сили.
+		var grown: float = stat_power(stat, RARITY_POWER.get(rarity, 1.0)) * (1.0 + LEVEL_STEP * (level - 1)) if jewel \
+			else stat_power(stat, power, is_weapon)
+		stats[stat] = maxi(1, roundi(float(base.base[stat]) * grown * randf_range(quality.x, quality.y)))
 	var pool := AFFIX_RANGES.keys()
 	pool.shuffle()
-	var extra: int = RARITY_AFFIXES.get(rarity, 0)
+	var extra: int = 0 if jewel else RARITY_AFFIXES.get(rarity, 0)
+	# У торгівців скромніші й випадкові властивості.
+	var shop := 1.0 if quality == DROP_QUALITY else (quality.x + quality.y) * 0.5
 	for stat: String in pool:
 		if extra <= 0:
 			break
 		var range_: Array = AFFIX_RANGES[stat]
-		var value := roundi(randf_range(range_[0], range_[1]) * stat_power(stat, power, false))
+		var value := roundi(randf_range(range_[0], range_[1]) * stat_power(stat, power, false) * shop)
 		stats[stat] = int(stats.get(stat, 0)) + maxi(1, value)
 		extra -= 1
 	_counter += 1
@@ -603,6 +655,30 @@ static func base_of(item: Dictionary) -> Dictionary:
 static func slot_of(item: Dictionary) -> String:
 	return String(base_of(item).get("slot", ""))
 
+## У якому слоті річ надіта зараз ("" — не надіта).
+static func equipped_slot(uid: String) -> String:
+	for slot: String in GameState.equipment:
+		if String(GameState.equipment[slot]) == uid:
+			return slot
+	return ""
+
+## Куди стане річ, якщо її вдягти: кільце — на вільну руку, а коли обидві
+## зайняті — замість слабшого.
+static func target_slot(item: Dictionary) -> String:
+	var slot := slot_of(item)
+	if slot != "ring":
+		return slot
+	var weakest := "ring1"
+	var low := INF
+	for hand: String in ["ring1", "ring2"]:
+		var worn := find(String(GameState.equipment.get(hand, "")))
+		if worn.is_empty():
+			return hand
+		if score(worn) < low:
+			low = score(worn)
+			weakest = hand
+	return weakest
+
 ## "Рідкісна Шкіряна куртка" — назва з рідкістю (сіра — без префікса).
 static func title_of(item: Dictionary) -> String:
 	var title := Loc.t(String(base_of(item).get("title", "Річ")))
@@ -632,7 +708,8 @@ static func icon_of(item: Dictionary) -> Texture2D:
 
 static func slot_icon(slot: String) -> Texture2D:
 	var names := {"helmet": "menu_heroes", "chest": "stat_armor", "legs": "stat_armor", "boots": "stat_speed",
-		"weapon": "stat_damage", "amulet": "boon_potion", "ring1": "meta_luck", "ring2": "meta_luck"}
+		"weapon": "stat_damage", "amulet": "item_talisman_wood", "ring": "item_ring_copper",
+		"ring1": "item_ring_copper", "ring2": "item_ring_copper"}
 	return ArtSlots.kit_icon(names.get(slot, "stat_armor"))
 
 ## Що надіто: слот -> річ (лише ті, що справді є в торбі/надіті).
@@ -695,7 +772,7 @@ static func total_stats(items: Dictionary = {}) -> Dictionary:
 ## Чи можна вдягти: прикраси — з JEWELRY_LEVEL.
 static func can_equip(item: Dictionary) -> bool:
 	var slot := slot_of(item)
-	if slot in ["amulet", "ring1", "ring2"]:
+	if slot in JEWELRY_SLOTS:
 		return GameState.hero_level >= JEWELRY_LEVEL
 	return slot != ""
 
@@ -707,7 +784,7 @@ static func equip(uid: String) -> void:
 			item = candidate
 	if item.is_empty() or not can_equip(item):
 		return
-	var slot := slot_of(item)
+	var slot := target_slot(item)
 	unequip(slot, true)
 	GameState.inventory.erase(item)
 	GameState.equipped_store.append(item)
@@ -779,13 +856,15 @@ static func buy_price(base_id: String) -> int:
 		price = int(price * 1.3)
 	return price
 
-## Продаж: третина ціни, але вкладене в покращення повертається на 70% —
-## прокачана річ продається дорожче, ніж нова коштує.
+## Продаж: третина вартості (рідкість, зброя дорожча, що з дальшого данжу — то
+## дорожча), а вкладене в покращення повертається на 70% — прокачана річ
+## продається дорожче, ніж нова коштує.
 static func sell_price(item: Dictionary) -> int:
-	var base_price := buy_price(String(item.get("base", "")))
-	if not BASES.has(String(item.get("base", ""))):
-		base_price = BUY_PRICE.get(String(item.get("rarity", "common")), 120)
-	return int(base_price * 0.35) + int(int(item.get("upgrade_spent", 0)) * 0.7)
+	var worth := float(BUY_PRICE.get(String(item.get("rarity", "common")), 120))
+	if slot_of(item) == "weapon":
+		worth *= 1.3
+	worth *= 1.0 + 0.07 * (int(item.get("level", 1)) - 1)
+	return int(worth * 0.35) + int(int(item.get("upgrade_spent", 0)) * 0.7)
 
 static func plus_of(item: Dictionary) -> int:
 	return int(item.get("plus", 0))
@@ -820,7 +899,8 @@ static func upgrade(uid: String) -> bool:
 	SaveManager.save_game()
 	return true
 
-## Купити в Коваля: завжди нова річ 1-го рівня, без покращень.
+## Купити в Коваля: нова річ 1-го рівня без покращень, числа нижче середніх
+## (сильніші речі падають у данжах).
 static func buy(base_id: String) -> Dictionary:
 	if not is_discovered(base_id):
 		return {}
@@ -828,11 +908,11 @@ static func buy(base_id: String) -> Dictionary:
 	if GameState.gold < price:
 		return {}
 	GameState.gold -= price
-	var item := roll(base_id, rarity_of_base(base_id), item_level())
+	var item := roll(base_id, rarity_of_base(base_id), 1, MERCHANT_QUALITY)
 	give(item)
 	return item
 
-## Рівень нової речі в Коваля й за доручення: найдальший пройдений данж.
+## Рівень речі-нагороди за доручення: найдальший пройдений данж.
 static func item_level() -> int:
 	return clampi(GameState.max_dungeon_level + 1, 1, DungeonLevels.get_level_count())
 
@@ -907,7 +987,7 @@ static func is_upgrade(item: Dictionary) -> bool:
 	var slot := slot_of(item)
 	if slot == "":
 		return false
-	var slots: Array = ["ring1", "ring2"] if slot in ["ring1", "ring2"] else [slot]
+	var slots: Array = ["ring1", "ring2"] if slot == "ring" else [slot]
 	var weakest := INF
 	for name: String in slots:
 		var worn := find(String(GameState.equipment.get(name, "")))
@@ -922,7 +1002,7 @@ static func is_upgrade(item: Dictionary) -> bool:
 
 ## Порівняння: стат -> різниця (нова мінус надіта в тому ж слоті).
 static func compare(item: Dictionary) -> Dictionary:
-	var current := find(String(GameState.equipment.get(slot_of(item), "")))
+	var current := find(String(GameState.equipment.get(target_slot(item), "")))
 	var keys := {}
 	for stat: String in item.get("stats", {}):
 		keys[stat] = true

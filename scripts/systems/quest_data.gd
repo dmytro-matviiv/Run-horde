@@ -288,7 +288,7 @@ const QUESTS := [
 		"done_text": "Він упав? Ну ти даєш! Слава про тебе піде по всьому лісі. Друїдка Велеслава з хащів каже, що ліс хворіє. Сходи до неї.",
 		"objectives": [{"kind": "kill", "targets": ["boar_king"], "count": 1, "label": "Перемогти Ікластого Вожака", "at": Vector2(-92, -40)}],
 		"spawns": [{"id": "boar_king", "mob": "boar", "name": "Ікластий Вожак", "at": Vector2(-92, -40), "scale": 1.7, "hp": 1.6, "dmg": 0.7, "level": 5, "tint": Color(0.55, 0.4, 0.35)}],
-		"gold": 150, "gems": 4, "xp": 300, "random": "rare"},
+		"gold": 150, "gems": 4, "xp": 300, "random": "rare", "jewel": "uncommon"},
 	{"id": "d_mush", "giver": &"druid", "after": "h_king", "lv": 4, "zone": "forest",
 		"title": "Світні гриби",
 		"text": "Ліс хворіє, друже. Я бачу це в корінні. Щоб вилікувати його, мені потрібні світні гриби — вони ростуть у вологій тіні навколо поляни. Шість штук, і я зможу зварити відвар. Дбай, щоб не торкатись мух: вони отруйні.",
@@ -320,7 +320,7 @@ const QUESTS := [
 		"done_text": "Ліс видихнув. Дякую, воїне. Ось, візьми — тобі тепер потрібніше. А гробар Ігнат на півночі не спить уже тиждень: на цвинтарі ворушаться мертві.",
 		"objectives": [{"kind": "kill", "targets": ["snag"], "count": 1, "label": "Заспокоїти поламане дерево", "at": Vector2(-120, -100)}],
 		"spawns": [{"id": "snag", "mob": "snag", "name": "Поламане дерево", "at": Vector2(-120, -100), "scale": 1.2, "hp": 0.9, "dmg": 0.55, "level": 6, "tint": Color.WHITE}],
-		"gold": 140, "gems": 4, "xp": 320, "random": "rare"},
+		"gold": 140, "gems": 4, "xp": 320, "random": "rare", "jewel": "rare"},
 
 	# ==================== КАМЕНЯРНЯ Й ШАХТА (рівні 4–8) ====================
 	{"id": "q_gnomes", "giver": &"foreman", "after": "g_key", "lv": 5, "zone": "quarry",
@@ -345,7 +345,7 @@ const QUESTS := [
 		"done_text": "Він упав! Нарешті ми можемо знову працювати. Тримай, ти це заслужив. Відьма Мара з болота на південному сході шукає сміливця. Платить щедро, не бійся.",
 		"objectives": [{"kind": "kill", "targets": ["quarry_golem"], "count": 1, "label": "Зламати залізного вартового", "at": Vector2(126, -70)}],
 		"spawns": [{"id": "quarry_golem", "mob": "iron_golem", "name": "Залізний вартовий", "at": Vector2(126, -70), "scale": 1.15, "hp": 1.2, "dmg": 0.7, "level": 6, "tint": Color.WHITE}],
-		"gold": 200, "gems": 4, "xp": 420, "random": "rare"},
+		"gold": 200, "gems": 4, "xp": 420, "random": "rare", "jewel": "rare"},
 	{"id": "q_orcs", "giver": &"foreman", "after": "q_ore", "lv": 6, "zone": "quarry",
 		"title": "Тотеми орків",
 		"text": "На сході, біля скель, оселилися орки. Вони поставили три тотеми й тепер викликають якусь нечисть. Зруйнуй їх — спочатку розбери охорону, інакше не підступишся. Тотеми дерев'яні, горять, як хмиз.",
@@ -417,7 +417,7 @@ const QUESTS := [
 		"done_text": "Відчуваю, як загудів сам воздух. Ось тобі, дорогенький, оберіг і ще дещо. Пан Ярослав присилав гонця: розбійники знову підняли голови. Повертайся до маєтку.",
 		"objectives": [{"kind": "use", "node": "candle", "target": "candle", "count": 3, "points": [Vector2(104, 166), Vector2(140, 148), Vector2(122, 184)],
 			"at": Vector2(122, 164), "verb": "Запалити свічку", "label": "Запалити ритуальні свічки"}],
-		"gold": 180, "gems": 4, "xp": 340, "random": "epic"},
+		"gold": 180, "gems": 4, "xp": 340, "random": "epic", "jewel": "epic"},
 
 	# ==================== РОЗБІЙНИКИ (рівні 6–10) ====================
 	{"id": "b_camp", "giver": &"lord", "after": "w_ritual", "lv": 7, "zone": "bandits",
@@ -443,7 +443,7 @@ const QUESTS := [
 		"wait": "Ватажок сидить посеред табору, оточений охороною.",
 		"done_text": "Скінчено. Тепер я можу спати спокійно. Дякую, друже, ти зробив більше, ніж твоє золото. На перевалі, на самій півночі, тримає лінію Сотник Данило. Йому потрібен саме такий боєць.",
 		"objectives": [{"kind": "kill", "targets": ["bandit_chief"], "count": 1, "label": "Перемогти ватажка розбійників", "at": Vector2(-194, 30), "guards": ["bandit", "bandit"]}],
-		"gold": 350, "gems": 6, "xp": 700, "random": "epic"},
+		"gold": 350, "gems": 6, "xp": 700, "random": "epic", "jewel": "epic"},
 
 	# ==================== ПЕРЕВАЛ (рівні 8–12) ====================
 	{"id": "p_berserk", "giver": &"captain", "after": "b_chief", "lv": 9, "zone": "pass",
@@ -475,7 +475,7 @@ const QUESTS := [
 		"done_text": "Він упав! Ми врятовані! Ось і найкраща з наших нагород.",
 		"objectives": [{"kind": "kill", "targets": ["pass_giant"], "count": 1, "label": "Перемогти велетня", "at": Vector2(-4, -204)}],
 		"spawns": [{"id": "pass_giant", "mob": "giant", "name": "Велетень ущелини", "at": Vector2(-4, -204), "scale": 1.15, "hp": 1.1, "dmg": 0.7, "level": 11, "tint": Color.WHITE}],
-		"gold": 420, "gems": 7, "xp": 900, "random": "epic"},
+		"gold": 420, "gems": 7, "xp": 900, "random": "epic", "jewel": "legendary"},
 
 	# ==================== ДАВНІ ЗАВДАННЯ ПРИХИСТКУ (портал, данжі, підготовки до походу) ====================
 	{"id": "potion_intro", "giver": &"elder", "turn": &"alchemist", "after": "s5_boar", "lv": 2, "zone": "town",

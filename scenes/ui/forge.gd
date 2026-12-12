@@ -170,7 +170,7 @@ func _class_lists() -> Dictionary:
 			continue
 		if String(base.slot) == "weapon":
 			lists.weapons.append(id)
-		elif not base.has("set"):
+		elif not base.has("set") and not String(base.slot) in ItemDb.JEWELRY_SLOTS:
 			lists.other.append(id)
 	for rarity: String in ItemDb.RARITIES:
 		if ItemDb.SETS.has("%s_%s" % [_class, rarity]):
@@ -215,11 +215,16 @@ func _build_buy() -> void:
 			grid.add_child(_buy_tile(id, GRID_TILE, ""))
 		_content.add_child(grid)
 
+	# Прикраси Коваль не кує — у колекції їх не рахуємо.
 	var open := 0
+	var total := 0
 	for id: String in ItemDb.BASES:
+		if String(ItemDb.BASES[id].slot) in ItemDb.JEWELRY_SLOTS:
+			continue
+		total += 1
 		if ItemDb.is_discovered(id):
 			open += 1
-	_status.text = Loc.t("Колекція: %d / %d") % [open, ItemDb.BASES.size()]
+	_status.text = Loc.t("Колекція: %d / %d") % [open, total]
 
 func _build_set_view(rarities: Array) -> void:
 	if not rarities.has(_set_rarity):
@@ -564,12 +569,13 @@ func _detail_buy(base_id: String) -> void:
 		_extras(body, base, rarity)
 		_action("Не знайдено", "grey", false, func() -> void: pass)
 		return
-	var level := ItemDb.item_level()
-	var power: float = ItemDb.RARITY_POWER.get(rarity, 1.0) * (1.0 + ItemDb.LEVEL_STEP * (level - 1))
+	# Коваль кує нові речі 1-го рівня, трохи слабші за здобич із данжів.
+	var power: float = ItemDb.RARITY_POWER.get(rarity, 1.0)
+	var quality := (ItemDb.MERCHANT_QUALITY.x + ItemDb.MERCHANT_QUALITY.y) * 0.5
 	for stat: String in base.base:
-		_stat_line(body, stat, roundi(float(base.base[stat]) * ItemDb.stat_power(stat, power, String(base.get("slot", "")) == "weapon")))
+		_stat_line(body, stat, maxi(1, roundi(float(base.base[stat]) * ItemDb.stat_power(stat, power, String(base.get("slot", "")) == "weapon") * quality)))
 	_extras(body, base, rarity)
-	_text(body, Loc.t("Нова річ %d-го рівня (за найдальшим данжем), без покращень.") % level, 12, UiTheme.TEXT_DIM)
+	_text(body, "Нова річ 1-го рівня без покращень. Сильніші речі падають у данжах.", 12, UiTheme.TEXT_DIM)
 	var price := ItemDb.buy_price(base_id)
 	var rich := GameState.gold >= price
 	_action(Loc.t("Купити · %s") % UiTheme.format_amount(price) if rich else Loc.t("Бракує золота · %s") % UiTheme.format_amount(price),

@@ -284,6 +284,8 @@ func _rewards(quest: Dictionary) -> Control:
 				row.add_child(_chip(ArtSlots.kit_icon("meta_start_level"), Loc.t("%d досвіду") % int(entry.amount), Color(0.6, 0.9, 1.0)))
 			"random":
 				row.add_child(_chip(ArtSlots.kit_icon("menu_chest"), "випадкова річ", ItemDb.RARITY_COLORS.get(entry.rarity, Color.WHITE)))
+			"jewel":
+				row.add_child(_chip(ArtSlots.kit_icon("item_ring_sage"), "прикраса", ItemDb.RARITY_COLORS.get(entry.rarity, Color.WHITE)))
 			"boon":
 				row.add_child(_chip(ArtSlots.kit_icon("boon_" + String(entry.id)), "підготовка до походу", UiTheme.GOLD))
 			"potion":

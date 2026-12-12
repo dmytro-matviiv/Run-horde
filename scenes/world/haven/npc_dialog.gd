@@ -276,6 +276,10 @@ func _chip(entry: Dictionary) -> Control:
 			icon = ArtSlots.kit_icon("menu_chest")
 			text = "випадкова річ"
 			color = ItemDb.RARITY_COLORS.get(entry.rarity, color)
+		"jewel":
+			icon = ArtSlots.kit_icon("item_ring_sage")
+			text = "прикраса"
+			color = ItemDb.RARITY_COLORS.get(entry.rarity, color)
 		"potion":
 			text = "%s ×%d" % [Potions.title(String(entry.id)), int(entry.amount)]
 			color = Potions.color(String(entry.id))

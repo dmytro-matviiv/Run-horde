@@ -326,10 +326,10 @@ func _flash_hint(text: String) -> void:
 func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> void:
 	var base := ItemDb.base_of(item)
 	var dialog := OrnateDialog.new(ItemDb.title_of(item), ItemDb.icon_of(item), ItemDb.color_of(item), 560.0,
-		"%s • %s • %s" % [Loc.t(ItemDb.RARITY_TITLES.get(item.rarity, "")), Loc.t(ItemDb.SLOT_TITLES.get(base.get("slot", ""), "")),
-			Loc.t(ItemDb.CLASSES.get(base.get("class", "any"), ""))])
+		"%s • %s • %s • %s" % [Loc.t(ItemDb.RARITY_TITLES.get(item.rarity, "")), Loc.t(ItemDb.SLOT_TITLES.get(base.get("slot", ""), "")),
+			Loc.t(ItemDb.CLASSES.get(base.get("class", "any"), "")), Loc.t("рівень %d") % int(item.get("level", 1))])
 	var compare := {} if is_equipped else ItemDb.compare(item)
-	var has_current := not is_equipped and GameState.equipment.has(ItemDb.slot_of(item))
+	var has_current := not is_equipped and GameState.equipment.has(ItemDb.target_slot(item))
 	var stats: Dictionary = item.get("stats", {})
 	var keys := stats.keys()
 	for stat: String in compare:
@@ -384,6 +384,8 @@ func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> 
 	var weapon_class := String(ItemDb.base_of(item).get("class", ""))
 	if ItemDb.slot_of(item) == "weapon" and weapon_class != "":
 		dialog.add_text(Loc.t("Клас у руках: %s") % Loc.t(ItemDb.CLASSES.get(weapon_class, weapon_class)), 14, UiTheme.TEXT_DIM)
+	if not is_equipped and ItemDb.slot_of(item) in ItemDb.JEWELRY_SLOTS and not ItemDb.can_equip(item):
+		dialog.add_text(Loc.t("Прикраси можна вдягати з %d рівня героя.") % ItemDb.JEWELRY_LEVEL, 15, UiTheme.GOLD)
 	if has_current:
 		dialog.add_text("Стрілки — порівняння з тим, що зараз надіто.", 14, UiTheme.TEXT_DIM)
 	elif not is_equipped:
@@ -391,7 +393,7 @@ func _show_item(item: Dictionary, in_stash: bool, is_equipped: bool = false) -> 
 
 	if is_equipped:
 		dialog.add_button("Зняти", true, func() -> void:
-			ItemDb.unequip(ItemDb.slot_of(item))
+			ItemDb.unequip(ItemDb.equipped_slot(String(item.uid)))
 			dialog.close(), 200.0)
 	elif in_stash:
 		dialog.add_button("У торбу", true, func() -> void:

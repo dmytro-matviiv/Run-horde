@@ -1421,7 +1421,7 @@ func _npc_goal(id: StringName, text: String) -> Array:
 ## Є що вдягти в порожній слот (новий герой починає голим).
 func _needs_equip() -> bool:
 	for item: Dictionary in GameState.inventory:
-		if ItemDb.can_equip(item) and not GameState.equipment.has(ItemDb.slot_of(item)):
+		if ItemDb.can_equip(item) and not GameState.equipment.has(ItemDb.target_slot(item)):
 			return true
 	return false
 
