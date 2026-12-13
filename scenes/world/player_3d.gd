@@ -1176,6 +1176,9 @@ func _load_hero() -> void:
 		var staff := String(weapon_def.staff_skill) if weapon_def.staff_skill != &"" else ""
 		var cls := TalentTree.current_class()
 		var ids: Array = ["bear_form", "fenrir_form"] if cls == "druid" else TalentTree.loadout(cls, staff)
+		# Пролог: герой на повній силі, з прийомами, яких ще не вивчав.
+		if not GameState.story_skills.is_empty():
+			ids = GameState.story_skills
 		_skills.clear()
 		for skill_id: String in ids:
 			var picked := Skills3D.create_skill(StringName(skill_id))
@@ -1630,6 +1633,38 @@ func _abort_attacks() -> void:
 		animation_tree.set("parameters/%s/request" % shot, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 # --- керування ---
+
+## Сюжетна сцена: герой стоїть, не рухається й не б'є, доки not frozen.
+func story_freeze(frozen: bool) -> void:
+	_attack_held = false
+	_attack_queued = false
+	_input_direction = Vector2.ZERO
+	velocity = Vector3.ZERO
+	combat_input_enabled = not frozen
+	if frozen:
+		_abort_attacks()
+		_attack_step = -1
+		_roll_left = 0.0
+		_blend_position = Vector2.ZERO
+		animation_tree.set("parameters/Move/blend_position", _blend_position)
+	set_physics_process(not frozen)
+
+## Повернути героя обличчям до точки (для сцен).
+func story_face(point: Vector3) -> void:
+	var to := point - global_position
+	if Vector2(to.x, to.z).length() < 0.05:
+		return
+	_facing_angle = atan2(to.x, to.z)
+	model.rotation.y = _facing_angle
+
+## Пройти в точку під час сцени.
+func story_walk(point: Vector3, seconds: float) -> void:
+	story_face(point)
+	animation_tree.set("parameters/Move/blend_position", Vector2(0.0, 0.57))
+	var tween := create_tween()
+	tween.tween_property(self, "global_position", point, seconds)
+	tween.tween_callback(func() -> void:
+		animation_tree.set("parameters/Move/blend_position", Vector2.ZERO))
 
 ## Напрямок від джойстика або клавіатури: (0,0) — стоїмо.
 func set_move_input(direction: Vector2) -> void:

@@ -79,6 +79,10 @@ func _ready() -> void:
 	play.pressed.connect(_on_play)
 	var delete := _corner_button("Видалити", "red", -146.0, 50.0, 18)
 	delete.pressed.connect(_on_delete)
+	var prologue := _corner_button("Пролог", "gold", -206.0, 50.0, 18)
+	prologue.pressed.connect(func() -> void:
+		SaveManager.select_character(_selected)
+		Story.play_prologue())
 	_rebuild()
 
 func _corner_button(text: String, color: String, top: float, height: float, font_size: int) -> Button:

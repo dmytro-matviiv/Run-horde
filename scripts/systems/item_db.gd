@@ -714,6 +714,9 @@ static func slot_icon(slot: String) -> Texture2D:
 
 ## Що надіто: слот -> річ (лише ті, що справді є в торбі/надіті).
 static func equipped_items() -> Dictionary:
+	# Пролог одягає героя в своє спорядження; торба й збереження не чіпаються.
+	if not GameState.story_gear.is_empty():
+		return GameState.story_gear
 	var result := {}
 	for slot: String in GameState.equipment:
 		var item := find(String(GameState.equipment[slot]))

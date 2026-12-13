@@ -193,7 +193,63 @@ func _ready() -> void:
 		waited += get_process_delta_time()
 	await get_tree().process_frame
 	SceneLoader.release()
-	_show_click_hint()
+	if Story.awakening:
+		_awaken()
+	else:
+		_show_click_hint()
+
+# --- пробудження після прологу ---
+
+var _awake_cine: Cinematic
+
+## Герой лежить у багні біля брами, вартовий Іван гукає — і веде до першого завдання.
+func _awaken() -> void:
+	Story.awakening = false
+	var cine := Cinematic.new()
+	add_child(cine)
+	cine.setup(self)
+	cine.female = Story.female()
+	_awake_cine = cine
+	var was_input: bool = player.combat_input_enabled
+	player.story_freeze(true)
+	hud.visible = false
+	var at := player.global_position
+	var guard_at: Vector3 = _npc_defs[&"guard"].pos
+	guard_at.y = at.y
+	player.story_face(guard_at)
+	var model: Node3D = player.model
+	var rest := model.position.y
+	model.rotation.x = -PI * 0.5
+	model.position.y = rest + 0.2
+	var mid := at.lerp(guard_at, 0.5)
+	cine.begin(0.0)
+	cine.set_fade(1.0)
+	cine.shot(at + Vector3(-0.4, 3.6, 1.6), at + Vector3(0, 0.1, 0), at + Vector3(-1.4, 2.0, 2.6), at + Vector3(0, 0.3, 0), 6.0, 46.0)
+	await cine.fade(0.0, 2.4)
+	await cine.wait(0.6)
+	cine.shot(mid + Vector3(-0.6, 1.9, 4.2), guard_at + Vector3(0, 1.2, 0), mid + Vector3(-0.2, 1.7, 3.4), guard_at + Vector3(0, 1.4, 0), 4.0, 44.0)
+	await cine.say("a_alive")
+	var up := create_tween()
+	up.tween_property(model, "rotation:x", 0.0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	up.parallel().tween_property(model, "position:y", rest, 1.3)
+	cine.shot(at + Vector3(-2.0, 1.4, 2.2), at + Vector3(0, 0.6, 0), at + Vector3(-1.6, 1.8, 2.0), at + Vector3(0, 1.4, 0), 2.0, 42.0)
+	await cine.wait(1.4)
+	await cine.say("a_dunno")
+	cine.shot(mid + Vector3(-0.4, 1.8, 3.4), guard_at + Vector3(0, 1.4, 0), mid + Vector3(0.2, 1.8, 3.0), mid + Vector3(0, 1.3, 0), 5.0, 44.0)
+	await cine.say("a_elder")
+	await cine.say("a_hand")
+	# Пропущену сцену теж завершуємо стоячи.
+	up.kill()
+	model.rotation.x = 0.0
+	model.position.y = rest
+	cine.end(camera_rig.camera)
+	_awake_cine = null
+	hud.visible = true
+	player.story_freeze(false)
+	player.combat_input_enabled = was_input
+	get_tree().create_timer(1.0).timeout.connect(cine.queue_free)
+	if _npcs.has(&"guard") and not QuestBook.available_all(&"guard").is_empty():
+		_talk(_npcs[&"guard"])
 
 # --- звук місцевості ---
 
@@ -1704,6 +1760,12 @@ func _on_menu_pressed() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_PATH)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _awake_cine != null:
+		# Під час пробудження «назад» пропускає сцену, паузу не відкриває.
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_awake_cine.skip()
+		return
 	if has_screen():
 		return
 	if _select != null and is_instance_valid(_select):

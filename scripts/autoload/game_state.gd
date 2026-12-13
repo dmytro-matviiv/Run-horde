@@ -379,6 +379,9 @@ var quests: Dictionary = {}
 ## "caches" (id знайдених загублених скринь).
 var haven: Dictionary = {}
 signal quests_changed
+## Спорядження й прийоми сюжетної сцени (пролог) — поверх надітого, не зберігаються.
+var story_gear: Dictionary = {}
+var story_skills: Array = []
 ## Коротке повідомлення про хід завдання («Лисяче хутро: 2/5») — для напису на екрані.
 signal quest_message(text: String, completed: bool)
 

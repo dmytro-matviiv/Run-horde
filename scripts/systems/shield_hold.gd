@@ -59,7 +59,7 @@ func _ready() -> void:
 		skeleton.skeleton_updated.connect(_on_pose.bind(skeleton, attachment))
 
 func _on_pose(skeleton: Skeleton3D, attachment: BoneAttachment3D) -> void:
-	if body == null or not is_instance_valid(body):
+	if body == null or not is_instance_valid(body) or not body.is_inside_tree() or not skeleton.is_inside_tree():
 		return
 	var hand_bone := attachment.bone_idx
 	var elbow_bone := skeleton.get_bone_parent(hand_bone)

@@ -509,6 +509,10 @@ func setup(player: Node3D, model_scene: PackedScene) -> void:
 func is_alive() -> bool:
 	return not _dying
 
+## Кого бити: героя чи союзника (битви сюжету).
+func retarget(node: Node3D) -> void:
+	_player = node
+
 ## Перефарбувати модель: tint множить колір, glow — світіння. Так із
 ## однієї моделі виходять різні істоти (вогняний біс, золотий вартовий).
 ## Матеріали кешуються: однаково пофарбовані вороги ділять їх.

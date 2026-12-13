@@ -6002,3 +6002,228 @@ msgstr "The dungeon portal is at the north end of town"
 
 msgid "%s. Іди за золотими стрілками."
 msgstr "%s. Follow the golden arrows."
+
+msgid "Пролог"
+msgstr "Prologue"
+
+msgid "Пропустити"
+msgstr "Skip"
+
+msgid "Таранник"
+msgstr "Rambreaker"
+
+msgid "Лада"
+msgstr "Lada"
+
+msgid "Северин"
+msgstr "Severyn"
+
+msgid "Вій"
+msgstr "Viy"
+
+msgid "Пролог — це спогад. Його можна переглянути знову в списку героїв."
+msgstr "The prologue is a memory. You can watch it again from the hero list."
+
+msgid "Пропустити пролог"
+msgstr "Skip prologue"
+
+msgid "Одразу прокинутись біля брами Прихистку?"
+msgstr "Wake up at the Haven gate right away?"
+
+msgid "Так, пропустити"
+msgstr "Yes, skip"
+
+msgid "щит Варти"
+msgstr "shield of the Watch"
+
+msgid "вогонь у долонях"
+msgstr "fire in her hands"
+
+msgid "стріла з тіні"
+msgstr "arrow from the shadows"
+
+msgid "РУННА ОРДА"
+msgstr "RUNE HORDE"
+
+msgid "Пролог · Ніч, яку забули"
+msgstr "Prologue · The Forgotten Night"
+
+msgid "Страж"
+msgstr "Warden"
+
+msgid "Страж руни"
+msgstr "Rune Warden"
+
+msgid "Прорви стрій Орди"
+msgstr "Break the Horde's line"
+
+msgid "Друга стіна: щитоносці"
+msgstr "Second wall: shield bearers"
+
+msgid "Повали таранника"
+msgstr "Bring down the Rambreaker"
+
+msgid "Увійди в браму під горою"
+msgstr "Enter the gate under the mountain"
+
+msgid "Пройди коридор очей, не ловлячи погляд"
+msgstr "Cross the Hall of Eyes without being seen"
+
+msgid "Повіконоша"
+msgstr "Lid Bearer"
+
+msgid "ВІЙ"
+msgstr "VIY"
+
+msgid "Той, чий погляд кам'янить"
+msgstr "He whose gaze turns to stone"
+
+msgid "Здолай Вія"
+msgstr "Defeat Viy"
+
+msgid "Сховайся за колоною від погляду"
+msgstr "Hide from the gaze behind a pillar"
+
+msgid "Бий, поки Вій на коліні!"
+msgstr "Strike while Viy is on one knee!"
+
+msgid "Рубай Повіконош — повіки впадуть"
+msgstr "Cut down the Lid Bearers and the eyelids will fall"
+
+msgid "Сорок років потому"
+msgstr "Forty years later"
+
+msgid "…а пам'ятаєш ти лише темряву"
+msgstr "…and all you remember is darkness"
+
+msgid "Оповідач"
+msgstr "Narrator"
+
+msgid "Сорок років я чекав… доки ти забудеш."
+msgstr "Forty years I waited… until you forgot."
+
+msgid "Коли тріскає печать, земля згадує свого господаря."
+msgstr "When a seal cracks, the earth remembers its master."
+
+msgid "Орда не знає втоми. Тільки голод."
+msgstr "The Horde knows no weariness. Only hunger."
+
+msgid "Їх було четверо."
+msgstr "There were four of them."
+
+msgid "І вони вірили, що впораються за одну ніч."
+msgstr "And they believed one night would be enough."
+
+msgid "Я тримаю! Ти — бий!"
+msgstr "I'll hold! You strike!"
+
+msgid "Підніміть…"
+msgstr "Raise…"
+
+msgid "Ну що, рахуємо? Хто вб'є менше — той миє казан."
+msgstr "So, are we counting? Whoever kills fewer washes the cauldron."
+
+msgid "Друга стіна! Щитоносці по центру!"
+msgstr "Second wall! Shield bearers in the centre!"
+
+msgid "Йде таранник. Лівий фланг, тримайся!"
+msgstr "Rambreaker coming. Left flank, hold!"
+
+msgid "Велетень мій. Добиваєш ти."
+msgstr "The giant is mine. You finish it."
+
+msgid "Двадцять два! А в тебе скільки?"
+msgstr "Twenty-two! How many have you got?"
+
+msgid "Не рахував."
+msgstr "Wasn't counting."
+
+msgid "Не рахувала."
+msgstr "I wasn't counting."
+
+msgid "Брама відчинена. Далі — тільки вниз."
+msgstr "The gate is open. From here it is only down."
+
+msgid "Стіни дивляться. Не стійте в погляді — камінь забирає швидко."
+msgstr "The walls are watching. Don't stand in their gaze: stone takes you fast."
+
+msgid "Якщо я скам'янію, поставте мене там, де гарно."
+msgstr "If I turn to stone, put me somewhere pretty."
+
+msgid "За колону! Не лови погляд!"
+msgstr "Behind the pillar! Don't meet the gaze!"
+
+msgid "Тихо. Він спить… майже."
+msgstr "Quiet. He is asleep… almost."
+
+msgid "Четверо… Маленькі. Теплі."
+msgstr "Four… Small. Warm."
+
+msgid "Ще не пізно поговорити. Може, він…"
+msgstr "It's not too late to talk. Maybe he…"
+
+msgid "З камінням не торгуються."
+msgstr "You don't bargain with stone."
+
+msgid "Ви прийшли забрати в мене темряву. Саме вона ховає вас від мене."
+msgstr "You came to take my darkness. It is the very thing that hides you from me."
+
+msgid "Я прийшов закрити тобі очі."
+msgstr "I came to close your eyes."
+
+msgid "Я прийшла закрити тобі очі."
+msgstr "I have come to close your eyes."
+
+msgid "Підніміть… мені… повіки."
+msgstr "Raise… my… eyelids."
+
+msgid "Коріння! Не стійте на тріщинах!"
+msgstr "Roots! Don't stand on the cracks!"
+
+msgid "Повіконоші тягнуть ланцюги! Рубайте їх — повіка впаде!"
+msgstr "The Lid Bearers are hauling the chains! Cut them down and the eyelid will fall!"
+
+msgid "Погляд! Усі за колони!"
+msgstr "The gaze! Everyone behind the pillars!"
+
+msgid "Повіка впала! Бийте, поки не бачить!"
+msgstr "The eyelid has dropped! Strike while he can't see!"
+
+msgid "Вище."
+msgstr "Higher."
+
+msgid "Він слабне! Ще трохи!"
+msgstr "He is weakening! A little more!"
+
+msgid "Я прикрию! Заходь йому збоку!"
+msgstr "I'll cover you! Come at him from the side!"
+
+msgid "Досить."
+msgstr "Enough."
+
+msgid "Підлога! Тікайте від країв!"
+msgstr "The floor! Get away from the edges!"
+
+msgid "Не дивись на нього. Тримайся за мене."
+msgstr "Don't look at him. Hold on to me."
+
+msgid "Я тримаю. Ти — живи."
+msgstr "I will hold. You live."
+
+msgid "Ні-ні-ні, Славку!"
+msgstr "No, no, no, Slavko!"
+
+msgid "Гей! Живий? Ти звідки такий — без чобіт і без пам'яті?"
+msgstr "Hey! You alive? Where did you come from, with no boots and no memory?"
+
+msgid "Гей! Жива? Ти звідки така — без чобіт і без пам'яті?"
+msgstr "Hey! Still alive? Where did you come from, with no boots and no memory?"
+
+msgid "Я… не пам'ятаю."
+msgstr "I… don't remember."
+
+msgid "Вставай. Староста таких бачити хоче. Кажуть, чужинці приходять перед бідою… або щоб її прогнати."
+msgstr "Get up. The elder wants to see your kind. They say strangers come before trouble… or to drive it away."
+
+msgid "І сховай долоню. Не кожен у місті любить руни, що світяться самі."
+msgstr "And hide that palm. Not everyone in town likes runes that glow on their own."

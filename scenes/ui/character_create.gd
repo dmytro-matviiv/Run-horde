@@ -241,7 +241,7 @@ func _on_create() -> void:
 	if char_name == "":
 		char_name = _random_name()
 	SaveManager.create_character(char_name, _look.duplicate())
-	SceneLoader.change_scene(GameState.TOWN_SCENE, "Прихисток")
+	Story.play_prologue()
 
 ## «Назад» на телефоні (й Esc) — до списку героїв, якщо є куди; у головне меню не веде.
 func _unhandled_input(event: InputEvent) -> void:

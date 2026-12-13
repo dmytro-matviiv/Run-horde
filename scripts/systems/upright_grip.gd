@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 
 func _place() -> void:
 	var hand := get_parent() as Node3D
-	if hand == null or body == null or not is_instance_valid(body):
+	if hand == null or body == null or not is_instance_valid(body) or not body.is_inside_tree() or not is_inside_tree():
 		return
 	var held_by := hand as BoneAttachment3D
 	var fist: GripFist = null
