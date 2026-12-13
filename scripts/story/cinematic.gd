@@ -290,8 +290,8 @@ func bark(line_id: String) -> void:
 	_text.text = line
 	_text.visible_ratio = 1.0
 	_sub_box.visible = true
-	_sub_box.offset_bottom = -96.0
-	_sub_box.offset_top = -220.0
+	_sub_box.offset_bottom = -74.0
+	_sub_box.offset_top = -190.0
 	_bark_left = 1.6 + line.length() * 0.05
 	var path := StoryLines.voice_path(line_id)
 	if ResourceLoader.exists(path):

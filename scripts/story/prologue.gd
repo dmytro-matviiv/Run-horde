@@ -68,6 +68,7 @@ var _female := false
 var _done := false
 var _half := false
 var _kneeling_wait := false
+var _boss_view: Node3D
 
 func _ready() -> void:
 	SceneLoader.hold()
@@ -357,10 +358,11 @@ func _build_hud() -> void:
 	_controls.add_child(_objective)
 	_boss_panel = VBoxContainer.new()
 	_boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boss_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_boss_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_boss_panel.offset_left = -240.0
 	_boss_panel.offset_right = 240.0
-	_boss_panel.offset_top = 44.0
+	_boss_panel.offset_top = -70.0
+	_boss_panel.offset_bottom = -12.0
 	var boss_name := Label.new()
 	boss_name.text = "Вій"
 	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -446,6 +448,46 @@ func _process(delta: float) -> void:
 	if _viy != null and _boss_panel.visible:
 		_boss_bar.max_value = _viy.max_hp
 		_boss_bar.value = _viy.current_hp
+	if _boss_view != null and not cine.active:
+		_aim_boss_camera(clampf(delta * 4.0, 0.0, 1.0))
+
+# --- камера бою з Вієм ---
+
+## Бос 9 м заввишки: звичайна камера згори не бачить його голови. Тут кут
+## огляду ширший, а нахил залежить від відстані до боса — так у кадрі і
+## герой, і обличчя Вія (числа підібрані під зріст моделі).
+func _aim_boss_camera(weight: float) -> void:
+	var hero := player.global_position
+	var boss := _viy.global_position
+	var gap := Vector2(hero.x - boss.x, hero.z - boss.z).length()
+	var near := clampf((gap - 4.0) / 14.0, 0.0, 1.0)
+	var up := lerpf(3.0, 1.5, clampf((gap - 11.0) / 7.0, 0.0, 1.0))
+	var point := hero.lerp(boss, 0.1)
+	point.y = hero.y + up
+	_boss_view.global_position = _boss_view.global_position.lerp(point, weight)
+	var now: float = rad_to_deg(rig.spring_arm.rotation.x)
+	var pitch := lerpf(now, -lerpf(30.0, 18.0, near), weight)
+	rig.set_pitch_limits(pitch, pitch, pitch)
+
+func _start_boss_camera() -> void:
+	_boss_view = Node3D.new()
+	add_child(_boss_view)
+	_boss_view.global_position = player.global_position
+	rig.spring_arm.spring_length = 10.5
+	rig.camera.fov = 62.0
+	_aim_boss_camera(1.0)
+	rig.set_focus(_boss_view)
+	rig.snap_to_target()
+
+func _end_boss_camera() -> void:
+	if _boss_view == null:
+		return
+	rig.set_focus(null)
+	rig.spring_arm.spring_length = rig.distance
+	rig.camera.fov = 50.0
+	rig.set_pitch_limits(-66.0, -40.0, -50.0)
+	_boss_view.queue_free()
+	_boss_view = null
 
 ## Чекати, доки умова не справдиться (умова перевіряється щокадру).
 func _until(condition: Callable) -> void:
@@ -473,7 +515,7 @@ func _intro() -> void:
 	var face := _viy.face_parts.gaze_origin()
 	cine.cut(face + Vector3(0.9, -0.3, 3.4), face + Vector3(0, -0.2, 0), 40.0)
 	# Кадр 1: повіка здригається в темряві.
-	cine.shot(face + Vector3(0.9, -0.3, 3.4), face + Vector3(0, -0.2, 0), face + Vector3(0.25, 0.0, 2.3), face, 6.5, 40.0)
+	cine.shot(face + Vector3(0.9, -0.4, 5.4), face + Vector3(0, 0.05, 0), face + Vector3(0.3, -0.2, 4.2), face + Vector3(0, 0.1, 0), 6.5, 40.0)
 	await cine.fade(0.0, 2.2)
 	_twitch(0.16)
 	await cine.say("in_viy_wait")
@@ -545,7 +587,7 @@ func _intro() -> void:
 
 	# Кадр 7: повіка сіпається — і назва.
 	face = _viy.face_parts.gaze_origin()
-	cine.shot(face + Vector3(0.2, -0.2, 3.0), face, face + Vector3(0.1, 0.0, 2.0), face, 2.6, 38.0)
+	cine.shot(face + Vector3(0.3, -0.4, 5.2), face + Vector3(0, 0.1, 0), face + Vector3(0.15, -0.2, 4.3), face + Vector3(0, 0.15, 0), 2.6, 38.0)
 	_twitch(0.3)
 	await cine.say("in_viy_lift", 1.8)
 	await cine.fade(1.0, 0.15)
@@ -859,7 +901,7 @@ func _throne() -> void:
 	await cine.wait(2.6)
 	var face := _face_standing()
 	_viy.clip("Wake")
-	cine.shot(throne + Vector3(5.5, 1.5, 8.5), throne + Vector3(0, 4.5, 0), face + Vector3(1.6, 0.4, 5.0), face + Vector3(0, -0.6, 0), 4.5, 46.0)
+	cine.shot(throne + Vector3(5.5, 1.5, 11.5), throne + Vector3(0, 6.2, 0), face + Vector3(1.6, 0.0, 6.4), face, 4.5, 46.0)
 	AudioManager.play(&"stone_break", -1.0, 2.0, 0.4)
 	cine.shake(0.2, 1.2)
 	await cine.wait(1.4)
@@ -874,7 +916,7 @@ func _throne() -> void:
 	AudioManager.play(&"ab_metal")
 	await cine.say("t_stone")
 	face = _viy.face_parts.gaze_origin()
-	cine.shot(throne + Vector3(-3.0, 2.0, 12.0), throne + Vector3(0, 4.0, 0), throne + Vector3(-1.2, 3.0, 9.5), throne + Vector3(0, 5.5, 0), 6.0, 50.0)
+	cine.shot(throne + Vector3(-3.0, 2.0, 14.0), throne + Vector3(0, 6.0, 0), throne + Vector3(-1.2, 3.5, 12.0), throne + Vector3(0, 6.6, 0), 6.0, 50.0)
 	_viy.clip("Idle")
 	await cine.say("t_dark")
 	var hero_at := player.global_position
@@ -882,9 +924,9 @@ func _throne() -> void:
 	await cine.say("t_answer")
 	# «Підніміть мені повіки».
 	face = _viy.face_parts.gaze_origin()
-	cine.shot(face + Vector3(1.4, -0.4, 5.5), face + Vector3(0, -0.5, 0), face + Vector3(0.4, -0.2, 3.6), face, 4.0, 42.0)
+	cine.shot(face + Vector3(1.4, -0.6, 6.0), face, face + Vector3(0.4, -0.3, 4.6), face + Vector3(0, 0.1, 0), 4.0, 42.0)
 	await cine.say("t_lift")
-	cine.shot(throne + Vector3(0, 5.0, 16.0), throne + Vector3(0, 3.5, 0), throne + Vector3(0, 6.5, 15.0), throne + Vector3(0, 3.0, 0), 3.0, 55.0)
+	cine.shot(throne + Vector3(0, 5.0, 16.0), throne + Vector3(0, 4.2, 0), throne + Vector3(0, 6.5, 15.0), throne + Vector3(0, 4.8, 0), 3.0, 55.0)
 	_viy.clip("Roar")
 	AudioManager.play(&"boss_intro")
 	AudioManager.play(&"ab_chain", -1.0, 4.0, 0.6)
@@ -907,6 +949,7 @@ func _boss_fight() -> void:
 	_phase = "boss"
 	AudioManager.play_music(&"boss")
 	_goal("Здолай Вія")
+	_start_boss_camera()
 	_boss_panel.visible = true
 	_viy.untargetable = false
 	_viy.fighting = true
@@ -968,6 +1011,7 @@ func _fall() -> void:
 	_phase = "fall"
 	_viy.fighting = false
 	_viy.stop_attacks()
+	_end_boss_camera()
 	_boss_panel.visible = false
 	for friend: StoryFighter in _friends():
 		friend.active = false
@@ -975,7 +1019,7 @@ func _fall() -> void:
 	var throne: Vector3 = _hall.throne
 	var center: Vector3 = _hall.center
 	cine.begin()
-	cine.shot(throne + Vector3(6.0, 2.0, 12.0), throne + Vector3(0, 4.0, 0), throne + Vector3(3.0, 3.5, 10.0), throne + Vector3(0, 5.5, 0), 4.0, 48.0)
+	cine.shot(throne + Vector3(6.0, 2.0, 13.0), throne + Vector3(0, 5.6, 0), throne + Vector3(3.0, 3.5, 11.0), throne + Vector3(0, 6.4, 0), 4.0, 48.0)
 	_viy.clip("Idle")
 	_viy.face_parts.create_tween().tween_property(_viy.face_parts, "lift", 1.0, 1.0)
 	player.global_position = center + Vector3(0, 0.1, 3.0)
@@ -987,8 +1031,8 @@ func _fall() -> void:
 	# Три тупоти.
 	for beat in 3:
 		var long := _viy.clip("Stomp", 1.1)
-		cine.shot(throne + Vector3(-4.5 + beat * 3.0, 1.0 + beat * 0.6, 7.5), throne + Vector3(0, 2.0 + beat, 0),
-			throne + Vector3(-3.5 + beat * 2.4, 1.2 + beat * 0.6, 7.0), throne + Vector3(0, 2.4 + beat, 0), 1.2, 52.0)
+		cine.shot(throne + Vector3(-4.5 + beat * 3.0, 1.2 + beat * 0.5, 12.5), throne + Vector3(0, 4.3 + beat * 0.2, 0),
+			throne + Vector3(-3.5 + beat * 2.4, 1.4 + beat * 0.5, 11.8), throne + Vector3(0, 4.7 + beat * 0.2, 0), 1.2, 55.0)
 		await cine.wait(long * 0.62)
 		cine.shake(0.25 + beat * 0.18, 0.8)
 		AudioManager.play(&"slam", -1.0, 4.0 + beat * 2.0, 0.55)
