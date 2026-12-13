@@ -40,6 +40,8 @@ var _swing := 0
 var _dodge_left := 0.0
 var _dodge_direction := Vector3.ZERO
 var _kneel_left := 0.0
+var _order := Vector3.INF
+var _order_left := 0.0
 
 signal fell(fighter: StoryFighter)
 
@@ -77,6 +79,22 @@ func take_damage(amount: float) -> bool:
 		_kneel_left = 3.0
 		act("Hit_Chest", 0.6)
 	return true
+
+## Бігти в точку й стояти там seconds секунд (сховатися за колону).
+func hold_at(point: Vector3, seconds: float) -> void:
+	_order = point
+	_order_left = seconds
+
+## Перекот назустріч небезпеці (крізь кам'яну хвилю) — поки котиться, не б'ють.
+func hop(direction: Vector3) -> void:
+	if not active or _down or _kneel_left > 0.0 or _dodge_left > 0.0:
+		return
+	direction.y = 0.0
+	_dodge_direction = direction.normalized()
+	_dodge_left = 0.62
+	_face_yaw = atan2(_dodge_direction.x, _dodge_direction.z)
+	model.rotation.y = _face_yaw
+	act("Roll", 2.2)
 
 ## Бос збирається вдарити по колу: хто в ньому — перекочується геть.
 func warn(center: Vector3, radius: float, delay: float) -> void:
@@ -119,6 +137,12 @@ func _physics_process(delta: float) -> void:
 			play(idle_clip)
 		return
 	hp = minf(hp + max_hp * 0.03 * delta, max_hp)
+	if _order_left > 0.0:
+		_order_left -= delta
+		var left := _order - global_position
+		left.y = 0.0
+		_move(_order if left.length() > 0.45 else Vector3.INF, delta)
+		return
 	_cooldown -= delta
 	_special_left -= delta
 	_retarget_left -= delta

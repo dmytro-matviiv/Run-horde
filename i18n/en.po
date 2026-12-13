@@ -6227,3 +6227,72 @@ msgstr "Get up. The elder wants to see your kind. They say strangers come before
 
 msgid "І сховай долоню. Не кожен у місті любить руни, що світяться самі."
 msgstr "And hide that palm. Not everyone in town likes runes that glow on their own."
+
+msgid "Мрець Вія"
+msgstr "Viy's Dead"
+
+msgid "Мертвий щитоносець"
+msgstr "Dead Shieldbearer"
+
+msgid "Мертвий палій"
+msgstr "Dead Pyromancer"
+
+msgid "Фаза %d · Вій невразливий"
+msgstr "Phase %d · Viy is invulnerable"
+
+msgid "Фаза %d · кам'яна шкіра: ланцюгів %d"
+msgstr "Phase %d · stone skin: %d chains"
+
+msgid "Фаза %d · Вій беззахисний!"
+msgstr "Phase %d · Viy is exposed!"
+
+msgid "Рубай Повіконош — кам'яна шкіра спаде"
+msgstr "Cut down the Lidbearers to break the stone skin"
+
+msgid "Хвиля! Перекотися крізь неї"
+msgstr "Shockwave! Roll through it"
+
+msgid "Розрубай корені, що тебе тримають!"
+msgstr "Cut the roots that hold you!"
+
+msgid "Сховайся за колоною або перекотися крізь промінь"
+msgstr "Hide behind a pillar or roll through the beam"
+
+msgid "Ставай у золоте коло за колоною!"
+msgstr "Stand in the golden circle behind a pillar!"
+
+msgid "Вій кам'яний: перебий його мерців"
+msgstr "Viy has turned to stone: slay his dead"
+
+msgid "Добий Вія"
+msgstr "Finish Viy off"
+
+msgid "Склепіння сиплеться! Не стійте на місці!"
+msgstr "The vault is falling! Keep moving!"
+
+msgid "Хвиля! Крізь неї — перекатом!"
+msgstr "A wave! Roll through it!"
+
+msgid "Корені тебе тримають — рубай їх!"
+msgstr "The roots have you, cut them!"
+
+msgid "Вставайте… мої холодні."
+msgstr "Rise… my cold ones."
+
+msgid "Він дивиться на всю залу! ЗА КОЛОНИ!"
+msgstr "He is looking at the whole hall! GET BEHIND THE PILLARS!"
+
+msgid "Тепер… я бачу вас усіх."
+msgstr "Now… I see you all."
+
+msgid "Вставай! Руна тебе не відпустить!"
+msgstr "Get up! The rune will not let you go!"
+
+msgid "Ще лізуть! Тримайте коло!"
+msgstr "More are coming! Hold the circle!"
+
+msgid "Тримайся! Я зашию тебе вогнем."
+msgstr "Hold on! I will stitch you up with fire."
+
+msgid "Клітка з коренів"
+msgstr "Root Cage"

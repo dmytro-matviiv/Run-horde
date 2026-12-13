@@ -226,6 +226,11 @@ func tip(index: int, along: float = 1.0) -> Vector3:
 	return global_transform * _bezier(_curve(side, open_amount(index)), along)
 
 ## Звідки б'є погляд.
+## Лють: очі наливаються червоним.
+func rage() -> void:
+	_eye_material.albedo_color = Color(1.0, 0.25, 0.12)
+	_light.light_color = Color(1.0, 0.32, 0.2)
+
 func gaze_origin() -> Vector3:
 	return global_transform * Vector3(0.0, EYE.y, EYE.z + 0.04)
 

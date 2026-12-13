@@ -14,23 +14,32 @@ const BUTTONS := preload("res://scenes/ui/combat_buttons.gd")
 
 const VIY_MODEL := "res://assets/models/story/viy.glb"
 const BEARER_MODEL := "res://assets/models/monsters/crypt_warlock.glb"
-const VIY_HP := 2600.0
-const VIY_DAMAGE := 30.0
-const BEARER_HP := 260.0
+const VIY_HP := 22000.0
+const BEARER_HP := 420.0
 
 const ORC := {"name": "Орк-рубака", "model": "res://assets/models/monsters/orc_cleaver.glb", "kind": "melee",
-	"hp": 55.0, "damage": 5.0, "speed": 3.3, "height": 1.85, "xp": 0, "attack_anims": ["Weapon"], "no_elite": true}
+	"hp": 90.0, "damage": 6.0, "speed": 3.3, "height": 1.85, "xp": 0, "attack_anims": ["Weapon"], "no_elite": true}
 const BONE := {"name": "Кістяк", "model": "res://assets/models/monsters/Orc Enemy.glb", "kind": "melee",
-	"hp": 30.0, "damage": 4.0, "speed": 3.0, "height": 1.6, "xp": 0, "tint": Color(0.9, 0.88, 0.8), "no_elite": true}
+	"hp": 48.0, "damage": 5.0, "speed": 3.0, "height": 1.6, "xp": 0, "tint": Color(0.9, 0.88, 0.8), "no_elite": true}
 const SHIELD_ORC := {"name": "Орк-щитоносець", "model": "res://assets/models/monsters/orc_shield.glb", "kind": "melee",
-	"hp": 190.0, "damage": 7.0, "speed": 2.4, "height": 1.95, "xp": 0, "tank": true, "no_elite": true,
+	"hp": 300.0, "damage": 9.0, "speed": 2.4, "height": 1.95, "xp": 0, "tank": true, "no_elite": true,
 	"attack_anims": ["Weapon", "Weapon2"], "stone_shield": {"factor": 0.35, "arc": 70.0}}
 const PYRO := {"name": "Орк-палій", "model": "res://assets/models/monsters/orc_pyro.glb", "kind": "ranged",
-	"hp": 45.0, "damage": 5.0, "speed": 2.6, "height": 1.8, "xp": 0, "attack_range": 9.0, "no_elite": true,
+	"hp": 72.0, "damage": 6.0, "speed": 2.6, "height": 1.8, "xp": 0, "attack_range": 9.0, "no_elite": true,
 	"projectile": {"color": Color(1.0, 0.45, 0.1), "speed": 9.0, "volley": 1}}
 const GIANT := {"name": "Таранник", "model": "res://assets/models/monsters/ice_golem.glb", "kind": "tank",
-	"hp": 1500.0, "damage": 14.0, "speed": 2.0, "height": 4.6, "xp": 0, "no_elite": true,
+	"hp": 2300.0, "damage": 18.0, "speed": 2.0, "height": 4.6, "xp": 0, "no_elite": true,
 	"tint": Color(0.55, 0.48, 0.42), "slam_every": 2}
+
+## Мерці Вія: міцніші за орду біля брами — їх підняв сам господар.
+const DEAD_WARRIOR := {"name": "Мрець Вія", "model": "res://assets/models/monsters/Orc Enemy.glb", "kind": "melee",
+	"hp": 190.0, "damage": 9.0, "speed": 3.4, "height": 1.75, "xp": 0, "tint": Color(0.55, 0.85, 0.78), "no_elite": true}
+const DEAD_GUARD := {"name": "Мертвий щитоносець", "model": "res://assets/models/monsters/orc_shield.glb", "kind": "melee",
+	"hp": 520.0, "damage": 13.0, "speed": 2.5, "height": 2.1, "xp": 0, "tank": true, "no_elite": true, "tint": Color(0.55, 0.8, 0.75),
+	"attack_anims": ["Weapon", "Weapon2"], "stone_shield": {"factor": 0.35, "arc": 70.0}}
+const DEAD_PYRO := {"name": "Мертвий палій", "model": "res://assets/models/monsters/orc_pyro.glb", "kind": "ranged",
+	"hp": 170.0, "damage": 8.0, "speed": 2.6, "height": 1.85, "xp": 0, "attack_range": 10.0, "no_elite": true, "tint": Color(0.55, 0.85, 0.78),
+	"projectile": {"color": Color(0.4, 1.0, 0.75), "speed": 9.0, "volley": 1}}
 
 @onready var player: CharacterBody3D = $Player
 @onready var nav: NavigationRegion3D = $NavigationRegion3D
@@ -56,6 +65,10 @@ var _objective: Label
 var _frame: UnitFrame
 var _boss_panel: Control
 var _boss_bar: ProgressBar
+var _boss_note: Label
+var _next_phase := 0
+var _trial_over := false
+var _adds: Array[Enemy3D] = []
 var _pause_menu: Control
 var _pause_button: Button
 var _menu_layer: CanvasLayer
@@ -138,30 +151,31 @@ func _enter_zone(id: String) -> void:
 	var sun := $Moon as DirectionalLight3D
 	match id:
 		"field":
-			env.background_color = Color(0.05, 0.09, 0.14)
-			env.fog_light_color = Color(0.1, 0.16, 0.22)
-			env.fog_density = 0.011
-			env.ambient_light_color = Color(0.42, 0.5, 0.66)
-			env.ambient_light_energy = 1.25
-			sun.light_color = Color(0.66, 0.76, 1.0)
-			sun.light_energy = 1.15
+			env.background_color = Color(0.07, 0.11, 0.23)
+			env.fog_light_color = Color(0.13, 0.21, 0.36)
+			env.fog_density = 0.007
+			env.ambient_light_color = Color(0.56, 0.66, 0.92)
+			env.ambient_light_energy = 1.35
+			sun.light_color = Color(0.7, 0.8, 1.0)
+			sun.light_energy = 1.35
 			AudioManager.set_ambient(&"wind")
 		"corridor":
-			env.background_color = Color(0.015, 0.018, 0.025)
-			env.fog_light_color = Color(0.03, 0.05, 0.06)
-			env.fog_density = 0.025
-			env.ambient_light_color = Color(0.3, 0.38, 0.45)
-			env.ambient_light_energy = 1.2
-			sun.light_energy = 0.3
+			env.background_color = Color(0.03, 0.025, 0.06)
+			env.fog_light_color = Color(0.09, 0.08, 0.18)
+			env.fog_density = 0.013
+			env.ambient_light_color = Color(0.52, 0.56, 0.82)
+			env.ambient_light_energy = 1.35
+			sun.light_color = Color(0.72, 0.7, 1.0)
+			sun.light_energy = 0.6
 			AudioManager.set_ambient(&"cave")
 		"hall":
-			env.background_color = Color(0.012, 0.016, 0.022)
-			env.fog_light_color = Color(0.03, 0.07, 0.07)
-			env.fog_density = 0.012
-			env.ambient_light_color = Color(0.34, 0.44, 0.48)
+			env.background_color = Color(0.035, 0.022, 0.07)
+			env.fog_light_color = Color(0.11, 0.07, 0.2)
+			env.fog_density = 0.008
+			env.ambient_light_color = Color(0.56, 0.56, 0.84)
 			env.ambient_light_energy = 1.35
-			sun.light_color = Color(0.6, 0.85, 0.85)
-			sun.light_energy = 0.7
+			sun.light_color = Color(0.8, 0.78, 1.0)
+			sun.light_energy = 0.85
 			AudioManager.set_ambient(&"cave")
 
 func _model(path: String) -> PackedScene:
@@ -183,7 +197,7 @@ func _build_cast() -> void:
 		var soldier := StoryFighter.new()
 		soldier.role = StoryFighter.Role.SOLDIER
 		soldier.mortal = true
-		soldier.damage = 11.0
+		soldier.damage = 8.0
 		soldier.max_hp = 60.0
 		soldier.hp = 60.0
 		soldier.speed = 3.6
@@ -210,7 +224,7 @@ func _fighter(body: Node3D, role: StoryFighter.Role, title: String) -> StoryFigh
 	fighter.display_name = title
 	fighter.max_hp = 420.0 if role == StoryFighter.Role.SHIELD else 260.0
 	fighter.hp = fighter.max_hp
-	fighter.damage = {StoryFighter.Role.SHIELD: 24.0, StoryFighter.Role.MAGE: 26.0, StoryFighter.Role.ARCHER: 30.0}.get(role, 14.0)
+	fighter.damage = {StoryFighter.Role.SHIELD: 12.0, StoryFighter.Role.MAGE: 14.0, StoryFighter.Role.ARCHER: 16.0}.get(role, 8.0)
 	fighter.reach = 1.8 if role == StoryFighter.Role.SHIELD else 10.0
 	fighter.attack_every = 1.1 if role == StoryFighter.Role.SHIELD else 1.4
 	fighter.speed = 4.4
@@ -361,8 +375,8 @@ func _build_hud() -> void:
 	_boss_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_boss_panel.offset_left = -240.0
 	_boss_panel.offset_right = 240.0
-	_boss_panel.offset_top = -70.0
-	_boss_panel.offset_bottom = -12.0
+	_boss_panel.offset_top = -90.0
+	_boss_panel.offset_bottom = -10.0
 	var boss_name := Label.new()
 	boss_name.text = "Вій"
 	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -370,6 +384,18 @@ func _build_hud() -> void:
 	_boss_panel.add_child(boss_name)
 	_boss_bar = UiTheme.make_bar(Color(0.2, 0.62, 0.55), Vector2(480, 18))
 	_boss_panel.add_child(_boss_bar)
+	# Риски порогів: дійшов до риски — Вій починає нову фазу.
+	for part: float in ViyBoss.FLOORS:
+		var notch := ColorRect.new()
+		notch.color = Color(1.0, 0.86, 0.45, 0.9)
+		notch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		notch.position = Vector2(480.0 * part - 1.5, -2.0)
+		notch.size = Vector2(3.0, 22.0)
+		_boss_bar.add_child(notch)
+	_boss_note = Label.new()
+	_boss_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiTheme.hud_text(_boss_note, 15, Color(0.82, 0.86, 0.9))
+	_boss_panel.add_child(_boss_note)
 	_boss_panel.visible = false
 	_controls.add_child(_boss_panel)
 	_pause_button = UiTheme.make_icon_button("pause", 56.0, "Пауза")
@@ -433,7 +459,17 @@ func _on_player_died() -> void:
 	# Спогад не може скінчитись поразкою: руна піднімає героя.
 	get_tree().create_timer(2.0, false).timeout.connect(func() -> void:
 		player.revive(1.0, 4.0)
-		cine.bark("f_guard"))
+		if _phase != "boss" or _half:
+			cine.bark("f_guard")
+			return
+		# Вій теж відновлюється: фаза починається спочатку.
+		cine.bark("f_down")
+		if not _viy.transition:
+			_viy.checkpoint()
+			_clear_adds()
+			_restore_hall()
+		for friend: StoryFighter in _friends():
+			friend.hp = friend.max_hp)
 
 # --- щокадрове ---
 
@@ -448,6 +484,13 @@ func _process(delta: float) -> void:
 	if _viy != null and _boss_panel.visible:
 		_boss_bar.max_value = _viy.max_hp
 		_boss_bar.value = _viy.current_hp
+		var chains := _viy.face_parts.intact_chains()
+		if _viy.transition:
+			_boss_note.text = Loc.t("Фаза %d · Вій невразливий") % _viy.phase
+		elif chains > 0:
+			_boss_note.text = Loc.t("Фаза %d · кам'яна шкіра: ланцюгів %d") % [_viy.phase, chains]
+		else:
+			_boss_note.text = Loc.t("Фаза %d · Вій беззахисний!") % _viy.phase
 	if _boss_view != null and not cine.active:
 		_aim_boss_camera(clampf(delta * 4.0, 0.0, 1.0))
 
@@ -693,16 +736,28 @@ func _battle() -> void:
 	AudioManager.play(&"boss_roar", -1.0, 2.0, 0.8)
 	await _pause_for(2.0)
 	_bark("b_ram")
-	await _until(func() -> bool: return not is_instance_valid(giant) or not giant.is_alive())
+	# Слабке посилання: загиблий таранник зникає з пам'яті.
+	var ram: WeakRef = weakref(giant)
+	await _until(func() -> bool: return ram.get_ref() == null or not ram.get_ref().is_alive())
 	_bark("b_ram_dead")
-	_enemies.append(giant)
+	if ram.get_ref() != null:
+		_enemies.append(ram.get_ref())
 	await _until(func() -> bool: return _alive() == 0)
 	await _pause_for(1.2)
 	_barked.erase("b_count")
 	_bark("b_count")
 	await _pause_for(2.0)
+	# Окремий кадр: Око над брамою розплющується й рве ланцюги.
+	var mouth := PrologueWorld.FIELD
+	cine.begin()
+	cine.shot(mouth + Vector3(0, 3.4, -11.0), mouth + Vector3(0, 9.6, -34.0), mouth + Vector3(0, 4.6, -15.0),
+		mouth + Vector3(0, 9.0, -34.0), 5.0, 58.0)
+	await cine.wait(0.7)
 	PrologueWorld.open_gate(_field, 2.4)
 	_bark("b_gate")
+	rig.shake(0.35)
+	await cine.wait(4.4)
+	cine.end(rig.get_node("SpringArm3D/Camera3D"))
 	_goal("Увійди в браму під горою")
 	var gate: Vector3 = _field.gate
 	await _until(func() -> bool: return player.global_position.z < gate.z + 2.5 and absf(player.global_position.x - gate.x) < 4.5)
@@ -819,7 +874,8 @@ func _sees(eye: Dictionary, point: Vector3) -> bool:
 func _spawn_viy() -> void:
 	var throne: Vector3 = _hall.throne
 	_viy = ViyBoss.new()
-	_viy.prepare(player, _model(VIY_MODEL), VIY_HP, VIY_DAMAGE)
+	_viy.prepare(player, _model(VIY_MODEL), VIY_HP)
+	_viy.arena_center = _hall.center
 	enemies_root.add_child(_viy)
 	_viy.global_position = throne
 	_viy.finish_setup()
@@ -959,17 +1015,8 @@ func _boss_fight() -> void:
 	for bearer: Variant in _bearers:
 		if bearer != null:
 			(bearer as Enemy3D).set_physics_process(true)
-	_viy.attack_started.connect(func(kind: String) -> void:
-		if kind == "roots":
-			_bark("f_roots")
-		elif kind == "gaze":
-			_bark("f_gaze")
-			_goal("Сховайся за колоною від погляду"))
+	_viy.attack_started.connect(_on_viy_attack)
 	_viy.lids_raised.connect(func() -> void:
-		_barked.erase("f_higher")
-		_bark("f_higher")
-		_viy.clip("Roar")
-		rig.shake(0.3)
 		_viy.face_parts.create_tween().tween_property(_viy.face_parts, "lift", 1.0, 1.6)
 		AudioManager.play(&"ab_chain", -1.0, 4.0, 0.7))
 	_viy.knelt.connect(func() -> void:
@@ -978,24 +1025,152 @@ func _boss_fight() -> void:
 		_goal("Бий, поки Вій на коліні!")
 		rig.shake(0.35))
 	_viy.recovered.connect(func() -> void:
-		_attach_bearers(true)
-		for bearer: Variant in _bearers:
-			if bearer != null:
-				(bearer as Enemy3D).set_physics_process(true)
-		_viy.face_parts.create_tween().tween_property(_viy.face_parts, "lift", 1.0 if _viy.current_hp < _viy.max_hp * ViyBoss.RAISE_AT else 0.42, 1.4)
+		_restore_hall()
+		_viy.face_parts.create_tween().tween_property(_viy.face_parts, "lift", 1.0 if _viy.phase >= 2 else 0.42, 1.4)
 		_goal("Здолай Вія"))
+	_viy.phase_ended.connect(func(next: int) -> void: _next_phase = next)
+	_viy.trial_done.connect(func() -> void: _trial_over = true)
 	_viy.half_fallen.connect(func() -> void: _half = true)
 	var hint := 9.0
+	var dead := 20.0
+	var heal := 8.0
 	while not _half:
 		var delta: float = await cine.ticked
 		hint -= delta
+		heal -= delta
+		if heal <= 0.0 and player.current_hp > 0.0 and player.current_hp < player.max_hp * 0.4:
+			heal = 22.0
+			_lada_heal()
 		if hint <= 0.0:
 			_bark("f_bearers")
 			if _barked.has("f_bearers"):
-				_goal("Рубай Повіконош — повіки впадуть")
-			hint = 999.0
-		if _viy.current_hp < _viy.max_hp * 0.45:
+				_goal("Рубай Повіконош — кам'яна шкіра спаде")
+				hint = 999.0
+			else:
+				hint = 2.0
+		if _viy.current_hp < _viy.max_hp * 0.4:
 			_bark("f_weak")
+		if _next_phase > 0:
+			var next := _next_phase
+			_next_phase = 0
+			if next == 2:
+				await _trial_dead()
+			else:
+				await _trial_gaze()
+		# У люті з-під підлоги час від часу лізуть мерці.
+		if _viy.phase == 3 and not _viy.transition:
+			dead -= delta
+			if dead <= 0.0:
+				dead = 22.0
+				_raise_dead([DEAD_WARRIOR, DEAD_WARRIOR, DEAD_PYRO])
+
+func _on_viy_attack(kind: String) -> void:
+	match kind:
+		"roots":
+			_bark("f_roots")
+		"rain":
+			_bark("f_rain")
+		"wave":
+			_bark("f_wave")
+			_goal("Хвиля! Перекотися крізь неї")
+		"caged":
+			_barked.erase("f_cage")
+			_bark("f_cage")
+			_goal("Розрубай корені, що тебе тримають!")
+		"gaze", "gaze2":
+			_bark("f_gaze")
+			_goal("Сховайся за колоною або перекотися крізь промінь")
+		"allgaze":
+			_restore_hall_pillars()
+		"allgaze_warn":
+			_barked.erase("f_hall")
+			_bark("f_hall")
+			_goal("Ставай у золоте коло за колоною!")
+
+## Між першою та другою фазою: мерці, яких треба перебити.
+func _trial_dead() -> void:
+	_bark("f_dead")
+	_goal("Вій кам'яний: перебий його мерців")
+	_viy.clip("Roar", 0.8)
+	rig.shake(0.4)
+	AudioManager.play(&"boss_roar", -1.0, 3.0, 0.65)
+	# Дві хвилі: друга встає, коли першої майже не лишилось.
+	_raise_dead([DEAD_WARRIOR, DEAD_WARRIOR, DEAD_GUARD, DEAD_WARRIOR, DEAD_PYRO, DEAD_WARRIOR])
+	await _until(func() -> bool: return _half or _dead_left() <= 2)
+	_bark("f_more")
+	_raise_dead([DEAD_GUARD, DEAD_WARRIOR, DEAD_PYRO, DEAD_WARRIOR, DEAD_GUARD, DEAD_PYRO])
+	await _until(func() -> bool: return _half or _dead_left() == 0)
+	_restore_hall()
+	_barked.erase("f_higher")
+	_bark("f_higher")
+	rig.shake(0.3)
+	_viy.clip("Roar")
+	_viy.resume(2)
+	_goal("Здолай Вія")
+
+## Перед третьою фазою: двічі дивиться на всю залу.
+func _trial_gaze() -> void:
+	_trial_over = false
+	_restore_hall()
+	_viy.trial(2)
+	while not _trial_over:
+		await cine.ticked
+	_restore_hall()
+	_bark("f_all")
+	rig.shake(0.45)
+	AudioManager.play(&"boss_roar", -1.0, 4.0, 0.6)
+	_viy.clip("Roar")
+	_viy.resume(3)
+	_goal("Добий Вія")
+
+func _dead_left() -> int:
+	var left := 0
+	for enemy: Variant in _adds:
+		if is_instance_valid(enemy) and enemy.is_alive():
+			left += 1
+	return left
+
+## Лада лікує героя, коли той ледь тримається.
+func _lada_heal() -> void:
+	_barked.erase("f_heal")
+	_bark("f_heal")
+	_lada.act("Spell_Simple_Shoot", 0.7)
+	var tint := Color(1.0, 0.82, 0.4)
+	CombatVfx.shockwave(self, player.global_position, 2.2, tint, 0.6)
+	Fx.puff(self, player.global_position + Vector3.UP, tint, 2.0, 0.0)
+	AudioManager.play(&"ab_holy")
+	player.current_hp = minf(player.current_hp + player.max_hp * 0.3, player.max_hp)
+	player.health_changed.emit(player.current_hp, player.max_hp)
+
+func _raise_dead(list: Array) -> void:
+	var center: Vector3 = _hall.center
+	for i in list.size():
+		var a := lerpf(-1.9, 1.9, float(i) / maxf(list.size() - 1, 1.0))
+		var at := center + Vector3(sin(a) * 10.0, 0.1, cos(a) * 7.0 + 1.0)
+		var enemy := _spawn(list[i], at)
+		enemy.emerge(randf_range(0.8, 1.3))
+		Fx.puff(self, at, Color(0.35, 0.6, 0.55), 1.8, 1.0)
+		_adds.append(enemy)
+	_assign_targets()
+
+func _clear_adds() -> void:
+	for enemy: Variant in _adds:
+		if is_instance_valid(enemy):
+			_enemies.erase(enemy)
+			enemy.queue_free()
+	_adds.clear()
+
+func _restore_hall_pillars() -> void:
+	for entry: Dictionary in _hall.pillars:
+		PrologueWorld.restore_pillar(entry, self)
+
+## Колони та Повіконоші знову на місцях.
+func _restore_hall() -> void:
+	_restore_hall_pillars()
+	_attach_bearers(true)
+	for bearer: Variant in _bearers:
+		if bearer != null:
+			(bearer as Enemy3D).set_physics_process(true)
 
 func _on_bearer_died(slot: int) -> void:
 	if _viy == null or _half:
@@ -1011,6 +1186,7 @@ func _fall() -> void:
 	_phase = "fall"
 	_viy.fighting = false
 	_viy.stop_attacks()
+	_clear_adds()
 	_end_boss_camera()
 	_boss_panel.visible = false
 	for friend: StoryFighter in _friends():
@@ -1018,54 +1194,36 @@ func _fall() -> void:
 		friend.get_up()
 	var throne: Vector3 = _hall.throne
 	var center: Vector3 = _hall.center
+	var hero_at := center + Vector3(0, 0, 3.0)
 	cine.begin()
 	cine.shot(throne + Vector3(6.0, 2.0, 13.0), throne + Vector3(0, 5.6, 0), throne + Vector3(3.0, 3.5, 11.0), throne + Vector3(0, 6.4, 0), 4.0, 48.0)
 	_viy.clip("Idle")
 	_viy.face_parts.create_tween().tween_property(_viy.face_parts, "lift", 1.0, 1.0)
-	player.global_position = center + Vector3(0, 0.1, 3.0)
+	player.global_position = hero_at + Vector3(0, 0.1, 0)
 	player.story_face(throne)
 	_sviat.place(center + Vector3(-4.0, 0, 2.0), throne)
-	_lada.place(center + Vector3(4.0, 0, 4.0), throne)
+	_lada.place(center + Vector3(-2.2, 0, 3.6), throne)
 	_severyn.place(center + Vector3(-2.0, 0, 7.0), throne)
 	await cine.say("s_enough")
-	# Три тупоти.
-	for beat in 3:
+	# Два тупоти: підлогою біжать тріщини, але вона ще тримає.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 917
+	var cracks: Array[Node3D] = []
+	for beat in 2:
 		var long := _viy.clip("Stomp", 1.1)
 		cine.shot(throne + Vector3(-4.5 + beat * 3.0, 1.2 + beat * 0.5, 12.5), throne + Vector3(0, 4.3 + beat * 0.2, 0),
 			throne + Vector3(-3.5 + beat * 2.4, 1.4 + beat * 0.5, 11.8), throne + Vector3(0, 4.7 + beat * 0.2, 0), 1.2, 55.0)
 		await cine.wait(long * 0.62)
-		cine.shake(0.25 + beat * 0.18, 0.8)
-		AudioManager.play(&"slam", -1.0, 4.0 + beat * 2.0, 0.55)
-		CombatVfx.ground_hit(self, throne + Vector3(0, 0, 3.0), 5.0 + beat * 3.0)
-		CombatVfx.shockwave(self, throne, 9.0 + beat * 6.0, Color(0.6, 0.95, 0.85, 0.8), 0.6)
-		for i in 5:
-			Fx.puff(self, center + Vector3(randf_range(-9, 9), 0.2, randf_range(-9, 9)), Color(0.55, 0.55, 0.58), 2.4)
-		if beat == 1:
-			cine.say("s_floor", 1.6)
+		_stomp(beat, throne, center)
+		for i in 4 + beat * 3:
+			cracks.append(PrologueWorld.crack(_zones.hall, throne + Vector3(0, 0, 3.0), rng.randf_range(-1.3, 1.3), rng.randf_range(7.0, 12.0) + beat * 6.0, rng))
 		await cine.wait(maxf(long * 0.38, 0.5))
-	# Підлога розходиться.
-	AudioManager.play(&"stone_break", -1.0, 6.0, 0.5)
-	var slabs: Array = _hall.slabs
-	for i in slabs.size():
-		var slab := slabs[i] as Node3D
-		if slab.global_position.z < throne.z + 4.0:
-			continue
-		var tween := slab.create_tween()
-		tween.tween_interval(1.6 + fmod(i * 0.37, 2.6))
-		tween.tween_property(slab, "position:y", slab.position.y - 26.0, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tween.parallel().tween_property(slab, "rotation", Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)), 2.2)
-	var loose: Array = [_hall.seal]
-	for entry: Dictionary in _hall.pillars:
-		loose.append(entry.node)
-	for i in loose.size():
-		var piece := loose[i] as Node3D
-		var sink := piece.create_tween()
-		sink.tween_interval(1.8 + 0.3 * i)
-		sink.tween_property(piece, "position:y", piece.position.y - 26.0, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		sink.parallel().tween_property(piece, "rotation:z", randf_range(-0.7, 0.7), 2.2)
-	cine.shake(0.45, 2.4)
-	var hero_at := center + Vector3(0, 0, 3.0)
-	# Святослав затуляє героя від погляду й кам'яніє.
+		if beat == 1:
+			var near := _severyn.global_position
+			cine.shot(near + Vector3(1.3, 1.65, -2.3), near + Vector3(0, 1.45, 0), near + Vector3(0.9, 1.65, -1.9), near + Vector3(0, 1.5, 0), 2.0, 40.0)
+			await cine.say("s_floor", 1.6)
+	# Погляд. Святослав затуляє героя й кам'яніє — поки під ногами ще твердо.
+	_viy.clip("Roar", 0.7)
 	cine.shot(hero_at + Vector3(4.2, 2.2, -0.9), hero_at + Vector3(0, 1.3, -0.7), hero_at + Vector3(2.7, 1.7, -0.8), hero_at + Vector3(0, 1.45, -0.65), 4.5, 46.0)
 	_sviat.walk_to(hero_at + Vector3(0, 0, -1.3), 6.0)
 	await cine.say("s_hold")
@@ -1080,15 +1238,22 @@ func _fall() -> void:
 	AudioManager.play(&"ab_dark", -1.0, 4.0, 0.6)
 	_to_stone(_sviat)
 	await cine.say("s_live")
-	cine.say("s_no", 2.0)
+	await cine.say("s_no", 1.6)
 	gaze.queue_free()
-	# Усі летять у безодню.
+	# Третій тупіт — і все летить у безодню разом, без жодних розмов.
+	var long := _viy.clip("Stomp", 1.2)
+	cine.shot(throne + Vector3(3.0, 2.0, 13.0), throne + Vector3(0, 4.6, 0), throne + Vector3(2.0, 2.2, 12.0), throne + Vector3(0, 4.9, 0), 1.2, 55.0)
+	await cine.wait(long * 0.62)
+	_stomp(3, throne, center)
+	AudioManager.play(&"stone_break", -1.0, 8.0, 0.5)
+	cine.shake(0.6, 2.4)
+	_collapse(throne, cracks)
 	cine.shot(hero_at + Vector3(0.5, 9.0, 6.0), hero_at, hero_at + Vector3(0.0, 2.0, 3.0), hero_at + Vector3(0, -22.0, -1.0), 3.2, 60.0)
 	var falling: Array = [player, _sviat, _lada, _severyn]
 	for i in falling.size():
 		var body := falling[i] as Node3D
 		var tween := body.create_tween()
-		tween.tween_interval(0.25 * i)
+		tween.tween_interval(0.1 * i)
 		tween.tween_property(body, "global_position", body.global_position + Vector3(randf_range(-2, 2), -30.0, randf_range(-2, 2)), 2.6) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for friend: StoryFighter in [_lada, _severyn]:
@@ -1096,12 +1261,42 @@ func _fall() -> void:
 		friend.act("Death01", 0.6)
 	_sviat.collision_mask = 0
 	player.collision_mask = 0
-	await cine.wait(1.9)
+	await cine.wait(2.0)
 	AudioManager.play_music(&"town")
 	await cine.fade(1.0, 1.0, Color.WHITE)
 	await cine.wait(0.6)
 	await cine.fade(1.0, 1.4, Color.BLACK)
 	await cine.title("Сорок років потому", "…а пам'ятаєш ти лише темряву", 3.0)
+
+func _stomp(beat: int, throne: Vector3, center: Vector3) -> void:
+	cine.shake(0.25 + beat * 0.14, 0.8)
+	AudioManager.play(&"slam", -1.0, 4.0 + beat * 2.0, 0.55)
+	CombatVfx.ground_hit(self, throne + Vector3(0, 0, 3.0), 5.0 + beat * 3.0)
+	CombatVfx.shockwave(self, throne, 9.0 + beat * 6.0, Color(0.6, 0.95, 0.85, 0.8), 0.6)
+	for i in 5 + beat * 2:
+		Fx.puff(self, center + Vector3(randf_range(-9, 9), 0.2, randf_range(-9, 9)), Color(0.55, 0.55, 0.58), 2.4)
+
+## Підлога розсипається: плити під героями — відразу, дальні — услід.
+func _collapse(throne: Vector3, cracks: Array[Node3D]) -> void:
+	var slabs: Array = _hall.slabs
+	for i in slabs.size():
+		var slab := slabs[i] as Node3D
+		if slab.global_position.z < throne.z + 4.0:
+			continue
+		var gap := Vector2(slab.global_position.x - player.global_position.x, slab.global_position.z - player.global_position.z).length()
+		var tween := slab.create_tween()
+		tween.tween_interval(clampf((gap - 6.0) * 0.06, 0.0, 1.0))
+		tween.tween_property(slab, "position:y", slab.position.y - 30.0, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(slab, "rotation", Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)), 2.4)
+	var loose: Array = [_hall.seal]
+	for entry: Dictionary in _hall.pillars:
+		loose.append(entry.node)
+	loose.append_array(cracks)
+	for i in loose.size():
+		var piece := loose[i] as Node3D
+		var sink := piece.create_tween()
+		sink.tween_interval(0.05 * i)
+		sink.tween_property(piece, "position:y", piece.position.y - 30.0, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 ## Камінь замість шкіри й одягу — Святослав стає статуєю.
 func _to_stone(actor: StoryFighter) -> void:

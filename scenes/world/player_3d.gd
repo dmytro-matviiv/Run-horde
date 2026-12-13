@@ -3520,6 +3520,12 @@ func root(seconds: float) -> bool:
 func is_rooted() -> bool:
 	return _rooted_left > 0.0
 
+## Звільнити раніше строку (розрубав клітку з коренів).
+func unroot() -> void:
+	_rooted_left = 0.0
+	if _root_marker != null:
+		_root_marker.visible = false
+
 ## Оглушити на seconds секунд (або доки не зніме end_stun). Перекат не
 ## рятує — це не удар, а сила боса.
 func stun(seconds: float) -> void:

@@ -9,7 +9,7 @@ const PROLOGUE_SCENE := "res://scenes/story/prologue.tscn"
 const HERO_GEAR := {"weapon": "blade_storm", "helmet": "knight_legendary_helmet", "chest": "knight_legendary_chest",
 	"legs": "knight_legendary_legs", "boots": "knight_legendary_boots"}
 const HERO_SKILLS := ["whirlwind", "rage_dash"]
-const HERO_LEVEL := 12
+const HERO_LEVEL := 4
 ## Де герой прокидається — поруч із вартовим Іваном біля брами.
 const WAKE_SPOT := Vector3(2.4, 0, 112.0)
 

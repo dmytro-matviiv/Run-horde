@@ -1,65 +1,103 @@
 class_name ViyBoss
 extends "res://scenes/dungeon/enemy_3d.gd"
 
-## Вій у тронній залі прологу. Три прийоми (удар кулаками по колу,
-## коріння під ногами, змах рукою), а з піднятою повікою — погляд, що
-## проходить залою й кам'янить усіх, хто не сховався за колоною. Повіки
-## тримають ланцюги Повіконош: перебий усі — очі заплющаться, і Вій
-## падає на коліно. На 30% здоров'я бій уриває сцена (half_fallen).
+## Вій у тронній залі прологу. Три фази з порогами здоров'я, між ними —
+## випробування, які треба пройти (мерці, погляд на всю залу).
+##
+## Фаза 1: удар кулаками, змах рукою, коріння, брили зі склепіння, клітка.
+## Фаза 2 (повіки підняті): промінь погляду, кам'яні хвилі, подвійний змах,
+##   коріння вздогін.
+## Фаза 3 (лють): два промені назустріч, три хвилі поспіль, погляд на всю
+##   залу, усе швидше.
+##
+## Повіки тримають ланцюги Повіконош: кожен живий ланцюг — кам'яна шкіра
+## (менше шкоди). Перебий усі — Вій падає на коліно.
 
 signal half_fallen
-## Здоров'я впало до двох третин — повіки піднімають повністю.
 signal lids_raised
 signal knelt
 signal recovered
 signal pillar_hit(pillar: Node3D)
 signal attack_started(kind: String)
+## Фаза скінчилась: бос невразливий, доки пролог не покличе resume().
+signal phase_ended(next_phase: int)
+## Погляди на всю залу між фазами відбуті.
+signal trial_done
 
-const HALF_FLOOR := 0.3
-const RAISE_AT := 0.65
+const ENEMY_SCRIPT := preload("res://scenes/dungeon/enemy_3d.gd")
+const FLOORS: Array[float] = [0.72, 0.48, 0.30]
+const CEILINGS: Array[float] = [1.0, 0.72, 0.48]
+const ROTATION := {
+	1: ["slam", "roots", "rain", "sweep", "cage", "roots", "slam", "rain"],
+	2: ["gaze", "wave", "slam", "cage", "roots", "gaze", "rain", "sweep", "wave"],
+	3: ["gaze2", "wave", "rain", "slam", "allgaze", "cage", "sweep", "gaze2", "roots", "wave"],
+}
+const PAUSE: Array[float] = [1.9, 1.4, 0.9]
+const GUARD_PER_CHAIN := 0.14
+const KNEEL_TIME := 9.0
+const KNEEL_DAMAGE := 1.5
+## За одне коліно не знести більше цієї частки здоров'я.
+const KNEE_CAP := 0.085
+## Кам'яна шкіра не дає знести боса за кілька секунд: повну шкоду він
+## приймає не швидше, ніж BUDGET_RATE здоров'я за секунду (із запасом
+## BUDGET_MAX на сплески), решту — вп'ятеро слабше.
+const BUDGET_RATE := 0.0044
+const BUDGET_MAX := 0.03
+const OVERFLOW := 0.2
+## Шкода — частками здоров'я героя, щоб броня не робила бій іграшковим.
+const HIT := {"slam": 0.27, "sweep": 0.24, "roots": 0.18, "rock": 0.18, "wave": 0.22, "gaze": 0.36, "allgaze": 0.7, "cage": 0.05}
 const VIY_SLAM_RADIUS := 7.6
 const SWEEP_RADIUS := 9.0
 const SWEEP_ARC := 1.15
 const ROOT_RADIUS := 1.7
 const ROOT_WINDUP := 1.15
+const ROCK_RADIUS := 1.6
 const GAZE_WARN := 1.3
-const GAZE_TIME := 3.6
+const GAZE_TIME := 3.4
 const GAZE_HALF := 0.085
-const KNEEL_TIME := 9.0
-const KNEEL_DAMAGE := 1.8
+const ALLGAZE_WARN := 3.4
+const CAGE_HP := 420.0
+const CAGE_TIME := 6.0
 const WARNING := Color(0.35, 0.95, 0.8, 0.85)
+const SAFE := Color(1.0, 0.82, 0.3, 0.95)
 const ROOT_COLOR := Color(0.24, 0.17, 0.1)
 
 var face_parts: ViyFace
 var fighting := false
+var transition := false
+var phase := 1
 ## Колони, що закривають від погляду: [{"node", "pos", "radius", "hits"}].
 var pillars: Array = []
 var hero: Node3D
-var arena_length := 26.0
+var arena_length := 30.0
+var arena_center := Vector3.ZERO
 
-var _wait := 2.0
+var _wait := 2.5
 var _busy := 0.0
 var _kind := ""
 var _impact_in := -1.0
-var _swing_count := 0
-var _raised := false
+var _step := 0
+var _era := 0
 var _fallen := false
 var _kneel_left := 0.0
+var _knee_taken := 0.0
+var _budget := 0.0
 var _markers: Array = []
-var _root_spots: Array = []
 var _sweep_yaw := 0.0
-var _gaze_left := 0.0
-var _gaze_warn := 0.0
-var _gaze_from := 0.0
-var _gaze_to := 0.0
-var _gaze_yaw := 0.0
-var _gaze_hit := {}
-var _beam: Node3D
-var _beam_marker: MeshInstance3D
+var _second_swing := false
+var _beams: Array = []
+var _beam_warn := 0.0
+var _beam_left := 0.0
+var _allgaze_left := 0.0
+var _trial_left := 0
+var _pressure := 0.0
+var _cage: Enemy3D
+var _cage_left := 0.0
+var _cage_bite := 0.0
 
 ## Поставити на поле: модель, розмір, здоров'я, повіки.
-func prepare(player: Node3D, scene: PackedScene, health: float, hit: float) -> void:
-	configure({"name": "Вій", "kind": "totem", "hp": health, "damage": hit, "speed": 0.0,
+func prepare(player: Node3D, scene: PackedScene, health: float) -> void:
+	configure({"name": "Вій", "kind": "totem", "hp": health, "damage": 0.0, "speed": 0.0,
 		"height": 9.0, "xp": 0, "no_elite": true}, 1.0, 1.0)
 	tank = true
 	hero = player
@@ -83,10 +121,10 @@ func finish_setup() -> void:
 		_health_bar.visible = false
 		_health_bar = null
 	if _animation != null:
-		for clip: String in ["Sleep", "KneelIdle", "Idle", "Walk"]:
-			var name := _find_animation([clip])
-			if name != "":
-				_animation.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+		for clip_name: String in ["Sleep", "KneelIdle", "Idle", "Walk"]:
+			var found := _find_animation([clip_name])
+			if found != "":
+				_animation.get_animation(found).loop_mode = Animation.LOOP_LINEAR
 	face_parts = ViyFace.attach(_model)
 
 func body_radius() -> float:
@@ -95,22 +133,27 @@ func body_radius() -> float:
 func clip(wanted: String, speed: float = 1.0) -> float:
 	if _animation == null:
 		return 0.0
-	var name := _find_animation([wanted])
-	if name == "":
+	var found := _find_animation([wanted])
+	if found == "":
 		return 0.0
-	_animation.play(name, 0.25, speed)
-	return _animation.get_animation(name).length / speed
+	_animation.play(found, 0.25, speed)
+	return _animation.get_animation(found).length / speed
 
 func sleep_pose() -> void:
 	clip("Sleep")
 	face_parts.lift = 0.0
 
 func take_damage(amount: float, _knockback_dir: Vector3 = Vector3.ZERO, crit: bool = false, heavy: bool = false) -> void:
-	if not fighting or _fallen or invulnerable:
+	if not fighting or _fallen or transition or invulnerable:
 		return
 	if _kneel_left > 0.0:
 		amount *= KNEEL_DAMAGE
-	var floor_hp := max_hp * HALF_FLOOR
+	else:
+		amount *= 1.0 - GUARD_PER_CHAIN * face_parts.intact_chains()
+	var full := minf(amount, _budget)
+	_budget -= full
+	amount = full + (amount - full) * OVERFLOW
+	var floor_hp := max_hp * FLOORS[phase - 1]
 	var last := current_hp - amount <= floor_hp
 	if last:
 		amount = current_hp - floor_hp
@@ -124,33 +167,80 @@ func take_damage(amount: float, _knockback_dir: Vector3 = Vector3.ZERO, crit: bo
 	if playing != "" and _animation.current_animation != playing:
 		_animation.play(playing)
 		_animation.seek(at, true)
-	if last:
+	if _kneel_left > 0.0:
+		_knee_taken += amount
+		if _knee_taken >= max_hp * KNEE_CAP:
+			_kneel_left = minf(_kneel_left, 0.4)
+	if not last:
+		return
+	var was_kneeling := _kneel_left > 0.0
+	_kneel_left = 0.0
+	stop_attacks()
+	invulnerable = true
+	if phase >= FLOORS.size():
 		_fallen = true
-		invulnerable = true
-		stop_attacks()
 		half_fallen.emit()
-	elif not _raised and current_hp <= max_hp * RAISE_AT:
-		_raised = true
+		return
+	transition = true
+	_pressure = 4.0
+	if was_kneeling:
+		clip("Rise")
+		_busy = 1.5
+	phase_ended.emit(phase + 1)
+
+## Наступна фаза: бос знову вразливий.
+func resume(next: int) -> void:
+	phase = next
+	transition = false
+	invulnerable = false
+	_step = 0
+	_wait = 2.0
+	_budget = max_hp * BUDGET_MAX * 0.5
+	if phase == 3:
+		face_parts.rage()
+	if phase == 2:
 		lids_raised.emit()
+
+## Герой упав: фаза починається спочатку.
+func checkpoint() -> void:
+	if _fallen or transition:
+		return
+	stop_attacks()
+	if _kneel_left > 0.0:
+		_kneel_left = 0.0
+		clip("Rise")
+		recovered.emit()
+	current_hp = max_hp * CEILINGS[phase - 1]
+	_step = 0
+	_wait = 3.5
+
+## Випробування між фазами: times поглядів на всю залу.
+func trial(times: int) -> void:
+	_trial_left = times
+	_begin_allgaze()
 
 ## Прибрати всі розпочаті прийоми (кінець фази, сцена, коліно).
 func stop_attacks() -> void:
+	_era += 1
 	_busy = 0.0
 	_impact_in = -1.0
 	_kind = ""
-	_gaze_left = 0.0
-	_gaze_warn = 0.0
+	_second_swing = false
+	_allgaze_left = 0.0
+	_trial_left = 0
+	_clear_beams()
 	_clear_markers()
-	_root_spots.clear()
-	if _beam != null:
-		_beam.visible = false
+	_release_cage()
+	if is_inside_tree():
+		ViyHazards.clear(get_tree())
 
 ## Ланцюги перебито: повіки падають, Вій на коліні.
 func kneel() -> void:
-	if _fallen or _kneel_left > 0.0:
+	if _fallen or transition or _kneel_left > 0.0:
 		return
 	stop_attacks()
 	_kneel_left = KNEEL_TIME
+	_knee_taken = 0.0
 	clip("Kneel")
 	get_tree().create_timer(1.2, false).timeout.connect(func() -> void:
 		if _kneel_left > 0.0:
@@ -165,6 +255,9 @@ func _physics_process(delta: float) -> void:
 	velocity = Vector3.ZERO
 	if not fighting or _fallen:
 		return
+	var rate := BUDGET_RATE * (2.2 if _kneel_left > 0.0 else 1.0)
+	_budget = minf(_budget + max_hp * rate * delta, max_hp * BUDGET_MAX)
+	_tick_cage(delta)
 	if _kneel_left > 0.0:
 		_kneel_left -= delta
 		if _kneel_left <= 0.0:
@@ -172,11 +265,14 @@ func _physics_process(delta: float) -> void:
 			_wait = 2.5
 			recovered.emit()
 		return
-	if hero != null and _gaze_left <= 0.0 and _gaze_warn <= 0.0 and _kind != "sweep":
-		_turn_to(hero.global_position, delta * 1.4)
-	if _gaze_warn > 0.0 or _gaze_left > 0.0:
-		_tick_gaze(delta)
+	if not _beams.is_empty():
+		_tick_beams(delta)
 		return
+	if _allgaze_left > 0.0:
+		_tick_allgaze(delta)
+		return
+	if hero != null and _kind != "sweep":
+		_turn_to(hero.global_position, delta * 1.4)
 	if _impact_in >= 0.0:
 		_impact_in -= delta
 		_update_markers()
@@ -187,6 +283,13 @@ func _physics_process(delta: float) -> void:
 		if _busy <= 0.0:
 			_kind = ""
 			clip("Idle")
+		return
+	if transition:
+		# Поки герой б'ється з мерцями, склепіння потроху сиплеться.
+		_pressure -= delta
+		if _pressure <= 0.0:
+			_pressure = 6.0
+			_rain(3)
 		return
 	_wait -= delta
 	if _wait <= 0.0:
@@ -201,16 +304,15 @@ func _turn_to(point: Vector3, step: float) -> void:
 	_model.rotation.y = lerp_angle(_model.rotation.y, yaw, clampf(step, 0.0, 1.0))
 
 func _next_attack() -> void:
-	_swing_count += 1
-	var near := hero != null and hero.global_position.distance_to(global_position) < SWEEP_RADIUS
-	var kind := ""
-	if _raised and _swing_count % 3 == 0 and face_parts.intact_chains() > 0:
-		kind = "gaze"
-	elif not near:
+	var cycle: Array = ROTATION[phase]
+	var kind: String = cycle[_step % cycle.size()]
+	_step += 1
+	var far := hero.global_position.distance_to(global_position) > SWEEP_RADIUS + 2.0
+	if far and (kind == "slam" or kind == "sweep"):
+		kind = "rain" if _step % 2 == 0 else "roots"
+	if kind == "cage" and (is_instance_valid(_cage) or hero.call("is_rooted")):
 		kind = "roots"
-	else:
-		kind = ["slam", "roots", "sweep"][_swing_count % 3]
-	_wait = 1.7 if _raised else 2.2
+	_wait = PAUSE[phase - 1]
 	attack_started.emit(kind)
 	match kind:
 		"slam":
@@ -218,33 +320,41 @@ func _next_attack() -> void:
 			_ring(global_position, VIY_SLAM_RADIUS, _impact_in)
 			_warn_allies(global_position, VIY_SLAM_RADIUS, _impact_in)
 		"sweep":
-			_sweep_yaw = _model.rotation.y
-			_begin("sweep", "Sweep", 0.93)
-			var marker := CombatVfx.make_telegraph(WARNING, SWEEP_RADIUS, SWEEP_ARC)
-			get_parent().add_child(marker)
-			marker.global_position = global_position + Vector3.UP * 0.06
-			marker.rotation.y = _sweep_yaw
-			_markers.append({"node": marker, "total": _impact_in})
-			_warn_allies(global_position, SWEEP_RADIUS, _impact_in)
+			_second_swing = false
+			_swing(0.93, 1.0)
 		"roots":
-			_begin("roots", "Cast", ROOT_WINDUP)
-			_root_spots = [hero.global_position]
-			for node: Node in get_tree().get_nodes_in_group(&"story_allies"):
-				if _root_spots.size() < (5 if _raised else 4) and randf() < 0.7:
-					_root_spots.append((node as Node3D).global_position)
-			while _root_spots.size() < (5 if _raised else 4):
-				_root_spots.append(hero.global_position + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)))
-			for spot: Vector3 in _root_spots:
-				_ring(Vector3(spot.x, global_position.y if global_position.y < 0.2 else 0.0, spot.z), ROOT_RADIUS, ROOT_WINDUP)
-				_warn_allies(spot, ROOT_RADIUS, ROOT_WINDUP)
+			_kind = "roots"
+			_busy = clip("Cast")
+			AudioManager.play_at(&"ab_earth", global_position, 2.0, 0.8)
+			_roots()
+		"rain":
+			_busy = clip("Roar", 1.3) * 0.55
+			AudioManager.play_at(&"boss_roar", global_position, 1.0, 0.85)
+			_rain([8, 12, 16][phase - 1])
+		"wave":
+			_busy = clip("Stomp", 1.25)
+			_waves(1 if phase < 3 else 3, _busy * 0.6)
+		"cage":
+			_busy = clip("Cast", 1.1)
+			_snare()
 		"gaze":
-			_begin_gaze()
+			_begin_beams(1)
+		"gaze2":
+			_begin_beams(2)
+		"allgaze":
+			_begin_allgaze()
 
 func _begin(kind: String, animation: String, impact: float) -> void:
 	_kind = kind
 	_busy = clip(animation)
 	_impact_in = impact
-	AudioManager.play_at(&"ab_earth" if kind != "sweep" else &"ab_whoosh", global_position, 2.0, 0.8)
+	AudioManager.play_at(&"ab_earth", global_position, 2.0, 0.8)
+
+func _later(seconds: float, action: Callable) -> void:
+	var era := _era
+	get_tree().create_timer(seconds, false).timeout.connect(func() -> void:
+		if is_instance_valid(self) and era == _era and fighting:
+			action.call())
 
 func _ring(at: Vector3, radius: float, total: float) -> void:
 	var marker := CombatVfx.make_telegraph(WARNING, radius)
@@ -271,24 +381,54 @@ func _victims() -> Array:
 	result.append_array(get_tree().get_nodes_in_group(&"story_allies"))
 	return result
 
-func _hurt(victim: Node3D, amount: float) -> void:
-	victim.call("take_damage", amount)
+## Удар на частку здоров'я. false — ухилився.
+func _hit(victim: Node3D, part: float) -> bool:
+	if victim == hero:
+		var armor: float = hero.get("_armor")
+		var health: float = hero.get("max_hp")
+		return hero.call("take_damage", health * part * (100.0 + maxf(armor, 0.0)) / 100.0)
+	var ally := victim as StoryFighter
+	return ally != null and ally.take_damage(ally.max_hp * part * 0.6)
+
+func _hit_area(center: Vector3, radius: float, part: float) -> void:
+	for victim: Node3D in _victims():
+		var offset := victim.global_position - center
+		offset.y = 0.0
+		if offset.length() <= radius:
+			_hit(victim, part)
+
+func _shake_camera(strength: float) -> void:
+	var rig := get_tree().get_first_node_in_group(&"camera_rig")
+	if rig != null:
+		rig.shake(strength)
+
+# --- удар і змах ---
+
+func _swing(windup: float, speed: float) -> void:
+	_kind = "sweep"
+	_busy = clip("Sweep", speed)
+	_impact_in = windup
+	_sweep_yaw = _model.rotation.y
+	var marker := CombatVfx.make_telegraph(WARNING, SWEEP_RADIUS, SWEEP_ARC)
+	get_parent().add_child(marker)
+	marker.global_position = global_position + Vector3.UP * 0.06
+	marker.rotation.y = _sweep_yaw
+	_markers.append({"node": marker, "total": windup})
+	_warn_allies(global_position, SWEEP_RADIUS, windup)
+	AudioManager.play_at(&"ab_whoosh", global_position, 2.0, 0.8)
 
 func _resolve() -> void:
 	_clear_markers()
-	var rig := get_tree().get_first_node_in_group(&"camera_rig")
 	match _kind:
 		"slam":
 			CombatVfx.ground_hit(get_parent(), global_position, VIY_SLAM_RADIUS)
 			CombatVfx.shockwave(get_parent(), global_position, VIY_SLAM_RADIUS, Color(0.75, 0.7, 0.6, 0.9), 0.4)
 			AudioManager.play_at(&"slam", global_position, 6.0, 0.75)
-			if rig != null:
-				rig.shake(0.3)
-			for victim: Node3D in _victims():
-				var offset := victim.global_position - global_position
-				offset.y = 0.0
-				if offset.length() <= VIY_SLAM_RADIUS:
-					_hurt(victim, damage * 1.4)
+			_shake_camera(0.3)
+			_hit_area(global_position, VIY_SLAM_RADIUS, HIT.slam)
+			# З другої фази від удару ще й біжить кам'яна хвиля.
+			if phase >= 2:
+				ViyHazards.wave(get_parent(), global_position, VIY_SLAM_RADIUS, _victims, _on_wave)
 		"sweep":
 			var forward := Vector3(sin(_sweep_yaw), 0.0, cos(_sweep_yaw))
 			AudioManager.play_at(&"ab_whoosh", global_position, 6.0, 0.6)
@@ -298,22 +438,59 @@ func _resolve() -> void:
 				var offset := victim.global_position - global_position
 				offset.y = 0.0
 				if offset.length() <= SWEEP_RADIUS and (offset.length() < 2.0 or forward.angle_to(offset.normalized()) <= SWEEP_ARC):
-					_hurt(victim, damage * 1.2)
-					if victim.has_method("knock_down"):
-						victim.call("knock_down", offset.normalized() * 8.0, 0.5)
-		"roots":
-			for spot: Vector3 in _root_spots:
-				_grow_roots(Vector3(spot.x, 0.0, spot.z))
-				for victim: Node3D in _victims():
-					var offset := victim.global_position - spot
-					offset.y = 0.0
-					if offset.length() <= ROOT_RADIUS:
-						_hurt(victim, damage)
-			AudioManager.play_at(&"stone_break", global_position, 4.0, 0.8)
-			if rig != null:
-				rig.shake(0.14)
-			_root_spots.clear()
+					if _hit(victim, HIT.sweep) and victim.has_method("knock_down"):
+						victim.call("knock_down", offset.normalized() * 9.0, 0.6)
+			# Зворотний змах туди, куди герой утік.
+			if phase >= 2 and not _second_swing:
+				_second_swing = true
+				_turn_to(hero.global_position, 1.0)
+				_swing(0.8, 1.2)
+				return
 	_kind = ""
+
+func _on_wave(victim: Node3D) -> void:
+	if _hit(victim, HIT.wave) and victim.has_method("knock_down"):
+		var away := victim.global_position - global_position
+		away.y = 0.0
+		victim.call("knock_down", away.normalized() * 7.0, 0.5)
+
+func _waves(count: int, delay: float) -> void:
+	for i in count:
+		_later(delay + i * 0.95, func() -> void:
+			_shake_camera(0.22)
+			ViyHazards.wave(get_parent(), global_position, 2.5, _victims, _on_wave))
+
+# --- коріння та брили ---
+
+func _roots() -> void:
+	var spots: Array = [hero.global_position]
+	for node: Node in get_tree().get_nodes_in_group(&"story_allies"):
+		if spots.size() < 3 + phase and randf() < 0.6:
+			spots.append((node as Node3D).global_position)
+	while spots.size() < 3 + phase:
+		spots.append(hero.global_position + Vector3(randf_range(-4.5, 4.5), 0, randf_range(-4.5, 4.5)))
+	for spot: Vector3 in spots:
+		_eruption(spot, ROOT_WINDUP)
+	# Коріння вздогін: ще двічі під ногами героя.
+	if phase >= 2:
+		for i in 2:
+			_later(0.7 * (i + 1), func() -> void: _eruption(hero.global_position, 0.95))
+
+func _eruption(spot: Vector3, warn: float) -> void:
+	var at := Vector3(spot.x, 0.0, spot.z)
+	var marker := CombatVfx.make_telegraph(WARNING, ROOT_RADIUS)
+	marker.add_to_group(ViyHazards.GROUP)
+	get_parent().add_child(marker)
+	marker.global_position = at + Vector3.UP * 0.07
+	var fill := marker.create_tween()
+	fill.tween_method(func(value: float) -> void:
+		CombatVfx.set_param(marker, &"progress", value), 0.0, 1.0, warn)
+	fill.tween_callback(marker.queue_free)
+	_warn_allies(at, ROOT_RADIUS, warn)
+	_later(warn, func() -> void:
+		_grow_roots(at)
+		AudioManager.play_at(&"stone_break", at, -2.0, 0.8)
+		_hit_area(at, ROOT_RADIUS, HIT.roots))
 
 ## Жмут коренів виривається з підлоги й ховається назад.
 func _grow_roots(at: Vector3) -> void:
@@ -346,74 +523,166 @@ func _grow_roots(at: Vector3) -> void:
 	tween.tween_callback(bunch.queue_free)
 	Fx.puff(get_parent(), at + Vector3.UP * 0.2, Color(0.55, 0.45, 0.35), 1.8, 1.0)
 
+## Брили зі склепіння: третина — прямо на героя, решта — довкола.
+func _rain(count: int) -> void:
+	for i in count:
+		_later(i * 2.8 / count, func() -> void: _drop_rock(i % 3 == 0))
+
+func _drop_rock(on_hero: bool) -> void:
+	var at := hero.global_position
+	if not on_hero:
+		var a := randf() * TAU
+		at += Vector3(sin(a), 0, cos(a)) * randf_range(2.0, 8.0)
+	var offset := at - arena_center
+	offset.y = 0.0
+	if offset.length() > 16.0:
+		at = arena_center + offset.normalized() * 16.0
+	at.y = 0.0
+	_warn_allies(at, ROCK_RADIUS, 1.35)
+	ViyHazards.boulder(get_parent(), at, ROCK_RADIUS, 1.35, _on_rock)
+
+func _on_rock(at: Vector3, radius: float) -> void:
+	_shake_camera(0.07)
+	_hit_area(at, radius, HIT.rock)
+
+# --- клітка з коренів ---
+
+func _snare() -> void:
+	var at := Vector3(hero.global_position.x, 0.0, hero.global_position.z)
+	var marker := CombatVfx.make_telegraph(Color(0.55, 1.0, 0.35, 0.95), 1.35)
+	marker.add_to_group(ViyHazards.GROUP)
+	get_parent().add_child(marker)
+	marker.global_position = at + Vector3.UP * 0.08
+	var fill := marker.create_tween()
+	fill.tween_method(func(value: float) -> void:
+		CombatVfx.set_param(marker, &"progress", value), 0.0, 1.0, 1.0)
+	fill.tween_callback(marker.queue_free)
+	_later(1.0, func() -> void:
+		var gap := Vector2(hero.global_position.x - at.x, hero.global_position.z - at.z).length()
+		if gap <= 1.35 and hero.call("root", CAGE_TIME):
+			_spawn_cage())
+
+func _spawn_cage() -> void:
+	var toward := global_position - hero.global_position
+	toward.y = 0.0
+	toward = toward.normalized() * 0.9
+	var cage: Enemy3D = ENEMY_SCRIPT.new()
+	cage.collision_layer = 4
+	cage.collision_mask = 0
+	cage.configure({"name": "Клітка з коренів", "kind": "totem", "hp": CAGE_HP, "damage": 0.0, "speed": 0.0,
+		"height": 2.6, "xp": 0, "no_elite": true}, 1.0, 1.0)
+	get_parent().add_child(cage)
+	cage.global_position = Vector3(hero.global_position.x, 0.0, hero.global_position.z) + toward
+	cage.setup(hero, ViyHazards.cage_scene(-toward))
+	_cage = cage
+	_cage_left = CAGE_TIME
+	_cage_bite = 1.0
+	cage.died.connect(func(_at: Vector3, _xp: int) -> void:
+		if _cage == cage:
+			_cage = null
+			hero.call("unroot"))
+	AudioManager.play_at(&"stone_break", hero.global_position, 0.0, 1.3)
+	attack_started.emit("caged")
+
+func _tick_cage(delta: float) -> void:
+	if not is_instance_valid(_cage):
+		return
+	_cage_left -= delta
+	_cage_bite -= delta
+	if _cage_bite <= 0.0:
+		_cage_bite = 1.0
+		_hit(hero, HIT.cage)
+	if _cage_left <= 0.0:
+		_release_cage()
+
+func _release_cage() -> void:
+	if is_instance_valid(_cage):
+		_cage.queue_free()
+		hero.call("unroot")
+	_cage = null
+
 # --- погляд ---
 
-func _begin_gaze() -> void:
+func _begin_beams(count: int) -> void:
 	_kind = "gaze"
 	clip("Roar", 0.7)
-	_gaze_hit.clear()
-	_gaze_warn = GAZE_WARN
+	_beam_warn = GAZE_WARN
+	_beam_left = GAZE_TIME
 	var to := hero.global_position - global_position
 	var aim := atan2(to.x, to.z)
 	var side := 1.0 if randf() < 0.5 else -1.0
-	_gaze_from = clampf(aim - 0.75 * side, -1.3, 1.3)
-	_gaze_to = clampf(aim + 0.75 * side, -1.3, 1.3)
-	_gaze_yaw = _gaze_from
-	_beam_marker = CombatVfx.make_line_telegraph(WARNING, arena_length, 1.6, "flames")
-	get_parent().add_child(_beam_marker)
-	_place_marker()
-	_markers.append({"node": _beam_marker, "total": GAZE_WARN})
+	for i in count:
+		var turn := side if i == 0 else -side
+		var from := clampf(aim - (0.75 if count == 1 else 1.1) * turn, -1.4, 1.4)
+		var until := clampf(aim + (0.75 if count == 1 else 0.45) * turn, -1.4, 1.4)
+		var marker := CombatVfx.make_line_telegraph(WARNING, arena_length, 1.6, "flames")
+		get_parent().add_child(marker)
+		var entry := {"from": from, "to": until, "yaw": from, "marker": marker, "beam": null, "hit": {}}
+		_beams.append(entry)
+		_place_marker(entry)
 	AudioManager.play_at(&"boss_roar", global_position, 3.0, 0.7)
 
-func _place_marker() -> void:
-	var direction := Vector3(sin(_gaze_yaw), 0.0, cos(_gaze_yaw))
-	_beam_marker.global_position = Vector3(global_position.x, 0.09, global_position.z) + direction * arena_length * 0.5
-	_beam_marker.rotation.y = _gaze_yaw
+func _place_marker(entry: Dictionary) -> void:
+	var direction := Vector3(sin(entry.yaw), 0.0, cos(entry.yaw))
+	var marker := entry.marker as Node3D
+	marker.global_position = Vector3(global_position.x, 0.09, global_position.z) + direction * arena_length * 0.5
+	marker.rotation.y = entry.yaw
 
-func _tick_gaze(delta: float) -> void:
-	_model.rotation.y = lerp_angle(_model.rotation.y, _gaze_yaw * 0.7, clampf(delta * 3.0, 0.0, 1.0))
-	if _gaze_warn > 0.0:
-		_gaze_warn -= delta
-		CombatVfx.set_param(_beam_marker, &"progress", 1.0 - maxf(_gaze_warn, 0.0) / GAZE_WARN)
-		if _gaze_warn <= 0.0:
-			_gaze_left = GAZE_TIME
+func _clear_beams() -> void:
+	for entry: Dictionary in _beams:
+		(entry.marker as Node).queue_free()
+		if entry.beam != null:
+			(entry.beam as Node).queue_free()
+	_beams.clear()
+
+func _tick_beams(delta: float) -> void:
+	_model.rotation.y = lerp_angle(_model.rotation.y, float(_beams[0].yaw) * 0.7, clampf(delta * 3.0, 0.0, 1.0))
+	if _beam_warn > 0.0:
+		_beam_warn -= delta
+		for entry: Dictionary in _beams:
+			CombatVfx.set_param(entry.marker, &"progress", 1.0 - maxf(_beam_warn, 0.0) / GAZE_WARN)
+		if _beam_warn <= 0.0:
 			AudioManager.play_at(&"ab_dark", global_position, 6.0, 0.6)
 		return
-	_gaze_left -= delta
-	_gaze_yaw = lerpf(_gaze_from, _gaze_to, clampf(1.0 - _gaze_left / GAZE_TIME, 0.0, 1.0))
-	_place_marker()
-	var direction := Vector3(sin(_gaze_yaw), 0.0, cos(_gaze_yaw))
-	var length := arena_length
-	var blocker: Dictionary = _first_pillar(direction, length)
-	if not blocker.is_empty():
-		length = float(blocker.along)
-		if not _gaze_hit.has(blocker.entry.node):
-			_gaze_hit[blocker.entry.node] = true
-			pillar_hit.emit(blocker.entry.node)
-	_show_beam(direction, length)
-	for victim: Node3D in _victims():
-		if _gaze_hit.has(victim):
-			continue
-		var offset := victim.global_position - global_position
-		offset.y = 0.0
-		var distance := offset.length()
-		if distance < 0.5 or distance > length:
-			continue
-		if direction.angle_to(offset / distance) > GAZE_HALF + 0.35 / distance:
-			continue
-		_gaze_hit[victim] = true
-		_hurt(victim, damage * 1.6)
-		if victim.has_method("stun"):
-			victim.call("stun", 1.4)
-		CombatVfx.flash_model(victim, Color(0.6, 0.65, 0.65), 1.2)
-		AudioManager.play_at(&"ice_shatter", victim.global_position, 0.0, 0.6)
-	if _gaze_left <= 0.0:
-		_clear_markers()
-		if _beam != null:
-			_beam.visible = false
+	_beam_left -= delta
+	for entry: Dictionary in _beams:
+		entry.yaw = lerpf(entry.from, entry.to, clampf(1.0 - _beam_left / GAZE_TIME, 0.0, 1.0))
+		_place_marker(entry)
+		var direction := Vector3(sin(entry.yaw), 0.0, cos(entry.yaw))
+		var length := arena_length
+		var blocker: Dictionary = _first_pillar(direction, length)
+		var seen: Dictionary = entry.hit
+		if not blocker.is_empty():
+			length = float(blocker.along)
+			if not seen.has(blocker.entry.node):
+				seen[blocker.entry.node] = true
+				pillar_hit.emit(blocker.entry.node)
+		_show_beam(entry, direction, length)
+		for victim: Node3D in _victims():
+			if seen.has(victim):
+				continue
+			var offset := victim.global_position - global_position
+			offset.y = 0.0
+			var distance := offset.length()
+			if distance < 0.5 or distance > length:
+				continue
+			if direction.angle_to(offset / distance) > GAZE_HALF + 0.35 / distance:
+				continue
+			seen[victim] = true
+			_petrify(victim, HIT.gaze, 1.3)
+	if _beam_left <= 0.0:
+		_clear_beams()
 		_kind = ""
 		clip("Idle")
-		_wait = 2.0
+		_wait = PAUSE[phase - 1]
+
+func _petrify(victim: Node3D, part: float, seconds: float) -> void:
+	if not _hit(victim, part):
+		return
+	if victim.has_method("stun"):
+		victim.call("stun", seconds)
+	CombatVfx.flash_model(victim, Color(0.6, 0.65, 0.65), 1.2)
+	AudioManager.play_at(&"ice_shatter", victim.global_position, 0.0, 0.6)
 
 ## Перша колона на шляху погляду: {"entry", "along"} або порожньо.
 func _first_pillar(direction: Vector3, length: float) -> Dictionary:
@@ -432,15 +701,99 @@ func _first_pillar(direction: Vector3, length: float) -> Dictionary:
 			best = {"entry": entry, "along": along}
 	return best
 
-func _show_beam(direction: Vector3, length: float) -> void:
-	if _beam == null:
-		_beam = Fx.make_beam(Color(0.6, 1.0, 0.85))
-		get_parent().add_child(_beam)
-	_beam.visible = true
+func _show_beam(entry: Dictionary, direction: Vector3, length: float) -> void:
+	if entry.beam == null:
+		var made := Fx.make_beam(Color(1.0, 0.45, 0.3) if phase == 3 else Color(0.6, 1.0, 0.85))
+		get_parent().add_child(made)
+		entry.beam = made
+	var beam := entry.beam as Node3D
 	var from := face_parts.gaze_origin()
 	var to := Vector3(global_position.x, 1.0, global_position.z) + direction * length
-	_beam.global_position = from
+	beam.global_position = from
 	if from.distance_to(to) > 0.1:
-		_beam.look_at(to, Vector3.UP, true)
-	Fx.set_beam(_beam, from.distance_to(to), 1.3, 1.0)
+		beam.look_at(to, Vector3.UP, true)
+	Fx.set_beam(beam, from.distance_to(to), 1.3, 1.0)
 	CombatVfx.impact(get_parent(), to, Color(0.6, 1.0, 0.85), false)
+
+# --- погляд на всю залу ---
+
+## Колона, за якою стоїть point (якщо дивитись від Вія), або порожньо.
+func _cover(point: Vector3) -> Dictionary:
+	var to := point - global_position
+	to.y = 0.0
+	var distance := to.length()
+	if distance < 0.5:
+		return {}
+	var blocker := _first_pillar(to / distance, distance)
+	return blocker.entry if not blocker.is_empty() else {}
+
+func _begin_allgaze() -> void:
+	_kind = "allgaze"
+	clip("Roar", 0.55)
+	_allgaze_left = ALLGAZE_WARN
+	var marker := CombatVfx.make_telegraph(WARNING, arena_length)
+	get_parent().add_child(marker)
+	marker.global_position = Vector3(global_position.x, 0.05, global_position.z)
+	_markers.append({"node": marker, "total": ALLGAZE_WARN})
+	# Де сховатись: золоті кола за кожною цілою колоною.
+	var friends := get_tree().get_nodes_in_group(&"story_allies")
+	var sent := 0
+	for entry: Dictionary in pillars:
+		if int(entry.hits) <= 0:
+			continue
+		var out: Vector3 = (entry.pos as Vector3) - global_position
+		out.y = 0.0
+		var spot: Vector3 = (entry.pos as Vector3) + out.normalized() * 1.75
+		var safe := CombatVfx.make_telegraph(SAFE, 0.95)
+		safe.add_to_group(ViyHazards.GROUP)
+		get_parent().add_child(safe)
+		safe.global_position = Vector3(spot.x, 0.11, spot.z)
+		CombatVfx.set_param(safe, &"progress", 1.0)
+		var away := safe.create_tween()
+		away.tween_interval(ALLGAZE_WARN + 0.3)
+		away.tween_callback(safe.queue_free)
+		# Союзники теж біжать ховатись.
+		if sent < friends.size():
+			(friends[sent] as StoryFighter).hold_at(spot, ALLGAZE_WARN + 0.5)
+			sent += 1
+	AudioManager.play_at(&"boss_roar", global_position, 8.0, 0.55)
+	attack_started.emit("allgaze_warn")
+
+func _tick_allgaze(delta: float) -> void:
+	_allgaze_left -= delta
+	_model.rotation.y = lerp_angle(_model.rotation.y, 0.0, clampf(delta * 3.0, 0.0, 1.0))
+	for entry: Dictionary in _markers:
+		CombatVfx.set_param(entry.node, &"progress", 1.0 - maxf(_allgaze_left, 0.0) / ALLGAZE_WARN)
+	if _allgaze_left > 0.0:
+		return
+	_clear_markers()
+	_shake_camera(0.45)
+	AudioManager.play_at(&"ab_dark", global_position, 10.0, 0.5)
+	CombatVfx.shockwave(get_parent(), global_position, arena_length, Color(0.75, 1.0, 0.9, 0.9), 0.5)
+	var flash := OmniLight3D.new()
+	flash.light_color = Color(0.7, 1.0, 0.85)
+	flash.omni_range = 45.0
+	flash.light_energy = 6.0
+	get_parent().add_child(flash)
+	flash.global_position = face_parts.gaze_origin()
+	var fade := flash.create_tween()
+	fade.tween_property(flash, "light_energy", 0.0, 0.7)
+	fade.tween_callback(flash.queue_free)
+	var used := {}
+	for victim: Node3D in _victims():
+		var cover := _cover(victim.global_position)
+		if cover.is_empty():
+			_petrify(victim, HIT.allgaze, 1.6)
+		else:
+			used[cover.node] = true
+	for node: Node3D in used:
+		pillar_hit.emit(node)
+	_kind = ""
+	clip("Idle")
+	_wait = PAUSE[phase - 1] + 0.8
+	if _trial_left > 0:
+		_trial_left -= 1
+		if _trial_left > 0:
+			_later(1.6, _begin_allgaze)
+		else:
+			trial_done.emit()
