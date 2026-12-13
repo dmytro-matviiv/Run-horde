@@ -484,7 +484,7 @@ static func _door_art(hinge: Node3D, side: float) -> void:
 	var handle := TorusMesh.new()
 	handle.inner_radius = 0.28
 	handle.outer_radius = 0.42
-	mesh(hinge, handle, Vector3(-side * 3.05, 3.1, 0.4), StoryDecor.textured("rock", 1.0, Color(1.6, 1.15, 0.4)), Vector3(PI * 0.5, 0, 0))
+	mesh(hinge, handle, Vector3(-side * 3.05, 2.4, 0.4), StoryDecor.textured("rock", 1.0, Color(1.6, 1.15, 0.4)), Vector3(PI * 0.5, 0, 0))
 
 ## Брама відчиняється: спершу Око розплющується й рве ланцюги, тоді
 ## стулки йдуть усередину і прохід вільний.
