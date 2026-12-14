@@ -271,6 +271,46 @@ static func coins(parent: Node3D, at: Vector3, radius: float, count: int) -> voi
 
 # --- каміння й трава ---
 
+## Неправильна брила з пласкими гранями.
+static func rock_mesh() -> ArrayMesh:
+	if _cache.has("rock"):
+		return _cache["rock"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 771
+	var top := Vector3(0, 1, 0)
+	var bottom := Vector3(0, -1, 0)
+	var upper: Array[Vector3] = []
+	var lower: Array[Vector3] = []
+	for i in 6:
+		var a := TAU * i / 6.0
+		var b := a + TAU / 12.0
+		upper.append(Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(0.75, 1.15) + Vector3(0, rng.randf_range(0.2, 0.6), 0))
+		lower.append(Vector3(cos(b), 0.0, sin(b)) * rng.randf_range(0.75, 1.15) + Vector3(0, rng.randf_range(-0.6, -0.2), 0))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	var faces: Array = []
+	for i in 6:
+		var j := (i + 1) % 6
+		faces.append([top, upper[j], upper[i]])
+		faces.append([upper[i], upper[j], lower[i]])
+		faces.append([upper[j], lower[j], lower[i]])
+		faces.append([bottom, lower[i], lower[j]])
+	for face: Array in faces:
+		var a: Vector3 = face[0]
+		var b: Vector3 = face[1]
+		var c: Vector3 = face[2]
+		# Обхід — за годинниковою стрілкою, якщо дивитись ззовні.
+		if (b - a).cross(c - a).dot(a + b + c) > 0.0:
+			var swap := b
+			b = c
+			c = swap
+		for point: Vector3 in [a, b, c]:
+			tool.add_vertex(point)
+	tool.generate_normals()
+	_cache["rock"] = tool.commit()
+	return _cache["rock"]
+
 ## Великі брили однією сіткою. spots — [[точка, радіус]].
 static func boulders(parent: Node3D, spots: Array, material: Material, seed_: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -278,7 +318,7 @@ static func boulders(parent: Node3D, spots: Array, material: Material, seed_: in
 	var places: Array[Transform3D] = []
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.mesh = ViyHazards.rock_mesh()
+	multi.mesh = rock_mesh()
 	multi.instance_count = spots.size()
 	for i in spots.size():
 		var radius: float = spots[i][1]
@@ -300,7 +340,7 @@ static func rubble(parent: Node3D, spots: Array, size: float, material: Material
 	var places: Array[Transform3D] = []
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.mesh = ViyHazards.rock_mesh()
+	multi.mesh = rock_mesh()
 	multi.instance_count = spots.size() * 4
 	var index := 0
 	for spot: Vector3 in spots:

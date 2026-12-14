@@ -90,6 +90,11 @@ func refresh() -> void:
 			ra = -1
 		if String(b.id) == tracked:
 			rb = -1
+		# Розділ сюжету — перший серед решти.
+		if ra == 1 and a.get("story", false):
+			ra = 0
+		if rb == 1 and b.get("story", false):
+			rb = 0
 		if ra != rb:
 			return ra < rb
 		return int(a.get("lv", 1)) < int(b.get("lv", 1)))
@@ -104,6 +109,8 @@ func refresh() -> void:
 		if QuestBook.is_available(quest) and WorldNpcs.present(quest.giver):
 			offers.append(quest)
 	offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.get("story", false) != b.get("story", false):
+			return a.get("story", false)
 		if int(a.get("lv", 1)) != int(b.get("lv", 1)):
 			return int(a.get("lv", 1)) < int(b.get("lv", 1))
 		return String(a.id) < String(b.id))
@@ -117,6 +124,22 @@ func refresh() -> void:
 		if String(GameState.quests[id].get("state", "")) == "done":
 			done += 1
 	_add_note(Loc.t("Виконано завдань: %d") % done)
+	_add_memories()
+
+## Відкриті спогади: кожен можна переглянути ще раз.
+func _add_memories() -> void:
+	var memories := StoryMemories.unlocked()
+	if memories.is_empty():
+		return
+	_add_heading(Loc.t("Спогади (%d з %d)") % [memories.size(), StoryMemories.TOTAL])
+	for id: String in memories:
+		var button := Button.new()
+		button.text = Loc.t("Пригадати: %s") % Loc.t(StoryMemories.title(id))
+		button.custom_minimum_size = Vector2(0, 46)
+		button.add_theme_font_size_override("font_size", 18)
+		UiTheme.art_secondary(button)
+		button.pressed.connect(func() -> void: MemoryScene.play(get_tree().current_scene, id))
+		_list.add_child(button)
 
 func _add_heading(text: String) -> void:
 	var label := Label.new()
@@ -158,6 +181,11 @@ func _card(quest: Dictionary, mode: String) -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 5)
 	box.add_child(column)
+	if quest.get("story", false):
+		var chapter := Label.new()
+		UiTheme.hud_text(chapter, 14, Color(0.6, 0.95, 0.85))
+		chapter.text = StoryChapters.chapter_title(quest)
+		column.add_child(chapter)
 	# назва й рівень
 	var head := HBoxContainer.new()
 	column.add_child(head)

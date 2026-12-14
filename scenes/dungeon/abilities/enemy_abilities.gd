@@ -8,7 +8,6 @@ class_name EnemyAbilities
 ##                  лишає калюжу вогню чи отрути);
 ##   web          — павутина: снаряд, що сповільнює героя;
 ##   burrow       — пірнає під землю й виринає просто під героєм;
-##   split        — загинувши, розпадається на двох менших;
 ##   ward         — тотем: захищає сусідів (або боса) світними нитками;
 ##   beast        — повадки звіра: стрибок із укусом, кружляння, виття, пасіння;
 ##   leap         — стрибає на героя, приземлення б'є по колу;
@@ -62,12 +61,10 @@ const SCRIPTS := {
 	"lob": preload("res://scenes/dungeon/abilities/lob_ability.gd"),
 	"web": preload("res://scenes/dungeon/abilities/web_ability.gd"),
 	"burrow": preload("res://scenes/dungeon/abilities/burrow_ability.gd"),
-	"split": preload("res://scenes/dungeon/abilities/split_ability.gd"),
 	"ward": preload("res://scenes/dungeon/abilities/ward_ability.gd"),
 	"leap": preload("res://scenes/dungeon/abilities/leap_ability.gd"),
 	"beast": preload("res://scenes/dungeon/abilities/beast_ability.gd"),
 	"lunge": preload("res://scenes/dungeon/abilities/lunge_ability.gd"),
-	"slime_trail": preload("res://scenes/dungeon/abilities/slime_trail_ability.gd"),
 	"grasp": preload("res://scenes/dungeon/abilities/grasp_ability.gd"),
 	"crack_lines": preload("res://scenes/dungeon/abilities/crack_lines_ability.gd"),
 	"chain_spin": preload("res://scenes/dungeon/abilities/chain_spin_ability.gd"),

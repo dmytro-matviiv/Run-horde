@@ -37,8 +37,8 @@ func _ready() -> void:
 	var room := DungeonBuilder.cell_center(Vector2i(19, 29))
 	# 1. Двоє в одній точці.
 	_player.global_position = room + Vector3(0, 0.2, -6.0)
-	var a := _spawn("Склепний слиз", room)
-	var b := _spawn("Склепний слиз", room)
+	var a := _spawn("Кістяк", room)
+	var b := _spawn("Кістяк", room)
 	b.global_position = a.global_position
 	await _wait(1.0)
 	print("PROBE двоє в одній точці -> через 1 с між ними %.2f м" % a.global_position.distance_to(b.global_position))

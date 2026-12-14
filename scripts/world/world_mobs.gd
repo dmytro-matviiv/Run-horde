@@ -13,7 +13,7 @@ const HP_FACTOR := 1.7
 
 ## id -> [номер данжу, символ у карті, індекс у списку цього символу].
 const FROM_DUNGEON := {
-	"slime": [0, "m", 2], "orc": [0, "m", 0], "orc_pyro": [0, "r", 0],
+	"orc": [0, "m", 0], "orc_pyro": [0, "r", 0],
 	"shroomer": [1, "m", 0], "mushling": [1, "w", 0], "blob": [1, "x", 0], "spitter": [1, "r", 0],
 	"frost_troll": [2, "c", 0], "ice_golem": [2, "t", 0], "frost_witch": [2, "r", 0],
 	"ghost": [3, "m", 0], "bone_mage": [3, "r", 0], "bone_worm": [3, "w", 0], "flesh": [3, "x", 0],
@@ -62,6 +62,11 @@ static func custom(id: String) -> Dictionary:
 				"circle_radius": 2.3, "circle_time": [0.7, 1.4]})
 		"skeleton":
 			return DungeonLevels.BONE_SKELETON.duplicate(true)
+		# Лугова ворона: та сама, що в Селі, але без клювання в очі.
+		"crow":
+			return {"name": "Лугова ворона", "model": "res://assets/models/monsters/village/voron.glb", "kind": "melee",
+				"hp": 16.0, "damage": 4.0, "speed": 4.4, "height": 0.8, "hover": 0.9, "xp": 2, "attack_range": 1.3,
+				"cooldown": 0.9}
 	return {}
 
 ## Опис ворога за id (копія; можна міняти).

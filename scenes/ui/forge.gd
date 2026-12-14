@@ -565,7 +565,7 @@ func _detail_buy(base_id: String) -> void:
 		String(base.title) if open else "Ще не знайдено", sub)
 	var body := _detail_body()
 	if not open:
-		_text(body, "Ця річ тобі ще не траплялась. Знайди її в данжі — і Богдан зможе її кувати.", 15, UiTheme.TEXT_DIM)
+		_text(body, "Ця річ тобі ще не траплялась. Знайди її в данжі — і Ратибор зможе її кувати.", 15, UiTheme.TEXT_DIM)
 		_extras(body, base, rarity)
 		_action("Не знайдено", "grey", false, func() -> void: pass)
 		return

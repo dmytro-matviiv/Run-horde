@@ -279,7 +279,7 @@ const BASES := {
 	"world_tree_staff": {"slot": "weapon", "title": "Посох Світового Дерева", "weapon": "druid_staff", "model": "world_tree_staff", "class": "druid",
 		"rarity": "legendary", "base": {"damage": 15, "hp": 25, "mana": 24}, "unique": {"beast_spirit": 20, "lifesteal": 5, "bear_hp": 15},
 		"unique_text": "Дух звіра +20%, вампіризм 5%, ведмідь міцніший на 15%."},
-	# --- Стартові сети класів (Наставниця Дарина) ---
+	# --- Стартові сети класів (Наставниця Горислава) ---
 	# set — назва сету (пізніше: бонуси за 2/3/4 речі), tint — свій колір
 	# сету поверх рідкості, icon — картинка з наявних, поки немає своєї.
 	"knight_hood": {"slot": "helmet", "title": "Шолом мечника", "parts": ["Sword1_Head"], "class": "knight",

@@ -1223,6 +1223,7 @@ func _build_model() -> void:
 				if clip_file.ends_with(".res"):
 					library.add_animation(clip_file.get_basename(), load(CHARACTER_ANIM_DIR + clip_file))
 		anim_player.add_animation_library(&"", library)
+		_model_instance.position.y = CharacterBuilder.SOLE
 		model.add_child(_model_instance)
 		return
 	var built := HeroBuilder.build_model(hero_def)

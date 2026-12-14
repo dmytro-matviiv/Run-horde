@@ -6296,3 +6296,1146 @@ msgstr "Hold on! I will stitch you up with fire."
 
 msgid "Клітка з коренів"
 msgstr "Root Cage"
+
+msgid "Не стій під ним — відкине!"
+msgstr "Don't stand under him — he'll throw you off!"
+
+msgid "Старі гробниці під містом. Орки, кістяки й чаклуни."
+msgstr "Old tombs beneath the town. Orcs, skeletons and sorcerers."
+
+msgid "Печери, де дихає отрутою грибниця. Рої, спороносці, що вибухають, і Грибний Король."
+msgstr "Caves where the fungus breathes poison. Swarms, bursting spore-bearers and the Mushroom King."
+
+msgid "Спороносець"
+msgstr "Spore-bearer"
+
+msgid "Лугова ворона"
+msgstr "Meadow crow"
+
+msgid "Луки за брамою колись були найкращим пасовиськом, а тепер там кишить вороння й руді лисиці. Діти бояться виходити за браму. Прожени їх — шестеро, не більше, і луки знову стануть нашими. Не бійся: вони слабкі."
+msgstr "The meadows beyond the gate were once the best pasture, and now they're teeming with crows and red foxes. The children are afraid to leave. Drive them off — six, no more, and the meadows are ours again. Don't be afraid: they're weak."
+
+msgid "Ворони й лисиці — на луках, просто за брамою на південь. Шестеро, не більше."
+msgstr "Crows and foxes are in the meadows, just south of the gate. Six, no more."
+
+msgid "Прогнати воронів і лисиць на луках"
+msgstr "Drive the crows and foxes from the meadows"
+
+msgid "Мої хлопці не встигають оглядати луки: то ворони, то вовки. Піди по колу: східний край, південь, західний — і гляди, чи нічого не порушено. Просто пройдись, а мені розкажеш, що там."
+msgstr "My lads can't keep up with the meadows: crows one day, wolves the next. Make the rounds: the eastern edge, the south, the western edge — and see that nothing's amiss. Just walk it, and tell me what's there."
+
+msgid "Настоянка з пір'я"
+msgstr "Feather tincture"
+
+msgid "Чорне вороняче пір'я — найкращий закріплювач для зілля, якщо знати як його брати. Шість пір'їн із лугового вороння — і я зварю тобі міцне зілля. Тільки не мни їх, бо вся сила піде."
+msgstr "Black crow feathers are the best fixative for potions, if you know how to take them. Six feathers from the meadow crows — and I'll brew you a strong potion. Just don't crumple them, or all the strength is lost."
+
+msgid "Пір'я беруть у воронів, що кружляють над луками."
+msgstr "Feathers come from the crows circling over the meadows."
+
+msgid "Пір'їна до пір'їни! Тримай, це корисніше за золото — принаймні для мене."
+msgstr "Every feather just right! Here, this is more useful than gold — to me, at least."
+
+msgid "Вороняче пір'я"
+msgstr "Crow feathers"
+
+msgid "Здобути вороняче пір'я"
+msgstr "Get crow feathers"
+
+msgid "Плюваки й грибники розплодились не за правилами — їх щось підживлює. Вони плюються кислотою й псують дерева. Прибери шістьох, і ми побачимо, що буде далі. Тільки не стань у їхню отруту."
+msgstr "Spitters and shroomers have bred against all reason — something is feeding them. They spit acid and spoil the trees. Clear out six, and we'll see what happens next. Just don't step into their poison."
+
+msgid "Гробар Микола"
+msgstr "Gravedigger Mykola"
+
+msgid "з Миколою"
+msgstr "with Mykola"
+
+msgid "до Миколи"
+msgstr "to Mykola"
+
+msgid "Досі чую той стукіт, як заплющу очі. Але вже не копаю, де не просять."
+msgstr "I still hear that knocking when I close my eyes. But I no longer dig where no one asks me to."
+
+msgid "Хлопчик Івасик"
+msgstr "Little Ivas"
+
+msgid "з Івасиком"
+msgstr "with Ivas"
+
+msgid "до Івасика"
+msgstr "to Ivas"
+
+msgid "Я щодня читаю імена. Щоб вони не забулись."
+msgstr "I read the names every day. So they are not forgotten."
+
+msgid "Сюжет: поговори %s"
+msgstr "Story: talk %s"
+
+msgid "Спогади (%d з %d)"
+msgstr "Memories (%d of %d)"
+
+msgid "Пригадати: %s"
+msgstr "Recall: %s"
+
+msgid "Микола"
+msgstr "Mykola"
+
+msgid "Хлопчик"
+msgstr "Boy"
+
+msgid "Олеся"
+msgstr "Olesia"
+
+msgid "Спогад"
+msgstr "Memory"
+
+msgid "Дитячий голос"
+msgstr "A child's voice"
+
+msgid "Незнайомець"
+msgstr "Stranger"
+
+msgid "Ліхтар ще теплий. Миколу звідси не тягли — він сам поставив його на землю."
+msgstr "The lantern is still warm. No one dragged Mykola from here — he set it down himself."
+
+msgid "Сліди чобіт ведуть до старої плити… а від плити назад — жодного."
+msgstr "Boot prints lead to an old slab… and none lead back from it."
+
+msgid "Земля вивернута зсередини. Він не копав униз — щось стукало знизу, а він відкопував."
+msgstr "The earth was turned from the inside. He wasn't digging down — something knocked from below, and he dug it out."
+
+msgid "Ніч перед спуском. Четверо. Нікому не сказавши."
+msgstr "The night before the descent. Four of them. Telling no one."
+
+msgid "Якщо не повернемось — напишіть мені на камені, що я була смішна."
+msgstr "If we don't come back, write on my stone that I was funny."
+
+msgid "Напишемо, що ти була гучна."
+msgstr "We'll write that you were loud."
+
+msgid "А хто напише, якщо не повернеться ніхто?"
+msgstr "And who will write it, if no one comes back?"
+
+msgid "Повернемось. Усі четверо."
+msgstr "We'll come back. All four."
+
+msgid "Стривай… Знову стукає. Просто під ногами."
+msgstr "Wait… it's knocking again. Right under my feet."
+
+msgid "Воно дихає там, унизу. Я відкопав — і мене затягнуло."
+msgstr "It's breathing down there. I dug it open — and it pulled me in."
+
+msgid "Печать не ламали ззовні. Її відчинили зсередини."
+msgstr "The seal wasn't broken from outside. It was opened from within."
+
+msgid "Тепло… там, унизу, тепло…"
+msgstr "Warm… it's so warm down there…"
+
+msgid "Дівчина з вогнем… чому вона така стара?.."
+msgstr "The girl with the fire… why is she so old?.."
+
+msgid "Він просить… підняти… всіх просить…"
+msgstr "He asks… to lift them… he asks everyone…"
+
+msgid "Грибне коло. Вони стоять тут щоночі."
+msgstr "A mushroom ring. They stand here every night."
+
+msgid "Де я?.. Мені снилась дівчина з вогнем у руках. Тільки тепер вона стара."
+msgstr "Where am I?.. I dreamed of a girl with fire in her hands. Only now she is old."
+
+msgid "Стражу… лишайся. Тут тепло, і нікому не боляче."
+msgstr "Warden… stay. It's warm here, and no one gets hurt."
+
+msgid "Олеся йде із заплющеними очима. Тримайся позаду — не близько й не далеко."
+msgstr "Olesia walks with her eyes closed. Stay behind her — not too close, not too far."
+
+msgid "НЕ БУДИ МЕНЕ!"
+msgstr "DON'T WAKE ME!"
+
+msgid "Вона розчинилась у тумані. Повернись до місця, звідки вона вийшла."
+msgstr "She vanished into the mist. Go back to where she started from."
+
+msgid "Я йду… Він просить… підняти…"
+msgstr "I'm coming… He asks… to lift them…"
+
+msgid "Глибоко внизу, де не видно власних рук."
+msgstr "Deep below, where you can't see your own hands."
+
+msgid "Знаєш, чому в безодні не розповідають жартів?"
+msgstr "Do you know why nobody tells jokes in the abyss?"
+
+msgid "Ладо. Не зараз."
+msgstr "Lada. Not now."
+
+msgid "Бо луна…"
+msgstr "Because the echo…"
+
+msgid "Тихо. Чуєте? Щось дихає під нами."
+msgstr "Quiet. Hear that? Something breathes beneath us."
+
+msgid "Лід під брилою вже тече. Той, у каптурі, не поспішає."
+msgstr "The ice under the block is already dripping. The one in the hood is in no hurry."
+
+msgid "Мій."
+msgstr "Mine."
+
+msgid "Прочитаєш — пошкодуєш. Деякі листи мали б розтанути."
+msgstr "Read it and you'll regret it. Some letters ought to melt."
+
+msgid "Зима. Десь далеко від міста. Багато років потому."
+msgstr "Winter. Somewhere far from town. Many years later."
+
+msgid "Якщо читаєш це — ти повернувся."
+msgstr "If you are reading this, you came back."
+
+msgid "Не шукай мене молодою. Я чекала, скільки може чекати людина."
+msgstr "Don't look for me young. I waited as long as a person can wait."
+
+msgid "Потім почала чекати, як чекають дерева."
+msgstr "Then I began to wait the way trees wait."
+
+msgid "П'ять свічок. Не дай згаснути всім разом."
+msgstr "Five candles. Don't let them all go out at once."
+
+msgid "Свічка! Запали, поки не піднялись!"
+msgstr "A candle! Light it before they rise!"
+
+msgid "Темно… Відійдемо. Спробуємо ще раз."
+msgstr "Darkness… Let's fall back. We'll try again."
+
+msgid "…Остап Бойко…"
+msgstr "…Ostap Boiko…"
+
+msgid "…Марія Ткач…"
+msgstr "…Mariia Tkach…"
+
+msgid "…Гнат Вовк…"
+msgstr "…Hnat Vovk…"
+
+msgid "…Олена Зоря…"
+msgstr "…Olena Zoria…"
+
+msgid "…Петро Мельник…"
+msgstr "…Petro Melnyk…"
+
+msgid "Перша північ минула. Чуєш голос? Іди на нього — на площу, до статуї."
+msgstr "The first watch is over. Hear that voice? Follow it — to the square, to the statue."
+
+msgid "Я не кличу! Я читаю. Тут унизу написано імена. Мама казала — то герої."
+msgstr "I'm not calling them! I'm reading. There are names written down here. Mum said they were heroes."
+
+msgid "Святослав, щитоносець. Лада, чарівниця. Северин, лучник. І Страж із руною на долоні."
+msgstr "Sviatoslav, the shield-bearer. Lada, the sorceress. Severyn, the archer. And the Warden with a rune on his palm."
+
+msgid "А внизу рік: коли вони не повернулись. Сорок років тому."
+msgstr "And below is the year they didn't return. Forty years ago."
+
+msgid "Двір казарми. Ще до всього."
+msgstr "The barracks yard. Long before all of it."
+
+msgid "Не лізь поперед щита. Я тримаю — ти б'єш. Запам'ятав?"
+msgstr "Don't run ahead of the shield. I hold — you strike. Got it?"
+
+msgid "Не лізь поперед щита. Я тримаю — ти б'єш. Запам'ятала?"
+msgstr "Don't run ahead of the shield. I hold — you strike. Understood?"
+
+msgid "А як щит зламається?"
+msgstr "And if the shield breaks?"
+
+msgid "Тоді триматиму спиною."
+msgstr "Then I'll hold with my back."
+
+msgid "Ідуть! Тримай браму — і не пускай їх до міста!"
+msgstr "They're coming! Hold the gate — don't let them into the town!"
+
+msgid "Ще хвиля!"
+msgstr "Another wave!"
+
+msgid "Тримай барикаду! Проламають — вважай, вони в місті."
+msgstr "Hold the barricade! If they break it, they're as good as in the town."
+
+msgid "Барикаду проламали! Назад — збираємось знову!"
+msgstr "They broke the barricade! Fall back — we'll regroup!"
+
+msgid "Молот ще гарячий. Стаю з тобою!"
+msgstr "The hammer's still hot. I'm with you!"
+
+msgid "Вила гострі, а кабани мене вже навчили."
+msgstr "My pitchfork is sharp, and the boars have taught me plenty."
+
+msgid "Не горбся. І щит вище — я поряд."
+msgstr "Don't slouch. Shield higher — I'm right beside you."
+
+msgid "Я на даху. Кого бачу — того вже нема."
+msgstr "I'm on the roof. Whoever I see is already gone."
+
+msgid "Відбились! Чуєш — і на інших брамах стихло."
+msgstr "We've beaten them back! Listen — it's gone quiet at the other gates too."
+
+msgid "Відходь! Віддихайся — і ставай знову."
+msgstr "Fall back! Catch your breath, then stand again."
+
+msgid "Святослав…"
+msgstr "Sviatoslav…"
+
+msgid "Тронна зала. Повіка вже піднята."
+msgstr "The throne hall. The eyelid is already raised."
+
+msgid "Стій за мною. Не дивись туди!"
+msgstr "Stay behind me. Don't look there!"
+
+msgid "Чуєш? Не дивись. Я тримаю."
+msgstr "Do you hear? Don't look. I'm holding."
+
+msgid "Святославе, твої руки… вони кам'яні."
+msgstr "Sviatoslav, your hands… they're stone."
+
+msgid "Тоді щит уже не впаде. Біжи."
+msgstr "Then the shield will never fall. Run."
+
+msgid "Вхід до склепів — великий портал у кінці Алеї героїв. Звідти знову тягне холодом. Спустись і прочисть перші зали, щоб мертві не полізли в місто."
+msgstr "The crypt entrance is the great portal at the end of the Heroes' Alley. Cold is seeping from it again. Go down and clear the first halls so the dead don't crawl into town."
+
+msgid "Живий і з чистими руками! Тепер місто спатиме спокійніше."
+msgstr "Alive, and with clean hands! The town will sleep easier now."
+
+msgid "Глибші зали"
+msgstr "Deeper Halls"
+
+msgid "На дні першого підземелля досі сидить Хранитель Склепів. Доки він там, мертві не заспокояться."
+msgstr "The Crypt Keeper still sits at the bottom of the first dungeon. While he is there, the dead will not rest."
+
+msgid "Хранителя здолано. Старі склепи нарешті мовчать."
+msgstr "The Keeper is defeated. The old crypts are silent at last."
+
+msgid "Лопата, що копала назовні"
+msgstr "The Shovel That Dug Outward"
+
+msgid "Біда, мандрівнику. Гробар Ігнат прибіг удосвіта: пропав його помічник Микола. Третю ніч з-під цвинтаря чути стукіт. Розпитай Ігната й глянь сам — мої очі вже не ті, а твої, бачу, ще пам'ятають, куди дивитись."
+msgstr "Trouble, traveller. Gravedigger Ihnat ran to me at dawn: his helper Mykola is gone. For three nights there's been knocking under the graveyard. Ask Ihnat and look for yourself — my eyes aren't what they were, but yours, I see, still remember where to look."
+
+msgid "Гробар Ігнат — на Старому цвинтарі, за північною брамою. А далі — портал у Забуті склепи."
+msgstr "Gravedigger Ihnat is at the Old Graveyard beyond the north gate. Then the portal to the Forgotten Crypts."
+
+msgid "Стривай… Я знаю це обличчя. У мого діда в скрині лежав малюнок — Рунна Варта перед спуском. Чотири постаті, і крайня праворуч — точнісінько ти. Тільки малюнку сорок років."
+msgstr "Wait… I know that face. In my grandfather's chest there was a drawing — the Rune Watch before the descent. Four figures, and the one on the far right is you exactly. Only the drawing is forty years old."
+
+msgid "Розпитати гробаря Ігната на цвинтарі"
+msgstr "Question gravedigger Ihnat at the graveyard"
+
+msgid "Третю ніч стукає з-під землі. Я грішив на кротів, а Микола сміявся: «Кроти так не просяться». Увечері взяв ліхтар і пішов… туди, за огорожу. Глянь там: ліхтар, сліди, лопата."
+msgstr "Three nights now something knocks under the ground. I blamed moles, and Mykola laughed: \"Moles don't ask like that.\" In the evening he took a lantern and went… over there, past the fence. Look: the lantern, the tracks, the shovel."
+
+msgid "Оглянути ліхтар"
+msgstr "Inspect lantern"
+
+msgid "Знайти ліхтар Миколи"
+msgstr "Find Mykola's lantern"
+
+msgid "Оглянути сліди"
+msgstr "Inspect tracks"
+
+msgid "Простежити, куди вели сліди"
+msgstr "Follow where the tracks led"
+
+msgid "Оглянути лопату"
+msgstr "Inspect shovel"
+
+msgid "Оглянути, де копав Микола"
+msgstr "Look where Mykola was digging"
+
+msgid "Спуститись у Забуті склепи й здолати Хранителя"
+msgstr "Go down into the Forgotten Crypts and defeat the Keeper"
+
+msgid "Місто, що спить стоячи"
+msgstr "The Town That Sleeps Standing"
+
+msgid "Бачиш, як на ринку зранку всі позіхають? Ночами люди йдуть до лісу з заплющеними очима. Торговку Олесю знайшли під ліщиною, босу. Простеж за нею цієї ночі. Тільки не буди: підійдеш надто близько — закричить, і на крик вийдуть ті, хто її кличе."
+msgstr "Seen how everyone yawns at the market in the morning? At night people walk to the forest with their eyes shut. We found the trader Olesia under a hazel, barefoot. Follow her tonight. Just don't wake her: get too close and she'll scream, and those calling her will come at the cry."
+
+msgid "Тримайся позаду Олесі: не надто близько й не загуби. А тоді — у Грибні нетрі."
+msgstr "Stay behind Olesia: not too close, and don't lose her. Then — into the Fungal Thickets."
+
+msgid "Вона прокинулась і пам'ятає сон. Каже, бачила дівчину з вогнем у руках… тільки тепер та дівчина стара."
+msgstr "She woke up and remembers the dream. Says she saw a girl with fire in her hands… only now that girl is old."
+
+msgid "Простежити за сновидою Олесею"
+msgstr "Follow the sleepwalking Olesia"
+
+msgid "Випалити грибницю: здолати Грибного Короля"
+msgstr "Burn out the mycelium: defeat the Mushroom King"
+
+msgid "Лист на твоє ім'я"
+msgstr "A Letter in Your Name"
+
+msgid "Таке буває раз на вік: лист у брилі льоду. На брилі — руна, точнісінько як у тебе на долоні. Виставляю сьогодні. Є лише одна заковика: хтось у каптурі вже прийшов зі своїм гаманцем. І лід тане — попливе чорнило, і читати буде нічого. Торгуйся швидко."
+msgstr "Once in a lifetime: a letter frozen in a block of ice. On the block is a rune just like the one on your palm. I'm putting it up today. One catch: someone in a hood has already come with a purse. And the ice is melting — the ink will run and there'll be nothing to read. Bid fast."
+
+msgid "Торги за лист — у мене. Лід не чекає."
+msgstr "The bidding for the letter is at my stall. The ice won't wait."
+
+msgid "«Не шукай мене молодою. Л.» …Остап довго мовчить. Цей почерк… Ні, не може бути. Сорок років тому одна дівчина писала мені точнісінько такими гачками."
+msgstr "\"Don't look for me young. L.\" …Ostap is silent a long while. That handwriting… No, it can't be. Forty years ago a girl wrote to me with exactly those little hooks."
+
+msgid "Перемогти на торгах за лист у льоду"
+msgstr "Win the auction for the letter in ice"
+
+msgid "Крижаний архів: здолати Інейного Дракона"
+msgstr "The frozen archive: defeat the Rime Dragon"
+
+msgid "Хто кличе мертвих на ім'я"
+msgstr "Who Calls the Dead by Name"
+
+msgid "Мертві встають, коли хтось уночі називає їх на ім'я. Я чув: голос тонкий, дитячий. Постій зі мною варту: п'ять свічок — п'ять могил. Доки горять, мертві не підведуться високо. Згасне — запали знову. Як мине перша північ — підеш на голос."
+msgstr "The dead rise when someone calls them by name at night. I heard it: a thin voice, a child's. Stand watch with me: five candles — five graves. While they burn, the dead can't rise high. If one goes out, light it again. When the first watch passes, follow the voice."
+
+msgid "Свічки чекають на цвинтарі. Потім знайди того, хто читає імена."
+msgstr "The candles are waiting at the graveyard. Then find whoever is reading the names."
+
+msgid "Твоє ім'я на камені. І рік смерті — той самий, коли Варта пішла вниз. Сорок років тому."
+msgstr "Your name on the stone. And the year of death is the very year the Watch went down. Forty years ago."
+
+msgid "Нічна варта: тримати п'ять свічок"
+msgstr "Night watch: keep the five candles lit"
+
+msgid "Знайти того, хто читає імена (біля статуї на площі)"
+msgstr "Find the one reading the names (by the statue on the square)"
+
+msgid "Я не кличу! Я читаю. Тут унизу написано імена, мама казала — то герої. Святослав, щитоносець. Лада, чарівниця. Северин, лучник. І Страж із руною на долоні. А ще рік, коли вони не повернулись, — сорок років тому."
+msgstr "I'm not calling them! I'm reading. There are names written down here, mum said they were heroes. Sviatoslav, the shield-bearer. Lada, the sorceress. Severyn, the archer. And the Warden with a rune on his palm. And the year they didn't come back — forty years ago."
+
+msgid "Спуститись на Кістяний Погост: здолати Кістяного Володаря"
+msgstr "Go down to the Bone Yard and defeat the Bone Lord"
+
+msgid "Облога Прихистку"
+msgstr "The Siege of the Haven"
+
+msgid "Орда! Ідуть одразу на чотири брами. Людей у мене — як кіт наплакав, на всіх не вистачить. Обирай, яку браму тримаєш сам. На решті стануть мої, а кому ти колись допоміг — прийдуть на твій мур."
+msgstr "The Horde! Coming at all four gates at once. I've got precious few men, not enough for all of them. Choose which gate you hold yourself. Mine will stand at the rest, and whoever you once helped will come to your wall."
+
+msgid "Обери браму в мене й утримай її."
+msgstr "Choose a gate with me and hold it."
+
+msgid "Стоїть місто. А Провісник… ти чув, що він сказав, падаючи? «Він прокидається. Скажи щитоносцю — хай тримає». Якому щитоносцю? Ходімо на площу — там коїться щось дивне."
+msgstr "The town stands. And the Herald… did you hear what he said as he fell? \"He is waking. Tell the shield-bearer to hold.\" What shield-bearer? Come to the square — something strange is happening there."
+
+msgid "Утримати обрану браму"
+msgstr "Hold the chosen gate"
+
+msgid "Здолати Провісника Загибелі"
+msgstr "Defeat the Herald of Doom"
+
+msgid "Акт %s · розділ %d"
+msgstr "Act %s · chapter %d"
+
+msgid "Уламок печаті"
+msgstr "Seal Shard"
+
+msgid "Зламана зсередини. Спогад повернеться в місті"
+msgstr "Broken from within. The memory will return in town"
+
+msgid "Грибниця всихає — місто прокидається"
+msgstr "The mycelium withers — the town wakes"
+
+msgid "Крижаний архів"
+msgstr "The Frozen Archive"
+
+msgid "«Не шукай мене молодою. Л.»"
+msgstr "\"Don't look for me young. L.\""
+
+msgid "Щит Кістяного Володаря"
+msgstr "The Bone Lord's Shield"
+
+msgid "Точнісінько як у статуї на площі"
+msgstr "Just like the one on the statue in the square"
+
+msgid "Провісник падає"
+msgstr "The Herald Falls"
+
+msgid "«Скажи щитоносцю — хай тримає…»"
+msgstr "\"Tell the shield-bearer to hold…\""
+
+msgid "Якщо читаєш це — ти повернувся.\nЯ знала, що руна тебе не відпустить.\n\nНе вір тому, хто скаже, що печаті зламала Орда.\nНе шукай мене молодою.\n\n— Л."
+msgstr "If you are reading this, you came back.\nI knew the rune would not let you go.\n\nDon't believe anyone who says the Horde broke the seals.\nDon't look for me young.\n\n— L."
+
+msgid "Сюжет чекає в Прихистку"
+msgstr "The story awaits in the Haven"
+
+msgid "Зламана печать"
+msgstr "Broken Seal"
+
+msgid "її проламали зсередини"
+msgstr "broken through from within"
+
+msgid "«Стражу… лишайся. Тут тепло, і нікому не боляче»"
+msgstr "\"Warden… stay. It's warm here, and no one gets hurt\""
+
+msgid "голос Лади"
+msgstr "Lada's voice"
+
+msgid "Це сон, а не друзі"
+msgstr "It's a dream, not your friends"
+
+msgid "не бий ілюзії — вони вибухають спорами"
+msgstr "don't strike the illusions — they burst into spores"
+
+msgid "«Воно дихає там, унизу. Я відкопав — і мене затягнуло»"
+msgstr "\"It's breathing down there. I dug it open — and it pulled me in\""
+
+msgid "«Печать не ламали ззовні»"
+msgstr "\"The seal wasn't broken from outside\""
+
+msgid "«Її відчинили зсередини»"
+msgstr "\"It was opened from within\""
+
+msgid "Лист із крижаної брили"
+msgstr "The letter from the ice"
+
+msgid "Сховати лист"
+msgstr "Put the letter away"
+
+msgid "Торги: лист у брилі льоду"
+msgstr "Auction: the letter in ice"
+
+msgid "Незнайомець: «Цей лист не для тебе.»"
+msgstr "Stranger: \"That letter isn't for you.\""
+
+msgid "Незнайомець: «Відступися, поки можеш.»"
+msgstr "Stranger: \"Back off while you still can.\""
+
+msgid "Мирон: «Раз!.. Хто більше? Лід не чекає!»"
+msgstr "Myron: \"Going once!.. Who bids more? The ice won't wait!\""
+
+msgid "Незнайомець: «Ти навіть не пам'ятаєш, хто це писав.»"
+msgstr "Stranger: \"You don't even remember who wrote it.\""
+
+msgid "Лід тане. Чия ставка буде останньою — тому й лист."
+msgstr "The ice is melting. Whoever bids last gets the letter."
+
+msgid "Відступити"
+msgstr "Back off"
+
+msgid "Веде: ти"
+msgstr "Leading: you"
+
+msgid "Веде: незнайомець у каптурі"
+msgstr "Leading: the hooded stranger"
+
+msgid "Стартова ціна"
+msgstr "Starting price"
+
+msgid "%d золота"
+msgstr "%d gold"
+
+msgid "У тебе: %d"
+msgstr "You have: %d"
+
+msgid "Вогонь перед спуском"
+msgstr "A Fire Before the Descent"
+
+msgid "Жарт, який не закінчили"
+msgstr "The Joke Never Finished"
+
+msgid "Лист біля вікна"
+msgstr "A Letter by the Window"
+
+msgid "Я тримаю — ти б'єш"
+msgstr "I Hold — You Strike"
+
+msgid "Щит над головою"
+msgstr "A Shield Overhead"
+
+msgid "РУННА ВАРТА\nСвятослав · Лада · Северин\nі Страж із руною\nне повернулись"
+msgstr "RUNE WATCH\nSviatoslav · Lada · Severyn\nand the Warden with a rune\nnever returned"
+
+msgid "Південна брама"
+msgstr "South Gate"
+
+msgid "Північна брама"
+msgstr "North Gate"
+
+msgid "Східна брама"
+msgstr "East Gate"
+
+msgid "Західна брама"
+msgstr "West Gate"
+
+msgid "Остап Бойко"
+msgstr "Ostap Boiko"
+
+msgid "Марія Ткач"
+msgstr "Mariia Tkach"
+
+msgid "Гнат Вовк"
+msgstr "Hnat Vovk"
+
+msgid "Олена Зоря"
+msgstr "Olena Zoria"
+
+msgid "Петро Мельник"
+msgstr "Petro Melnyk"
+
+msgid "Обери браму в вартового Івана"
+msgstr "Choose a gate with sentry Ivan"
+
+msgid "Тримай: %s"
+msgstr "Hold: %s"
+
+msgid "Незнайомець у каптурі вже кладе гаманець на прилавок. Лід під брилою тече. Торгуватимешся?"
+msgstr "A hooded stranger is already laying a purse on the counter. The ice under the block is dripping. Will you bid?"
+
+msgid "Торгуватися за лист"
+msgstr "Bid for the letter"
+
+msgid "Незнайомець забрав лот… але лід тримає. Мирон виставить його ще раз."
+msgstr "The stranger took the lot… but the ice is holding. Myron will put it up again."
+
+msgid "Олеся вирушає, щойно підійдеш"
+msgstr "Olesia sets off as soon as you come close"
+
+msgid "Олеся застигла. Прожени тих, хто прийшов на крик!"
+msgstr "Olesia has frozen. Drive off whoever came at her cry!"
+
+msgid "Вона здригнулась — відійди!"
+msgstr "She flinched — back off!"
+
+msgid "Занадто близько!"
+msgstr "Too close!"
+
+msgid "Вона губиться в тумані — ближче!"
+msgstr "She's fading into the mist — get closer!"
+
+msgid "Тримаєш відстань"
+msgstr "Keeping your distance"
+
+msgid "Почати нічну варту"
+msgstr "Start the night watch"
+
+msgid "Нічна варта: %d с · свічок горить %d з 5"
+msgstr "Night watch: %d s · %d of 5 candles burning"
+
+msgid "Яку браму тримаєш сам?"
+msgstr "Which gate will you hold?"
+
+msgid "Прийдуть на поміч: %s."
+msgstr "Coming to help: %s."
+
+msgid "Біжи: %s. Орда вже близько!"
+msgstr "Run: %s. The Horde is close!"
+
+msgid "До брами: %d м"
+msgstr "%d m to the gate"
+
+msgid "Повертайся до брами!"
+msgstr "Get back to the gate!"
+
+msgid "Барикада %d%% · хвиля %d з %d · ворогів: %d"
+msgstr "Barricade %d%% · wave %d of %d · enemies: %d"
+
+msgid "Акт I завершено"
+msgstr "Act I complete"
+
+msgid "Ім'я на камені чекає"
+msgstr "The name on the stone awaits"
+
+msgid "Спогади можна переглянути знову — в журналі завдань"
+msgstr "You can rewatch memories in the quest journal"
+
+msgid "Лопата гробаря Третяка"
+msgstr "Gravedigger Tretiak's shovel"
+
+msgid "Третяк живий!"
+msgstr "Tretiak is alive!"
+
+msgid "Всеволод"
+msgstr "Vsevolod"
+
+msgid "Ратибор"
+msgstr "Ratybor"
+
+msgid "Боримир"
+msgstr "Borymyr"
+
+msgid "Яромир"
+msgstr "Yaromyr"
+
+msgid "Горислава"
+msgstr "Horyslava"
+
+msgid "Чеслава"
+msgstr "Cheslava"
+
+msgid "Звенислава"
+msgstr "Zvenyslava"
+
+msgid "Лютобора"
+msgstr "Lesia"
+
+msgid "Ця річ тобі ще не траплялась. Знайди її в данжі — і Ратибор зможе її кувати."
+msgstr "You haven't come across this item yet. Find it in a dungeon and Ratybor will be able to forge it."
+
+msgid "Зілля Чеслави"
+msgstr "Cheslava's Potions"
+
+msgid "Ага, новенький! Я — Горислава. Тридцять зим одягаю героїв Прихистку, тож слухай уважно: у підземеллі вчитися буде пізно."
+msgstr "Aha, a newcomer! I'm Horyslava. I've been dressing Haven's heroes for thirty winters, so listen closely: down in the dungeon it's too late to learn."
+
+msgid "Наставниця Горислава"
+msgstr "Mentor Horyslava"
+
+msgid "Старійшина Боримир"
+msgstr "Elder Borymyr"
+
+msgid "зі Старійшиною Боримиром"
+msgstr "with Elder Borymyr"
+
+msgid "до Старійшини Боримира"
+msgstr "to Elder Borymyr"
+
+msgid "з Наставницею Гориславою"
+msgstr "with Mentor Horyslava"
+
+msgid "до Наставниці Горислави"
+msgstr "to Mentor Horyslava"
+
+msgid "Коваль Ратибор"
+msgstr "Blacksmith Ratybor"
+
+msgid "з Ковалем Ратибором"
+msgstr "with Blacksmith Ratybor"
+
+msgid "до Коваля Ратибора"
+msgstr "to Blacksmith Ratybor"
+
+msgid "Аукціоніст Твердислав"
+msgstr "Auctioneer Tverdyslav"
+
+msgid "з Аукціоністом Твердиславом"
+msgstr "with Auctioneer Tverdyslav"
+
+msgid "до Аукціоніста Твердислава"
+msgstr "to Auctioneer Tverdyslav"
+
+msgid "Зіллярка Чеслава"
+msgstr "Potion maker Cheslava"
+
+msgid "із Зілляркою Чеславою"
+msgstr "with Potion maker Cheslava"
+
+msgid "до Зіллярки Чеслави"
+msgstr "to Potion maker Cheslava"
+
+msgid "Торговка Милава"
+msgstr "Trader Mylava"
+
+msgid "з Торговкою Милавою"
+msgstr "with Trader Mylava"
+
+msgid "до Торговки Милави"
+msgstr "to Trader Mylava"
+
+msgid "Вартовий Ждан"
+msgstr "Guard Zhdan"
+
+msgid "з Вартовим Жданом"
+msgstr "with Guard Zhdan"
+
+msgid "до Вартового Ждана"
+msgstr "to Guard Zhdan"
+
+msgid "Пастух Яромир"
+msgstr "Shepherd Yaromyr"
+
+msgid "з Пастухом Яромиром"
+msgstr "with Shepherd Yaromyr"
+
+msgid "до Пастуха Яромира"
+msgstr "to Shepherd Yaromyr"
+
+msgid "Фермер Горазд"
+msgstr "Farmer Horazd"
+
+msgid "з Фермером Гораздом"
+msgstr "with Farmer Horazd"
+
+msgid "до Фермера Горазда"
+msgstr "to Farmer Horazd"
+
+msgid "Мірошник Будимир"
+msgstr "Miller Budymyr"
+
+msgid "з Мірошником Будимиром"
+msgstr "with Miller Budymyr"
+
+msgid "до Мірошника Будимира"
+msgstr "to Miller Budymyr"
+
+msgid "Пан Всеволод"
+msgstr "Lord Vsevolod"
+
+msgid "з Паном Всеволодом"
+msgstr "with Lord Vsevolod"
+
+msgid "до Пана Всеволода"
+msgstr "to Lord Vsevolod"
+
+msgid "з Звениславою"
+msgstr "with Zvenyslava"
+
+msgid "до Звенислави"
+msgstr "to Zvenyslava"
+
+msgid "Мисливець Лютобор"
+msgstr "Hunter Liutobor"
+
+msgid "з Мисливцем Лютобором"
+msgstr "with Hunter Liutobor"
+
+msgid "до Мисливця Лютобора"
+msgstr "to Hunter Liutobor"
+
+msgid "Десятник Ратмир"
+msgstr "Foreman Ratmyr"
+
+msgid "з Десятником Ратмиром"
+msgstr "with Foreman Ratmyr"
+
+msgid "до Десятника Ратмира"
+msgstr "to Foreman Ratmyr"
+
+msgid "Гробар Некрас"
+msgstr "Gravedigger Nekras"
+
+msgid "з Гробарем Некрасом"
+msgstr "with Gravedigger Nekras"
+
+msgid "до Гробаря Некраса"
+msgstr "to Gravedigger Nekras"
+
+msgid "Сотник Ростислав"
+msgstr "Captain Rostyslav"
+
+msgid "з Сотником Ростиславом"
+msgstr "with Captain Rostyslav"
+
+msgid "до Сотника Ростислава"
+msgstr "to Captain Rostyslav"
+
+msgid "Аукціон: купили %s — забери золото в Твердислава"
+msgstr "Auction: %s sold — collect your gold from Tverdyslav"
+
+msgid "Возій Горазд"
+msgstr "Carter Horazd"
+
+msgid "Лицарка Горислава"
+msgstr "Dame Horyslava"
+
+msgid "Ласкаво просимо до Прихистку, мандрівнику! Я Ждан, вартовий брами. Таких, як ти, тут зустрічають не з хлібом-сіллю, а зі списком справ — бо за мурами неспокійно. Біжи до Старійшини Боримира — прямо вулицею, через ринок, він біля порталу. А за добрий почин він тебе не обділить."
+msgstr "Welcome to the Haven, traveler! I'm Zhdan, the gate guard. Folks like you aren't greeted with bread and salt here, but with a to-do list — it's restless beyond the walls. Run to Elder Borymyr — straight down the street, past the market, he's by the portal. He won't leave you empty-handed for a good start."
+
+msgid "Старійшина Боримир — біля великого порталу: вулицею через ринок і до кінця Алеї героїв. Не барись!"
+msgstr "Elder Borymyr is by the great portal: down the street past the market to the end of the Heroes' Alley. Don't dawdle!"
+
+msgid "Ага, новий мандрівник! Ждан уже встиг передати, що ти йдеш. Ось, візьми — для початку тобі знадобиться хоч щось на голову. Обирай, ким хочеш стати: від цього залежить, що ти носитимеш."
+msgstr "Aha, a new traveler! Zhdan already sent word you were coming. Here, take this — you'll need something for your head to start with. Choose who you want to be: it decides what you'll wear."
+
+msgid "Дійти до Старійшини Боримира біля порталу"
+msgstr "Reach Elder Borymyr by the portal"
+
+msgid "Тепер дітям можна гратися на траві. Дякую! Ось тобі ще річ, що стане в пригоді. Обирай уважно — повернути не вийде. Тепер зайди в кузню до Ратибора — він давно шукає когось із міцними руками."
+msgstr "Now the children can play on the grass. Thank you! Here's something that will come in handy. Choose carefully — you can't give it back. Now go to Ratybor's forge — they've long been looking for someone with strong hands."
+
+msgid "Чудово, свіжі й цілі! Дякую. А тобі — взуття мандрівника: у ньому легше йти далеко. Обирай. А тепер покажися Наставниці Гориславі в казармі — вона вирішить, чи ти готовий."
+msgstr "Wonderful, fresh and whole! Thank you. And for you — traveler's footwear: it makes long walks easier. Choose. Now go show yourself to Mentor Horyslava in the barracks — she'll decide whether you're ready."
+
+msgid "Живий і навіть не подряпаний! Тепер тримай зброю — вона вирішує, ким ти будеш у бою. Обирай, що тобі ближче: меч, щит, жезл, лук чи посох. Далі — по-дорослому: Пастух Яромир за брамою не дає ради з вовками, а Старійшина чує стогін із порталу."
+msgstr "Alive and not even scratched! Now take a weapon — it decides who you'll be in battle. Pick what suits you: sword, shield, wand, bow or staff. From here on it's grown-up work: Shepherd Yaromyr beyond the gate can't handle the wolves, and the Elder hears moaning from the portal."
+
+msgid "Пампуха! Ти моя пустунка! Ну дякую, друже, ти не уявляєш, як це для мене важливо. До речі, Фермер Горазд на заході лютує — круки доїдають його жито. Підсоби йому."
+msgstr "Pampukha! You little rascal! Thank you, friend, you have no idea how much this means to me. By the way, Farmer Horazd in the west is fuming — crows are eating up his rye. Lend him a hand."
+
+msgid "Рекс! Ти ж мій розумник! Ох, мандрівнику, як же я тобі вдячний. Не знаю, як віддячити… А мірошник Будимир бідкався, що вітер розкидав снопи з воза. Сходи до млина."
+msgstr "Rex! My clever boy! Oh traveler, I'm so grateful. I don't know how to repay you… And Miller Budymyr was fretting that the wind scattered sheaves off his cart. Go to the mill."
+
+msgid "Тихо, нарешті! Тримай: це борошно на чорний день, а це за працю. І ще чув: у пана Всеволода на сході біда — дочка пропала. Поспіши до маєтку."
+msgstr "Quiet at last! Here: this flour is for a rainy day, and this for your work. Also, I heard there's trouble at Lord Vsevolod's in the east — his daughter is missing. Hurry to the manor."
+
+msgid "Зникла Звенислава"
+msgstr "Zvenyslava is missing"
+
+msgid "Мандрівнику, прошу тебе. Моя дочка Звенислава пішла вчора по трави до лісу — і не повернулась. Слуги кажуть, що бачили на узліссі вовків. Мисливець Лютобор, що живе на заході, знає ліс як свої п'ять пальців. Знайди його й дізнайся, що бачив."
+msgstr "Traveler, I beg you. My daughter Zvenyslava went into the forest for herbs yesterday — and didn't come back. The servants say they saw wolves at the forest edge. Hunter Liutobor, who lives in the west, knows the forest like the back of his hand. Find him and learn what he saw."
+
+msgid "Мисливець Лютобор живе на заході, на узліссі. Швидше, поки не пізно."
+msgstr "Hunter Liutobor lives in the west, at the forest edge. Hurry, before it's too late."
+
+msgid "Звенислава… мала моя Звенислава. Кажеш, Лютобор щось знайшов? Тоді не гайся."
+msgstr "Zvenyslava… my little Zvenyslava. You say Liutobor found something? Then don't delay."
+
+msgid "Знайти мисливця Лютобора на узліссі"
+msgstr "Find Hunter Liutobor at the forest edge"
+
+msgid "Розігнати вовків біля Звенислави"
+msgstr "Drive off the wolves around Zvenyslava"
+
+msgid "Ох… ти знайшов мене! Я так боялась! Вони кружляли і кружляли… Благаю, відведи мене звідси, скоріше. Йдемо до Старійшини Боримира в Прихисток — там нас ніхто не зачепить. Тільки не кидай мене, будь ласка!"
+msgstr "Oh… you found me! I was so scared! They kept circling and circling… Please take me away from here, quickly. Let's go to Elder Borymyr in the Haven — no one will touch us there. Just don't leave me, please!"
+
+msgid "Боримире, прошу, захисти мене! Мені тільки б до тата… Дякую тобі, мій герой, ти урятував мені життя."
+msgstr "Borymyr, please, protect me! I only want to get to my father… Thank you, my hero, you saved my life."
+
+msgid "Провести Звениславу до Старійшини Боримира"
+msgstr "Escort Zvenyslava to Elder Borymyr"
+
+msgid "Звенислава в безпеці, і це завдяки тобі. Її батько, Всеволод, місця собі не знаходить. Піди до маєтку на схід — він захоче особисто подякувати."
+msgstr "Zvenyslava is safe, and it's thanks to you. Her father, Vsevolod, is beside himself. Go to the manor in the east — he'll want to thank you in person."
+
+msgid "Маєток Всеволода — на сході долини, за перехрестям."
+msgstr "Vsevolod's manor is in the east of the valley, past the crossroads."
+
+msgid "Прийти до маєтку Всеволода"
+msgstr "Come to Vsevolod's manor"
+
+msgid "Вона! Цілісінька… Дякую тобі, мандрівнику. Це більше, ніж золото. Мисливець Лютобор на узліссі просив прислати когось тямущого — звір там геть знахабнів."
+msgstr "It's hers! Not a scratch… Thank you, traveler. This is worth more than gold. Hunter Liutobor at the forest edge asked for someone capable — the beasts there have grown far too bold."
+
+msgid "Тут завівся кабан-велетень — хтось його вже прозвав Ікластим Вожаком. Він розгромив два мисливські табори й хату старого Ратмира. Мені самому не впоратись. Допоможи: ти ще молодий, але швидкий."
+msgstr "A giant boar has turned up here — someone has already nicknamed it the Tusked Alpha. It wrecked two hunting camps and old Ratmyr's house. I can't handle it alone. Help me: you're still young, but quick."
+
+msgid "Ліс видихнув. Дякую, воїне. Ось, візьми — тобі тепер потрібніше. А гробар Некрас на півночі не спить уже тиждень: на цвинтарі ворушаться мертві."
+msgstr "The forest breathes out. Thank you, warrior. Here, take this — you need it more now. And Gravedigger Nekras in the north hasn't slept for a week: the dead are stirring in the graveyard."
+
+msgid "Шось там було, відчуваю. Але нехай. Ти зробив своє, а я — своє. Тримай. Десятник Ратмир із каменярні на північному сході теж гукає на допомогу."
+msgstr "There was something in there, I can feel it. But never mind. You did your part, and I'll do mine. Here. Foreman Ratmyr from the quarry in the northeast is also calling for help."
+
+msgid "Відчуваю, як загудів сам воздух. Ось тобі, дорогенький, оберіг і ще дещо. Пан Всеволод присилав гонця: розбійники знову підняли голови. Повертайся до маєтку."
+msgstr "I can feel the very air hum. Here, dearie, a charm and something else. Lord Vsevolod sent a messenger: the bandits are raising their heads again. Go back to the manor."
+
+msgid "Скінчено. Тепер я можу спати спокійно. Дякую, друже, ти зробив більше, ніж твоє золото. На перевалі, на самій півночі, тримає лінію Сотник Ростислав. Йому потрібен саме такий боєць."
+msgstr "It's over. Now I can sleep in peace. Thank you, friend, you've done more than your gold is worth. Up at the pass, in the far north, Captain Rostyslav holds the line. They need exactly a fighter like you."
+
+msgid "Я Ростислав, сотник перевалу. Ми тримаємо тут лінію, але берсерки з півночі підступають щоночі. Щоб вистояти, треба прорідити їхні лави. Шість голів — і ми протримаємось ще місяць."
+msgstr "I'm Rostyslav, captain of the pass. We hold the line here, but northern berserkers close in every night. To hold out, we must thin their ranks. Six heads — and we'll last another month."
+
+msgid "Не поспішай у склепи з голими руками. Зайди спершу до зіллярки Чеслави — її ятка на ринку, біля фонтана. Скажи, що від мене: вона дасть із собою зілля й навчить, як ним користуватися."
+msgstr "Don't rush into the crypts empty-handed. First drop by Potion maker Cheslava — her stall is at the market, by the fountain. Tell her I sent you: she'll give you potions to take along and teach you how to use them."
+
+msgid "Чеслава торгує зіллям на ринку, біля фонтана. Без зілля в склепи не пущу."
+msgstr "Cheslava sells potions at the market, by the fountain. I won't let you into the crypts without potions."
+
+msgid "Від Боримира? Тоді перші зілля — за мій рахунок. Одне вже в комірці: у бою тисни кружечок із пляшечкою. Інші ставиш у комірку через торбу, там же можна продати чи викинути. Кращі зілля зварю, як підростеш: з п'ятого рівня, а далі з десятого."
+msgstr "From Borymyr? Then your first potions are on me. One is already in the slot: in battle, press the round button with the bottle. Put others into the slot from your bag, where you can also sell or discard them. I'll brew better potions as you grow: from level five, and then from level ten."
+
+msgid "Знайти зіллярку Чеславу на ринку"
+msgstr "Find Potion maker Cheslava at the market"
+
+msgid "Вхід до склепів — великий портал у кінці Алеї героїв. Третю ніч з нього чути стогін, а гробар Третяк спустився туди — і не повернувся. Спустись, знайди його сліди й проклади собі шлях крізь першу залу."
+msgstr "The way into the crypts is the great portal at the end of the Heroes' Alley. For three nights moaning has come from it, and Gravedigger Tretiak went down there — and never returned. Go down, find his tracks and fight your way through the first hall."
+
+msgid "Знайти сліди гробаря Третяка в склепах"
+msgstr "Find traces of Gravedigger Tretiak in the crypts"
+
+msgid "Сліди Третяка"
+msgstr "Tretiak's tracks"
+
+msgid "Хранитель Склепів... Отже, легенди правдиві. Третяк живий — він ховався в бічній ніші. Дякую тобі."
+msgstr "The Keeper of the Crypts… So the legends are true. Tretiak is alive — he was hiding in a side niche. Thank you."
+
+msgid "Знайти Третяка"
+msgstr "Find Tretiak"
+
+msgid "Милава платить за трофеї — принеси щось цінне."
+msgstr "Mylava pays for trophies — bring something valuable."
+
+msgid "Ферма Горазда"
+msgstr "Horazd's Farm"
+
+msgid "Маєток Всеволода"
+msgstr "Vsevolod's Manor"
+
+msgid "Крамниця — у Торговки Милави"
+msgstr "The shop belongs to Trader Mylava"
+
+msgid "Кузня — у Коваля Ратибора"
+msgstr "Blacksmith Ratybor runs the forge"
+
+msgid "Зілля варить Зіллярка Чеслава"
+msgstr "Potion maker Cheslava brews the potions"
+
+msgid "Аукціон веде Твердислав"
+msgstr "Tverdyslav runs the auction"
+
+msgid "Спорядження — у Наставниці Горислави"
+msgstr "Mentor Horyslava keeps the gear"
+
+msgid "Гробар Третяк"
+msgstr "Gravedigger Tretiak"
+
+msgid "з Третяком"
+msgstr "with Tretiak"
+
+msgid "до Третяка"
+msgstr "to Tretiak"
+
+msgid "Хлопчик Мирко"
+msgstr "Little Myrko"
+
+msgid "з Мирком"
+msgstr "with Myrko"
+
+msgid "до Мирка"
+msgstr "to Myrko"
+
+msgid "Третяк"
+msgstr "Tretiak"
+
+msgid "Милава"
+msgstr "Mylava"
+
+msgid "Ліхтар ще теплий. Третяка звідси не тягли — він сам поставив його на землю."
+msgstr "The lantern is still warm. No one dragged Tretiak from here — he set it down himself."
+
+msgid "Милава йде із заплющеними очима. Тримайся позаду — не близько й не далеко."
+msgstr "Mylava walks with her eyes closed. Stay behind her — not too close, not too far."
+
+msgid "…Гостомисл Сивий…"
+msgstr "…Hostomysl Syvyi…"
+
+msgid "…Предслава Ткаля…"
+msgstr "…Predslava Tkalia…"
+
+msgid "…Судислав Вовк…"
+msgstr "…Sudyslav Vovk…"
+
+msgid "…Рогніда Зоря…"
+msgstr "…Rohnida Zoria…"
+
+msgid "…Жирослав Мельник…"
+msgstr "…Zhyroslav Melnyk…"
+
+msgid "Біда, мандрівнику. Гробар Некрас прибіг удосвіта: пропав його помічник Третяк. Третю ніч з-під цвинтаря чути стукіт. Розпитай Некраса й глянь сам — мої очі вже не ті, а твої, бачу, ще пам'ятають, куди дивитись."
+msgstr "Trouble, traveller. Gravedigger Nekras ran to me at dawn: his helper Tretiak is gone. For three nights there's been knocking under the graveyard. Ask Nekras and look for yourself — my eyes aren't what they were, but yours, I see, still remember where to look."
+
+msgid "Гробар Некрас — на Старому цвинтарі, за північною брамою. А далі — портал у Забуті склепи."
+msgstr "Gravedigger Nekras is at the Old Graveyard beyond the north gate. Then the portal to the Forgotten Crypts."
+
+msgid "Розпитати гробаря Некраса на цвинтарі"
+msgstr "Question gravedigger Nekras at the graveyard"
+
+msgid "Третю ніч стукає з-під землі. Я грішив на кротів, а Третяк сміявся: «Кроти так не просяться». Увечері взяв ліхтар і пішов… туди, за огорожу. Глянь там: ліхтар, сліди, лопата."
+msgstr "Three nights now something knocks under the ground. I blamed moles, and Tretiak laughed: \"Moles don't ask like that.\" In the evening he took a lantern and went… over there, past the fence. Look: the lantern, the tracks, the shovel."
+
+msgid "Знайти ліхтар Третяка"
+msgstr "Find Tretiak's lantern"
+
+msgid "Оглянути, де копав Третяк"
+msgstr "Look where Tretiak was digging"
+
+msgid "Бачиш, як на ринку зранку всі позіхають? Ночами люди йдуть до лісу з заплющеними очима. Торговку Милаву знайшли під ліщиною, босу. Простеж за нею цієї ночі. Тільки не буди: підійдеш надто близько — закричить, і на крик вийдуть ті, хто її кличе."
+msgstr "Seen how everyone yawns at the market in the morning? At night people walk to the forest with their eyes shut. We found the trader Mylava under a hazel, barefoot. Follow her tonight. Just don't wake her: get too close and she'll scream, and those calling her will come at the cry."
+
+msgid "Тримайся позаду Милави: не надто близько й не загуби. А тоді — у Грибні нетрі."
+msgstr "Stay behind Mylava: not too close, and don't lose her. Then — into the Fungal Thickets."
+
+msgid "Простежити за сновидою Милавою"
+msgstr "Follow the sleepwalking Mylava"
+
+msgid "«Не шукай мене молодою. Л.» …Боримир довго мовчить. Цей почерк… Ні, не може бути. Сорок років тому одна дівчина писала мені точнісінько такими гачками."
+msgstr "\"Don't look for me young. L.\" …Borymyr is silent a long while. That handwriting… No, it can't be. Forty years ago a girl wrote to me with exactly those little hooks."
+
+msgid "Твердислав: «Раз!.. Хто більше? Лід не чекає!»"
+msgstr "Tverdyslav: \"Going once!.. Who bids more? The ice won't wait!\""
+
+msgid "Гостомисл Сивий"
+msgstr "Hostomysl Syvyi"
+
+msgid "Предслава Ткаля"
+msgstr "Predslava Tkalia"
+
+msgid "Судислав Вовк"
+msgstr "Sudyslav Vovk"
+
+msgid "Рогніда Зоря"
+msgstr "Rohnida Zoria"
+
+msgid "Жирослав Мельник"
+msgstr "Zhyroslav Melnyk"
+
+msgid "Обери браму в вартового Ждана"
+msgstr "Choose a gate with sentry Zhdan"
+
+msgid "Незнайомець забрав лот… але лід тримає. Твердислав виставить його ще раз."
+msgstr "The stranger took the lot… but the ice is holding. Tverdyslav will put it up again."
+
+msgid "Милава вирушає, щойно підійдеш"
+msgstr "Mylava sets off as soon as you come close"
+
+msgid "Милава застигла. Прожени тих, хто прийшов на крик!"
+msgstr "Mylava has frozen. Drive off whoever came at her cry!"
+
+msgid "Купець Жадан"
+msgstr "Merchant Zhadan"
+
+msgid "Мисливиця Зоремила"
+msgstr "Huntress Zoremyla"
+
+msgid "Мандрівник Борислав"
+msgstr "Wanderer Boryslav"
+
+msgid "Ткаля Доброслава"
+msgstr "Weaver Dobroslava"
+
+msgid "Рибалка Войнег"
+msgstr "Fisher Voineh"
+
+msgid "Травниця Красава"
+msgstr "Herbalist Krasava"
+
+msgid "Возій Судимир"
+msgstr "Carter Sudymyr"
+
+msgid "Лицарка Бранимира"
+msgstr "Dame Branymyra"
+
+msgid "Радомир"
+msgstr "Radomyr"
+
+msgid "Мстислав"
+msgstr "Mstyslav"
+
+msgid "Ярополк"
+msgstr "Yaropolk"
+
+msgid "Вратислав"
+msgstr "Vratyslav"
+
+msgid "Богумил"
+msgstr "Bohumyl"
+
+msgid "Світозар"
+msgstr "Svitozar"
+
+msgid "Тихомир"
+msgstr "Tykhomyr"
+
+msgid "Буривой"
+msgstr "Buryvoi"
+
+msgid "Любава"
+msgstr "Liubava"
+
+msgid "Забава"
+msgstr "Zabava"
+
+msgid "Добронега"
+msgstr "Dobroneha"
+
+msgid "Милана"
+msgstr "Mylana"
+
+msgid "Цвітана"
+msgstr "Tsvitana"
+
+msgid "Весняна"
+msgstr "Vesniana"

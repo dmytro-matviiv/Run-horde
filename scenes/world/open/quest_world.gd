@@ -42,6 +42,9 @@ const NODE_KINDS := {
 	"horn": {"scene": "res://assets/models/village/bell.glb", "size": 1.3, "glow": Color(1.0, 0.9, 0.5)},
 	"totem": {"scene": "res://assets/models/graveyard/post_skull.glb", "size": 2.2, "glow": Color(1.0, 0.35, 0.25)},
 	"grave": {"scene": "res://assets/models/graveyard/gravestone.glb", "size": 1.2, "glow": Color(0.8, 0.9, 1.0)},
+	"clue_lantern": {"size": 0.7, "glow": Color(1.0, 0.75, 0.35)},
+	"clue_tracks": {"size": 1.6, "glow": Color(0.8, 0.85, 1.0)},
+	"clue_shovel": {"size": 1.2, "glow": Color(1.0, 0.85, 0.5)},
 	"candle": {"scene": "res://assets/models/graveyard/candles.glb", "size": 0.7, "glow": Color(1.0, 0.8, 0.4)},
 	"crate": {"scene": "res://assets/models/haven/props/Crate_Wooden.gltf", "size": 1.0, "glow": Color(1.0, 0.55, 0.3)},
 	"beacon": {"scene": "res://assets/models/village/bonfire.glb", "size": 1.4, "glow": Color(1.0, 0.6, 0.25)},
@@ -55,6 +58,8 @@ class QuestNode extends HavenSpot:
 	var quest_id := ""
 	var objective_kind := ""
 	var target := ""
+	## Репліка героя, коли оглянув (сліди сюжету).
+	var line := ""
 
 var player: CharacterBody3D
 var streamer: WorldStreamer
@@ -163,11 +168,15 @@ func _make_node(key: String, quest: Dictionary, objective: Dictionary, point: Ve
 	node.node_kind = String(objective.get("node", objective.get("target", "")))
 	node.target = String(objective.get("target", node.node_kind))
 	node.label = String(objective.get("verb", "Взяти"))
+	node.line = String(objective.get("line", ""))
 	node.radius = 2.4
 	add_child(node)
 	node.global_position = _ground(point)
 	node.rotation.y = float(hash(key) % 628) * 0.01
 	node.add_child(_visual(node.node_kind))
+	# Сліди ведуть від ліхтаря до місця, де копали.
+	if node.node_kind == "clue_tracks":
+		node.rotation.y = atan2(-5.0, -10.0)
 	node.set_player(player)
 	if hooks.has("near"):
 		node.player_near.connect(hooks.near)
@@ -224,6 +233,8 @@ func interact(spot: HavenSpot) -> void:
 		Fx.puff(self, at + Vector3.UP * 1.2, Color(1.0, 0.5, 0.2), 1.6, 0.1)
 	var kind := node.objective_kind
 	var target := StringName(node.target)
+	if node.line != "" and hooks.has("bark"):
+		(hooks.bark as Callable).call(node.line)
 	_nodes.erase(node.key)
 	if hooks.has("left"):
 		(hooks.left as Callable).call(node)
@@ -234,6 +245,11 @@ func interact(spot: HavenSpot) -> void:
 func _visual(kind: String) -> Node3D:
 	var holder := Node3D.new()
 	var spec: Dictionary = NODE_KINDS.get(kind, {})
+	var clue := QuestTrace.clue(kind)
+	if clue != null:
+		holder.add_child(clue)
+		holder.add_child(QuestGlow.highlight(float(spec.get("size", 0.8)) + 0.75))
+		return holder
 	var model: Node3D = null
 	if spec.has("mesh"):
 		var mesh: Mesh = _shape(String(spec.mesh)) as Mesh
@@ -413,7 +429,7 @@ func _begin_escort(key: String, quest: Dictionary, index: int, objective: Dictio
 	if spec.is_empty():
 		return
 	var start := _ground(objective.at)
-	# Житель, що стояв на місці (Оксана в лігві), переходить у супровід із того ж місця.
+	# Житель, що стояв на місці (Звенислава в лігві), переходить у супровід із того ж місця.
 	if spec.has("look"):
 		var known := Vector3.INF
 		if hooks.has("npc_position"):

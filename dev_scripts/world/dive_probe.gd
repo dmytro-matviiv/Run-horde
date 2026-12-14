@@ -1,7 +1,7 @@
 extends Node
 
 ## ПЕРШИЙ СПУСК без вікна: здоров'я переходить у данж і назад, поза боєм помалу відновлюється, слід
-## зниклого лежить і зараховується, рик Вартового оглушає ненадовго, після боса Микола вільний,
+## зниклого лежить і зараховується, рик Вартового оглушає ненадовго, після боса Третяк вільний,
 ## табло перемоги з портретом будується.
 
 const ProbeUtil := preload("res://tools/probe_util.gd")
@@ -43,7 +43,7 @@ func _ready() -> void:
 	check(_player.current_hp > before and _player.current_hp <= before + (gear + 0.5) * 5.0 + 0.3,
 		"поза боєм відновлюється помалу (+%.1f за 5 с; своє спорядження +%.1f/с)" % [_player.current_hp - before, gear])
 	var trace: Node3D = _dungeon.get("_trace")
-	check(trace != null, "лопата Миколи лежить у данжі")
+	check(trace != null, "лопата Третяка лежить у данжі")
 	if trace != null:
 		_player.global_position = trace.global_position + Vector3(1.2, 0.2, 0.0)
 		await _wait(0.5)
@@ -100,7 +100,7 @@ func _ready() -> void:
 		await _wait(0.5)
 	check(not boss.is_alive(), "боса переможено")
 	await _wait(1.0)
-	check(QuestBook.objective_progress("deeper", 1) >= 1, "Миколу знайдено після боса")
+	check(QuestBook.objective_progress("deeper", 1) >= 1, "Третяка знайдено після боса")
 
 	_player.max_hp = full
 	_player.current_hp = full * 0.3

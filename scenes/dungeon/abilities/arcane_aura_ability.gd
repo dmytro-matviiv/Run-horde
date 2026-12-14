@@ -37,7 +37,9 @@ func tick(delta: float) -> void:
 			continue
 		ally.set("_attack_left", float(ally.get("_attack_left")) - bonus)
 		for ability in ally.abilities:
-			ability.tick(bonus)
+			# Чужу ауру не чіпаємо: чотири чаклунки поруч викликали б одна одну без кінця.
+			if ability.id != id:
+				ability.tick(bonus)
 
 func _show(on: bool) -> void:
 	if on and _marker == null:

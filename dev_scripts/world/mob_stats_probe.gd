@@ -7,7 +7,7 @@ func _ready() -> void:
 	var player_damage := 14.0
 	var hero_script: Script = load("res://scenes/world/player_3d.gd")
 	print("MS: удар героя ", player_damage, ", здоров'я героя ", hero_script.get_script_constant_map().get("BASE_MAX_HP", "?"))
-	for id in ["slime", "fox", "wolf", "alpha_wolf", "raven", "boar", "bandit", "hunter", "mushling", "shroomer", "skeleton"]:
+	for id in ["crow", "fox", "wolf", "alpha_wolf", "raven", "boar", "bandit", "hunter", "mushling", "shroomer", "skeleton"]:
 		var line := "MS: %-11s" % id
 		for level in [1, 2, 3, 4]:
 			var definition := WorldMobs.definition(id)

@@ -17,6 +17,9 @@ class_name CharacterBuilder
 const PEOPLE := "res://assets/models/haven/people/"
 const OUTFITS := "res://assets/models/character/outfits/"
 
+## Наскільки підошви в стійці нижчі за початок моделі (заміряно по сітці):
+## на стільки героя піднімають, щоб ступні не тонули в підлозі.
+const SOLE := 0.055
 const BODIES := {"male": "Superhero_Male_FullBody", "female": "Superhero_Female_FullBody"}
 ## Зачіски (файли UBC). "" — без волосся.
 const HAIRS := ["", "Hair_Buzzed", "Hair_SimpleParted", "Hair_Long", "Hair_Buns", "Hair_BuzzedFemale"]

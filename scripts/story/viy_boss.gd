@@ -45,7 +45,7 @@ const BUDGET_RATE := 0.0044
 const BUDGET_MAX := 0.03
 const OVERFLOW := 0.2
 ## Шкода — частками здоров'я героя, щоб броня не робила бій іграшковим.
-const HIT := {"slam": 0.27, "sweep": 0.24, "roots": 0.18, "rock": 0.18, "wave": 0.22, "gaze": 0.36, "allgaze": 0.7, "cage": 0.05}
+const HIT := {"shove": 0.16, "slam": 0.27, "sweep": 0.24, "roots": 0.18, "rock": 0.18, "wave": 0.22, "gaze": 0.36, "allgaze": 0.7, "cage": 0.05}
 const VIY_SLAM_RADIUS := 7.6
 const SWEEP_RADIUS := 9.0
 const SWEEP_ARC := 1.15
@@ -56,11 +56,15 @@ const GAZE_WARN := 1.3
 const GAZE_TIME := 3.4
 const GAZE_HALF := 0.085
 const ALLGAZE_WARN := 3.4
+## Хто довго стоїть упритул (а Вій не на коліні) — того він відкидає.
+const SHOVE_ZONE := 4.8
+const SHOVE_AFTER := 5.0
+const SHOVE_WINDUP := 0.8
+const SHOVE_RADIUS := 6.0
 const CAGE_HP := 420.0
 const CAGE_TIME := 6.0
 const WARNING := Color(0.35, 0.95, 0.8, 0.85)
 const SAFE := Color(1.0, 0.82, 0.3, 0.95)
-const ROOT_COLOR := Color(0.24, 0.17, 0.1)
 
 var face_parts: ViyFace
 var fighting := false
@@ -94,6 +98,9 @@ var _pressure := 0.0
 var _cage: Enemy3D
 var _cage_left := 0.0
 var _cage_bite := 0.0
+var _close := 0.0
+var _shove_in := -1.0
+var _shove_marker: MeshInstance3D
 
 ## Поставити на поле: модель, розмір, здоров'я, повіки.
 func prepare(player: Node3D, scene: PackedScene, health: float) -> void:
@@ -231,6 +238,8 @@ func stop_attacks() -> void:
 	_clear_beams()
 	_clear_markers()
 	_release_cage()
+	_close = 0.0
+	_cancel_shove()
 	if is_inside_tree():
 		ViyHazards.clear(get_tree())
 
@@ -265,6 +274,7 @@ func _physics_process(delta: float) -> void:
 			_wait = 2.5
 			recovered.emit()
 		return
+	_tick_shove(delta)
 	if not _beams.is_empty():
 		_tick_beams(delta)
 		return
@@ -294,6 +304,60 @@ func _physics_process(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_next_attack()
+
+## Чи зараз дивиться (тоді колони треба добре бачити).
+func is_gazing() -> bool:
+	return not _beams.is_empty() or _allgaze_left > 0.0
+
+# --- відкидання ---
+
+func _tick_shove(delta: float) -> void:
+	if transition or hero == null:
+		_close = 0.0
+		return
+	if _shove_in >= 0.0:
+		_shove_in -= delta
+		CombatVfx.set_param(_shove_marker, &"progress", 1.0 - maxf(_shove_in, 0.0) / SHOVE_WINDUP)
+		if _shove_in < 0.0:
+			_shove()
+		return
+	var gap := Vector2(hero.global_position.x - global_position.x, hero.global_position.z - global_position.z).length()
+	_close = _close + delta if gap <= SHOVE_ZONE else maxf(_close - delta * 2.0, 0.0)
+	if _close < SHOVE_AFTER:
+		return
+	_close = 0.0
+	_shove_in = SHOVE_WINDUP
+	_shove_marker = CombatVfx.make_telegraph(WARNING, SHOVE_RADIUS)
+	get_parent().add_child(_shove_marker)
+	_shove_marker.global_position = Vector3(global_position.x, 0.08, global_position.z)
+	_warn_allies(global_position, SHOVE_RADIUS, SHOVE_WINDUP)
+	AudioManager.play_at(&"boss_roar", global_position, 4.0, 1.1)
+	# Розпочатий прийом не перебиває: тупає, лише коли вільний.
+	if _busy <= 0.0 and _beams.is_empty() and _allgaze_left <= 0.0 and _impact_in < 0.0:
+		_busy = clip("Stomp", 1.4)
+		_kind = "shove"
+	attack_started.emit("shove")
+
+func _cancel_shove() -> void:
+	_shove_in = -1.0
+	if is_instance_valid(_shove_marker):
+		_shove_marker.queue_free()
+	_shove_marker = null
+
+func _shove() -> void:
+	_cancel_shove()
+	ViyHazards.crater(get_parent(), global_position, 4.6, 1.4)
+	ViyHazards.burst(get_parent(), global_position, SHOVE_RADIUS)
+	AudioManager.play_at(&"slam", global_position, 6.0, 0.9)
+	_shake_camera(0.35)
+	for victim: Node3D in _victims():
+		var away := victim.global_position - global_position
+		away.y = 0.0
+		if away.length() > SHOVE_RADIUS:
+			continue
+		var out := away.normalized() if away.length() > 0.3 else Vector3.BACK
+		if _hit(victim, HIT.shove) and victim.has_method("knock_down"):
+			victim.call("knock_down", out * 17.0, 0.9)
 
 func _turn_to(point: Vector3, step: float) -> void:
 	var to := point - global_position
@@ -421,8 +485,9 @@ func _resolve() -> void:
 	_clear_markers()
 	match _kind:
 		"slam":
-			CombatVfx.ground_hit(get_parent(), global_position, VIY_SLAM_RADIUS)
-			CombatVfx.shockwave(get_parent(), global_position, VIY_SLAM_RADIUS, Color(0.75, 0.7, 0.6, 0.9), 0.4)
+			ViyHazards.crater(get_parent(), global_position, 5.4)
+			ViyHazards.burst(get_parent(), global_position, VIY_SLAM_RADIUS)
+			Fx.puff(get_parent(), global_position + Vector3.UP * 0.4, Color(0.6, 0.55, 0.5), 6.0, 1.0)
 			AudioManager.play_at(&"slam", global_position, 6.0, 0.75)
 			_shake_camera(0.3)
 			_hit_area(global_position, VIY_SLAM_RADIUS, HIT.slam)
@@ -432,8 +497,7 @@ func _resolve() -> void:
 		"sweep":
 			var forward := Vector3(sin(_sweep_yaw), 0.0, cos(_sweep_yaw))
 			AudioManager.play_at(&"ab_whoosh", global_position, 6.0, 0.6)
-			CombatVfx.slash(get_parent(), global_position + Vector3.UP * 1.2, _sweep_yaw, SWEEP_RADIUS, 130.0,
-				Color(0.7, 0.75, 0.72), 0.3)
+			ViyHazards.arc(get_parent(), global_position, _sweep_yaw, SWEEP_ARC, SWEEP_RADIUS)
 			for victim: Node3D in _victims():
 				var offset := victim.global_position - global_position
 				offset.y = 0.0
@@ -488,40 +552,9 @@ func _eruption(spot: Vector3, warn: float) -> void:
 	fill.tween_callback(marker.queue_free)
 	_warn_allies(at, ROOT_RADIUS, warn)
 	_later(warn, func() -> void:
-		_grow_roots(at)
+		ViyHazards.roots(get_parent(), at)
 		AudioManager.play_at(&"stone_break", at, -2.0, 0.8)
 		_hit_area(at, ROOT_RADIUS, HIT.roots))
-
-## Жмут коренів виривається з підлоги й ховається назад.
-func _grow_roots(at: Vector3) -> void:
-	var bunch := Node3D.new()
-	get_parent().add_child(bunch)
-	bunch.global_position = at
-	var material := StandardMaterial3D.new()
-	material.albedo_color = ROOT_COLOR
-	material.roughness = 1.0
-	for i in 7:
-		var spike := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.02
-		cone.bottom_radius = randf_range(0.14, 0.24)
-		cone.height = randf_range(1.6, 2.6)
-		cone.radial_segments = 6
-		cone.rings = 1
-		spike.mesh = cone
-		spike.material_override = material
-		var angle := TAU * i / 7.0 + randf()
-		var spread := randf_range(0.15, 1.1) if i > 0 else 0.0
-		spike.position = Vector3(cos(angle) * spread, cone.height * 0.45, sin(angle) * spread)
-		spike.rotation = Vector3(randf_range(-0.35, 0.35), 0.0, randf_range(-0.35, 0.35))
-		bunch.add_child(spike)
-	bunch.position.y = -2.8
-	var tween := bunch.create_tween()
-	tween.tween_property(bunch, "position:y", 0.0, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.7)
-	tween.tween_property(bunch, "position:y", -2.8, 0.5)
-	tween.tween_callback(bunch.queue_free)
-	Fx.puff(get_parent(), at + Vector3.UP * 0.2, Color(0.55, 0.45, 0.35), 1.8, 1.0)
 
 ## Брили зі склепіння: третина — прямо на героя, решта — довкола.
 func _rain(count: int) -> void:
@@ -620,13 +653,17 @@ func _begin_beams(count: int) -> void:
 		var entry := {"from": from, "to": until, "yaw": from, "marker": marker, "beam": null, "hit": {}}
 		_beams.append(entry)
 		_place_marker(entry)
+
 	AudioManager.play_at(&"boss_roar", global_position, 3.0, 0.7)
 
+## Лінія на підлозі — рівно там, де пройде погляд: до стіни зали.
 func _place_marker(entry: Dictionary) -> void:
 	var direction := Vector3(sin(entry.yaw), 0.0, cos(entry.yaw))
+	var length := maxf(ViyHazards.reach(global_position, direction, arena_length), 0.5)
 	var marker := entry.marker as Node3D
-	marker.global_position = Vector3(global_position.x, 0.09, global_position.z) + direction * arena_length * 0.5
+	marker.global_position = Vector3(global_position.x, 0.09, global_position.z) + direction * length * 0.5
 	marker.rotation.y = entry.yaw
+	marker.scale.z = length
 
 func _clear_beams() -> void:
 	for entry: Dictionary in _beams:
@@ -636,7 +673,7 @@ func _clear_beams() -> void:
 	_beams.clear()
 
 func _tick_beams(delta: float) -> void:
-	_model.rotation.y = lerp_angle(_model.rotation.y, float(_beams[0].yaw) * 0.7, clampf(delta * 3.0, 0.0, 1.0))
+	_model.rotation.y = lerp_angle(_model.rotation.y, float(_beams[0].yaw) * 0.85, clampf(delta * 4.0, 0.0, 1.0))
 	if _beam_warn > 0.0:
 		_beam_warn -= delta
 		for entry: Dictionary in _beams:
@@ -649,7 +686,7 @@ func _tick_beams(delta: float) -> void:
 		entry.yaw = lerpf(entry.from, entry.to, clampf(1.0 - _beam_left / GAZE_TIME, 0.0, 1.0))
 		_place_marker(entry)
 		var direction := Vector3(sin(entry.yaw), 0.0, cos(entry.yaw))
-		var length := arena_length
+		var length := ViyHazards.reach(global_position, direction, arena_length)
 		var blocker: Dictionary = _first_pillar(direction, length)
 		var seen: Dictionary = entry.hit
 		if not blocker.is_empty():
@@ -657,7 +694,7 @@ func _tick_beams(delta: float) -> void:
 			if not seen.has(blocker.entry.node):
 				seen[blocker.entry.node] = true
 				pillar_hit.emit(blocker.entry.node)
-		_show_beam(entry, direction, length)
+		_show_beam(entry, direction, length, delta)
 		for victim: Node3D in _victims():
 			if seen.has(victim):
 				continue
@@ -701,19 +738,13 @@ func _first_pillar(direction: Vector3, length: float) -> Dictionary:
 			best = {"entry": entry, "along": along}
 	return best
 
-func _show_beam(entry: Dictionary, direction: Vector3, length: float) -> void:
+func _show_beam(entry: Dictionary, direction: Vector3, length: float, delta: float) -> void:
 	if entry.beam == null:
-		var made := Fx.make_beam(Color(1.0, 0.45, 0.3) if phase == 3 else Color(0.6, 1.0, 0.85))
+		var made := ViyHazards.GazeBeam.new(Color(1.0, 0.45, 0.25) if phase == 3 else Color(0.45, 1.0, 0.8))
 		get_parent().add_child(made)
 		entry.beam = made
-	var beam := entry.beam as Node3D
-	var from := face_parts.gaze_origin()
-	var to := Vector3(global_position.x, 1.0, global_position.z) + direction * length
-	beam.global_position = from
-	if from.distance_to(to) > 0.1:
-		beam.look_at(to, Vector3.UP, true)
-	Fx.set_beam(beam, from.distance_to(to), 1.3, 1.0)
-	CombatVfx.impact(get_parent(), to, Color(0.6, 1.0, 0.85), false)
+	(entry.beam as ViyHazards.GazeBeam).sweep(face_parts.gaze_origin(),
+		Vector3(global_position.x, 0.0, global_position.z), direction, length, delta)
 
 # --- погляд на всю залу ---
 
@@ -769,7 +800,8 @@ func _tick_allgaze(delta: float) -> void:
 	_clear_markers()
 	_shake_camera(0.45)
 	AudioManager.play_at(&"ab_dark", global_position, 10.0, 0.5)
-	CombatVfx.shockwave(get_parent(), global_position, arena_length, Color(0.75, 1.0, 0.9, 0.9), 0.5)
+	# Залою прокочується стіна кристалів — сама вона не б'є, б'є погляд.
+	ViyHazards.wave(get_parent(), global_position, 2.0, Callable(), Callable(), 38.0)
 	var flash := OmniLight3D.new()
 	flash.light_color = Color(0.7, 1.0, 0.85)
 	flash.omni_range = 45.0

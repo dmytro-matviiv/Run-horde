@@ -33,7 +33,8 @@ static func all_quests() -> Array:
 	var entry: Dictionary = GameState.quests.get("daily", {})
 	if not entry.is_empty() and int(entry.get("day", -1)) != today():
 		GameState.quests.erase("daily")
-	var result: Array = QuestData.QUESTS.duplicate()
+	var result: Array = StoryChapters.QUESTS.duplicate()
+	result.append_array(QuestData.QUESTS)
 	result.append(daily())
 	return result
 
@@ -41,7 +42,7 @@ static func get_quest(id: String) -> Dictionary:
 	if id == "daily":
 		return daily()
 	if _index.is_empty():
-		for quest: Dictionary in QuestData.QUESTS:
+		for quest: Dictionary in StoryChapters.QUESTS + QuestData.QUESTS:
 			_index[String(quest.id)] = quest
 	return _index.get(id, {})
 
@@ -110,7 +111,8 @@ static func active_count() -> int:
 
 static func accept(id: String) -> bool:
 	var quest := get_quest(id)
-	if quest.is_empty() or active_count() >= MAX_ACTIVE:
+	# Розділ сюжету береться навіть із повним журналом.
+	if quest.is_empty() or (active_count() >= MAX_ACTIVE and not quest.get("story", false)):
 		return false
 	var progress := []
 	for objective: Dictionary in quest.objectives:
@@ -167,6 +169,10 @@ static func complete(id: String, choice: int = -1) -> Dictionary:
 	result["items"] = titles
 	result["item_list"] = made
 	result["levels"] = GameState.add_hero_xp(int(result.xp))
+	# Розділ сюжету відкриває спогад (його показує місто після нагороди).
+	if quest.has("memory"):
+		StoryMemories.unlock(String(quest.memory))
+		result["memory"] = String(quest.memory)
 	GameState.quests_changed.emit()
 	SaveManager.save_game()
 	return result
@@ -230,9 +236,11 @@ static func report(kind: String, amount: int = 1, target: StringName = &"", pos:
 		if state_of(quest.id) != "active":
 			continue
 		var touched := false
+		# Розділи сюжету — суворо по черзі: рахується лише поточна ціль.
+		var only := current_objective(quest) if quest.get("story", false) else -1
 		for i in quest.objectives.size():
 			var objective: Dictionary = quest.objectives[i]
-			if String(objective.kind) != kind:
+			if String(objective.kind) != kind or (only >= 0 and i != only):
 				continue
 			# Вбивства у світі йдуть через report_kill; тут — лише ті, що зараховуються за данж.
 			if kind == "kill" and not bool(objective.get("dungeon", false)):

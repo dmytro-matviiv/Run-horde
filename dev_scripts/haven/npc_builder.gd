@@ -80,7 +80,7 @@ const LOOKS := {
 		"skin": Color(0.98, 0.9, 0.84), "iris": Color(0.2, 0.55, 0.38), "hair": "Hair_Long", "hair_color": AUBURN,
 		"face": {"eye": 1.07, "nose": 0.9, "chin": [0.0, -0.003]}, "paint": {"freckles": 46, "lips": Color(0.68, 0.3, 0.28)},
 		"props": ["spectacles", "apron_tan"], "anim": "Idle_Rail"},
-	# Вартові: Іван — іменний (без шолома, видно обличчя), двоє безіменних — біля брам.
+	# Вартові: Ждан — іменний (без шолома, видно обличчя), двоє безіменних — біля брам.
 	&"guard": {"gender": "male", "wear": ["Tank1_Body", "Tank1_Legs", "Tank1_Feet"],
 		"skin": Color(0.88, 0.72, 0.6), "iris": Color(0.3, 0.4, 0.6), "hair": "Hair_Buzzed", "beard": "cossack", "hair_color": GRAY,
 		"face": {"jaw": 1.1, "nose": 1.09, "brow": 0.007, "width": 1.03}, "paint": {"age": 0.6, "scar": -1.0, "stubble": 0.6},
@@ -149,6 +149,14 @@ const LOOKS := {
 		"dye": {"main": Color(0.12, 0.11, 0.16)}, "skin": Color(0.84, 0.8, 0.79), "iris": Color(0.5, 0.55, 0.6), "hair": "",
 		"hair_color": PEPPER, "face": {"cheek": -0.016, "nose": 1.1, "long": 1.1, "width": 0.93, "brow": 0.009},
 		"paint": {"dark_eyes": 1.0, "age": 0.7, "stubble": 0.6}, "anim": "TreeChopping"},
+	&"mykola": {"gender": "male", "wear": PEASANT, "dye": {"main": Color(0.3, 0.22, 0.16), "light": Color(0.7, 0.66, 0.56)},
+		"skin": Color(0.9, 0.74, 0.62), "iris": Color(0.32, 0.22, 0.1), "hair": "Hair_SimpleParted", "hair_color": AUBURN,
+		"face": {"long": 0.97, "nose": 0.95, "cheek": -0.008, "eye": 1.05}, "paint": {"stubble": 0.5, "freckles": 30, "dark_eyes": 0.5},
+		"props": ["flat_cap"], "anim": "Idle"},
+	&"boy": {"gender": "male", "wear": PEASANT, "dye": {"main": Color(0.12, 0.3, 0.55), "light": Color(0.97, 0.93, 0.82)},
+		"skin": Color(1.0, 0.89, 0.8), "iris": Color(0.25, 0.5, 0.75), "hair": "Hair_SimpleParted", "hair_color": GINGER,
+		"face": {"width": 1.06, "long": 0.92, "nose": 0.82, "eye": 1.18, "cheek": 0.012, "jaw": 0.92}, "paint": {"rosy": 1.0, "freckles": 45},
+		"anim": "Idle_Talking"},
 	&"witch": {"gender": "female", "wear": PEASANT, "dye": {"main": Color(0.2, 0.06, 0.3), "light": Color(0.32, 0.26, 0.4)},
 		"skin": Color(0.74, 0.86, 0.66), "iris": Color(0.95, 0.7, 0.05), "hair": "Hair_Long", "hair_color": Color(0.74, 0.84, 0.78),
 		"face": {"nose": 1.34, "hook": 0.014, "chin": [0.003, 0.016], "cheek": -0.01},

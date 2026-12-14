@@ -1,6 +1,6 @@
 extends Node
 
-## Проходження перших п'яти завдань і супроводу Оксани у відкритому світі без вікна:
+## Проходження перших п'яти завдань і супроводу Звенислави у відкритому світі без вікна:
 ## розмова, взяття, нагорода з вибором, речі у світі, іменний ворог, ескорт.
 ## Усе пишеться в тестовий профіль (APPDATA на D:), справжній сейв не чіпається.
 
@@ -101,15 +101,15 @@ func _ready() -> void:
 	await _claim("s1_arrival", &"elder", 2)
 	check(not _item_of("mage_cowl").is_empty(), "обрано капюшон мага — він у торбі")
 
-	# ---------- s2: слиз і лисиці ----------
+	# ---------- s2: ворони й лисиці ----------
 	await _accept("s2_meadow", &"elder")
 	await _go(Vector3(0, 0, 150))
 	var spawner: WorldSpawner = world._spawner
 	var killed := [0]
 	spawner.enemy_killed.connect(func(_id: String, _l: int, _p: Vector3, _e: bool) -> void: killed[0] += 1)
 	for i in 2:
-		var enemy := spawner.spawn_mob("slime", Vector3(-3 + i * 3, world.streamer.height_at(0, 152), 152), 1, Vector3(0, 0, 152))
-		check(enemy != null, "слиз %d створено" % i)
+		var enemy := spawner.spawn_mob("crow", Vector3(-3 + i * 3, world.streamer.height_at(0, 152), 152), 1, Vector3(0, 0, 152))
+		check(enemy != null, "ворона %d створено" % i)
 		if enemy != null:
 			enemy.take_damage(99999.0)
 	await _wait(150)
@@ -205,28 +205,28 @@ func _ready() -> void:
 	check(Potions.slot() != "", "зілля стало в комірку (%s)" % Potions.slot())
 	check(QuestBook.is_available(QuestBook.get_quest("first_dive")), "тепер відкрито «Тишу під каплицею»")
 
-	# ---------- ескорт Оксани ----------
+	# ---------- ескорт Звенислави ----------
 	GameState.hero_level = 5
 	for id in ["ok_1", "ok_2"]:
 		GameState.quests[id] = {"state": "done", "progress": [1, 1], "day": 0}
 	GameState.quests_changed.emit()
 	await _go(Vector3(-152, 0, -102))
 	await _wait(20)
-	check(world._npcs.has(&"daughter"), "Оксана стоїть у лігві")
+	check(world._npcs.has(&"daughter"), "Звенислава стоїть у лігві")
 	await _accept("ok_3", &"daughter")
 	await _wait(60)
 	check(not world._npcs.has(&"daughter"), "після прийняття стоїть уже не на місці, а в супроводі")
 	check(not quest_world._escort.is_empty(), "супровід створено")
 	if not quest_world._escort.is_empty():
 		var body: Node3D = quest_world._escort.body
-		print("QF: Оксана на ", body.global_position, " мета ", quest_world._escort.goal)
+		print("QF: Звенислава на ", body.global_position, " мета ", quest_world._escort.goal)
 		var goal: Vector3 = quest_world._escort.goal
 		# дорога додому — через північну браму міста
 		var route: Array = [Vector3(-60, 0, -44), Vector3(0, 0, -34), Vector3(0, 0, -12), goal]
 		# підійти й вести: сидіти на пів кроку попереду, хлібні крихти — стежка героя
 		world.player.global_position = body.global_position + Vector3(2.0, 0.5, 0)
 		await _wait(20)
-		check(bool(quest_world._escort.joined), "Оксана приєдналась")
+		check(bool(quest_world._escort.joined), "Звенислава приєдналась")
 		# розумне рушення: герой іде зі швидкістю 5 м/с, скільки є фізичних кадрів
 		var hero: CharacterBody3D = world.player
 		var steps := 0
@@ -246,7 +246,7 @@ func _ready() -> void:
 				var d := to.normalized()
 				var nx := here.x + d.x * move
 				var nz := here.z + d.y * move
-				# якщо Оксана відстала — зачекати
+				# якщо Звенислава відстала — зачекати
 				var gap := Vector2(nx - quest_world._escort.body.global_position.x, nz - quest_world._escort.body.global_position.z).length()
 				if gap < 9.0:
 					hero.global_position = Vector3(nx, world.streamer.height_at(nx, nz) + 0.2, nz)
@@ -261,8 +261,8 @@ func _ready() -> void:
 			arrived = bool(quest_world._escort.arrived)
 			if steps - last_report >= 1200:
 				last_report = steps
-				print("QF: ескорт: крок ", steps, " герой ", hero.global_position, " Оксана ", quest_world._escort.body.global_position, " хвиль ", max_waves)
-		check(arrived or QuestBook.state_of("ok_3") == "ready", "Оксана дійшла до Старійшини (кроків %d)" % steps)
+				print("QF: ескорт: крок ", steps, " герой ", hero.global_position, " Звенислава ", quest_world._escort.body.global_position, " хвиль ", max_waves)
+		check(arrived or QuestBook.state_of("ok_3") == "ready", "Звенислава дійшла до Старійшини (кроків %d)" % steps)
 		check(max_waves >= 2, "по дорозі були хвилі ворогів (%d)" % max_waves)
 	await _wait(20)
 	check(QuestBook.state_of("ok_3") == "ready", "ok_3 виконано")

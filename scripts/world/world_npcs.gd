@@ -23,6 +23,8 @@ const EXTRA := {
 	&"druid": {"pos": Vector3(-121, 0, -76), "yaw": 2.2},
 	&"foreman": {"pos": Vector3(141, 0, -119), "yaw": 3.0},
 	&"gravedigger": {"pos": Vector3(11, 0, -105), "yaw": 1.2},
+	&"mykola": {"pos": Vector3(8.5, 0, -93), "yaw": 0.4},
+	&"boy": {"pos": Vector3(11.2, 0, 34.8), "yaw": 4.2},
 	&"witch": {"pos": Vector3(121.5, 0, 150.5), "yaw": 2.6},
 	&"captain": {"pos": Vector3(3, 0, -187), "yaw": 0.0},
 }
@@ -32,6 +34,7 @@ const FALLBACK := {
 	&"guard": &"smith", &"shepherd": &"smith", &"farmer": &"smith", &"miller": &"elder", &"lord": &"sage",
 	&"daughter": &"merchant", &"hunter": &"sage", &"druid": &"mentor", &"foreman": &"smith",
 	&"gravedigger": &"smith", &"witch": &"merchant", &"captain": &"sage", &"alchemist": &"merchant",
+	&"mykola": &"gravedigger", &"boy": &"shepherd",
 }
 
 ## Вартові на брамах: id gate_0, gate_1… на місцях із розстановки міста (guard_posts,
@@ -53,6 +56,9 @@ static func all() -> Dictionary:
 	for id: StringName in EXTRA:
 		var extra: Dictionary = EXTRA[id]
 		result[id] = {"pos": extra.pos, "yaw": float(extra.get("yaw", 0.0)), "look": look_of(id, StringName(extra.get("look", id)))}
+	# Хлопчик стоїть біля статуї, а її місце залежить від вільної землі.
+	var statue := StoryWorld.statue_point()
+	result[&"boy"].pos = Vector3(statue.x + 2.2, 0, statue.y + 1.6)
 	var posts: Array = WorldLayoutData.DATA.get("guard_posts", [])
 	for i in posts.size():
 		var post: Dictionary = posts[i]
@@ -70,7 +76,15 @@ static func look_of(id: StringName, wanted: StringName) -> StringName:
 
 ## Чи стоїть житель у світі зараз (залежить від завдань).
 static func present(id: StringName) -> bool:
+	if StoryWorld.hidden.has(id):
+		return false
+	# Третяка видно, щойно його знайдено в склепах.
+	if id == &"mykola":
+		return QuestBook.state_of("v01") == "done" or QuestBook.state_of("v01") == "ready"
+	# Хлопчик читає імена біля статуї, доки триває четвертий розділ.
+	if id == &"boy":
+		return QuestBook.state_of("v04") == "active" or QuestBook.state_of("v04") == "ready"
 	if id == &"daughter":
-		# Оксана з'являється в лігві, коли її почали шукати, і зникає, коли герой повів її додому.
+		# Звенислава з'являється в лігві, коли її почали шукати, і зникає, коли герой повів її додому.
 		return QuestBook.state_of("ok_2") != "" and QuestBook.state_of("ok_3") == ""
 	return true

@@ -30,7 +30,7 @@ func _ready() -> void:
 	var hp_before: float = world.player.current_hp
 	# табір просто на герої: вороги мають одразу помітити
 	var made: Array = []
-	for id in ["slime", "wolf", "bandit", "skeleton", "boar", "raven"]:
+	for id in ["crow", "wolf", "bandit", "skeleton", "boar", "raven"]:
 		var enemy := spawner.spawn_mob(id, at + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)), 2, at)
 		print("CP: ", id, " -> ", enemy != null)
 		if enemy != null:

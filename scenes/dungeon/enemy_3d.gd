@@ -1719,7 +1719,7 @@ func _light_fuse() -> void:
 	_show_telegraph(EXPLODE_RADIUS, PI, _blast_color(), true)
 	_play_once(["Jump", "Headbutt", "Punch", "Bite_Front"])
 
-## Чим вибухає: токсичний слиз — отрутою, дух горна — вогнем, привид —
+## Чим вибухає: спороносець — отрутою, дух горна — вогнем, привид —
 ## магією ("blast_color" в описі; без нього — вогонь).
 func _blast_color() -> Color:
 	return definition.get("blast_color", EXPLODE_COLOR)

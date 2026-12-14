@@ -9,8 +9,8 @@ extends Control
 const MODEL_PREVIEW_SCRIPT := preload("res://scenes/ui/model_preview.gd")
 const SELECT_SCENE := "res://scenes/ui/character_select.tscn"
 const PEDESTAL_Y := 0.665
-const NAMES_MALE := ["Ярослав", "Богдан", "Остап", "Тарас", "Мирослав", "Святослав", "Захар", "Назар"]
-const NAMES_FEMALE := ["Дарина", "Мирослава", "Злата", "Оксана", "Леся", "Яромира", "Ольга", "Соломія"]
+const NAMES_MALE := ["Радомир", "Мстислав", "Ярополк", "Вратислав", "Богумил", "Світозар", "Тихомир", "Буривой"]
+const NAMES_FEMALE := ["Любава", "Забава", "Добронега", "Яромира", "Злата", "Милана", "Цвітана", "Весняна"]
 
 var _look := CharacterBuilder.DEFAULT_LOOK.duplicate()
 var _preview: ModelPreview

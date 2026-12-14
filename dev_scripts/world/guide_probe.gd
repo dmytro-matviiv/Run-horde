@@ -122,16 +122,16 @@ func _ready() -> void:
 	# Дійшли — стрілки зникли.
 	await _goto(world, goal + Vector3(2.0, 0, 2.0))
 	_check(world._directions.is_empty() and not trail.is_leading(), "стрілки лишились біля крамниці")
-	# Вартовий Іван: окрема кнопка «Де торгівці?», потім напрямки.
+	# Вартовий Ждан: окрема кнопка «Де торгівці?», потім напрямки.
 	await _goto(world, defs[&"guard"].pos + Vector3(-2.0, 0, 0))
 	var ivan: HavenNpc = world._npcs.get(&"guard")
-	_check(ivan != null, "Іван не з'явився")
+	_check(ivan != null, "Ждан не з'явився")
 	if ivan != null:
 		world.interact_with(ivan)
 		await _frames(3)
-		_check(_press(dialog, "Де торгівці?"), "в Івана немає «Де торгівці?»")
+		_check(_press(dialog, "Де торгівці?"), "в Ждана немає «Де торгівці?»")
 		await _frames(3)
-		_check(_buttons(dialog._footer).size() >= world.DIRECTIONS.size(), "в Івана немає напрямків")
+		_check(_buttons(dialog._footer).size() >= world.DIRECTIONS.size(), "в Ждана немає напрямків")
 		_check(_press(dialog, "Портал"), "немає кнопки «Портал»")
 		await _frames(30)
 		_check(trail.is_leading() and trail.shown_count() > 0, "до порталу стрілок немає")

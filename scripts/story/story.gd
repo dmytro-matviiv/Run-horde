@@ -10,7 +10,7 @@ const HERO_GEAR := {"weapon": "blade_storm", "helmet": "knight_legendary_helmet"
 	"legs": "knight_legendary_legs", "boots": "knight_legendary_boots"}
 const HERO_SKILLS := ["whirlwind", "rage_dash"]
 const HERO_LEVEL := 4
-## Де герой прокидається — поруч із вартовим Іваном біля брами.
+## Де герой прокидається — поруч із вартовим Жданом біля брами.
 const WAKE_SPOT := Vector3(2.4, 0, 112.0)
 
 ## Після прологу місто показує пробудження біля брами (один раз).

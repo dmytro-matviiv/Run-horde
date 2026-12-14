@@ -104,6 +104,7 @@ var _nearby: Array = []
 var _talking: HavenNpc
 var _offer_index := 0
 var _quest_world: QuestWorld
+var _story: StoryWorld
 var _journal: QuestJournal
 var _journal_button: Button
 var _mini_map: MiniMap
@@ -176,7 +177,12 @@ func _ready() -> void:
 	_quest_world = QuestWorld.new()
 	_quest_world.name = "Quests"
 	add_child(_quest_world)
-	_quest_world.setup(player, streamer, _spawner, {"near": _on_near, "left": _on_left, "toast": _show_toast, "npc_position": _npc_position})
+	_quest_world.setup(player, streamer, _spawner, {"near": _on_near, "left": _on_left, "toast": _show_toast, "npc_position": _npc_position,
+		"bark": func(line: String) -> void: _story.clue(line)})
+	_story = StoryWorld.new()
+	_story.name = "Story"
+	add_child(_story)
+	_story.setup(self)
 	GameState.quest_message.connect(_on_quest_message)
 	player.died.connect(_on_player_died)
 	GameState.quests_changed.connect(_on_quests_changed)
@@ -201,8 +207,10 @@ func _ready() -> void:
 # --- пробудження після прологу ---
 
 var _awake_cine: Cinematic
+## Наскільки бруківка біля брами вища за тверду землю.
+const TOWN_PAVING := 0.045
 
-## Герой лежить у багні біля брами, вартовий Іван гукає — і веде до першого завдання.
+## Герой лежить у багні біля брами, вартовий Ждан гукає — і веде до першого завдання.
 func _awaken() -> void:
 	Story.awakening = false
 	var cine := Cinematic.new()
@@ -217,31 +225,45 @@ func _awaken() -> void:
 	var guard_at: Vector3 = _npc_defs[&"guard"].pos
 	guard_at.y = at.y
 	player.story_face(guard_at)
-	var model: Node3D = player.model
-	var rest := model.position.y
-	model.rotation.x = -PI * 0.5
-	model.position.y = rest + 0.2
+	var rise := StoryGetUp.new()
+	add_child(rise)
+	rise.setup(player, TOWN_PAVING)
+	# Кадри вставання — відносно героя: ноги до вартового, камера збоку.
+	var front := (guard_at - at).normalized()
+	var side := front.cross(Vector3.UP).normalized()
 	var mid := at.lerp(guard_at, 0.5)
 	cine.begin(0.0)
 	cine.set_fade(1.0)
-	cine.shot(at + Vector3(-0.4, 3.6, 1.6), at + Vector3(0, 0.1, 0), at + Vector3(-1.4, 2.0, 2.6), at + Vector3(0, 0.3, 0), 6.0, 46.0)
+	cine.shot(at + Vector3(-0.4, 3.6, 1.6), at + Vector3(0, 0.1, 0), at + Vector3(-1.4, 2.0, 2.6), at + Vector3(0, 0.2, 0), 6.0, 46.0)
 	await cine.fade(0.0, 2.4)
-	await cine.wait(0.6)
+	# Ворухнувся — і знову впав.
+	rise.go(0.2, 1.1)
+	await cine.wait(1.2)
+	rise.go(0.04, 0.9)
+	await cine.wait(0.8)
 	cine.shot(mid + Vector3(-0.6, 1.9, 4.2), guard_at + Vector3(0, 1.2, 0), mid + Vector3(-0.2, 1.7, 3.4), guard_at + Vector3(0, 1.4, 0), 4.0, 44.0)
+	rise.go(0.24, 2.5)
 	await cine.say("a_alive")
-	var up := create_tween()
-	up.tween_property(model, "rotation:x", 0.0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	up.parallel().tween_property(model, "position:y", rest, 1.3)
-	cine.shot(at + Vector3(-2.0, 1.4, 2.2), at + Vector3(0, 0.6, 0), at + Vector3(-1.6, 1.8, 2.0), at + Vector3(0, 1.4, 0), 2.0, 42.0)
-	await cine.wait(1.4)
+	# Підтягує ноги, спирається на лікті й руки.
+	cine.shot(at + side * 2.6 + front * 0.9 + Vector3(0, 1.3, 0), at - front * 0.2 + Vector3(0, 0.35, 0),
+		at + side * 2.3 + front * 1.2 + Vector3(0, 1.1, 0), at + Vector3(0, 0.5, 0), 3.5, 42.0)
+	rise.go(0.62, 1.8)
+	await cine.wait(1.9)
 	await cine.say("a_dunno")
+	# Присідає, відштовхується й встає на повний зріст.
+	cine.shot(at + side * 2.3 + front * 1.4 + Vector3(0, 1.0, 0), at + Vector3(0, 0.6, 0),
+		at + side * 1.7 + front * 2.1 + Vector3(0, 1.6, 0), at + Vector3(0, 1.35, 0), 3.0, 42.0)
+	rise.go(1.0, 1.1)
+	await cine.wait(1.5)
+	rise.go(1.53, 1.0)
+	await cine.wait(1.05)
+	rise.settle()
+	await cine.wait(0.9)
 	cine.shot(mid + Vector3(-0.4, 1.8, 3.4), guard_at + Vector3(0, 1.4, 0), mid + Vector3(0.2, 1.8, 3.0), mid + Vector3(0, 1.3, 0), 5.0, 44.0)
 	await cine.say("a_elder")
 	await cine.say("a_hand")
 	# Пропущену сцену теж завершуємо стоячи.
-	up.kill()
-	model.rotation.x = 0.0
-	model.position.y = rest
+	rise.finish()
 	cine.end(camera_rig.camera)
 	_awake_cine = null
 	hud.visible = true
@@ -896,7 +918,7 @@ func _ordered_actives() -> Array:
 			result.append(quest)
 	return result
 
-## «до Старійшини Остапа» — для написів про те, куди повернутись.
+## «до Старійшини Боримира» — для написів про те, куди повернутись.
 func _role_to(id: StringName) -> String:
 	var role: Dictionary = HavenNpc.ROLES.get(id, {})
 	return Loc.t(String(role.get("to", "до жителя")))
@@ -1078,7 +1100,7 @@ func _process(delta: float) -> void:
 		_auction_wait = AUCTION_CHECK
 		var sold := AuctionService.tick()
 		if not sold.is_empty():
-			_show_toast(Loc.t("Аукціон: купили %s — забери золото в Мирона") % ", ".join(sold), UiTheme.GOLD)
+			_show_toast(Loc.t("Аукціон: купили %s — забери золото в Твердислава") % ", ".join(sold), UiTheme.GOLD)
 	_guide_wait -= delta
 	if _guide_wait <= 0.0:
 		_guide_wait = GUIDE_REFRESH
@@ -1186,11 +1208,16 @@ func _click_blockers(except: Node) -> PackedVector2Array:
 		var npc: HavenNpc = _npcs[id]
 		if is_instance_valid(npc) and npc != except:
 			points.append(Vector2(npc.global_position.x, npc.global_position.z))
+	if _story != null:
+		points.append_array(_story.blockers())
 	return points
 
 func _use_spot(spot: HavenSpot) -> void:
 	if spot.kind == "quest":
 		_quest_world.interact(spot)
+		return
+	if spot.kind == "story":
+		_story.interact(spot)
 		return
 	if spot.kind == "stash":
 		AudioManager.play(&"chest_open", -1.0, -4.0)
@@ -1223,6 +1250,8 @@ func _use_spot(spot: HavenSpot) -> void:
 func _talk(npc: HavenNpc) -> void:
 	_talking = npc
 	AudioManager.play(&"dialog")
+	if _story != null and _story.talk(npc):
+		return
 	QuestBook.report("talk", 1, npc.id)
 	if not _directions.is_empty() and _directions.id == npc.id:
 		_stop_directions()
@@ -1238,7 +1267,7 @@ func _talk(npc: HavenNpc) -> void:
 	var pending := QuestBook.pending_for(npc.id)
 	if not ready.is_empty():
 		text = String(ready.done_text)
-		about = {"title": String(ready.title), "note": "виконано"}
+		about = {"title": String(ready.title), "note": StoryChapters.chapter_title(ready) if ready.get("story", false) else "виконано"}
 		rewards = QuestBook.reward_entries(ready)
 		choices.append(["claim:" + String(ready.id), "Забрати нагороду", true])
 	elif not offers.is_empty():
@@ -1246,8 +1275,10 @@ func _talk(npc: HavenNpc) -> void:
 		var offer: Dictionary = offers[_offer_index]
 		text = String(offer.text)
 		about = {"title": String(offer.title), "note": Loc.t("рівень %d") % int(offer.get("lv", 1)), "goals": _goals_of(offer, false)}
+		if offer.get("story", false):
+			about.note = StoryChapters.chapter_title(offer)
 		rewards = QuestBook.reward_entries(offer)
-		if QuestBook.active_count() < QuestBook.MAX_ACTIVE:
+		if QuestBook.active_count() < QuestBook.MAX_ACTIVE or offer.get("story", false):
 			choices.append(["accept:" + String(offer.id), "Взяти завдання", true])
 		else:
 			text = Loc.t(text) + "\n\n" + Loc.t("(У журналі забагато завдань — заверши якесь із них.)")
@@ -1331,6 +1362,10 @@ func _on_dialog_choice(choice: String) -> void:
 			_show_toast(Loc.t("Отримано: %s") % ", ".join(PackedStringArray(items)), UiTheme.GOLD)
 		else:
 			_show_toast(Loc.t("Завдання виконано! %s") % QuestBook.reward_text(quest), UiTheme.GOLD)
+		# Розділ сюжету: спогад (а в кінці акту — і сцена на площі).
+		if reward.has("memory") and _story != null:
+			_story.after_claim(quest)
+			return
 		# Одразу — наступне завдання цього ж жителя, якщо є.
 		if npc != null and is_instance_valid(npc):
 			_talk(npc)
@@ -1412,12 +1447,12 @@ func _build_guide() -> void:
 
 ## Куди вартовий може провести: куди, напис на кнопці, що він каже.
 const DIRECTIONS := [
-	["merchant", "Крамниця", "Крамниця — у Торговки Олесі"],
-	["smith", "Кузня", "Кузня — у Коваля Богдана"],
-	["alchemist", "Зілля", "Зілля варить Зіллярка Мирослава"],
-	["auctioneer", "Аукціон", "Аукціон веде Мирон"],
+	["merchant", "Крамниця", "Крамниця — у Торговки Милави"],
+	["smith", "Кузня", "Кузня — у Коваля Ратибора"],
+	["alchemist", "Зілля", "Зілля варить Зіллярка Чеслава"],
+	["auctioneer", "Аукціон", "Аукціон веде Твердислав"],
 	["sage", "Таланти", "Таланти — у Мудреця Велимира"],
-	["mentor", "Спорядження", "Спорядження — у Наставниці Дарини"],
+	["mentor", "Спорядження", "Спорядження — у Наставниці Горислави"],
 	["portal", "Портал", "Портал у підземелля — на півночі міста"],
 ]
 const DIRECTIONS_ARRIVE := 3.8     # підійшов — стрілки більше не потрібні
@@ -1510,6 +1545,11 @@ func _guide_goal() -> Array:
 		var goal := _quest_goal(quest)
 		if not goal.is_empty():
 			return goal
+	# Наступний розділ сюжету важливіший за будь-яку іншу пропозицію.
+	for chapter: Dictionary in StoryChapters.QUESTS:
+		if QuestBook.is_available(chapter) and WorldNpcs.present(chapter.giver):
+			var role: Dictionary = HavenNpc.ROLES.get(chapter.giver, {})
+			return _npc_goal(chapter.giver, Loc.t("Сюжет: поговори %s") % Loc.t(String(role.get("with", "з жителем"))))
 	# Нічого не взято — до найближчого, хто має завдання.
 	var best: Array = []
 	var best_d := INF
@@ -1540,6 +1580,10 @@ func _quest_goal(quest: Dictionary) -> Array:
 	var objective: Dictionary = quest.objectives[index]
 	var label := String(objective.label)
 	var kind := String(objective.kind)
+	if quest.get("story", false) and _story != null:
+		var wanted := _story.goal(quest, objective)
+		if not wanted.is_empty():
+			return wanted
 	if kind == "escort" and _quest_world != null:
 		var goal_at: Vector3 = _quest_world.escort_goal()
 		if goal_at != Vector3.INF:
@@ -1739,6 +1783,8 @@ func _on_level_chosen(index: int) -> void:
 ## Герой упав: за мить він прокидається біля брами міста.
 func _on_player_died() -> void:
 	_show_toast("Ти втратив свідомість…", Color(1.0, 0.6, 0.5))
+	if _story != null:
+		_story.on_player_died()
 	await get_tree().create_timer(2.2).timeout
 	if not is_inside_tree():
 		return

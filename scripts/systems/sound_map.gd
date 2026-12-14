@@ -7,9 +7,9 @@ extends RefCounted
 const FAMILY := {
 	"wolf": &"wolf", "hound": &"wolf", "fox": &"fox", "vepr": &"boar", "voron": &"crow",
 	"mushnub": &"mushroom", "mushnub evolved": &"mushroom", "mushroom king": &"mushroom",
-	"orc enemy": &"skeleton", "skull": &"skeleton", "bone_lord": &"skeleton", "bone_warlock": &"skeleton",
+	"skeleton_warrior": &"skeleton", "skull": &"skeleton", "bone_lord": &"skeleton", "bone_warlock": &"skeleton",
 	"bone_totem": &"construct", "bone_worm": &"worm", "leech": &"worm",
-	"pink blob": &"slime", "crypt_slime": &"slime", "squidle": &"slime", "frog": &"frog", "crab": &"crab",
+	"hywirl": &"imp", "squidle": &"slime", "frog": &"frog", "crab": &"crab",
 	"osa": &"insect", "flower": &"plant", "snag": &"plant",
 	"ghost": &"ghost", "grave_ghost": &"ghost", "eye": &"imp", "imp": &"imp",
 	"orc_cleaver": &"orc", "orc_shield": &"orc", "orc_pyro": &"orc", "dark_knight": &"orc",
@@ -34,11 +34,11 @@ const BOSS_FAMILY := {
 
 ## З чого ворог: як звучить удар по ньому.
 const MODEL_MATERIAL := {
-	"orc enemy": &"bone", "skull": &"bone", "bone_lord": &"bone", "bone_warlock": &"bone", "bone_totem": &"bone",
+	"skeleton_warrior": &"bone", "skull": &"bone", "bone_lord": &"bone", "bone_warlock": &"bone", "bone_totem": &"bone",
 	"golem": &"stone", "lava_golem": &"stone", "titan": &"stone", "statue": &"stone", "obelisk": &"stone",
 	"ice_golem": &"ice", "ice_wall": &"ice",
 	"cauldron": &"armor", "vagy": &"armor", "dark_knight": &"armor", "kovadlonosets": &"armor", "orc_shield": &"armor",
-	"pink blob": &"slime", "crypt_slime": &"slime", "squidle": &"slime", "leech": &"slime", "bone_worm": &"slime",
+	"squidle": &"slime", "leech": &"slime", "bone_worm": &"slime",
 	"ghost": &"ghost", "grave_ghost": &"ghost",
 	"snag": &"wood", "mimic": &"wood", "flower": &"wood",
 }
@@ -47,7 +47,7 @@ const MODEL_MATERIAL := {
 const SHOT := {
 	"luchnyk": &"shot_arrow", "orc_pyro": &"shot_fire", "palii": &"shot_fire", "iskra": &"shot_fire",
 	"lava_golem": &"shot_fire", "priest": &"shot_fire", "frog": &"shot_spit", "squidle": &"shot_spit",
-	"flower": &"shot_spit", "pink blob": &"shot_spit", "frost_witch": &"ab_ice", "shaman": &"ab_ice",
+	"flower": &"shot_spit", "frost_witch": &"ab_ice", "shaman": &"ab_ice",
 	"frost_dragon": &"ab_ice", "drake": &"shot_fire",
 }
 

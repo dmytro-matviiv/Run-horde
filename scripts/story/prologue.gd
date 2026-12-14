@@ -19,7 +19,7 @@ const BEARER_HP := 420.0
 
 const ORC := {"name": "Орк-рубака", "model": "res://assets/models/monsters/orc_cleaver.glb", "kind": "melee",
 	"hp": 90.0, "damage": 6.0, "speed": 3.3, "height": 1.85, "xp": 0, "attack_anims": ["Weapon"], "no_elite": true}
-const BONE := {"name": "Кістяк", "model": "res://assets/models/monsters/Orc Enemy.glb", "kind": "melee",
+const BONE := {"name": "Кістяк", "model": "res://assets/models/monsters/skeleton_warrior.glb", "kind": "melee",
 	"hp": 48.0, "damage": 5.0, "speed": 3.0, "height": 1.6, "xp": 0, "tint": Color(0.9, 0.88, 0.8), "no_elite": true}
 const SHIELD_ORC := {"name": "Орк-щитоносець", "model": "res://assets/models/monsters/orc_shield.glb", "kind": "melee",
 	"hp": 300.0, "damage": 9.0, "speed": 2.4, "height": 1.95, "xp": 0, "tank": true, "no_elite": true,
@@ -32,7 +32,7 @@ const GIANT := {"name": "Таранник", "model": "res://assets/models/monste
 	"tint": Color(0.55, 0.48, 0.42), "slam_every": 2}
 
 ## Мерці Вія: міцніші за орду біля брами — їх підняв сам господар.
-const DEAD_WARRIOR := {"name": "Мрець Вія", "model": "res://assets/models/monsters/Orc Enemy.glb", "kind": "melee",
+const DEAD_WARRIOR := {"name": "Мрець Вія", "model": "res://assets/models/monsters/skeleton_warrior.glb", "kind": "melee",
 	"hp": 190.0, "damage": 9.0, "speed": 3.4, "height": 1.75, "xp": 0, "tint": Color(0.55, 0.85, 0.78), "no_elite": true}
 const DEAD_GUARD := {"name": "Мертвий щитоносець", "model": "res://assets/models/monsters/orc_shield.glb", "kind": "melee",
 	"hp": 520.0, "damage": 13.0, "speed": 2.5, "height": 2.1, "xp": 0, "tank": true, "no_elite": true, "tint": Color(0.55, 0.8, 0.75),
@@ -53,6 +53,7 @@ var _zones := {}
 var _field := {}
 var _corridor := {}
 var _hall := {}
+var veil: StoryPillars
 var _sviat: StoryFighter
 var _lada: StoryFighter
 var _severyn: StoryFighter
@@ -186,7 +187,7 @@ func _model(path: String) -> PackedScene:
 func _build_cast() -> void:
 	_sviat = _fighter(StoryActor.character({"gender": "male", "skin": 1, "hair": 1, "hair_color": 4, "beard": true, "eyes": 1},
 		_gear("Tank4", Color(0.72, 0.82, 1.15))), StoryFighter.Role.SHIELD, "Святослав")
-	_arm(_sviat, "guard_sword")
+	_arm(_sviat, "sviat")
 	_lada = _fighter(StoryActor.character({"gender": "female", "skin": 0, "hair": 3, "hair_color": 5, "eyes": 2},
 		_gear("Mage4", Color(1.15, 0.7, 0.55))), StoryFighter.Role.MAGE, "Лада")
 	_arm(_lada, "inferno_staff")
@@ -236,7 +237,7 @@ func _fighter(body: Node3D, role: StoryFighter.Role, title: String) -> StoryFigh
 	return fighter
 
 func _arm(fighter: StoryFighter, base: String) -> void:
-	var weapon := ItemDb.weapon_def({"base": base})
+	var weapon := StoryCast.weapon_of(base)
 	if weapon == null:
 		return
 	var hero := HeroPool.get_def(weapon.hero_id)
@@ -881,6 +882,16 @@ func _spawn_viy() -> void:
 	_viy.finish_setup()
 	_viy.untargetable = true
 	_viy.pillars = _hall.pillars
+	ViyHazards.arena_center = _hall.center
+	veil = StoryPillars.new()
+	veil.boss = _viy
+	veil.hero = player
+	veil.extra = func() -> Array:
+		var list: Array = _bearers.duplicate()
+		list.append_array(_adds)
+		return list
+	add_child(veil)
+	veil.setup(_hall.pillars)
 	_viy.pillar_hit.connect(func(node: Node3D) -> void:
 		for entry: Dictionary in _viy.pillars:
 			if entry.node == node:
@@ -934,6 +945,8 @@ func _throne() -> void:
 	_enter_zone("hall")
 	var entry: Vector3 = _hall.entry
 	var throne: Vector3 = _hall.throne
+	ViyHazards.warm_up(_zones.hall, entry + Vector3(0, 0.2, -6.0))
+	veil.warm()
 	player.global_position = entry + Vector3(0, 0.1, 0)
 	player.story_face(throne)
 	_sviat.place(entry + Vector3(-2.0, 0, 0.4), throne)
@@ -1066,6 +1079,12 @@ func _boss_fight() -> void:
 
 func _on_viy_attack(kind: String) -> void:
 	match kind:
+		"shove":
+			var before := _objective.text
+			_goal("Не стій під ним — відкине!")
+			get_tree().create_timer(2.2, false).timeout.connect(func() -> void:
+				if _objective.text == Loc.t("Не стій під ним — відкине!"):
+					_objective.text = before)
 		"roots":
 			_bark("f_roots")
 		"rain":
@@ -1228,7 +1247,9 @@ func _fall() -> void:
 	_sviat.walk_to(hero_at + Vector3(0, 0, -1.3), 6.0)
 	await cine.say("s_hold")
 	_sviat.place(hero_at + Vector3(0, 0, -1.3), hero_at)
-	_sviat.act("Sword_Block", 0.5)
+	# Щит угору — і саме в цій позі камінь його наздоганяє.
+	var raise := _sviat.act("Shield_OneShot", 0.9)
+	await get_tree().create_timer(raise * 0.35, false).timeout
 	var gaze := Fx.make_beam(Color(0.6, 1.0, 0.85))
 	add_child(gaze)
 	gaze.global_position = _viy.face_parts.gaze_origin()

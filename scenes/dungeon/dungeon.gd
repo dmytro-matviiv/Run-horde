@@ -281,7 +281,9 @@ func _ready() -> void:
 	_spawn_arenas()
 	_spawn_boss_gate()
 	_spawn_throne()
-	_spawn_trace()
+	_story = StoryDungeon.new()
+	level_root.add_child(_story)
+	_story.setup(self, _level_index)
 	await _warm_up_rendering()
 	_update_streaming()
 	SceneLoader.release()
@@ -1245,11 +1247,12 @@ func _on_enemy_died(position: Vector3, xp_reward: int, kind: Enemy3D.Kind, is_el
 		orb.global_position = position + Vector3(0, DungeonBuilder.FLOOR_TOP, 0)
 	if is_boss:
 		_boss_defeated = true
-		QuestBook.report("boss")
+		QuestBook.report("boss", 1, StringName("lv%d" % _level_index))
 		if _darkness:
 			_relight(position)
 		_celebrate_boss(position)
-		_free_mykola()
+		if _story != null:
+			_story.on_boss_died(position)
 		_open_exit()
 		if _boss_gate != null:
 			_boss_gate.open()
@@ -1425,52 +1428,12 @@ func _make_exit_portal() -> Node3D:
 	gate.add_child(glow)
 	return gate
 
-## Те, що завдання просять знайти в перших склепах: лопата гробаря в малій залі
-## на шляху до засідки (її не проминути), а згодом і сам Микола в залі боса.
-const SHOVEL_CELL := Vector2i(16, 22)
-const MYKOLA_CELL := Vector2i(13, 3)
-const TRACE_REACH := 2.8
-var _trace: Node3D
-
-func _spawn_trace() -> void:
-	if _level_index != 0 or QuestBook.state_of("first_dive") != "active":
-		return
-	_trace = QuestTrace.shovel()
-	level_root.add_child(_trace)
-	_trace.global_position = DungeonBuilder.cell_center(SHOVEL_CELL) + Vector3(0, DungeonBuilder.FLOOR_TOP, 0)
-
-func _check_trace() -> void:
-	if _trace == null or player.global_position.distance_to(_trace.global_position) > TRACE_REACH:
-		return
-	QuestBook.report("find", 1, &"mykola_shovel")
-	_show_banner("Лопата гробаря Миколи", "ліхтар ще горить — він пішов глибше")
-	var glow := _trace.get_node_or_null("QuestGlow")
-	if glow != null:
-		glow.queue_free()
-	_trace = null
-
-func _free_mykola() -> void:
-	if _level_index != 0 or QuestBook.state_of("deeper") != "active":
-		return
-	var look := WorldNpcs.look_of(&"gravedigger", &"gravedigger")
-	var mykola := (load(WorldNpcs.NPC_DIR + String(look) + ".scn") as PackedScene).instantiate() as Node3D
-	level_root.add_child(mykola)
-	mykola.global_position = DungeonBuilder.cell_center(MYKOLA_CELL) + Vector3(0, DungeonBuilder.FLOOR_TOP, 0)
-	var players := mykola.find_children("*", "AnimationPlayer", true, false)
-	var idle := String(mykola.get_meta(&"idle_anim", ""))
-	if not players.is_empty() and idle != "":
-		(players[0] as AnimationPlayer).play(idle)
-	var away := player.global_position - mykola.global_position
-	mykola.rotation.y = atan2(away.x, away.z)
-	mykola.add_child(QuestGlow.highlight(2.6))
-	QuestBook.report("find", 1, &"mykola")
-	get_tree().create_timer(2.4, false).timeout.connect(func() -> void:
-		_show_banner("Микола живий!", "«Я ховався в ніші… Дякую тобі!»"))
+## Події сюжету в данжі (печать, ілюзії, Третяк, уламки) — StoryDungeon.
+var _story: StoryDungeon
 
 func _process(delta: float) -> void:
 	if not _run_over:
 		_run_time += delta
-	_check_trace()
 	_update_shrine_label()
 	_update_boss_bar()
 	_stream_left -= delta

@@ -50,6 +50,9 @@ const LONG_WAIT_AFTER := 60.0
 ## запущені підзавдання, решта лишається в черзі назавжди — смужка стоїть (знайдено в дампі зависшої гри: 5 завдань
 ## чекають, 13 у черзі, 12 потоків вільні). Тому, якщо слотів мало, ці сцени вантажаться одним завданням.
 const WIDE_SCENES := ["res://scenes/world/open/open_world.tscn"]
+## Ці сцени вантажаться одним завданням ЗАВЖДИ: з паралельними залежностями перехід із міста
+## в данж застрягав на 67% («компілюються скрипти»), хоч слотів у пулі й вистачало.
+const SINGLE_TASK_SCENES := ["res://scenes/dungeon/dungeon.tscn"]
 const MIN_SLOTS_FOR_SUB_THREADS := 8
 
 enum State {IDLE, FADING_IN, LOADING, WAITING_SCENE, FADING_OUT}
@@ -174,6 +177,8 @@ func _start_loading() -> void:
 
 ## Чи можна вантажити залежності сцени паралельно (див. WIDE_SCENES).
 func _use_sub_threads(path: String) -> bool:
+	if SINGLE_TASK_SCENES.has(path):
+		return false
 	return not WIDE_SCENES.has(path) or pool_slots() >= MIN_SLOTS_FOR_SUB_THREADS
 
 ## Скільки «фонових» (низькопріоритетних) слотів дає пул потоків Godot — так само, як рахує сам рушій.

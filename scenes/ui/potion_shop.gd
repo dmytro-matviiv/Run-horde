@@ -31,7 +31,7 @@ func _ready() -> void:
 	root.add_child(top)
 	var title := Label.new()
 	UiTheme.hud_text(title, 22, UiTheme.HEADING)
-	title.text = "Зілля Мирослави"
+	title.text = "Зілля Чеслави"
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(title)
 	var spacer := Control.new()

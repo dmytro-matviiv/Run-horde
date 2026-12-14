@@ -27,8 +27,8 @@ class_name DungeonLevels
 
 ## Кістяний Погост: кого кличуть прийоми (чаклун і бос — скелетів; бос —
 ## ще й тотеми, що його бережуть, і свій череп у купі кісток).
-const BONE_SKELETON := {"name": "Кістяк", "model": "res://assets/models/monsters/Orc Enemy.glb", "kind": "melee",
-	"hp": 12.0, "damage": 5.0, "speed": 3.2, "height": 1.5, "xp": 1, "tint": Color(0.9, 0.88, 0.8), "no_elite": true}
+const BONE_SKELETON := {"name": "Кістяк", "model": "res://assets/models/monsters/skeleton_warrior.glb", "kind": "melee",
+	"hp": 12.0, "damage": 5.0, "speed": 3.2, "height": 1.65, "xp": 1, "no_elite": true, "attack_anims": ["Weapon"]}
 const BONE_TOTEM_SHIELD := {"seconds": 3.0, "cooldown": 3.0}
 const BONE_WARD_TOTEM := {"name": "Кістяний тотем", "model": "res://assets/models/monsters/bone_totem.glb", "kind": "totem",
 	"hp": 40.0, "damage": 0.0, "speed": 0.0, "height": 2.3, "xp": 3, "no_elite": true, "bone_shield": BONE_TOTEM_SHIELD,
@@ -51,7 +51,7 @@ const LEVELS := [
 		"boss_arena": Rect2i(11, 2, 18, 7),
 		"boss_intro": false,
 		"title": "Забуті склепи",
-		"subtitle": "Старі гробниці під містом. Орки, слизні й чаклуни.",
+		"subtitle": "Старі гробниці під містом. Орки, кістяки й чаклуни.",
 		"difficulty": 1,
 		"stats": {"hp": 1.0, "damage": 1.0, "gold": 1.0},
 		"theme": {
@@ -85,14 +85,11 @@ const LEVELS := [
 					"turn_factor": 0.3, "attack_anims": ["Weapon", "Weapon2"],
 					"stone_shield": {"factor": 0.2, "arc": 70.0},
 					"charge": {"cooldown": 6.0, "wall_stun": 2.0, "knockdown": 0.6, "push": 7.0, "anim": "Charge", "windup_anim": "Block"}},
-				# Склепний слиз (модель гравця): гине — розпадається на 2 малих
-				# (ті вже не діляться; найкраще — шкода по площі, Рунна Нова);
-				# лишає липкі калюжі — герой у них на 3 с повільніший на 30%.
-				# Скелет і анімації — D:/RuneHorde_work/scripts/blender/rig_slime.py.
-				{"name": "Склепний слиз", "model": "res://assets/models/monsters/crypt_slime.glb", "kind": "melee",
-					"hp": 28.0, "damage": 7.0, "speed": 2.4, "height": 1.0, "xp": 3, "attack_range": 1.9,
-					"abilities": [{"id": "split", "hp": 0.45},
-						{"id": "slime_trail", "radius": 0.8, "slow": 0.7, "time": 3.0, "spacing": 1.6, "max": 4}]},
+				# Кістяк-воїн зі шоломом, мечем і щитом (модель і анімації —
+				# D:/RuneHorde_work/scripts/blender/rig_skeleton.py).
+				{"name": "Кістяк", "model": "res://assets/models/monsters/skeleton_warrior.glb", "kind": "melee",
+					"hp": 28.0, "damage": 7.0, "speed": 2.6, "height": 1.75, "xp": 3, "attack_range": 1.9,
+					"attack_anims": ["Weapon"]},
 			],
 			"r": [
 				# Орк-палій (модель гравця): тримається на відстані й кидає глечики
@@ -123,7 +120,7 @@ const LEVELS := [
 		# D:/RuneHorde_work/scripts/blender/rig_keeper.py). Три фази:
 		#   1 (100-60%): удар надгробком — три смуги тріщин віялом (перекотись
 		#     крізь смугу); обертання ланцюгом — не підходь близько;
-		#   2 (60-30%): відходить до стіни й відмикає саркофаги — 2 слизи й
+		#   2 (60-30%): відходить до стіни й відмикає саркофаги — 2 кістяки й
 		#     рубака; поки відмикає, не б'є;
 		#   3 (<30%): ревом гасить факели (темно, видно лише ліхтар героя й
 		#     свічки на плечі боса), б'є частіше й щоразу кидає свічку —
@@ -137,7 +134,7 @@ const LEVELS := [
 				{"id": "crack_lines", "cooldown": 6.0, "first": 2.5, "count": 3, "spread": 32.0, "length": 11.0, "width": 1.45, "windup": 0.85, "damage": 1.4},
 				{"id": "chain_spin", "cooldown": 8.0, "first": 4.0, "trigger": 3.8, "radius": 3.5, "spin": 2.2, "damage": 0.6},
 				{"id": "sarcophagi", "phase": 2, "until": 2, "cooldown": 18.0, "first": 0.6, "unlock": 3.0,
-					"spawn": ["Склепний слиз", "Склепний слиз", "Орк-рубака"]},
+					"spawn": ["Кістяк", "Кістяк", "Орк-рубака"]},
 			]},
 		"map": [
 			"########################################",
@@ -185,7 +182,7 @@ const LEVELS := [
 		"boss_arena": Rect2i(28, 1, 19, 10),
 		"boss_intro": false,
 		"title": "Грибні нетрі",
-		"subtitle": "Печери, де дихає отрутою грибниця. Рої, слизні, що вибухають, і Грибний Король.",
+		"subtitle": "Печери, де дихає отрутою грибниця. Рої, спороносці, що вибухають, і Грибний Король.",
 		"difficulty": 2,
 		"stats": {"hp": 1.55, "damage": 1.3, "gold": 1.6},
 		"theme": {
@@ -208,7 +205,7 @@ const LEVELS := [
 					"attack_range": 1.5, "cooldown": 0.9},
 			],
 			"x": [
-				{"name": "Токсичний слиз", "model": "res://assets/models/monsters/Pink Blob.glb", "kind": "exploder", "blast_color": Color(0.5, 0.95, 0.3, 0.9), "hp": 18.0, "damage": 24.0, "speed": 4.0, "height": 1.2, "xp": 3},
+				{"name": "Спороносець", "model": "res://assets/models/monsters/Hywirl.glb", "kind": "exploder", "blast_color": Color(0.5, 0.95, 0.3, 0.9), "hp": 18.0, "damage": 24.0, "speed": 4.0, "height": 1.2, "hover": 0.4, "xp": 3},
 			],
 			"r": [
 				{"name": "Плювальник", "model": "res://assets/models/monsters/Squidle.glb", "kind": "ranged", "hp": 24.0, "damage": 7.0, "speed": 2.4, "height": 1.4, "hover": 0.7, "xp": 4,
