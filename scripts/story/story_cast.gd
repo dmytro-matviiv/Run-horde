@@ -49,7 +49,7 @@ static func _attach(model: Node3D, base: String) -> void:
 		HeroBuilder.character_grip(weapon, false), HeroBuilder.character_left_hand(weapon))
 	HeroBuilder.setup_character_hands(model, weapon, false)
 
-## who: "sviat", "lada", "old_lada", "severyn", "warden" (власний вигляд героя
+## who: "sviat", "lada", "old_lada", "severyn", "man" (селянин), "warden" (власний вигляд героя
 ## в спорядженні з прологу).
 static func build(who: String, armed: bool = true) -> Node3D:
 	var model: Node3D
@@ -64,6 +64,8 @@ static func build(who: String, armed: bool = true) -> Node3D:
 				arm(model, "inferno_staff")
 		"old_lada":
 			model = StoryActor.character(OLD_LADA_LOOK, gear("Mage2", Color(0.6, 0.55, 0.75)))
+		"man":
+			model = StoryActor.townsman("folk_b")
 		"severyn":
 			model = StoryActor.character(SEVERYN_LOOK, gear("Archer4", Color(0.55, 0.5, 0.72), true))
 			if armed:
@@ -124,6 +126,7 @@ static func statue() -> Node3D:
 	_block(root, Vector3(2.05, 0.1, 2.05), 0.85, stone_material())
 	_block(root, Vector3(1.4, 0.12, 1.4), 0.96, stone_material())
 	var body := build("sviat")
+	body.name = "Body"
 	body.position.y = 1.02 + CharacterBuilder.SOLE
 	body.scale = Vector3.ONE * 1.25
 	root.add_child(body)

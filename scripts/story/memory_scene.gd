@@ -31,6 +31,28 @@ func _ready() -> void:
 	if data.is_empty():
 		_done()
 		return
+	_open_view(Loc.t("Спогад") + " · " + Loc.t(String(data.title)))
+	_build_set(String(data.set))
+	for entry: Array in data.cast:
+		var who := String(entry[0])
+		var model := StoryCast.build(who)
+		model.position = entry[1]
+		model.rotation.y = float(entry[2])
+		_root.add_child(model)
+		var clip := String(entry[3])
+		if clip.contains("@"):
+			StoryCast.pose(model, clip.get_slice("@", 0), float(clip.get_slice("@", 1)))
+		else:
+			StoryCast.loop(model, clip, randf() * 1.5)
+		_actors[who] = model
+	_cine = Cinematic.new()
+	add_child(_cine)
+	_cine.setup(_root)
+	_cine.female = Story.female()
+	_run(data)
+
+## Власний світ у SubViewport, затемнення й напис угорі; гра на паузі.
+func _open_view(title: String) -> void:
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 	var screen := get_viewport().get_visible_rect().size
@@ -53,29 +75,11 @@ func _ready() -> void:
 	add_child(haze)
 	var caption := Label.new()
 	UiTheme.hud_text(caption, 22, Color(0.75, 0.9, 1.0))
-	caption.text = Loc.t("Спогад") + " · " + Loc.t(String(data.title))
+	caption.text = title
 	caption.position = Vector2(20, 80)
 	add_child(caption)
 	_root = Node3D.new()
 	_view.add_child(_root)
-	_build_set(String(data.set))
-	for entry: Array in data.cast:
-		var who := String(entry[0])
-		var model := StoryCast.build(who)
-		model.position = entry[1]
-		model.rotation.y = float(entry[2])
-		_root.add_child(model)
-		var clip := String(entry[3])
-		if clip.contains("@"):
-			StoryCast.pose(model, clip.get_slice("@", 0), float(clip.get_slice("@", 1)))
-		else:
-			StoryCast.loop(model, clip, randf() * 1.5)
-		_actors[who] = model
-	_cine = Cinematic.new()
-	add_child(_cine)
-	_cine.setup(_root)
-	_cine.female = Story.female()
-	_run(data)
 
 func _run(data: Dictionary) -> void:
 	var shots: Array = data.shots
@@ -101,7 +105,10 @@ func _shot(s: Array) -> void:
 func _event(event: String) -> void:
 	if event == "":
 		return
-	if event == "eyes":
+	if event == "eyes_low":
+		_eyes(1.3, -4.2, 0.45)
+		_cine.shake(0.05, 1.2)
+	elif event == "eyes":
 		_eyes()
 		_cine.shake(0.05, 1.2)
 	elif event == "shake":
@@ -322,19 +329,144 @@ func _build_set(kind: String) -> void:
 				for i in 4:
 					_box(Vector3(1.2, 7, 1.2), Vector3(side * 4.2, 3.5, 2.0 - i * 3.6), wall)
 					_fire_light(Vector3(side * 3.5, 2.4, 2.0 - i * 3.6), Color(0.3, 1.0, 0.8), 1.1, 4.5)
+		"gate":
+			# Світанок біля брами: стіна, дві вежі й розчинені стулки.
+			_environment(Color(0.62, 0.55, 0.66), Color(0.82, 0.7, 0.66), 0.75, Color(0.85, 0.66, 0.55), 0.012)
+			_sun(Color(1.0, 0.76, 0.52), 1.25, Vector3(-16, 48, 0))
+			_floor("earth", 40.0, Color(0.95, 0.86, 0.76))
+			var masonry := StoryDecor.textured("wall", 2.0, Color(0.8, 0.72, 0.7))
+			var door := StoryDecor.textured("door", 1.8, Color(0.75, 0.55, 0.4))
+			for side: float in [-1.0, 1.0]:
+				_box(Vector3(2.2, 5.2, 2.2), Vector3(side * 3.6, 2.6, -5.0), masonry)
+				_box(Vector3(5.0, 3.2, 1.2), Vector3(side * 7.0, 1.6, -5.2), masonry)
+				_box(Vector3(2.3, 3.4, 0.18), Vector3(side * 2.4, 1.7, -3.9), door, side * 1.25)
+				_prop("res://assets/models/haven/props/Banner_1.gltf", Vector3(side * 3.6, 4.2, -3.85))
+			_box(Vector3(5.0, 1.1, 1.4), Vector3(0, 4.7, -5.0), masonry)
+			_prop("res://assets/models/village/barrel.glb", Vector3(-3.4, 0, -2.2))
+			_prop("res://assets/models/village/bags.glb", Vector3(3.2, 0, -2.0), 1.2)
+		"village":
+			# Вербичі того вечора: колодязь, дві хати, тепле світло.
+			_environment(Color(0.5, 0.36, 0.34), Color(0.7, 0.55, 0.52), 0.7, Color(0.55, 0.36, 0.3), 0.015)
+			_sun(Color(1.0, 0.62, 0.35), 1.0, Vector3(-14, -55, 0))
+			_floor("earth", 40.0, Color(0.82, 0.72, 0.6))
+			var logs := StoryDecor.textured("bark", 0.9, Color(0.85, 0.66, 0.48))
+			var thatch := StoryDecor.textured("door", 1.4, Color(0.6, 0.42, 0.28))
+			for i in 9:
+				var angle := TAU * i / 9.0
+				_box(Vector3(0.5, 0.75, 0.22), Vector3(sin(angle) * 0.7, 0.37, -1.3 + cos(angle) * 0.7), stone, angle)
+			for side: float in [-0.75, 0.75]:
+				_box(Vector3(0.14, 1.8, 0.14), Vector3(side, 0.9, -1.3), logs)
+			_box(Vector3(1.9, 0.12, 0.9), Vector3(0, 1.95, -1.3), thatch)
+			for hut: Array in [[Vector3(-5.2, 0, -3.6), 0.5], [Vector3(5.0, 0, -4.4), -0.4]]:
+				var at: Vector3 = hut[0]
+				_box(Vector3(3.0, 1.9, 2.4), at + Vector3.UP * 0.95, logs, hut[1])
+				_box(Vector3(3.4, 0.5, 2.8), at + Vector3.UP * 2.1, thatch, hut[1])
+				_box(Vector3(2.4, 0.5, 1.8), at + Vector3.UP * 2.55, thatch, hut[1])
+				_fire_light(at + Vector3(0, 1.3, 1.9), Color(1.0, 0.66, 0.3), 1.4, 4.5)
+		"seal_room":
+			# Кругла кімната печаті глибоко внизу.
+			_environment(Color(0.012, 0.012, 0.025), Color(0.3, 0.34, 0.55), 0.75, Color(0.05, 0.08, 0.14), 0.05)
+			_sun(Color(0.6, 0.66, 1.0), 0.4, Vector3(-60, -20, 0))
+			_floor("flagstone", 24.0, Color(0.5, 0.52, 0.68))
+			var seal_stone := StoryDecor.textured("wall", 1.6, Color(0.55, 0.55, 0.66))
+			for i in 9:
+				var angle := PI + lerpf(-2.0, 2.0, i / 8.0)
+				_box(Vector3(2.0, 5.5, 0.6), Vector3(sin(angle) * 6.0, 2.75, cos(angle) * 6.0), seal_stone, angle)
+			_box(Vector3(1.4, 0.95, 1.1), Vector3(0, 0.47, -0.3), seal_stone)
+			var mark := Sprite3D.new()
+			mark.texture = load("res://assets/textures/story/glow_spot.png")
+			mark.modulate = Color(0.4, 1.0, 0.85, 0.95)
+			mark.pixel_size = 0.0075
+			mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			mark.position = Vector3(0, 1.2, -0.2)
+			_root.add_child(mark)
+			_fire_light(Vector3(0, 1.5, 0), Color(0.35, 1.0, 0.8), 2.2, 6.0)
+		"swamp":
+			_environment(Color(0.03, 0.07, 0.07), Color(0.32, 0.55, 0.5), 0.85, Color(0.1, 0.22, 0.18), 0.075)
+			_sun(Color(0.55, 0.85, 0.75), 0.55, Vector3(-38, 40, 0))
+			_floor("earth", 40.0, Color(0.4, 0.55, 0.42))
+			var water := StandardMaterial3D.new()
+			water.albedo_color = Color(0.03, 0.09, 0.07)
+			water.metallic = 0.6
+			water.roughness = 0.14
+			for i in 9:
+				var angle := rng.randf() * TAU
+				var far := rng.randf_range(2.6, 8.0)
+				_box(Vector3(rng.randf_range(1.2, 3.0), 0.04, rng.randf_range(1.0, 2.2)), Vector3(sin(angle) * far, 0.02, cos(angle) * far - 2.0),
+					water, rng.randf() * TAU)
+			for i in 12:
+				var angle := TAU * i / 12.0 + rng.randf() * 0.3
+				var far := rng.randf_range(5.0, 11.0)
+				_prop("res://assets/models/graveyard/dead_tree.glb", Vector3(sin(angle) * far, 0, cos(angle) * far - 2.0), rng.randf() * TAU,
+					rng.randf_range(0.9, 1.5))
+			for i in 6:
+				_fire_light(Vector3(rng.randf_range(-5.0, 5.0), rng.randf_range(0.3, 1.2), rng.randf_range(-6.0, 0.0)), Color(0.4, 1.0, 0.6), 0.7, 2.6)
+		"pass":
+			# Сніговий перевал і темна постать Ярла вдалині.
+			_environment(Color(0.55, 0.64, 0.78), Color(0.7, 0.78, 0.95), 0.75, Color(0.75, 0.82, 0.95), 0.03)
+			_sun(Color(0.85, 0.9, 1.0), 0.85, Vector3(-35, 30, 0))
+			_floor("flagstone", 40.0, Color(1.35, 1.4, 1.55))
+			var frost := StoryDecor.textured("rock", 1.6, Color(0.78, 0.84, 0.98))
+			for side: float in [-1.0, 1.0]:
+				for i in 7:
+					_rock(Vector3(side * rng.randf_range(4.2, 6.0), 0.6, 2.0 - i * 2.2), rng.randf_range(1.6, 2.9), frost, rng.randf() * TAU)
+			var shadow := StandardMaterial3D.new()
+			shadow.albedo_color = Color(0.09, 0.12, 0.2)
+			_box(Vector3(2.0, 3.6, 0.9), Vector3(0, 2.6, -13.0), shadow)
+			_box(Vector3(1.1, 1.1, 0.9), Vector3(0, 5.0, -13.0), shadow)
+			for side: float in [-1.0, 1.0]:
+				_box(Vector3(0.3, 1.5, 0.3), Vector3(side * 0.75, 6.0, -13.0), shadow, side * 0.3)
+				_box(Vector3(0.7, 3.0, 0.7), Vector3(side * 1.4, 2.6, -13.0), shadow)
+				_fire_light(Vector3(side * 0.3, 5.1, -12.3), Color(0.4, 0.75, 1.0), 1.6, 3.0)
+			for i in 50:
+				var flake := _box(Vector3(0.03, 0.03, 0.03), Vector3(rng.randf_range(-6, 6), rng.randf_range(0.3, 4.5), rng.randf_range(-8, 3)), frost)
+				flake.material_override = null
+		"forge":
+			_environment(Color(0.05, 0.02, 0.02), Color(0.55, 0.32, 0.26), 0.8, Color(0.2, 0.07, 0.03), 0.02)
+			_sun(Color(1.0, 0.55, 0.3), 0.45, Vector3(-50, -30, 0))
+			_floor("flagstone", 30.0, Color(0.62, 0.48, 0.45))
+			var brick := StoryDecor.textured("wall", 1.6, Color(0.55, 0.4, 0.38))
+			_box(Vector3(14, 5, 0.5), Vector3(0, 2.5, -4.6), brick)
+			_box(Vector3(2.4, 1.5, 1.4), Vector3(-2.6, 0.75, -3.6), brick)
+			var coals := StandardMaterial3D.new()
+			coals.albedo_color = Color(1.0, 0.4, 0.08)
+			coals.emission_enabled = true
+			coals.emission = Color(1.0, 0.4, 0.08)
+			coals.emission_energy_multiplier = 2.2
+			_box(Vector3(1.5, 0.6, 0.06), Vector3(-2.6, 0.75, -2.87), coals)
+			_fire_light(Vector3(-2.4, 1.2, -2.4), Color(1.0, 0.5, 0.18), 3.2, 7.0)
+			var iron := StandardMaterial3D.new()
+			iron.albedo_color = Color(0.3, 0.28, 0.3)
+			iron.metallic = 0.85
+			iron.roughness = 0.4
+			_box(Vector3(0.45, 0.7, 0.45), Vector3(0, 0.35, -0.3), iron)
+			_box(Vector3(1.0, 0.18, 0.45), Vector3(0, 0.78, -0.3), iron)
+			for i in 16:
+				var link := MeshInstance3D.new()
+				var torus := TorusMesh.new()
+				torus.inner_radius = 0.07
+				torus.outer_radius = 0.13
+				torus.rings = 10
+				torus.ring_segments = 6
+				link.mesh = torus
+				link.material_override = iron
+				link.position = Vector3(2.0 + i * 0.16, 0.14 + 0.05 * sin(i * 1.7), -1.4 + 0.5 * sin(i * 0.5))
+				link.rotation = Vector3(PI * 0.5 if i % 2 == 0 else 0.0, 0.3, 0.0)
+				_root.add_child(link)
+			_fire_light(Vector3(2.8, 1.0, -1.0), Color(1.0, 0.6, 0.25), 1.2, 3.5)
 
 func _exit_tree() -> void:
 	if _cine != null and get_tree() != null:
 		get_tree().paused = _was_paused
 
 ## Два велетенські ока в темряві зали (подія "eyes").
-func _eyes() -> void:
+func _eyes(height: float = 4.6, depth: float = -13.0, size: float = 1.0) -> void:
 	for side in [-1.0, 1.0]:
 		var eye := Sprite3D.new()
 		eye.texture = load("res://assets/textures/story/glow_spot.png")
 		eye.modulate = Color(0.4, 1.0, 0.85)
-		eye.pixel_size = 0.012
+		eye.pixel_size = 0.012 * size
 		eye.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		eye.position = Vector3(side * 1.5, 4.6, -13.0)
+		eye.position = Vector3(side * 1.5 * size, height, depth)
 		eye.scale = Vector3(1.0, 0.45, 1.0)
 		_root.add_child(eye)

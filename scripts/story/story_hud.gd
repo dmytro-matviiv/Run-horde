@@ -124,6 +124,77 @@ func choose(title: String, text: String, options: Array, done: Callable) -> void
 			close_window()
 			done.call(String(option[0])))
 
+var _action_button: Button
+var _action_call := Callable()
+
+## Кнопка дії посеред гри (руна «тоді / тепер»).
+func action(text: String, pressed: Callable) -> void:
+	if _action_button == null:
+		_action_button = Button.new()
+		_action_button.custom_minimum_size = Vector2(260, 58)
+		_action_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_action_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_action_button.offset_top = 176.0
+		_action_button.focus_mode = Control.FOCUS_NONE
+		_action_button.add_theme_font_size_override("font_size", 20)
+		UiTheme.art_primary(_action_button)
+		add_child(_action_button)
+		_action_button.pressed.connect(func() -> void:
+			if _action_call.is_valid() and not get_tree().paused:
+				_action_call.call())
+	_action_call = pressed
+	_action_button.text = text
+	_action_button.visible = true
+
+func hide_action() -> void:
+	if _action_button != null:
+		_action_button.visible = false
+
+## Горно: вісім ударів у такт. done(якість 0..1; -1 — відклав).
+func forge(done: Callable) -> void:
+	var column := _new_window(Loc.t("Горно: щит Святослава"))
+	var game := ForgeGame.new()
+	_window.add_child(game)
+	_line(column, 17, UiTheme.TEXT_DIM).text = Loc.t("Бий, коли жарина в золотій смузі. Вісім ударів.")
+	var track := Control.new()
+	track.custom_minimum_size = Vector2(580, 46)
+	column.add_child(track)
+	var back := ColorRect.new()
+	back.color = Color(0.16, 0.11, 0.12)
+	back.size = Vector2(580, 46)
+	track.add_child(back)
+	var zone := ColorRect.new()
+	zone.color = Color(0.95, 0.72, 0.25, 0.75)
+	track.add_child(zone)
+	var mark := ColorRect.new()
+	mark.color = Color(1.0, 0.35, 0.15)
+	mark.size = Vector2(10, 46)
+	track.add_child(mark)
+	var result := _line(column, 24, UiTheme.GOLD)
+	result.text = Loc.t("Удар %d з %d") % [1, ForgeGame.STRIKES]
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	column.add_child(row)
+	var hit := _button(row, Loc.t("Удар!"), true)
+	hit.custom_minimum_size = Vector2(320, 72)
+	var leave := _button(row, Loc.t("Відкласти"), false)
+	var redraw := func() -> void:
+		zone.position = Vector2((game.center - game.width * 0.5) * 580.0, 0)
+		zone.size = Vector2(game.width * 580.0, 46)
+		mark.position.x = game.pos * 570.0
+	game.moved.connect(redraw)
+	game.struck.connect(func(word: String) -> void:
+		result.text = "%s · %s" % [Loc.t(word), Loc.t("Удар %d з %d") % [mini(game.strikes + 1, ForgeGame.STRIKES), ForgeGame.STRIKES]])
+	game.ended.connect(func(quality: float) -> void:
+		close_window()
+		done.call(quality))
+	hit.button_down.connect(game.strike)
+	leave.pressed.connect(func() -> void:
+		close_window()
+		done.call(-1.0))
+	redraw.call()
+
 ## Торги. done(won: bool, price: int). Покупець підвищує, доки ціна не перевищить його
 ## межу; лід тане — чия ставка остання, той і забирає.
 func auction(wallet: int, done: Callable) -> void:
@@ -177,6 +248,53 @@ func auction(wallet: int, done: Callable) -> void:
 		close_window()
 		done.call(won, bidder.price))
 	bidder.changed.emit()
+
+## Кування: жарина бігає смугою, удар у золоту частину — добрий.
+class ForgeGame extends Node:
+	signal moved
+	signal struck(word: String)
+	signal ended(quality: float)
+
+	const STRIKES := 8
+
+	var pos := 0.0
+	var center := 0.6
+	var width := 0.24
+	var speed := 0.85
+	var strikes := 0
+	var score := 0.0
+	var _way := 1.0
+
+	func strike() -> void:
+		if strikes >= STRIKES:
+			return
+		var far := absf(pos - center)
+		var word := "Мимо"
+		if far <= width * 0.5:
+			score += 1.0
+			word = "Дзвінко!"
+		elif far <= width:
+			score += 0.5
+			word = "Майже"
+		strikes += 1
+		AudioManager.play(&"anvil", -1.0, 0.0 if far <= width else -8.0)
+		if strikes >= STRIKES:
+			set_process(false)
+			ended.emit(score / STRIKES)
+			return
+		struck.emit(word)
+		center = randf_range(0.2, 0.8)
+		speed += 0.07
+
+	func _process(delta: float) -> void:
+		pos += _way * speed * delta
+		if pos >= 1.0:
+			pos = 1.0
+			_way = -1.0
+		elif pos <= 0.0:
+			pos = 0.0
+			_way = 1.0
+		moved.emit()
 
 ## Хід торгів: ставки покупця й танення льоду.
 class AuctionBid extends Node:

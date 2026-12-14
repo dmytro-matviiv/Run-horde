@@ -40,6 +40,9 @@ signal health_changed(current: float, maximum: float)
 signal hit_landed(amount: float, crit: bool)
 ## Ворожий удар прилетів у перші миті перекату — ухилився в останню мить.
 signal perfect_dodge
+## Перекат заборонений сюжетом (віз із гарячим металом) — герой спробував.
+signal dodge_refused
+var dodge_locked := false
 ## Зілля з Прихистку врятувало героя (див. Boons).
 signal potion_used(id: String, left: int)
 ## Почалась ланка комбо (index від 0) — для позначок серії на екрані.
@@ -1899,6 +1902,9 @@ func set_attack_held(held: bool) -> void:
 
 func dodge() -> void:
 	if _dead or _rooted_left > 0.0 or _knock_left > 0.0 or _dodge_cooldown_left > 0.0 or _roll_left > 0.0:
+		return
+	if dodge_locked:
+		dodge_refused.emit()
 		return
 	# Табу Жерця Забутих: перекат заборонено — порушив, і кара.
 	if taboo_left > 0.0:

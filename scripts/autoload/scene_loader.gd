@@ -7,8 +7,8 @@ extends CanvasLayer
 ## вантажив усе й одразу. На слабкому телефоні екран на секунду-дві
 ## "замерзав", і здавалось, що гра зависла. Тепер:
 ##   1. плавно з'являється екран завантаження;
-##   2. сцена вантажиться в окремому потоці — картинка живе, смужка
-##      заповнюється;
+##   2. моделі й текстури вантажаться у фонових потоках, а скрипти — по
+##      кілька за кадр у головному: картинка живе, смужка заповнюється;
 ##   3. нова сцена може попросити почекати (SceneLoader.hold()), поки
 ##      сама не збере важке. Данж так будує найближчі зали й карту
 ##      прохідності, і гравець бачить смужку, а не ривки першої секунди.
@@ -43,17 +43,16 @@ const STALL_REPORT_EVERY := 5.0
 const WAIT_TEXT_AFTER := 6.0
 ## Якщо справжній прогрес стоїть так довго — чесно кажемо про це на екрані (а не крутимо смужку нескінченно).
 const LONG_WAIT_AFTER := 60.0
+## Коли стільки скриптів ще не скомпільовано — це перший вхід за сеанс, про паузу попереджаємо.
+const FIRST_TIME_SCRIPTS := 40
+const FIRST_TIME_NOTE := "Перший раз це триває трохи довше: картинка може на мить завмерти."
 
-## Сцени з великим віялом залежностей (скрипти, сцени, моделі): з підпотоками це десятки завдань пулу потоків Godot.
-## Пул одночасно запускає лише low_priority_thread_ratio від усіх потоків «фонових» завдань (за замовчуванням 30%:
-## 4 слоти на 16 потоках, 2 — на телефоні з 8 ядрами). Коли всі слоти зайняті завданнями, що самі чекають на ще не
-## запущені підзавдання, решта лишається в черзі назавжди — смужка стоїть (знайдено в дампі зависшої гри: 5 завдань
-## чекають, 13 у черзі, 12 потоків вільні). Тому, якщо слотів мало, ці сцени вантажаться одним завданням.
-const WIDE_SCENES := ["res://scenes/world/open/open_world.tscn"]
-## Ці сцени вантажаться одним завданням ЗАВЖДИ: з паралельними залежностями перехід із міста
-## в данж застрягав на 67% («компілюються скрипти»), хоч слотів у пулі й вистачало.
-const SINGLE_TASK_SCENES := ["res://scenes/dungeon/dungeon.tscn"]
-const MIN_SLOTS_FOR_SUB_THREADS := 8
+## Що тягне за собою кожна велика сцена (dev_scripts/world/make_load_lists.gd).
+const LoadLists := preload("res://scripts/autoload/load_lists.gd")
+## Скільки «чистих» ресурсів одночасно вантажиться у фонових потоках.
+const MAX_IN_FLIGHT := 4
+## Скільки мілісекунд за кадр віддаємо на скрипти в головному потоці (одна довга сходинка може взяти більше).
+const STEP_BUDGET_MS := 50
 
 enum State {IDLE, FADING_IN, LOADING, WAITING_SCENE, FADING_OUT}
 
@@ -64,11 +63,20 @@ var _timer := 0.0
 var _frames_after_change := 0
 var _shown_progress := 0.0
 var _hint_text := ""
+var _note := ""
 var _load_time := 0.0
 var _stall := 0.0
 var _last_real := -1.0
 var _next_report := STALL_REPORT_FIRST
 var _shown_seconds := -1
+## Черга фонових ресурсів, ті, що вже вантажаться, і сходинки головного потоку (остання — сама сцена).
+var _queue: Array = []
+var _in_flight: Array = []
+var _steps: Array = []
+## Тримаємо завантажене, доки нова сцена не запуститься.
+var _held: Array = []
+var _total := 0
+var _done := 0
 ## Для проб: через скільки секунд стояння смужки друкувати звіт.
 var stall_report_first := STALL_REPORT_FIRST
 
@@ -152,6 +160,7 @@ func _process(delta: float) -> void:
 			if _timer >= FADE_OUT_TIME:
 				visible = false
 				_state = State.IDLE
+				_held.clear()
 
 func _start_loading() -> void:
 	get_tree().paused = false
@@ -163,61 +172,102 @@ func _start_loading() -> void:
 	_last_real = -1.0
 	_next_report = stall_report_first
 	_shown_seconds = -1
-	# Окремі потоки для залежностей: моделі ворогів, стін і прикрас
-	# вантажаться паралельно, на кількох ядрах телефона.
-	# Для ПК ліміт «фонових» слотів піднято в project.godot (threading/worker_pool/low_priority_thread_ratio.pc = 1.0);
-	# див. WIDE_SCENES. Перевірка слотів: dev_scripts/world/pool_probe.tscn.
-	var error := ResourceLoader.load_threaded_request(_path, "PackedScene", _use_sub_threads(_path))
-	if error != OK:
-		push_warning("Фонове завантаження не вдалося, вантажу напряму: %s" % _path)
-		get_tree().change_scene_to_file(_path)
-		_after_scene_change()
-		return
+	# Скрипти НЕ можна вантажити у фонових потоках: коли два потоки компілюють їх одночасно,
+	# Godot 4.7 зависає назавжди (дамп: один тримає dungeon.gd і чекає вікно здібностей, а
+	# другий вантажить це вікно й чекає на перший). Тому у фоні — лише ресурси без скриптів,
+	# а скрипти — по кілька за кадр у головному потоці.
+	_queue = []
+	for path: String in LoadLists.PURE.get(_path, []):
+		if ResourceLoader.exists(path) and not ResourceLoader.has_cached(path):
+			_queue.append(path)
+	_steps = LoadLists.STEPS.get(_path, []).duplicate()
+	_steps.append(_path)
+	_in_flight = []
+	_held = []
+	_total = _queue.size() + _steps.size()
+	_done = 0
+	var fresh := 0
+	for path: String in _steps:
+		if path.ends_with(".gd") and not ResourceLoader.has_cached(path):
+			fresh += 1
+	# Попередження має встигнути намалюватись до довгої сходинки.
+	_note = Loc.t(FIRST_TIME_NOTE) if fresh >= FIRST_TIME_SCRIPTS else ""
+	if _note != "":
+		_hint_label.text = "%s\n%s" % [Loc.t(_hint_text), _note]
 	_state = State.LOADING
 
-## Чи можна вантажити залежності сцени паралельно (див. WIDE_SCENES).
-func _use_sub_threads(path: String) -> bool:
-	if SINGLE_TASK_SCENES.has(path):
-		return false
-	return not WIDE_SCENES.has(path) or pool_slots() >= MIN_SLOTS_FOR_SUB_THREADS
-
-## Скільки «фонових» (низькопріоритетних) слотів дає пул потоків Godot — так само, як рахує сам рушій.
-static func pool_slots() -> int:
-	var threads := int(ProjectSettings.get_setting_with_override("threading/worker_pool/max_threads"))
-	if threads < 0:
-		threads = OS.get_processor_count()
-	var ratio := float(ProjectSettings.get_setting_with_override("threading/worker_pool/low_priority_thread_ratio"))
-	return clampi(int(threads * ratio), 1, maxi(threads - 1, 1))
-
 func _poll_loading(delta: float) -> void:
-	var progress := []
-	var status := ResourceLoader.load_threaded_get_status(_path, progress)
-	match status:
-		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			var real := float(progress[0])
-			_load_time += delta
-			if real > _last_real + 0.0001:
-				_last_real = real
-				_stall = 0.0
-				_next_report = stall_report_first
+	_load_time += delta
+	if not _queue.is_empty() or not _in_flight.is_empty():
+		_load_pure()
+	elif not _load_steps():
+		return
+	var real := float(_done) / float(maxi(_total, 1))
+	if real > _last_real + 0.0001:
+		_last_real = real
+		_stall = 0.0
+		_next_report = stall_report_first
+	else:
+		_stall += delta
+		if _stall >= _next_report:
+			_next_report += STALL_REPORT_EVERY
+			_report_stall(real)
+	# Один великий ресурс може вантажитись довго: смужка сама повільно повзе, щоб було видно — гра жива.
+	var creep := minf(_shown_progress + delta * 0.012, 0.74)
+	_set_progress(maxf(maxf(_shown_progress, real * 0.85), creep))
+	_show_wait_text()
+
+## Фонові потоки: ресурс замовляється лише тоді, коли все, на що він посилається, вже завантажене,
+## тож жодне завдання пулу не чекає на інше.
+func _load_pure() -> void:
+	var i := 0
+	while i < _queue.size() and _in_flight.size() < MAX_IN_FLIGHT:
+		var path: String = _queue[i]
+		if _dependencies_cached(path) or (_in_flight.is_empty() and i == _queue.size() - 1):
+			_queue.remove_at(i)
+			if ResourceLoader.load_threaded_request(path) == OK:
+				_in_flight.append(path)
 			else:
-				_stall += delta
-				if _stall >= _next_report:
-					_next_report += STALL_REPORT_EVERY
-					_report_stall(real)
-			# Справжній прогрес може довго стояти (скрипти компілюються): смужка сама повільно повзе, щоб було видно — гра жива.
-			var creep := minf(_shown_progress + delta * 0.012, 0.74)
-			_set_progress(maxf(maxf(_shown_progress, real * 0.8), creep))
-			_show_wait_text()
-		ResourceLoader.THREAD_LOAD_LOADED:
-			var scene := ResourceLoader.load_threaded_get(_path) as PackedScene
-			_set_progress(0.85)
-			get_tree().change_scene_to_packed(scene)
-			_after_scene_change()
-		_:
-			push_warning("Не вдалося завантажити %s" % _path)
-			get_tree().change_scene_to_file(_path)
-			_after_scene_change()
+				_done += 1
+		else:
+			i += 1
+	for path: String in _in_flight.duplicate():
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			_held.append(ResourceLoader.load_threaded_get(path))
+		_in_flight.erase(path)
+		_done += 1
+
+func _dependencies_cached(path: String) -> bool:
+	for dependency: String in ResourceLoader.get_dependencies(path):
+		var dependency_path := _dependency_path(dependency)
+		if dependency_path != "" and not ResourceLoader.has_cached(dependency_path):
+			return false
+	return true
+
+## Головний потік. Повертає false, коли нова сцена вже запущена.
+func _load_steps() -> bool:
+	var began := Time.get_ticks_msec()
+	var last: Resource = null
+	while not _steps.is_empty() and Time.get_ticks_msec() - began < STEP_BUDGET_MS:
+		var path: String = _steps.pop_front()
+		if ResourceLoader.exists(path):
+			last = load(path)
+			_held.append(last)
+		_done += 1
+	if not _steps.is_empty():
+		return true
+	var scene := last as PackedScene
+	_set_progress(0.85)
+	if scene != null:
+		get_tree().change_scene_to_packed(scene)
+	else:
+		push_warning("Не вдалося завантажити %s" % _path)
+		get_tree().change_scene_to_file(_path)
+	_after_scene_change()
+	return false
 
 ## Під підказкою — лічильник секунд очікування (щоб відрізнити повільне завантаження від зависання).
 func _show_wait_text() -> void:
@@ -228,27 +278,16 @@ func _show_wait_text() -> void:
 		return
 	_shown_seconds = seconds
 	_hint_label.text = Loc.t("%s\nГотую світ… %d с") % [Loc.t(_hint_text), seconds]
+	if _note != "":
+		_hint_label.text += "\n" + _note
 	if _stall >= LONG_WAIT_AFTER:
 		_hint_label.text += "\n" + Loc.t("Завантаження триває довше, ніж зазвичай. Якщо нічого не змінюється — закрий гру й запусти знову.")
 
 ## Діагностика: смужка стоїть — що саме ще вантажиться. Через printerr, щоб рядок одразу потрапив у журнал гри.
 func _report_stall(real: float) -> void:
-	var waiting := PackedStringArray()
-	var queue: Array[String] = [_path]
-	var seen := {_path: true}
-	while not queue.is_empty() and seen.size() < 800:
-		var current: String = queue.pop_front()
-		for dependency: String in ResourceLoader.get_dependencies(current):
-			var dependency_path := _dependency_path(dependency)
-			if dependency_path == "" or seen.has(dependency_path):
-				continue
-			seen[dependency_path] = true
-			if ResourceLoader.load_threaded_get_status(dependency_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				waiting.append(dependency_path)
-			queue.append(dependency_path)
-	printerr("[Завантаження] смужка стоїть %.0f с на %.0f%% (кадрів гри %d, %d FPS). Ще вантажиться: %s" % [
+	printerr("[Завантаження] смужка стоїть %.0f с на %.0f%% (кадрів гри %d, %d FPS). У фоні: %s; у черзі: %d, сходинок: %d" % [
 		_stall, real * 100.0, Engine.get_process_frames(), int(Engine.get_frames_per_second()),
-		", ".join(waiting) if not waiting.is_empty() else "окремих залежностей у роботі не видно (компілюються скрипти)"])
+		", ".join(PackedStringArray(_in_flight)) if not _in_flight.is_empty() else "-", _queue.size(), _steps.size()])
 
 static func _dependency_path(dependency: String) -> String:
 	var parts := dependency.split("::")

@@ -26,6 +26,12 @@ const SIEGE_WAVES := [
 	["orc", "orc", "orc_pyro", "skeleton", "skeleton", "bandit"],
 	["orc", "orc", "orc_pyro", "orc_pyro", "iron_golem", "bandit", "bandit"],
 ]
+## Механіки Актів II і III: вид цілі -> скрипт. Вантажаться лише коли потрібні.
+const MODES := {"judge": "choice", "youth": "choice", "mercy": "choice", "forge": "forge", "heist": "heist",
+	"village": "village", "altar": "altar", "echo": "echo", "lead": "lead", "pass": "pass", "cart": "cart", "finale": "portal"}
+const MODE_DIR := "res://scripts/story/modes/"
+## Виконана механіка ще трохи лишається у світі (щоб сцена не щезала миттю).
+const LINGER := 6.0
 ## Кому герой колись допоміг — той приходить на мур: [завдання, модель жителя, ім'я].
 const SIEGE_FRIENDS := [
 	["sm_tusks", "smith", "Коваль Ратибор"],
@@ -62,6 +68,14 @@ var _sleepers: Array[StoryActor] = []
 var _barricade: StoryBarricade
 var _clock := 0.0
 var _scene_running := false
+var _task: Node3D
+var _task_key := ""
+var _runes: Node3D
+var _horde: Node3D
+var _after: Node3D
+var _grave: Node3D
+var _living: StoryActor
+var _tint: ColorRect
 
 static func statue_point() -> Vector2:
 	var nav := WorldNav.shared()
@@ -86,6 +100,14 @@ func setup(open_world: Node3D) -> void:
 	hud.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(hud)
 	_build_statue()
+	var shade := CanvasLayer.new()
+	shade.layer = 0
+	add_child(shade)
+	_tint = ColorRect.new()
+	_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tint.color = Color(0, 0, 0, 0)
+	shade.add_child(_tint)
 	GameState.quests_changed.connect(on_quests_changed)
 	on_quests_changed()
 
@@ -116,6 +138,77 @@ func _build_statue() -> void:
 	shape.position.y = 1.2
 	body.add_child(shape)
 	statue.add_child(body)
+	# Після перемоги: постамент порожній, Святослав — живий, поряд могила.
+	if bool(Story.flags().get("viy_closed", false)):
+		_build_grave()
+		if not bool(Story.flags().get("aftermath", false)):
+			_free_sviat()
+
+## Святослав стоїть коло свого постаменту.
+func _free_sviat() -> void:
+	var stone := statue.get_node_or_null(^"Body") as Node3D
+	if stone != null:
+		stone.visible = false
+	if _living != null:
+		return
+	_living = StoryActor.new()
+	_living.setup(StoryCast.build("sviat"), 1.9)
+	add_child(_living)
+	_living.global_position = _ground(statue_point() + Vector2(2.2, 1.8))
+	_living.rotation.y = 0.0
+	var label := Label3D.new()
+	label.text = Loc.t("Святослав")
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 40
+	label.outline_size = 12
+	label.pixel_size = 0.005
+	label.modulate = StoryLines.SPEAKERS.sviat[1]
+	label.position.y = 2.35
+	_living.add_child(label)
+
+func rebuild_statue() -> void:
+	_free_sviat()
+
+func grave_point() -> Vector3:
+	return _ground(statue_point() + Vector2(-3.4, 1.4))
+
+## Могила Северина: камінь і тіньова стріла в землі.
+func _build_grave() -> void:
+	if _grave != null:
+		return
+	_grave = Node3D.new()
+	add_child(_grave)
+	_grave.global_position = grave_point()
+	var stone := StoryCast.stone_material()
+	for part: Array in [[Vector3(0.62, 0.9, 0.18), Vector3(0, 0.45, -0.5)], [Vector3(0.8, 0.14, 1.3), Vector3(0, 0.07, 0.15)]]:
+		var node := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = part[0]
+		node.mesh = mesh
+		node.material_override = stone
+		node.position = part[1]
+		_grave.add_child(node)
+	var arrow: Node3D = ArrowModels.instance(&"storm")
+	if arrow != null:
+		# Вістрям донизу: модель дивиться в -Z.
+		arrow.rotation.x = -PI * 0.5
+		arrow.position = Vector3(0.15, 0.55, 0.35)
+		arrow.scale = Vector3.ONE * 1.4
+		_grave.add_child(arrow)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.6, 0.45, 1.0)
+	light.light_energy = 1.1
+	light.omni_range = 3.0
+	light.position = Vector3(0.1, 0.8, 0.4)
+	_grave.add_child(light)
+	var name_ := Label3D.new()
+	name_.text = Loc.t("Северин")
+	name_.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	name_.font_size = 36
+	name_.outline_size = 10
+	name_.pixel_size = 0.005
+	name_.position = Vector3(0, 1.3, -0.5)
+	_grave.add_child(name_)
 
 ## Точки, які обходить рух по кліку.
 func blockers() -> PackedVector2Array:
@@ -144,6 +237,105 @@ func on_quests_changed() -> void:
 	if _mode == "siege" and not StoryChapters.waiting_for("v05", "siege") and not _state.get("done", false):
 		_stop_mode()
 	_refresh_stranger()
+	_sync_task()
+	_sync_extras()
+
+# --- механіки актів II і III ---
+
+func _sync_task() -> void:
+	var chapter := StoryChapters.current()
+	var key := ""
+	var kind := ""
+	var index := -1
+	if not chapter.is_empty() and QuestBook.state_of(String(chapter.id)) == "active":
+		index = QuestBook.current_objective(chapter)
+		if index >= 0:
+			kind = String(chapter.objectives[index].kind)
+			if MODES.has(kind):
+				key = "%s:%d" % [chapter.id, index]
+	if key == _task_key:
+		return
+	if _task != null and is_instance_valid(_task):
+		if _task.busy():
+			return
+		_retire(_task)
+	_task = null
+	_task_key = key
+	if key == "":
+		return
+	_task = _new_mode(String(MODES[kind]))
+	_task.setup(self, chapter, chapter.objectives[index])
+
+func _new_mode(file: String) -> Node3D:
+	var node: Node3D = (load(MODE_DIR + file + ".gd") as GDScript).new()
+	add_child(node)
+	return node
+
+func _retire(node: Node3D) -> void:
+	hud.hide_status()
+	node.clear_spots()
+	if not node.finished:
+		node.queue_free()
+		return
+	get_tree().create_timer(LINGER, false).timeout.connect(func() -> void:
+		if is_instance_valid(node):
+			node.queue_free())
+
+## Те, що живе не за поточною ціллю: руни імені та «Орда» після перемоги.
+func _sync_extras() -> void:
+	var closed := bool(Story.flags().get("viy_closed", false))
+	var hunting := QuestBook.state_of("v14") != "" and not closed
+	if hunting and _runes == null:
+		_runes = _new_mode("runes")
+		_runes.setup(self, {}, {})
+	elif not hunting and _runes != null:
+		_runes.clear_spots()
+		_runes.queue_free()
+		_runes = null
+	if closed and _horde == null:
+		_horde = _new_mode("horde")
+		_horde.setup(self, {}, {})
+	if bool(Story.flags().get("aftermath", false)) and _after == null:
+		_after = _new_mode("aftermath")
+		_after.setup(self, {}, {})
+
+## Для механік: земля, вільне місце, вороги, жителі, відтінок екрана.
+func ground(point: Vector2) -> Vector3:
+	return _ground(point)
+
+func free_at(near: Vector2, reach: float = 9.0, room: float = 1.2) -> Vector2:
+	var nav := WorldNav.shared()
+	if not nav.is_loaded():
+		return near
+	for ring in int(reach) + 1:
+		for i in 16:
+			var at := near + Vector2.from_angle(TAU * i / 16.0) * ring
+			var clear := nav.is_free_point(at.x, at.y)
+			if clear and room > 0.7:
+				for turn in 8:
+					var edge := at + Vector2.from_angle(TAU * turn / 8.0) * room
+					if not nav.is_free_point(edge.x, edge.y):
+						clear = false
+						break
+			if clear:
+				return at
+	return near
+
+func spawn_foe(id: String, at: Vector3, level: int) -> Enemy3D:
+	return spawner.spawn_mob(id, at, level, Vector3.INF, false, {"no_elite": true, "hunting": true})
+
+func hide_npc(id: StringName, hide: bool) -> void:
+	if hide:
+		hidden[id] = true
+	else:
+		hidden.erase(id)
+	world.call("_refresh_npc_presence")
+
+func tint(color: Color) -> void:
+	_tint.color = color
+
+func night(on: bool) -> void:
+	tint(Color(0.02, 0.04, 0.18, 0.46) if on else Color(0, 0, 0, 0))
 
 ## Незнайомець у каптурі біля Твердислава, поки лот ще на торгах.
 func _refresh_stranger() -> void:
@@ -222,7 +414,9 @@ func _spot(id: String, label: String, at: Vector3, radius: float = 2.4) -> Haven
 	return spot
 
 func interact(spot: HavenSpot) -> void:
-	if spot.id == "vigil_start":
+	if spot.id.begins_with("mode:"):
+		spot.get_parent().call("interact", spot)
+	elif spot.id == "vigil_start":
 		_begin_vigil()
 	elif spot.id.begins_with("candle:"):
 		_relight(int(spot.id.get_slice(":", 1)))
@@ -254,6 +448,8 @@ func _moment_end() -> void:
 
 ## Особлива розмова замість звичайної. true — уже показано, далі не треба.
 func talk(npc: HavenNpc) -> bool:
+	if _task != null and is_instance_valid(_task) and not _task.finished and _task.talk(npc):
+		return true
 	for quest: Dictionary in StoryChapters.QUESTS:
 		if QuestBook.state_of(String(quest.id)) != "active":
 			continue
@@ -266,6 +462,7 @@ func talk(npc: HavenNpc) -> bool:
 			_boy_moment(npc)
 			return true
 		if kind == "talk" and StringName(objective.target) == npc.id and objective.has("say"):
+			_give(objective.get("gift", {}))
 			QuestBook.report("talk", 1, npc.id)
 			_say(npc, String(objective.say))
 			return true
@@ -276,6 +473,19 @@ func talk(npc: HavenNpc) -> bool:
 			_offer_gate()
 			return true
 	return false
+
+## Дарунки в дорогу (розділ 15).
+func _give(gift: Dictionary) -> void:
+	if gift.is_empty():
+		return
+	GameState.add_gold(int(gift.get("gold", 0)))
+	if int(gift.get("gems", 0)) > 0:
+		GameState.add_gems(int(gift.gems))
+	var brews: Dictionary = gift.get("potions", {})
+	for potion: String in brews:
+		Potions.add(potion, int(brews[potion]))
+	AudioManager.play(&"gold")
+	toast(Loc.t("Дарунок прийнято"), UiTheme.GOLD)
 
 func _say(npc: HavenNpc, text: String) -> void:
 	var dialog: NpcDialog = world.get("_dialog")
@@ -305,6 +515,10 @@ func _boy_moment(npc: HavenNpc) -> void:
 
 func goal(quest: Dictionary, objective: Dictionary) -> Array:
 	var label := String(objective.label)
+	if _task != null and is_instance_valid(_task) and not _task.finished and _task_key.begins_with(String(quest.id) + ":"):
+		var found: Array = _task.goal(Loc.t(label))
+		if not found.is_empty():
+			return found
 	match String(objective.kind):
 		"stalk":
 			if _walker != null and is_instance_valid(_walker):
@@ -901,6 +1115,10 @@ func _foe(id: String, at: Vector3, level: int) -> Enemy3D:
 
 ## Герой загинув — механіка починається спочатку.
 func on_player_died() -> void:
+	if _task != null and is_instance_valid(_task):
+		_task.died()
+	if _horde != null and is_instance_valid(_horde):
+		_horde.died()
 	match _mode:
 		"vigil":
 			if _state.get("running", false):

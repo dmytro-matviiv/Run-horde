@@ -14,7 +14,20 @@ const AFTER_BOSS := {
 	"v03": ["Крижаний архів", "«Не шукай мене молодою. Л.»"],
 	"v04": ["Щит Кістяного Володаря", "Точнісінько як у статуї на площі"],
 	"v05": ["Провісник падає", "«Скажи щитоносцю — хай тримає…»"],
+	"v06": ["Вогонь Кузні", "Жарина горить і без повітря — коваль чекає"],
+	"v07": ["Сховок Скупаря", "Тут лежить твоя стара пряжка. Хтось приносив йому твої речі"],
+	"v08": ["Ватажок упав", "Вербичі він не палив — вони зникли самі"],
+	"v09": ["Двійник розтанув", "Він знав усе, що пам'ятаєш ти"],
+	"v10": ["Крижане дзеркало", "Лада забирає його з-під льоду — і віддає тобі"],
+	"v11": ["Королева замовкла", "Болото більше не співає"],
+	"v12": ["Ярл заснув", "Уві сні сотникових хлопців стало тихо"],
+	"v13": ["Ланцюги загартовані", "Метал гуде, коли ти поруч"],
+	"v14": ["Обличчя повернулось", "Він боїться, що ти згадаєш його ім'я"],
+	"v15": ["Тіньовий Володар упав", "Каптур сповзає з його голови"],
 }
+## Розділи з власною поведінкою боса (scripts/story/dungeon_extras.gd).
+const EXTRAS := ["v07", "v08", "v09", "v10", "v11", "v12", "v13", "v14", "v15"]
+const EXTRAS_SCRIPT := "res://scripts/story/dungeon_extras.gd"
 
 var dungeon: Node
 var player: CharacterBody3D
@@ -31,6 +44,7 @@ var _seal: Node3D
 var _mykola: Node3D
 var _mykola_up := false
 var _ui: CanvasLayer
+var _extras: Node3D
 var _lada_said := false
 var _illusions: Array = []
 var _illusion_in := 6.0
@@ -62,6 +76,10 @@ func setup(host: Node, level_index: int) -> void:
 		_build_seal()
 	if quest_id == "v02":
 		player.connect(&"combo_step", _on_swing)
+	if EXTRAS.has(quest_id):
+		_extras = (load(EXTRAS_SCRIPT) as GDScript).new()
+		add_child(_extras)
+		_extras.call("setup", self)
 
 func _build_seal() -> void:
 	_seal = Node3D.new()
@@ -190,14 +208,19 @@ func _wake_mykola() -> void:
 
 ## Лист із крижаної брили: лід відтанув — тепер можна читати.
 func _show_letter() -> void:
-	if _ui == null:
-		_ui = (load("res://scripts/story/story_hud.gd") as GDScript).new()
-		_ui.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(_ui)
+	window()
 	AudioManager.play(&"ui_open")
 	get_tree().paused = true
 	_ui.choose(Loc.t("Лист із крижаної брили"), Loc.t(LETTER), [["ok", Loc.t("Сховати лист"), true]],
 		func(_id: String) -> void: get_tree().paused = false)
+
+## Сюжетні вікна в данжі (створюються, коли вперше потрібні).
+func window() -> CanvasLayer:
+	if _ui == null:
+		_ui = (load("res://scripts/story/story_hud.gd") as GDScript).new()
+		_ui.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_ui)
+	return _ui
 
 ## Замах героя поруч з ілюзією — вона лопається спорами.
 func _on_swing(_index: int, _total: int) -> void:
@@ -223,6 +246,8 @@ func on_boss_died(at: Vector3) -> void:
 	for entry: Array in _illusions:
 		_fade(entry[0])
 	_illusions.clear()
+	if _extras != null:
+		_extras.call("on_boss_died", at)
 	if quest_id == "":
 		return
 	var words: Array = AFTER_BOSS.get(quest_id, [])

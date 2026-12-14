@@ -7439,3 +7439,1149 @@ msgstr "Tsvitana"
 
 msgid "Весняна"
 msgstr "Vesniana"
+
+msgid "Щит, який не кується"
+msgstr "A Shield That Cannot Be Forged"
+
+msgid "Щит, що тріснув разом зі статуєю, я відкую. Але таке залізо нічого не тримає без пам'яті: розкажи йому правду про власника — і оживе. Сам я Святослава не знав. Розпитай Боримира, мірошника Будимира й фермера Горазда. І слухай пильно: хтось із них пам'ятає не так."
+msgstr "The shield that cracked along with the statue — I can forge it anew. But iron like that holds nothing without memory: tell it the truth about its owner and it will come alive. I never knew Sviatoslav myself. Ask Borymyr, Miller Budymyr and Farmer Horazd. And listen closely: one of them remembers it wrong."
+
+msgid "Спершу три свідчення, тоді вогонь із Кузні Присмерку, тоді — молот."
+msgstr "First three accounts, then fire from the Dusk Forge, then the hammer."
+
+msgid "Дзвенить! Чуєш? То пам'ять. Горазд, до речі, приходив: зізнався, що проспав тоді браму й вигадав, аби не соромно. Щит твій. Він затулить від погляду."
+msgstr "Hear it ring? That's memory. Horazd came by, by the way: he admitted he slept through the gate that day and made it up so as not to be ashamed. The shield is yours. It will cover you from the gaze."
+
+msgid "Вислухати Боримира"
+msgstr "Hear Borymyr out"
+
+msgid "Удосвіта перед спуском вони вийшли північною брамою — усі четверо, пішки. Святослав ніс щит на спині: великий, синій, із золотою руною. Я тоді був хлопчиськом і подав їм води."
+msgstr "At dawn before the descent they left through the north gate — all four of them, on foot. Sviatoslav carried the shield on his back: big, blue, with a golden rune. I was a boy then and brought them water."
+
+msgid "Вислухати мірошника Будимира"
+msgstr "Hear Miller Budymyr out"
+
+msgid "Мій батько молов їм борошно в дорогу. Казав: щитоносець жартувати не вмів зовсім, зате слово тримав, як камінь. Обіцяв повернути батькові мішок — і повернув би, якби повернувся сам."
+msgstr "My father ground their flour for the road. He used to say the shieldbearer couldn't joke at all, but he kept his word like a rock. He promised to return father's sack — and he would have, had he returned himself."
+
+msgid "Вислухати фермера Горазда"
+msgstr "Hear Farmer Horazd out"
+
+msgid "Щитоносець? Бачив, ще малим. Щит він лишив біля брами — важкий був, не потяг униз. Отам і лежав, доки не поцупили. Так і було, клянуся вилами."
+msgstr "The shieldbearer? Saw him when I was little. He left his shield by the gate — too heavy, he didn't drag it down. It lay there till someone pinched it. That's how it was, I swear on my pitchfork."
+
+msgid "Сказати Ратибору, хто пам'ятає не так"
+msgstr "Tell Ratybor who remembers it wrong"
+
+msgid "Кузня Присмерку: здобути вогонь, здолавши Володаря Горна"
+msgstr "Dusk Forge: win the fire by defeating the Lord of the Furnace"
+
+msgid "Відкувати щит разом із Ратибором"
+msgstr "Reforge the shield together with Ratybor"
+
+msgid "Хтось продає твій меч"
+msgstr "Someone Is Selling Your Sword"
+
+msgid "Бачив? Учора принесли меч на торги. Клинок у рунах, а на гарді — та сама руна, що в тебе на долоні. Здавач назвався чужим іменем. Розпитай, хто останнім часом тягав речі з безодні: Милаву, Яромира й Лютобора."
+msgstr "Seen it? Yesterday a sword was put up for auction. The blade is covered in runes, and on the guard is the same rune as on your palm. The seller gave a false name. Ask who has been hauling things up from the abyss lately: Mylava, Yaromyr and Liutobor."
+
+msgid "Три свідки, потім меч, потім той, хто його тримав."
+msgstr "Three witnesses, then the sword, then whoever held it."
+
+msgid "Меч повернувся до господаря. А знаєш, що мене лякає? Скупар бився твоїми прийомами. Хтось навчив його, як ти воюєш."
+msgstr "The sword is back with its owner. And do you know what frightens me? The Miser fought with your moves. Someone taught him how you fight."
+
+msgid "Розпитати Милаву"
+msgstr "Question Mylava"
+
+msgid "Речі з безодні? Мені такого не пропонують. Але позавчора хтось купив у мене три ліхтарі й довгу мотузку. Високий, пах сирою землею."
+msgstr "Things from the abyss? Nobody offers me that sort. But the day before yesterday someone bought three lanterns and a long rope from me. Tall, smelled of damp earth."
+
+msgid "Розпитати пастуха Яромира"
+msgstr "Question Shepherd Yaromyr"
+
+msgid "Мої альпаки всю ніч не спали. Бачив вогник біля старого провалу: двоє тягли щось довге в мішку. Один кульгав."
+msgstr "My alpacas didn't sleep all night. I saw a light by the old sinkhole: two men were dragging something long in a sack. One was limping."
+
+msgid "Розпитати мисливця Лютобора"
+msgstr "Question Hunter Liutobor"
+
+msgid "Кульгавий? Кривий Тиміш, наймит Скупаря. Усе ліпше вони зносять у Скарбницю Тіней. А меч, видать, хтось поцупив у самого Скупаря — і виставив, поки той не схаменувся."
+msgstr "A limper? Crooked Tymish, the Miser's hired man. They haul all the best loot down to the Treasury of Shadows. And the sword — looks like someone stole it from the Miser himself and put it up for sale before he noticed."
+
+msgid "Повернути свій меч: викупити чи забрати вночі"
+msgstr "Get your sword back: buy it or take it at night"
+
+msgid "Скарбниця Тіней: здолати Золотого Скупаря"
+msgstr "Treasury of Shadows: defeat the Golden Miser"
+
+msgid "Село, якого немає на мапі"
+msgstr "The Village That Is on No Map"
+
+msgid "Було село Вербичі. Тієї ночі, коли ви впали, воно зникло: ні хат, ні людей, ні дороги. Ліс пам'ятає. Я відкрию тобі те місце, а руна покаже, яким воно було. Тільки знай: у минулому не все було краще."
+msgstr "There was a village called Verbychi. The night you fell, it vanished: no houses, no people, no road. The forest remembers. I will open that place for you, and the rune will show what it was like. Just know: not everything was better in the past."
+
+msgid "Знайди в зниклому селі те, що пам'ятає. Тоді — до Спустошеного Села, по ватажка."
+msgstr "Find something in the lost village that remembers. Then go to the Ravaged Village, after the chief."
+
+msgid "Ти віриш, що він міг бути іншим? Ліс теж вірить. Дякую, що повернув мені Вербичі бодай на мить."
+msgstr "Do you believe he could have been different? The forest believes it too. Thank you for giving me Verbychi back, if only for a moment."
+
+msgid "Пройти крізь два часи у зниклих Вербичах"
+msgstr "Walk through two times in lost Verbychi"
+
+msgid "Спустошене Село: здолати ватажка розбійників"
+msgstr "Ravaged Village: defeat the Bandit Chief"
+
+msgid "Вирішити долю ватажка"
+msgstr "Decide the chief's fate"
+
+msgid "Печаті відмикають ключем"
+msgstr "Seals Are Opened With a Key"
+
+msgid "Сорок років я вивчав уламки. Поглянь на злам: метал не тріснув — він провернувся. Печаті не зламали, їх відімкнули. Ключ — порядок рун, а порядок — це порядок подій. Ти їх пам'ятаєш краще за мене. Склади руни біля статуї так, як усе було."
+msgstr "I have studied the shards for forty years. Look at the break: the metal did not crack — it turned. The seals were not broken, they were unlocked. The key is the order of the runes, and the order is the order of events. You remember them better than I do. Lay out the runes by the statue the way it all happened."
+
+msgid "Спогади — в журналі завдань. Порядок подій і є ключ."
+msgstr "Your memories are in the quest log. The order of events is the key."
+
+msgid "Рука на печаті… Ти бачив чия? Не кажи. Є речі, які слід сказати тільки тому, кому вони належать."
+msgstr "A hand on the seal… Did you see whose? Don't say. Some things should be told only to the one they belong to."
+
+msgid "Скласти руни біля статуї в порядку подій"
+msgstr "Lay out the runes by the statue in the order of events"
+
+msgid "Безодня Рун: здолати Володаря Рун і свого двійника"
+msgstr "Abyss of Runes: defeat the Lord of Runes and your double"
+
+msgid "Відьма знає твій жарт"
+msgstr "The Witch Knows Your Joke"
+
+msgid "Чому в безодні не розповідають жартів? Не відповідай, любий. Сядь. Спершу згадай мене такою, якою я була, — тоді й поговоримо, чому я стала такою."
+msgstr "Why don't they tell jokes in the abyss? Don't answer, dear. Sit. First remember me the way I was — then we'll talk about why I became like this."
+
+msgid "Згадай мене. А потім іди в Крижану Безодню — і візьми стару з собою."
+msgstr "Remember me. Then go to the Frozen Abyss — and take the old woman with you."
+
+msgid "…бо луна сміється останньою. Все. Сорок років я носила цю кінцівку в собі. Тепер бери Дзеркало — і без нього на нього не дивись."
+msgstr "…because the echo laughs last. There. I've carried that ending inside me for forty years. Now take the Mirror — and don't look at him without it."
+
+msgid "Згадати Ладу: стати нею на одну ніч"
+msgstr "Remember Lada: become her for one night"
+
+msgid "Крижана Безодня: пройти разом із Ладою"
+msgstr "The Frozen Abyss: walk it together with Lada"
+
+msgid "Вирішити, якою лишитись Ладі"
+msgstr "Decide what Lada stays like"
+
+msgid "Очима Звенислави"
+msgstr "Through Zvenyslava's Eyes"
+
+msgid "Моя Звенислава третю ніч говорить уві сні не своїм голосом — низьким, старим. Каже: «Я бачу місто». Друїдка певна: то він дивиться крізь неї. Проведи доньку болотом до Каменя Тиші — туди він не дотягнеться."
+msgstr "For the third night my Zvenyslava has been talking in her sleep in a voice not her own — low and old. She says: \"I see the town.\" The druid is certain: he is looking through her. Take my daughter across the swamp to the Stone of Silence — he cannot reach there."
+
+msgid "Тримай її за руку. Голос кличе — не пускай."
+msgstr "Hold her by the hand. When the voice calls, don't let go."
+
+msgid "Спить. По-справжньому, своїм сном. Я не знаю, ким ти був, але тепер знаю, ким ти є."
+msgstr "She's asleep. Truly, in a dream of her own. I don't know who you were, but now I know who you are."
+
+msgid "Провести Звениславу болотом до Каменя Тиші"
+msgstr "Lead Zvenyslava across the swamp to the Stone of Silence"
+
+msgid "Потонулі Сади: відмовити Королеві Трясовини й здолати її"
+msgstr "Sunken Gardens: refuse the Queen of the Mire and defeat her"
+
+msgid "Сотник, який не спить"
+msgstr "The Captain Who Does Not Sleep"
+
+msgid "Мої хлопці бачать уві сні, як гинуть, і всі троє — щоночі однаково: лучник на скелі, щитоносець на краю, списоносець у вузині. Перевал мусимо тримати. Розстав їх так, щоб сон збрехав."
+msgstr "My lads see themselves die in their dreams, all three the same way every night: the archer on the rock, the shieldbearer at the edge, the spearman in the narrows. We must hold the pass. Place them so that the dream turns out a lie."
+
+msgid "Постав кожного не туди, де він загинув уві сні."
+msgstr "Put each one anywhere but where he died in the dream."
+
+msgid "Ярл Вічної Зими — мій прадід. Я знав це змалку й мовчав. Тепер він спить, а мої — прокинулись."
+msgstr "The Jarl of Eternal Winter is my great-grandfather. I've known it since childhood and kept silent. Now he sleeps, and my men have woken."
+
+msgid "Розставити захисників і втримати перевал"
+msgstr "Place the defenders and hold the pass"
+
+msgid "Зимна Цитадель: здолати Ярла Вічної Зими"
+msgstr "Winter Citadel: defeat the Jarl of Eternal Winter"
+
+msgid "Ланцюги для повік"
+msgstr "Chains for the Eyelids"
+
+msgid "Повіки руками не стулиш. Треба ланцюги з металу, що пам'ятає вогонь. Я поклав заготовку на віз — доправ його до горна за Східною брамою, поки не захолов. Не спиняйся й далеко не відходь."
+msgstr "You can't shut those eyelids with bare hands. You need chains of a metal that remembers fire. I've put the billet on a cart — get it to the furnace beyond the East Gate before it cools. Don't stop and don't stray far."
+
+msgid "Віз чекає біля кузні. Метал холоне, щойно відійдеш."
+msgstr "The cart is waiting by the smithy. The metal cools as soon as you walk away."
+
+msgid "Ланцюги вийшли… живі. Гудуть, коли ти поруч. Бережи їх."
+msgstr "The chains came out… alive. They hum when you're near. Take care of them."
+
+msgid "Довести віз із гарячим металом до горна"
+msgstr "Bring the cart of hot metal to the furnace"
+
+msgid "Пекельна Кузня: здолати Владику Магми й загартувати ланцюги"
+msgstr "Hellforge: defeat the Magma Overlord and temper the chains"
+
+msgid "Бог без обличчя"
+msgstr "A God Without a Face"
+
+msgid "Вій колись був богом. Його ім'я перестали вимовляти — і від нього лишилась тільки прірва. По світу розкидано вісім рун того імені. Збирати не обов'язково… та хто знає ім'я, того він боїться. А шлях веде через Прірву Забутих Богів."
+msgstr "Viy was once a god. People stopped saying his name — and only an abyss was left of him. Eight runes of that name are scattered across the world. You need not gather them… but whoever knows his name, he fears. And the road leads through the Chasm of Forgotten Gods."
+
+msgid "Прірва Забутих Богів. Руни імені — по всьому світу, якщо схочеш шукати."
+msgstr "The Chasm of Forgotten Gods. The runes of the name are all over the world, if you care to look."
+
+msgid "Він показав тобі твоє власне обличчя? Отже, боїться, що ти згадаєш його."
+msgstr "He showed you your own face? Then he is afraid you will remember his."
+
+msgid "Прірва Забутих Богів: здолати Безликого Бога"
+msgstr "Chasm of Forgotten Gods: defeat the Faceless God"
+
+msgid "Останній постріл"
+msgstr "The Last Shot"
+
+msgid "Завтра ти йдеш туди, звідки сорок років тому не повернувся. Пройдися містом: кожен хоче щось дати в дорогу. А тоді — до Тіньового Володаря. Кажуть, він стріляє з темряви й не хибить."
+msgstr "Tomorrow you go where you did not return from forty years ago. Walk through the town: everyone wants to give you something for the road. Then on to the Shadow Lord. They say he shoots from the dark and never misses."
+
+msgid "Зайди до коваля, зіллярки, торговки й мисливця. Потім — Тіньовий Володар."
+msgstr "Visit the blacksmith, the herbalist, the trader and the hunter. Then the Shadow Lord."
+
+msgid "Прийняти дарунок коваля"
+msgstr "Accept the blacksmith's gift"
+
+msgid "Ось. Наколінники перекував і дещо поклав у гаманець. Не відмахуйся — мертвому воно ні до чого, а живому стане в пригоді."
+msgstr "Here. I reforged your knee guards and slipped something into your purse. Don't wave it away — a dead man has no use for it, and a living one will."
+
+msgid "Прийняти дарунок зіллярки"
+msgstr "Accept the herbalist's gift"
+
+msgid "Зцілення й мана, найміцніші. Варила вночі. Якщо не знадобляться — повернеш. Тобто повернешся."
+msgstr "Healing and mana, the strongest I have. Brewed them overnight. If you don't need them, bring them back. That is, come back."
+
+msgid "Прийняти дарунок торговки"
+msgstr "Accept the trader's gift"
+
+msgid "Я пам'ятаю, як ти вів мене з того грибного кола. Тримай самоцвіти — більше мені нема чим віддячити."
+msgstr "I remember how you led me out of that mushroom ring. Take the gems — I have nothing else to thank you with."
+
+msgid "Прийняти пораду мисливця"
+msgstr "Accept the hunter's advice"
+
+msgid "Хто стріляє з тіні, той боїться світла. Коли почуєш тятиву — не тікай по прямій. І візьми це, для прудких ніг."
+msgstr "Whoever shoots from the shadows fears the light. When you hear the bowstring, don't run in a straight line. And take this, for quick feet."
+
+msgid "Здолати Тіньового Володаря"
+msgstr "Defeat the Shadow Lord"
+
+msgid "Фінал"
+msgstr "Finale"
+
+msgid "Закрити Вію очі"
+msgstr "Close Viy's Eyes"
+
+msgid "Брама Повік відчинена, ланцюги куті, щит і дзеркало при тобі. Більше мені нічого сказати, крім одного: тоді ви пішли вчотирьох і не попрощались. Цього разу — попрощайся."
+msgstr "The Gate of Lids is open, the chains are forged, you have the shield and the mirror. I have nothing more to tell you but this: back then the four of you left without saying goodbye. This time, say it."
+
+msgid "Брама Повік — біля статуї на площі. Увійди, коли будеш готовий."
+msgstr "The Gate of Lids is by the statue in the square. Enter when you are ready."
+
+msgid "Повіки зімкнуті. Місто вперше за сорок років спить без снів. Дякую тобі, Стражу."
+msgstr "The lids are closed. For the first time in forty years the town sleeps without dreams. Thank you, Warden."
+
+msgid "Увійти в Браму Повік і закрити Вію очі"
+msgstr "Enter the Gate of Lids and close Viy's eyes"
+
+msgid "Вогонь Кузні"
+msgstr "Fire of the Forge"
+
+msgid "Жарина горить і без повітря — коваль чекає"
+msgstr "The ember burns even without air — the blacksmith is waiting"
+
+msgid "Сховок Скупаря"
+msgstr "The Miser's hoard"
+
+msgid "Тут лежить твоя стара пряжка. Хтось приносив йому твої речі"
+msgstr "Here lies your old buckle. Someone was bringing him your things"
+
+msgid "Ватажок упав"
+msgstr "The chief has fallen"
+
+msgid "Вербичі він не палив — вони зникли самі"
+msgstr "He didn't burn Verbychi — it vanished on its own"
+
+msgid "Двійник розтанув"
+msgstr "The double has melted away"
+
+msgid "Він знав усе, що пам'ятаєш ти"
+msgstr "He knew everything you remember"
+
+msgid "Крижане дзеркало"
+msgstr "The Ice Mirror"
+
+msgid "Лада забирає його з-під льоду — і віддає тобі"
+msgstr "Lada takes it from under the ice — and gives it to you"
+
+msgid "Королева замовкла"
+msgstr "The Queen has fallen silent"
+
+msgid "Болото більше не співає"
+msgstr "The swamp sings no more"
+
+msgid "Ярл заснув"
+msgstr "The Jarl sleeps"
+
+msgid "Уві сні сотникових хлопців стало тихо"
+msgstr "The captain's lads have gone quiet in their sleep"
+
+msgid "Ланцюги загартовані"
+msgstr "The chains are tempered"
+
+msgid "Метал гуде, коли ти поруч"
+msgstr "The metal hums when you're near"
+
+msgid "Обличчя повернулось"
+msgstr "The face has returned"
+
+msgid "Він боїться, що ти згадаєш його ім'я"
+msgstr "He is afraid you will remember his name"
+
+msgid "Тіньовий Володар упав"
+msgstr "The Shadow Lord has fallen"
+
+msgid "Каптур сповзає з його голови"
+msgstr "The hood slips from his head"
+
+msgid "Горно: щит Святослава"
+msgstr "The furnace: Sviatoslav's shield"
+
+msgid "Бий, коли жарина в золотій смузі. Вісім ударів."
+msgstr "Strike while the ember is in the golden band. Eight blows."
+
+msgid "Удар %d з %d"
+msgstr "Blow %d of %d"
+
+msgid "Удар!"
+msgstr "Strike!"
+
+msgid "Відкласти"
+msgstr "Put it off"
+
+msgid "Мимо"
+msgstr "Miss"
+
+msgid "Дзвінко!"
+msgstr "Ringing true!"
+
+msgid "Майже"
+msgstr "Close"
+
+msgid "Чоловік із Вербичів"
+msgstr "Man from Verbychi"
+
+msgid "Сотник Ратмир"
+msgstr "Captain Rostyslav"
+
+msgid "Колишній ватажок"
+msgstr "The former chief"
+
+msgid "Староста Твердислав"
+msgstr "Elder Borymyr"
+
+msgid "Торговищний Яромир"
+msgstr "Auctioneer Tverdyslav"
+
+msgid "Горазд бреше? Отже, щит він і поцупив… а уламки лежать у моєму горні сорок років. Неси вогонь із Кузні Присмерку."
+msgstr "Horazd is lying? So he's the one who pinched the shield… and the shards have been lying in my furnace for forty years. Bring the fire from the Dusk Forge."
+
+msgid "Живий щит. Чуєш, як гуде? Він тебе впізнав."
+msgstr "A living shield. Hear it hum? It knows you."
+
+msgid "Світанок біля брами. День, коли вас іще пускали назовні."
+msgstr "Dawn at the gate. The day they still let you outside."
+
+msgid "Важкий?"
+msgstr "Heavy?"
+
+msgid "Щит не буває важкий, коли за ним хтось стоїть."
+msgstr "A shield is never heavy when someone stands behind it."
+
+msgid "А порожній — не підняти й удвох."
+msgstr "And an empty one — two men can't lift it."
+
+msgid "Троє з ліхтарями. Світло не повинно мене торкнутись."
+msgstr "Three of them with lanterns. The light must not touch me."
+
+msgid "Помітили. Ще раз — тихіше."
+msgstr "They spotted me. Again — quieter."
+
+msgid "Продано. Дев'ятсот золотих за власний меч — ще й дешево."
+msgstr "Sold. Nine hundred gold for your own sword — and cheap at that."
+
+msgid "Мій меч. Руна на гарді тепліє."
+msgstr "My sword. The rune on the guard grows warm."
+
+msgid "Привал перед Коридором Очей."
+msgstr "A halt before the Corridor of Eyes."
+
+msgid "А якщо з ним можна домовитись? Не бити — поговорити."
+msgstr "What if we can come to terms with him? Not strike — talk."
+
+msgid "Про що говорити з темрявою?"
+msgstr "What is there to talk about with darkness?"
+
+msgid "Про ціну. Ціна є в усього."
+msgstr "About the price. Everything has a price."
+
+msgid "Тоді. Пахне хлібом… вони ще живі."
+msgstr "Then. It smells of bread… they are still alive."
+
+msgid "Тепер. Попіл і тиша."
+msgstr "Now. Ash and silence."
+
+msgid "Дитяча сопілка й записка: «Варта йшла повз. Ми просили»."
+msgstr "A child's pipe and a note: \"The Watch was passing by. We asked.\""
+
+msgid "Не забуду. Як буде тяжко — поклич."
+msgstr "I won't forget. When things get hard — call."
+
+msgid "Ліс мовчить."
+msgstr "The forest is silent."
+
+msgid "Вербичі. Той самий вечір."
+msgstr "Verbychi. That same evening."
+
+msgid "Стражу, лишіться на ніч. Щось ходить під хатами."
+msgstr "Warden, stay the night. Something walks under the houses."
+
+msgid "Нас чекають під брамою. Повернемось — допоможемо."
+msgstr "They're waiting for us below the gate. We'll come back and help."
+
+msgid "Повернемось…"
+msgstr "We'll come back…"
+
+msgid "Двір. Вогонь. Безодня. Зала. Лист. Печать обертається, мов ключ."
+msgstr "Yard. Fire. Abyss. Hall. Letter. The seal turns like a key."
+
+msgid "Кімната печаті. Ти прийшов раніше, ніж домовлялись."
+msgstr "The seal chamber. You came earlier than agreed."
+
+msgid "Пробач. Інакше ніхто з вас не вийде."
+msgstr "Forgive me. Otherwise none of you will get out."
+
+msgid "Я відчиню сам. Ніхто не дізнається чиєю рукою."
+msgstr "I'll open it myself. No one will learn whose hand it was."
+
+msgid "Домовились, лучнику."
+msgstr "We have a deal, archer."
+
+msgid "Вони йдуть на мій вогонь. Добре. Хай ідуть."
+msgstr "They're coming for my fire. Good. Let them come."
+
+msgid "Усю ніч, якщо треба. Поки Страж не прокинеться."
+msgstr "All night, if I have to. Until the Warden wakes."
+
+msgid "Світає. Ти спиш і не знаєш. І не треба."
+msgstr "Dawn. You're asleep and you don't know. And you needn't."
+
+msgid "Молодість?.. Дурню. Ну… дякую."
+msgstr "Youth?.. You fool. Well… thank you."
+
+msgid "Правильно. Ці зморшки я заробила."
+msgstr "Right. I've earned these wrinkles."
+
+msgid "Та сама ніч біля вогню. Кінець, якого ти не чув."
+msgstr "That same night by the fire. The ending you never heard."
+
+msgid "Чому в безодні не розповідають жартів?"
+msgstr "Why don't they tell jokes in the abyss?"
+
+msgid "Ну?"
+msgstr "Well?"
+
+msgid "Бо луна сміється останньою."
+msgstr "Because the echo laughs last."
+
+msgid "Не смішно? Нічого. Згадаєш — засмієшся."
+msgstr "Not funny? Never mind. You'll remember it and laugh."
+
+msgid "Тільки не відпускай. Воно кличе мене на ім'я."
+msgstr "Just don't let go. It's calling me by name."
+
+msgid "Я тут… я тут. Веди."
+msgstr "I'm here… I'm here. Lead on."
+
+msgid "Чуєш? Внизу так тихо… мені туди треба."
+msgstr "Do you hear? It's so quiet down there… I have to go."
+
+msgid "Стій! Ще раз, звідси."
+msgstr "Stop! Once more, from here."
+
+msgid "Трясовина не віддає своє. За мною."
+msgstr "The mire won't give up what's its own. Stay behind me."
+
+msgid "Тиша. Нарешті тиша…"
+msgstr "Quiet. Quiet at last…"
+
+msgid "Болото. За день до спуску."
+msgstr "The swamp. A day before the descent."
+
+msgid "Тримайся за мене. Тут твань по груди."
+msgstr "Hold on to me. The muck here is chest deep."
+
+msgid "Ти сьогодні якийсь тихий."
+msgstr "You're very quiet today."
+
+msgid "Просто рахую, скільки нас повернеться."
+msgstr "Just counting how many of us will come back."
+
+msgid "Усі на місцях. Дивись — ідуть!"
+msgstr "Everyone's in place. Look — they're coming!"
+
+msgid "Хвиля! Тримати!"
+msgstr "A wave! Hold!"
+
+msgid "Один упав… Сон не збрехав."
+msgstr "One down… The dream didn't lie."
+
+msgid "Усі троє стоять! Уперше за місяць сон збрехав."
+msgstr "All three still standing! First time in a month the dream has lied."
+
+msgid "Перевал наш. Не всі — але перевал наш."
+msgstr "The pass is ours. Not all of us — but the pass is ours."
+
+msgid "Перевал. Зима, якої ще не було."
+msgstr "The pass. A winter like no other yet."
+
+msgid "Ярл не пропустить. Бачиш ті роги?"
+msgstr "The Jarl won't let us through. See those horns?"
+
+msgid "Обійдемо?"
+msgstr "Go around?"
+
+msgid "Щит не обходить. Щит проходить."
+msgstr "A shield doesn't go around. A shield goes through."
+
+msgid "Пішов! Не спиняйся — метал чекати не вміє."
+msgstr "Off it goes! Don't stop — metal can't wait."
+
+msgid "Захолов… Грію знову. Ще раз."
+msgstr "Gone cold… Heating it again. Once more."
+
+msgid "Засідка! Залізо їм теж треба."
+msgstr "Ambush! They want the iron too."
+
+msgid "Я ж казав: згадаю. Стаю поруч."
+msgstr "I told you I'd remember. I'm with you."
+
+msgid "Довіз! Тепер моя черга. Неси в Пекельну Кузню гартувати."
+msgstr "You made it! My turn now. Take them to the Hellforge for tempering."
+
+msgid "Кузня. Ніч, коли кували ваші ланцюги."
+msgstr "The smithy. The night your chains were forged."
+
+msgid "Ланцюг тримає, доки тримають обидва кінці."
+msgstr "A chain holds as long as both ends hold."
+
+msgid "А як один кінець випустять?"
+msgstr "And if one end lets go?"
+
+msgid "Тоді другий триматиме сорок років. І лаятиметься."
+msgstr "Then the other will hold for forty years. Swearing all the while."
+
+msgid "Світозір. Його звали Світозір."
+msgstr "Svitozir. His name was Svitozir."
+
+msgid "Тронна зала. Ти стоїш із ним сам на сам."
+msgstr "The throne hall. You stand before him alone."
+
+msgid "Ти знав моє ім'я."
+msgstr "You knew my name."
+
+msgid "Я не пам'ятаю."
+msgstr "I don't remember."
+
+msgid "Ти перший його забув."
+msgstr "You were the first to forget it."
+
+msgid "За тобою — всі інші. І я осліп від темряви."
+msgstr "After you — all the others. And I went blind from the dark."
+
+msgid "Підлога падає. Очі вже відкриті."
+msgstr "The floor is falling. His eyes are already open."
+
+msgid "Біжи. Я лишаюсь у проході."
+msgstr "Run. I'm staying in the passage."
+
+msgid "Северине, ні!"
+msgstr "Severyn, no!"
+
+msgid "Я з ним домовився. Моя ціна — я."
+msgstr "I made a deal with him. The price is me."
+
+msgid "Не озирайся!"
+msgstr "Don't look back!"
+
+msgid "Сорок років тому нас було четверо. Ходімо. Цього разу я не відстану."
+msgstr "Forty years ago there were four of us. Come. This time I won't fall behind."
+
+msgid "Ти повернувся. Сам… і зі старою жінкою."
+msgstr "You have returned. Alone… with an old woman."
+
+msgid "Не сам. Тут усі, хто тебе пам'ятає."
+msgstr "Not alone. Everyone who remembers you is here."
+
+msgid "Не сама. Тут усі, хто тебе пам'ятає."
+msgstr "Not alone. Everyone who remembers you is here."
+
+msgid "Тоді дивись, як я забуду вас усіх. Підніміть… мені… повіки."
+msgstr "Then watch me forget you all. Raise… my… lids."
+
+msgid "Вставай! Сорок років тебе чекала не для того."
+msgstr "Get up! I didn't wait forty years for this."
+
+msgid "Це ви, якими він вас пам'ятає. Кам'яні. Бий!"
+msgstr "That's you, the way he remembers you. Made of stone. Strike!"
+
+msgid "Дзеркало! Хай подивиться на себе — але в останню мить!"
+msgstr "The mirror! Let him look at himself — but only at the last moment!"
+
+msgid "Це… моє… обличчя?.."
+msgstr "Is this… my… face?.."
+
+msgid "Ну й довго ти."
+msgstr "Took you long enough."
+
+msgid "Він на коліні! Повіки — твоя руна їх стулить. Тримай і не відпускай!"
+msgstr "He's down on one knee! The lids — your rune will shut them. Hold and don't let go!"
+
+msgid "Один ланцюг ще тримає. Ти не дотягнешся."
+msgstr "One chain still holds. You won't reach it."
+
+msgid "Остання… для повік."
+msgstr "The last one… for the lids."
+
+msgid "Темно… Скажи мені щось. Поки я чую."
+msgstr "It's dark… Tell me something. While I can still hear."
+
+msgid "Світозіре. Я згадав. Тебе звали Світозір."
+msgstr "Svitozir. I remember. Your name was Svitozir."
+
+msgid "Світозіре. Я згадала. Тебе звали Світозір."
+msgstr "Svitozir. I remember. Your name was Svitozir."
+
+msgid "Світозір… Як давно. Дякую. Тепер я можу спати."
+msgstr "Svitozir… How long it has been. Thank you. Now I can sleep."
+
+msgid "Я прийшов забрати друзів. І забираю."
+msgstr "I came to take my friends back. And I'm taking them."
+
+msgid "Я прийшла забрати друзів. І забираю."
+msgstr "I came to take my friends back. And I'm taking them."
+
+msgid "Ранок. Уперше за сорок років місто спало без снів."
+msgstr "Morning. For the first time in forty years the town slept without dreams."
+
+msgid "Сорок років."
+msgstr "Forty years."
+
+msgid "Це ти довго. А я стояв."
+msgstr "It took you long. I was just standing."
+
+msgid "Славку… Ти ж ані на день не постарів, падлюко."
+msgstr "Slav… You haven't aged a day, you scoundrel."
+
+msgid "А ти гучна. Як і була."
+msgstr "And you're loud. Same as ever."
+
+msgid "І смішна. На камені так і напишеш."
+msgstr "And funny. That's what you'll write on the stone."
+
+msgid "Северин заплатив за всіх. Тепер це пам'ятає не тільки Вій."
+msgstr "Severyn paid for us all. Now it isn't only Viy who remembers it."
+
+msgid "Ти його пробачив. Значить, і ми."
+msgstr "You forgave him. So we do too."
+
+msgid "Ти його пробачила. Значить, і ми."
+msgstr "You forgave him. So we do too."
+
+msgid "Мовчиш… Нічого. На це ще буде час."
+msgstr "You're silent… Never mind. There will be time for that."
+
+msgid "Тієї ночі над перевалом зійшла нова зоря. Її назвали Світозір."
+msgstr "That night a new star rose over the pass. They named it Svitozir."
+
+msgid "Щит біля брами"
+msgstr "The Shield at the Gate"
+
+msgid "Поговорити з темрявою"
+msgstr "Talking to the Dark"
+
+msgid "Чоловік біля колодязя"
+msgstr "The Man by the Well"
+
+msgid "Долоня на печаті"
+msgstr "A Hand on the Seal"
+
+msgid "Кінець жарту"
+msgstr "The End of the Joke"
+
+msgid "Тримайся за мене"
+msgstr "Hold On to Me"
+
+msgid "Ярл на перевалі"
+msgstr "The Jarl at the Pass"
+
+msgid "Ланцюги"
+msgstr "Chains"
+
+msgid "Ти перший його забув"
+msgstr "You Were the First to Forget"
+
+msgid "Моя ціна — я"
+msgstr "The Price Is Me"
+
+msgid "Дарунок прийнято"
+msgstr "Gift accepted"
+
+msgid "Це ж твій прийом!"
+msgstr "That's your own move!"
+
+msgid "Хтось навчив Скупаря твого вихору — перекотись із кола"
+msgstr "Someone taught the Miser your whirlwind — roll out of the circle"
+
+msgid "Тятива в темряві"
+msgstr "A bowstring in the dark"
+
+msgid "стріла б'є туди, де ти стоїш — не стій"
+msgstr "the arrow strikes where you stand — don't stand still"
+
+msgid "«Тримайся біля мене, юний»"
+msgstr "\"Stay close to me, young one\""
+
+msgid "стара Лада ще вміє"
+msgstr "old Lada still has it in her"
+
+msgid "«Мій правнук мовчить»"
+msgstr "\"My great-grandson keeps silent\""
+
+msgid "«Добре вчили. Ставай, чужинцю»"
+msgstr "\"They taught him well. Come then, stranger\""
+
+msgid "Ланцюги в горнилі"
+msgstr "Chains in the crucible"
+
+msgid "загартує їх лише кров Владики Магми"
+msgstr "only the blood of the Magma Overlord will temper them"
+
+msgid "Він надів твоє обличчя"
+msgstr "He wears your face"
+
+msgid "«Ти знав моє ім'я»"
+msgstr "\"You knew my name\""
+
+msgid "Твій двійник"
+msgstr "Your double"
+
+msgid "повторює тебе — вдар по тіні, і вона розвіється"
+msgstr "it copies you — strike the shadow and it will scatter"
+
+msgid "«Навіщо тобі пам'ятати? Там тільки камінь і чужі могили. Забудь — і лишайся. Тут тепло»."
+msgstr "\"Why should you remember? There is nothing there but stone and strangers' graves. Forget — and stay. It's warm here.\""
+
+msgid "«Ні. Я пам'ятаю»"
+msgstr "\"No. I remember\""
+
+msgid "«Забути…»"
+msgstr "\"To forget…\""
+
+msgid "Трясовина тягне вниз"
+msgstr "The mire drags you down"
+
+msgid "«Тримайся за мене!» — чийсь голос вириває тебе зі сну"
+msgstr "\"Hold on to me!\" — someone's voice tears you out of sleep"
+
+msgid "пам'ять гріє дужче за її сон"
+msgstr "memory warms better than her dream"
+
+msgid "Ватажок на колінах"
+msgstr "The chief on his knees"
+
+msgid "«Я тільки брав, що лежало… Вербичі зникли без мене. Відпусти — і я згадаю, хто тобі допоміг»."
+msgstr "\"I only took what was lying there… Verbychi vanished without me. Let me go — and I'll remember who helped you.\""
+
+msgid "Відпустити"
+msgstr "Let him go"
+
+msgid "Добити"
+msgstr "Finish him"
+
+msgid "Відпущений"
+msgstr "Spared"
+
+msgid "Добитий"
+msgstr "Slain"
+
+msgid "він обіцяв віддячити"
+msgstr "he promised to repay you"
+
+msgid "ліс мовчить"
+msgstr "the forest is silent"
+
+msgid "Каптур спадає — це Северин"
+msgstr "The hood falls — it is Severyn"
+
+msgid "«Тоді, внизу, я пообіцяв йому все, щоб ви вийшли. Ти вийшов. Ціна — я. Сорок років я стріляв у тих, хто йшов до нього… щоб не дійшли й не загинули. Ось остання стріла. Для повік»."
+msgstr "\"Down there I promised him everything so that you would get out. You got out. The price is me. For forty years I shot at those who went to him… so they would not get there and die. Here is the last arrow. For the lids.\""
+
+msgid "«Я пробачаю, Северине»"
+msgstr "\"I forgive you, Severyn\""
+
+msgid "Мовчки взяти стрілу"
+msgstr "Take the arrow in silence"
+
+msgid "Тіньова стріла"
+msgstr "The Shadow Arrow"
+
+msgid "остання стріла Северина — для повік"
+msgstr "Severyn's last arrow — for the lids"
+
+msgid "Ніч за Ладу"
+msgstr "A Night as Lada"
+
+msgid "Торкайся тіней! Хвиля %d з %d · сили: %d"
+msgstr "Tap the shadows! Wave %d of %d · strength: %d"
+
+msgid "Темрява накрила вогонь. Ще раз!"
+msgstr "The dark has swallowed the fire. Once more!"
+
+msgid "Кам'яний двійник"
+msgstr "Stone double"
+
+msgid "Бій із Вієм. Якщо вийти, почати доведеться спочатку."
+msgstr "The battle with Viy. If you leave, you will have to start over."
+
+msgid "Вийти в місто"
+msgstr "Return to town"
+
+msgid "Відступити й повернутись пізніше?"
+msgstr "Retreat and come back later?"
+
+msgid "Так, відступити"
+msgstr "Yes, retreat"
+
+msgid "Сорок років чекав, доки ти забудеш"
+msgstr "Forty years he waited for you to forget"
+
+msgid "Кам'яні двійники — розбий їх"
+msgstr "Stone doubles — break them"
+
+msgid "Коли кнопка засяє — підстав Дзеркало Лади"
+msgstr "When the button lights up, raise Lada's Mirror"
+
+msgid "Дзеркало Лади"
+msgstr "Lada's Mirror"
+
+msgid "Відбито! Ще раз"
+msgstr "Reflected! Again"
+
+msgid "Підстав Дзеркало саме тоді, коли кнопка засяє"
+msgstr "Raise the Mirror exactly when the button lights up"
+
+msgid "Тримай руну: стуляй йому повіки"
+msgstr "Hold the rune: shut his lids"
+
+msgid "Тримати руну"
+msgstr "Hold the rune"
+
+msgid "Підійди ближче до Вія"
+msgstr "Get closer to Viy"
+
+msgid "«Я прийшов забрати друзів»"
+msgstr "\"I came to take my friends back\""
+
+msgid "«Я прийшов закрити тобі очі»"
+msgstr "\"I came to close your eyes\""
+
+msgid "«Світозіре. Спи»"
+msgstr "\"Sleep, Svitozir\""
+
+msgid "Повіки падають"
+msgstr "The lids are falling"
+
+msgid "Що ти скажеш йому наостанок?"
+msgstr "What will you say to him at the last?"
+
+msgid "ПОВІКИ ВІЯ"
+msgstr "THE LIDS OF VIY"
+
+msgid "Кінець"
+msgstr "The End"
+
+msgid "Дякуємо, що пройшли цю дорогу"
+msgstr "Thank you for walking this road"
+
+msgid "Святослав · Лада · Северин · і ти"
+msgstr "Sviatoslav · Lada · Severyn · and you"
+
+msgid "…десь унизу тріснула ще одна печать"
+msgstr "…somewhere below another seal has cracked"
+
+msgid "Біля статуї відкрито «Орду»"
+msgstr "\"The Horde\" is open by the statue"
+
+msgid "Зала"
+msgstr "Hall"
+
+msgid "Двір казарми"
+msgstr "Barracks yard"
+
+msgid "Лист"
+msgstr "Letter"
+
+msgid "Безодня"
+msgstr "Abyss"
+
+msgid "Вогонь"
+msgstr "Fire"
+
+msgid "Торкнутись руни"
+msgstr "Touch the rune"
+
+msgid "Руни згасли. Згадай, що було раніше — спогади є в журналі."
+msgstr "The runes have gone dark. Remember what came first — your memories are in the log."
+
+msgid "Руни: %d з %d"
+msgstr "Runes: %d of %d"
+
+msgid "Горно"
+msgstr "Furnace"
+
+msgid "Не перекочуйся біля воза — метал розхлюпається"
+msgstr "No rolling near the cart — the metal will spill"
+
+msgid "Віз чекає: берися й штовхай"
+msgstr "The cart is waiting: take hold and push"
+
+msgid "Довези метал до горна"
+msgstr "Get the metal to the furnace"
+
+msgid "Підійди до воза — він покотиться поруч із тобою"
+msgstr "Go to the cart — it rolls while you stay beside it"
+
+msgid "Віз котиться"
+msgstr "The cart is rolling"
+
+msgid "Дорогу заступили!"
+msgstr "The road is blocked!"
+
+msgid "Віз стоїть — повернись!"
+msgstr "The cart has stopped — come back!"
+
+msgid "%s · жар металу %d%%"
+msgstr "%s · metal heat %d%%"
+
+msgid "Хто пам'ятає не так?"
+msgstr "Who remembers it wrong?"
+
+msgid "Три свідки, три розповіді. Одна не сходиться з тим, що ти бачив сам."
+msgstr "Three witnesses, three accounts. One does not fit what you saw yourself."
+
+msgid "Боримир: щит пішов униз на спині"
+msgstr "Borymyr: the shield went down on his back"
+
+msgid "Будимир: щитоносець тримав слово"
+msgstr "Budymyr: the shieldbearer kept his word"
+
+msgid "Горазд: щит лишився біля брами"
+msgstr "Horazd: the shield stayed by the gate"
+
+msgid "Ще подумаю"
+msgstr "Let me think"
+
+msgid "Якою їй лишитись?"
+msgstr "What should she be?"
+
+msgid "Мара мовчить і дивиться на свої руки. Руна на твоїй долоні може дещо повернути. Але не задарма."
+msgstr "Mara is silent, looking at her hands. The rune on your palm can give something back. But not for free."
+
+msgid "Віддати частину сили руни — повернути молодість"
+msgstr "Give part of the rune's power — return her youth"
+
+msgid "Прийняти її такою, якою вона стала"
+msgstr "Accept her as she has become"
+
+msgid "Ще не тепер"
+msgstr "Not yet"
+
+msgid "Доля ватажка"
+msgstr "The chief's fate"
+
+msgid "Ватажок чекає під замком. Його батька ти колись не врятував."
+msgstr "The chief waits under lock. You did not manage to save his father once."
+
+msgid "Пощадити"
+msgstr "Spare him"
+
+msgid "Стратити"
+msgstr "Execute him"
+
+msgid "Щит тріснув ще на ковадлі: щось у розповіді не так. Згадай, що бачив сам."
+msgstr "The shield cracked on the anvil: something in the story is wrong. Remember what you saw yourself."
+
+msgid "Повернись до Мари, коли будеш готовий згадати"
+msgstr "Come back to Mara when you are ready to remember"
+
+msgid "Щит вийшов крихкий. Ратибор кидає його назад у вогонь: «Ще раз, і слухай молот»."
+msgstr "The shield came out brittle. Ratybor throws it back into the fire: \"Again, and listen to the hammer.\""
+
+msgid "Щит Святослава відкуто — він затулить від погляду Вія"
+msgstr "Sviatoslav's shield is reforged — it will cover you from Viy's gaze"
+
+msgid "Забери меч і не трапляйся на очі"
+msgstr "Take the sword and don't get seen"
+
+msgid "Твій меч на торгах"
+msgstr "Your sword at auction"
+
+msgid "Твердислав знизує плечима: «Здавач хоче %d золота. Чи ти маєш інший план — уночі, коли склад стереже сонна варта?»"
+msgstr "Tverdyslav shrugs: \"The seller wants %d gold. Or do you have another plan — at night, when a sleepy watch guards the storehouse?\""
+
+msgid "Викупити за %d золота"
+msgstr "Buy it for %d gold"
+
+msgid "Забрати вночі"
+msgstr "Take it at night"
+
+msgid "Золота замало: треба %d. Лишається ніч."
+msgstr "Not enough gold: you need %d. That leaves the night."
+
+msgid "Забрати меч"
+msgstr "Take the sword"
+
+msgid "Ніч. Червоне віяло — очі варти. Меч — за спиною в них."
+msgstr "Night. The red fan is a guard's eyes. The sword is behind their backs."
+
+msgid "Орда"
+msgstr "The Horde"
+
+msgid "Орда: битися без кінця"
+msgstr "Horde: fight without end"
+
+msgid "Хвилі не закінчуються. Твій рекорд: %d. Яку браму тримаєш?"
+msgstr "The waves never end. Your record: %d. Which gate will you hold?"
+
+msgid "Орда · хвиля %d · ворогів: %d · рекорд: %d"
+msgstr "Horde · wave %d · enemies: %d · record: %d"
+
+msgid "Хвилю %d відбито: +%d золота"
+msgstr "Wave %d repelled: +%d gold"
+
+msgid "Орда: відбито хвиль — %d. Рекорд: %d"
+msgstr "Horde: waves repelled — %d. Record: %d"
+
+msgid "Камінь Тиші"
+msgstr "Stone of Silence"
+
+msgid "Візьми Звениславу за руку"
+msgstr "Take Zvenyslava by the hand"
+
+msgid "Перехопи її!"
+msgstr "Grab her!"
+
+msgid "Підійди й візьми Звениславу за руку"
+msgstr "Go and take Zvenyslava by the hand"
+
+msgid "Ти відпустив її. Повернись!"
+msgstr "You let go of her. Go back!"
+
+msgid "Тримаєш за руку"
+msgstr "Holding her hand"
+
+msgid "Голос кличе! Перехопи її"
+msgstr "The voice is calling! Catch her"
+
+msgid "Лучник Остромир"
+msgstr "Archer Ostromyr"
+
+msgid "Щитоносець Витомир"
+msgstr "Shieldbearer Vytomyr"
+
+msgid "Списоносець Добрило"
+msgstr "Spearman Dobrylo"
+
+msgid "Скеля"
+msgstr "Rock"
+
+msgid "Вузина"
+msgstr "Narrows"
+
+msgid "Край"
+msgstr "Edge"
+
+msgid "Поставити воїна"
+msgstr "Place a warrior"
+
+msgid "Кого поставити тут? Згадай, хто де гине уві сні."
+msgstr "Who goes here? Remember who dies where in the dreams."
+
+msgid "Захисників поставлено: %d з 3"
+msgstr "Defenders placed: %d of 3"
+
+msgid "Тримай перевал · хвиля %d з %d · ворогів: %d"
+msgstr "Hold the pass · wave %d of %d · enemies: %d"
+
+msgid "Брама Повік"
+msgstr "The Gate of Lids"
+
+msgid "Увійти в Браму Повік"
+msgstr "Enter the Gate of Lids"
+
+msgid "За брамою — Вій. Відступати звідти нікуди. Готовий?"
+msgstr "Viy is beyond the gate. There is no retreat from there. Ready?"
+
+msgid "Ще ні"
+msgstr "Not yet"
+
+msgid "СВІТОЗІР"
+msgstr "SVITOZIR"
+
+msgid "Підняти руну імені"
+msgstr "Pick up the rune of the name"
+
+msgid "Ім'я складено: СВІТОЗІР. Тепер Вій тебе боятиметься."
+msgstr "The name is whole: SVITOZIR. Now Viy will fear you."
+
+msgid "Руна імені: %s · зібрано %d з %d"
+msgstr "Rune of the name: %s · collected %d of %d"
+
+msgid "Відкрити скриньку"
+msgstr "Open the chest"
+
+msgid "Зійди з мосту чи з порога — інакше час тебе защемить"
+msgstr "Step off the bridge or the threshold — or time will pinch you"
+
+msgid "Вербичі: дістань скриньку в хаті"
+msgstr "Verbychi: get the chest in the house"
+
+msgid "Руна: тоді / тепер"
+msgstr "Rune: then / now"
+
+msgid "Вербичі тоді: міст стоїть, двері зачинені"
+msgstr "Verbychi then: the bridge stands, the door is shut"
+
+msgid "Вербичі тепер: двері відчинені, моста нема"
+msgstr "Verbychi now: the door is open, the bridge is gone"
+
+msgid "Брама Повік відкрилась тут, на площі, біля статуї. Увійдеш, коли скажеш. І повертайся живим — хоч цього разу."
+msgstr "The Gate of Lids has opened right here, in the square, by the statue. Enter when you say. And come back alive — at least this time."
+
+msgid "Перший раз це триває трохи довше: картинка може на мить завмерти."
+msgstr "The first time takes a little longer: the picture may freeze for a moment."
