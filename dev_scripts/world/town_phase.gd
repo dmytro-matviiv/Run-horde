@@ -526,6 +526,56 @@ func prop(path: String, x: float, z: float, yaw: float = 0.0, scale: float = 1.0
 		geo.add_cylinder_shape(Vector3(center.x, origin.y + box.position.y * scale, center.z), radius, size.y)
 	return {"origin": origin, "center": center, "size": size, "top": origin.y + (box.position.y + box.size.y) * scale, "yaw": yaw}
 
+## ЗБРОЯ НА СТІЙЦІ. Стійка — двобічна «А»-рама з виїмками на косих рейках; зброя стоїть
+## у виїмках з обох боків, спираючись на рейку (по три на бік; перші три з arms — на
+## одному боці, наступні три — на іншому). arms: назви з STAND_ARMS; порожній список —
+## мечі, сокири й кирка. Повертає те, що повернув prop() для самої стійки.
+const KK := "res://assets/models/weapons/kaykit/"
+const STAND_NOTCHES := [-0.44, -0.09, 0.26]        # виїмки вздовж рейки (місцеві x)
+const STAND_BASE_Z := 0.43                          # де низ зброї стоїть на підлозі
+const STAND_REST := Vector2(0.88, 0.13)             # де зброя лягає на рейку: висота, відстань від осі
+
+func weapon_stand(x: float, z: float, yaw: float, arms: Array = []) -> Dictionary:
+	var info := prop(P + "WeaponStand.gltf", x, z, yaw, 1.0, {"collide": "box", "center": true})
+	if info.is_empty():
+		return info
+	if arms.is_empty():
+		arms = ["sword", "axe", "sword", "pick", "axe", "sword"]
+	var yaw_basis := Basis(Vector3.UP, yaw)
+	var origin: Vector3 = info["origin"]
+	var lean := atan2(STAND_BASE_Z - STAND_REST.y, STAND_REST.x - 0.02)
+	var table := {
+		"sword": [P + "Sword_Bronze.gltf", 1.0, Basis.IDENTITY],
+		"axe": [P + "Axe_Bronze.gltf", 1.0, Basis.IDENTITY],
+		"pick": [P + "Pickaxe_Bronze.gltf", 0.95, Basis.IDENTITY],
+		"spear": [KK + "spear_A.gltf", 0.5, Basis.IDENTITY],
+		"halberd": [KK + "halberd.gltf", 0.5, Basis.IDENTITY],
+		"bow": [KK + "bow_B.gltf", 0.55, Basis(Vector3(0, 0, 1), PI * 0.5)],
+	}
+	for k in mini(arms.size(), STAND_NOTCHES.size() * 2):
+		var side := 1.0 if k < STAND_NOTCHES.size() else -1.0
+		var notch: float = STAND_NOTCHES[k % STAND_NOTCHES.size()] * side
+		var spec: Array = table.get(String(arms[k]), table["sword"])
+		var path: String = spec[0]
+		var scale: float = spec[1]
+		var pre: Basis = spec[2]
+		var scene: PackedScene = _scene_cache.get(path)
+		if scene == null:
+			if not ResourceLoader.exists(path):
+				warnings.append("немає моделі " + path)
+				continue
+			scene = load(path) as PackedScene
+			_scene_cache[path] = scene
+		var node := scene.instantiate() as Node3D
+		var box: AABB = Transform3D(pre, Vector3.ZERO) * bake.bounds_of(node)
+		node.free()
+		var tilt := yaw_basis * Basis(Vector3.RIGHT, -side * lean)
+		var bottom := Vector3(box.get_center().x, box.position.y, box.get_center().z) * scale
+		var base := origin + yaw_basis * Vector3(notch, 0.03, side * STAND_BASE_Z)
+		var at := base - tilt * bottom
+		prop(path, at.x, at.z, yaw, scale, {"basis": tilt * pre, "y": at.y})
+	return info
+
 func add_fx(kind: String, pos: Vector3) -> void:
 	var cell: Vector2i = host.cell_of_xz(pos.x, pos.z)
 	var mk := Marker3D.new()

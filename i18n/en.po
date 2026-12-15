@@ -8585,3 +8585,81 @@ msgstr "The Gate of Lids has opened right here, in the square, by the statue. En
 
 msgid "Перший раз це триває трохи довше: картинка може на мить завмерти."
 msgstr "The first time takes a little longer: the picture may freeze for a moment."
+
+msgid "Музика"
+msgstr "Music"
+
+msgid "Звуки"
+msgstr "Sounds"
+
+msgid "Чутливість камери"
+msgstr "Camera sensitivity"
+
+msgid "Вібрація: так"
+msgstr "Vibration: on"
+
+msgid "Вібрація: ні"
+msgstr "Vibration: off"
+
+msgid "Перекувати"
+msgstr "Reforge"
+
+msgid "Нові числа й властивості; рівень і покращення лишаються"
+msgstr "New numbers and properties; level and upgrades stay"
+
+msgid "Було: "
+msgstr "Was: "
+
+msgid "Перекувати · %s"
+msgstr "Reforge · %s"
+
+msgid "Перекуто: "
+msgstr "Reforged: "
+
+msgid "Повернути попереднє"
+msgstr "Restore previous"
+
+msgid "Повернуто: "
+msgstr "Restored: "
+
+msgid "Тиждень ще не скінчився — повертайся, коли впораєшся."
+msgstr "The week isn't over yet — come back when you're done."
+
+msgid "Тижнева облава"
+msgstr "Weekly siege"
+
+msgid "Тижня не мине, як нечисть знову полізе. Перебий її більше, ніж вона встигне вродити."
+msgstr "Within the week the vermin will crawl out again. Kill more of them than they can breed."
+
+msgid "Ось це я розумію — гарна облава! Лишайся цілим, воїне."
+msgstr "Now that's a proper siege! Stay in one piece, warrior."
+
+msgid "Полювання на ватажків"
+msgstr "Hunt for warlords"
+
+msgid "Ватажки тримають своє військо купи. Зламай трьох — решта розбіжиться."
+msgstr "The warlords hold their armies together. Break three of them and the rest will scatter."
+
+msgid "Три ватажки менше. Рядові тепер самі не знають, куди йти."
+msgstr "Three warlords fewer. The rank and file no longer know where to go."
+
+msgid "Перемогти володарів данжів"
+msgstr "Defeat dungeon lords"
+
+msgid "Глибока розвідка"
+msgstr "Deep scouting"
+
+msgid "Мені потрібні очі там, куди дозорні не доходять. Пройди нижні рівні."
+msgstr "I need eyes where the scouts can't reach. Clear the lower levels."
+
+msgid "Тепер на карті менше білих плям. Дякую за службу."
+msgstr "There are fewer blank spots on the map now. Thank you for your service."
+
+msgid "Трофеї для скарбниці"
+msgstr "Spoils for the treasury"
+
+msgid "Місту потрібен метал і добрі речі. Збери, що знайдеш у ворогів."
+msgstr "The town needs metal and good gear. Gather what you find on the enemy."
+
+msgid "Скарбниця поповнилась. Кузня гудітиме цілий тиждень."
+msgstr "The treasury is full again. The forge will roar all week."

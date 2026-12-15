@@ -7,6 +7,8 @@ extends Control
 ##   бонуси за 2/3/4 (надіті — підсвічені).
 ##   Купити     — річ 1-го рівня; що ще не траплялось — під замком.
 ##   Покращити  — надіте й торба: +1 рівень (+8% чисел), до +10.
+##   Перекувати — надіте й торба: нові випадкові числа й властивості тієї ж речі;
+##                попередні числа можна один раз повернути безкоштовно.
 ##   Продати    — торба; дешевше за купівлю, покращення повертається на 70%.
 
 const CLASS_TABS := ["knight", "tank", "mage", "archer", "druid", "any"]
@@ -53,10 +55,10 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 6)
 	root.add_child(top)
-	for mode: Array in [["buy", "Купити"], ["upgrade", "Покращити"], ["sell", "Продати"]]:
+	for mode: Array in [["buy", "Купити"], ["upgrade", "Покращити"], ["reforge", "Перекувати"], ["sell", "Продати"]]:
 		var button := Button.new()
 		button.text = mode[1]
-		button.custom_minimum_size = Vector2(150, 48)
+		button.custom_minimum_size = Vector2(142, 48)
 		button.add_theme_font_size_override("font_size", 18)
 		button.pressed.connect(func() -> void:
 			_mode = mode[0]
@@ -152,7 +154,7 @@ func _refresh() -> void:
 	if _mode == "buy":
 		_build_buy()
 	else:
-		_build_owned(_mode == "upgrade")
+		_build_owned(_mode != "sell")
 	_build_detail()
 
 func _clear(node: Node) -> void:
@@ -423,7 +425,10 @@ func _build_owned(upgrade: bool) -> void:
 	UiTheme.hud_text(hint, 16, UiTheme.HEADING)
 	hint.text = "Надіте й торба" if upgrade else "Торба"
 	_cat_row.add_child(hint)
-	_status.text = "+8% до всіх чисел за рівень, до +10" if upgrade else "Покращення повертається на 70%"
+	if _mode == "reforge":
+		_status.text = "Нові числа й властивості; рівень і покращення лишаються"
+	else:
+		_status.text = "+8% до всіх чисел за рівень, до +10" if upgrade else "Покращення повертається на 70%"
 	var items := _owned_items(upgrade)
 	if items.is_empty():
 		_selected = ""
@@ -442,7 +447,10 @@ func _build_owned(upgrade: bool) -> void:
 			"надіто" if worn.has(uid) else ""))
 		var plus := Label.new()
 		plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if upgrade:
+		if _mode == "reforge":
+			UiTheme.hud_text(plus, 14, UiTheme.GOLD)
+			plus.text = UiTheme.format_amount(ItemDb.reforge_cost(item))
+		elif upgrade:
 			UiTheme.hud_text(plus, 13, UiTheme.TEXT if ItemDb.plus_of(item) > 0 else UiTheme.TEXT_DIM)
 			plus.text = "+%d / %d" % [ItemDb.plus_of(item), ItemDb.MAX_PLUS]
 		else:
@@ -605,7 +613,9 @@ func _detail_owned(item: Dictionary) -> void:
 		for stat: String in stats:
 			_stat_line(body, stat, int(stats[stat]))
 	_extras(body, base, rarity)
-	if _mode == "upgrade":
+	if _mode == "reforge":
+		_detail_reforge(body, item)
+	elif _mode == "upgrade":
 		_text(body, Loc.t("Рівень покращення: +%d з %d") % [plus, ItemDb.MAX_PLUS], 13, UiTheme.TEXT_DIM)
 		var cost := ItemDb.upgrade_cost(item)
 		var text := "Максимум" if maxed else (Loc.t("Покращити · %s") % UiTheme.format_amount(cost) if GameState.gold >= cost else Loc.t("Бракує золота · %s") % UiTheme.format_amount(cost))
@@ -620,4 +630,25 @@ func _detail_owned(item: Dictionary) -> void:
 			var got := ItemDb.sell(uid)
 			_status.text = Loc.t("Продано за %d") % got
 			_selected = ""
+			_refresh())
+
+## Перекування: ціна, кнопка й (після перекування) повернення попередніх чисел.
+func _detail_reforge(body: VBoxContainer, item: Dictionary) -> void:
+	var uid := String(item.uid)
+	if ItemDb.has_previous(item):
+		var was := PackedStringArray()
+		var old: Dictionary = (item.previous as Dictionary).stats
+		for stat: String in old:
+			was.append("%s %d" % [Loc.t(ItemDb.STATS.get(stat, {}).get("title", stat)), int(old[stat])])
+		_text(body, Loc.t("Було: ") + ", ".join(was), 13, UiTheme.TEXT_DIM)
+	var cost := ItemDb.reforge_cost(item)
+	var text := Loc.t("Перекувати · %s") % UiTheme.format_amount(cost) if GameState.gold >= cost else Loc.t("Бракує золота · %s") % UiTheme.format_amount(cost)
+	_action(text, "green", GameState.gold >= cost, func() -> void:
+		if ItemDb.reforge(uid):
+			_status.text = Loc.t("Перекуто: ") + ItemDb.title_of(ItemDb.find(uid))
+		_refresh())
+	if ItemDb.has_previous(item):
+		_action("Повернути попереднє", "blue", true, func() -> void:
+			if ItemDb.reforge_undo(uid):
+				_status.text = Loc.t("Повернуто: ") + ItemDb.title_of(ItemDb.find(uid))
 			_refresh())

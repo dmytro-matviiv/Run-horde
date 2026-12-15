@@ -217,11 +217,11 @@ var _run_over := false
 ## застиглий екран. Карта прохідності печеться в окремому потоці.
 func _ready() -> void:
 	SceneLoader.hold()
-	AudioManager.play_music(&"dungeon")
 	_level_index = GameState.dungeon_level
 	var level := DungeonLevels.get_level(_level_index)
 	_level = level
 	_theme = level.get("theme", DungeonBuilder.DEFAULT_THEME)
+	AudioManager.play_music(_dungeon_music())
 	_setup_sound()
 	# Колір попереджень данжу: свій ("danger") або колір смолоскипів теми.
 	# Ним же фарбуються ВСІ червоні попередження здібностей (CombatVfx).
@@ -660,11 +660,20 @@ func _spawn_boss_gate() -> void:
 ## напис), і лише тоді бос виринає з підлоги в бій.
 var _boss_started := false
 
+## Крижане оздоблення: цитаделі й скарбниці з холодною підлогою.
+func _is_cold() -> bool:
+	var decor := String(_theme.get("decor", "crypt"))
+	var floor_color: Color = _theme.get("floor", Color.WHITE)
+	return decor in ["vault", "citadel"] and floor_color.b > floor_color.r * 1.15
+
+## Музика підземелля залежить від його оздоблення (болото, крига, кузня, безодня).
+func _dungeon_music() -> StringName:
+	return AudioManager.Map.dungeon_music(String(_theme.get("decor", "crypt")), _is_cold())
+
 ## Фон і кроки за оздобленням данжу; крижані скарбниці — сніг і вітер.
 func _setup_sound() -> void:
 	var decor := String(_theme.get("decor", "crypt"))
-	var floor_color: Color = _theme.get("floor", Color.WHITE)
-	var cold := decor in ["vault", "citadel"] and floor_color.b > floor_color.r * 1.15
+	var cold := _is_cold()
 	var floor_sound := &"snow" if cold else AudioManager.Map.dungeon_floor(decor)
 	AudioManager.surface_provider = func(_at: Vector3) -> StringName: return floor_sound
 	AudioManager.set_ambient(&"snow" if cold else AudioManager.Map.dungeon_ambient(decor))
@@ -1232,7 +1241,7 @@ func _on_enemy_died(position: Vector3, xp_reward: int, kind: Enemy3D.Kind, is_el
 	player.add_mana(player.MANA_PER_KILL)
 	var is_boss := kind == Enemy3D.Kind.BOSS
 	if is_boss:
-		AudioManager.play_music(&"dungeon")
+		AudioManager.play_music(_dungeon_music())
 	# Золото й досвід вилітають фонтаном і зараховуються, коли долетять до
 	# героя (_on_loot_collected). Еліта сипле втричі щедріше.
 	var gold := int(round((GOLD_PER_BOSS if is_boss else GOLD_PER_KILL) * _gold_scale * (ELITE_GOLD if is_elite else 1)))
@@ -1360,6 +1369,7 @@ func _show_ability_choice() -> void:
 		return
 	get_tree().paused = true
 	AudioManager.play(&"level_up")
+	ControlSettings.buzz(90, 0.5)
 	var choice_ui: Node = LEVEL_UP_CHOICE_SCENE.instantiate()
 	choice_ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	hud.add_child(choice_ui)

@@ -139,6 +139,10 @@ func on_top(model: String, x: float, z: float, top_y: float, yaw_deg: float = 0.
 		path = PR + model + ".gltf"
 	t.prop(path, x, z, deg_to_rad(yaw_deg), scale, {"y": top_y})
 
+## Стійка зі зброєю з наповненням (arms — назви з TownPhase.weapon_stand).
+func stand(x: float, z: float, yaw_deg: float, arms: Array = []) -> void:
+	t.weapon_stand(x, z, deg_to_rad(yaw_deg), arms)
+
 func occupy(x: float, z: float, r: float) -> void:
 	t.occupied_circles.append([Vector2(x, z), r])
 
@@ -538,7 +542,7 @@ func _hunter() -> void:
 	# вогнище на схід від стежки: мисливець гріється, на колодах сидять
 	campfire(-60.4, 3.2, 3, 2.1, 120.0)
 	# стійка з луками й списами (WeaponStand) і опудало мішені
-	put("WeaponStand", -69.2, -5.4, 90.0, 1.0, "box", {"center": true})
+	stand(-69.2, -5.4, 90.0, ["bow", "spear", "bow", "spear", "bow", "spear"])
 	put("Dummy", -61.6, -4.8, 200.0, 1.0, "cyl")
 	# пастки: порожні клітки
 	put("Cage_Small", -66.0, 6.8, 40.0, 1.0, "box")
@@ -635,9 +639,9 @@ func _orc_camp() -> void:
 	var rk := polar(c, 20.0, 9.0)
 	rack(rk.x, rk.y, rad_to_deg(atan2(c.x - rk.x, c.y - rk.y)) + 90.0, 3.2, "meat", 3)
 	var ws := polar(c, 95.0, 5.8)
-	put("WeaponStand", ws.x, ws.y, yaw_to(ws, c), 1.0, "box", {"center": true})
+	stand(ws.x, ws.y, yaw_to(ws, c), ["axe", "axe", "pick", "axe", "pick", "axe"])
 	var wr := polar(c, 190.0, 5.6)
-	put("WeaponStand", wr.x, wr.y, yaw_to(wr, c), 1.0, "box", {"center": true})
+	stand(wr.x, wr.y, yaw_to(wr, c), ["axe", "sword", "axe", "axe", "sword", "axe"])
 	for entry: Array in [[145.0, 8.9], [150.0, 8.9], [270.0, 9.2]]:
 		var p := polar(c, float(entry[0]), float(entry[1]))
 		put("Barrel", p.x, p.y, 0.0, 1.0, "cyl")
@@ -846,7 +850,7 @@ func _bandit_camp() -> void:
 		var q := c + b_xz(yaw, float(tp[0]), float(tp[1]))
 		tent(q.x, q.y, yaw_to(q, c), 2.4, 2.8, 2.0, "dark" if int(tp[2]) == 0 else "red")
 	var ws1 := c + b_xz(yaw, 5.4, 0.6)
-	put("WeaponStand", ws1.x, ws1.y, yaw_to(ws1, c), 1.0, "box", {"center": true})
+	stand(ws1.x, ws1.y, yaw_to(ws1, c), ["sword", "sword", "axe", "sword", "bow", "sword"])
 	var dm1 := c + b_xz(yaw, 5.0, 2.8)
 	put("Dummy", dm1.x, dm1.y, yaw_to(dm1, c), 1.0, "cyl")
 	var rk := c + b_xz(yaw, -0.2, -5.4)
@@ -907,8 +911,8 @@ func _pass_fort() -> void:
 	# штаб: стіл із картою біля капітана (3,-187), стійки зі зброєю, діжки, ящики
 	put("Table_Large", 5.6, -184.0, 0.0, 1.0, "box", {"center": true, "shrink": 0.9})
 	put("Scroll_1", 5.6, -184.0, 30.0, 1.4, "none", {"dy": 0.82})
-	put("WeaponStand", -3.4, -183.0, 90.0, 1.0, "box", {"center": true})
-	put("WeaponStand", -3.0, -194.4, 270.0, 1.0, "box", {"center": true})
+	stand(-3.4, -183.0, 90.0, ["spear", "halberd", "sword", "spear", "sword", "halberd"])
+	stand(-3.0, -194.4, 270.0, ["sword", "sword", "spear", "sword", "spear", "sword"])
 	put("Barrel", -5.0, -181.0, 0.0, 1.0, "cyl")
 	put("Barrel", -5.9, -181.5, 0.0, 1.0, "cyl")
 	put("Crate_Wooden", 10.4, -187.0, 30.0, 1.0, "box")

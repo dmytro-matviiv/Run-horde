@@ -112,6 +112,16 @@ const DECOR_AMBIENT := {"crypt": &"cave", "fungal": &"cave", "citadel": &"snow",
 const DECOR_FLOOR := {"crypt": &"stone", "fungal": &"dirt", "citadel": &"snow", "graveyard": &"dirt",
 	"forge": &"stone", "vault": &"sand", "village": &"dirt", "abyss": &"stone", "sunken": &"wet"}
 
+## Музика підземелля за оздобленням: болота, крига, кузня й безодня мають свої
+## теми, решта грає загальну. cold — крижана скарбниця (vault з синьою підлогою).
+const DECOR_MUSIC := {"fungal": &"dungeon_swamp", "sunken": &"dungeon_swamp", "citadel": &"dungeon_ice",
+	"forge": &"dungeon_forge", "abyss": &"dungeon_abyss"}
+
+static func dungeon_music(decor: String, cold: bool = false) -> StringName:
+	if cold:
+		return &"dungeon_ice"
+	return DECOR_MUSIC.get(decor, &"dungeon")
+
 static func dungeon_ambient(decor: String) -> StringName:
 	return DECOR_AMBIENT.get(decor, &"cave")
 

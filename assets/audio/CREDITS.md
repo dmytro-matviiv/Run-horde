@@ -42,3 +42,21 @@
 - **tiny**: `tinysized.zip`
 - **troll**: `troll-roars_0.ogg`, `troll-idle-noises_0.ogg`
 - **water**: `water-splash-slime-sfx.zip`
+
+## Голоси й музика, додані 15.12.2026 (opengameart.org, CC0)
+
+Голоси героя (біль, смерть) і людей-ворогів тепер із живих записів (раніше були гугнявими «стогонами»):
+
+- **grunts of male death and pain** — thebardofblasphemy, `death pain grunts.wav` (різані на окремі вигуки);
+- **Hurt / Death sound effect for character** — Badre-Eddine, `death sound effect.zip` (19 звуків; використано один);
+- **Death sounds** — Exewin, `exewinDeathSoundsPack.zip` (11 коротких «ох/ай»);
+- **Female Hurt Grunts & Groans** — Nocturnal_Vanguard (AuraVoice), `female_hurt_grunts_groans_1.ogg` — жіночий голос героїні й відьми;
+- **Dying Voices - Female - RPG** — Galacti-Chron, голос Sky Rae, `Dying-Voices-FEMALE-RPG.zip` (ліцензія CC0 / CC-BY 3.0; взято лише вигуки без слів).
+
+Музика окремих данжів (болото й затоплене підземелля, крижані, кузні, безодня):
+
+- **Swamp Theme Loop** — beardalaxy, `swamp_in_game.ogg` → `music/swamp.ogg`;
+- **Icy Heights** — Écrivain, `theme-loop.ogg` → `music/ice.ogg`;
+- **Battle Theme A / B** — cynicmusic, `battleThemeA.mp3`, `battleThemeB.mp3` → `music/battle_a.ogg`, `music/battle_b.ogg`.
+
+Файли лежать у `D:\RuneHorde_work\sounds\dl_voices2` (не в проєкті).

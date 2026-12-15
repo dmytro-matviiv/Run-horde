@@ -197,7 +197,7 @@ func _smithy(x0: float, x1: float, z0: float, z1: float, y: float, cover) -> voi
 	t.prop(P + "Barrel.gltf", quench.x, quench.y, 0.0, 1.0, {"collide": "cyl"})
 	geo.disc_up(m.hall_water, Vector3(quench.x, y + 0.93, quench.y), 0.27, 12)
 	# стійки, мечі й щити на задній стіні
-	t.prop(P + "WeaponStand.gltf", cx + 0.2, back + 0.55, 0.0, 1.0, {"collide": "box", "center": true})
+	t.weapon_stand(cx + 0.2, back + 0.55, 0.0, ["sword", "axe", "sword", "sword", "pick", "sword"])
 	geo.box(m.wood, Vector3(cx + 0.2, y + 2.12, back + 0.05), Vector3(1.9, 0.12, 0.06))
 	for k in 4:
 		t.prop(P + "Sword_Bronze.gltf", cx - 0.45 + k * 0.45, back + 0.12, 0.0, 1.25, {"y": y + 1.62})
@@ -282,8 +282,8 @@ func _barracks(x0: float, x1: float, z0: float, z1: float, y: float, cover) -> v
 	geo.ring_up(m.banner_cream, ring + Vector3(0.0, 0.002, 0.0), 0.52, 0.62, 18)
 	for p: Array in [[x0 + 1.3, cz - 0.7], [x0 + 1.3, cz + 1.9]]:
 		t.prop(P + "Dummy.gltf", p[0], p[1], PI * 0.5, 1.0, {"collide": "cyl"})
-	t.prop(P + "WeaponStand.gltf", x0 + WALL_IN + 0.55, cz - 2.2, PI * 0.5, 1.0, {"collide": "box", "center": true})
-	t.prop(P + "WeaponStand.gltf", x0 + WALL_IN + 0.55, z1 - 0.95, PI * 0.5, 1.0, {"collide": "box", "center": true})
+	t.weapon_stand(x0 + WALL_IN + 0.55, cz - 2.2, PI * 0.5, ["sword", "sword", "axe", "sword", "axe", "sword"])
+	t.weapon_stand(x0 + WALL_IN + 0.55, z1 - 0.95, PI * 0.5, ["axe", "sword", "sword", "sword", "sword", "axe"])
 	for dz in [-1.1, 0.9]:
 		t.prop(P + "Shield_Wooden.gltf", x0 + WALL_IN + 0.02, cz + float(dz), PI * 0.5, 1.2, {"y": y + 2.0})
 	t.prop(P + "Bench.gltf", cx + 2.6, z1 - 0.85, 0.0, 0.9, {"collide": "box", "center": true})

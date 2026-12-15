@@ -53,6 +53,13 @@ JG = "dl/jingle/"
 PR = "dl/props/"
 BEAR = "x/beasts/bear/ogg/"
 BONES = "x/skeleton/bones_rattle/"
+# Живі голоси (CC0): крики болю/смерті, чоловічі й жіночі (див. assets/audio/CREDITS.md).
+V2 = "dl_voices2/"
+DP = V2 + "death pain grunts"                        # 50 с різних вигуків; розрізаємо cut=(с, по)
+EXE = V2 + "x/v_exewin/exewinDeathSoundsPack/"       # 11 коротких «ох/ай»
+D19 = V2 + "x/v_death19/"                            # 19 довших «поранення/смерть»
+FH = V2 + "female_hurt_grunts_groans_1"              # жіночі вигуки болю, 7 штук підряд
+FD = V2 + "x/v_femdie/DEATH -- "                     # жіночі вигуки смерті (лише без слів)
 
 
 def n(i, width=2):
@@ -133,11 +140,17 @@ EVENTS = {
              mix(K + "cloth1", (SW + "2", {"pitch": 0.55}))],
     "perfect_dodge": [seq((S2 + "air_02", {"cut": (0, 0.22), "rev": True, "pitch": 1.2, "lp": 7000}), (T + "tube-plastic-whoosh-01", {"pitch": 1.25}), gap=0.0),
                       seq((S2 + "air_02", {"cut": (0, 0.2), "rev": True, "lp": 6000}), (SW + "9", {"pitch": 0.85}), gap=0.0)],
-    "hurt_male": v(C2 + "human_", [1, 2, 3, 4]),
-    "hurt_female": v(C2 + "human_", [1, 2, 3, 4], pitch=1.38),
+    "hurt_male": [one(EXE + "1"), one(EXE + "3"), one(EXE + "5"), one(EXE + "7"), one(EXE + "9"), one(EXE + "11"),
+                  one(DP, cut=(8.3, 9.2)), one(DP, cut=(29.9, 30.4)), one(DP, cut=(40.4, 41.1))],
+    "hurt_female": [one(FH, cut=a) for a in [(0.3, 1.2), (2.1, 2.7), (3.7, 4.1), (7.3, 8.1), (9.4, 10.3), (11.7, 12.6)]],
     "hurt_body": [one(IM + "3"), one(HT + "16"), one(HT + "18"), one(HT + "20")],
-    "death_male": [seq((C2 + "die_02", {}), (S1 + "slam_01", {"gain": -4}), gap=0.05)],
-    "death_female": [seq((C2 + "die_02", {"pitch": 1.35}), (S1 + "slam_01", {"gain": -4}), gap=0.05)],
+    "death_male": [mix((DP, {"cut": c}), (S1 + "slam_01", {"gain": -4, "delay": d}))
+                   for c, d in [((36.0, 37.3), 0.55), ((47.4, 49.1), 0.7), ((20.3, 22.1), 0.7), ((23.9, 25.7), 0.7)]]
+                  + [mix(EXE + "6", (S1 + "slam_01", {"gain": -4, "delay": 0.5})), mix(D19 + "12", (S1 + "slam_01", {"gain": -4, "delay": 0.6}))],
+    "death_female": [mix(FD + "HIgh dying noise", (S1 + "slam_01", {"gain": -4, "delay": 0.8})),
+                     mix(FD + "misc female british noise", (S1 + "slam_01", {"gain": -4, "delay": 0.8})),
+                     mix((FH, {"cut": (4.9, 6.1)}), (S1 + "slam_01", {"gain": -4, "delay": 0.6})),
+                     mix(FD + "High ugh ouch!", (S1 + "slam_01", {"gain": -4, "delay": 0.5}))],
     "body_fall": [one(S1 + "slam_01"), one(S1 + "slam_04"), one(K + "dropLeather")],
     "level_up": [one(JG + "winfretless_0")],
     "heal": [mix((S2 + "air_02", {"cut": (0, 0.9), "pitch": 0.45, "lp": 2500, "fade": (0.15, 0.4)}), (ST + "leaves01", {"pitch": 0.9, "gain": -6})),
@@ -326,12 +339,13 @@ VOICES = {
               "hurt": [one(MN + "2"), one(MN + "15")], "die": [one(C2 + "die_04", pitch=0.7)]},
     "imp": {"aggro": v(C2 + "monster_", [9, 11], pitch=1.25), "attack": raw(M2, [3, 7], pitch=1.3), "hurt": raw(M2, [8, 10], pitch=1.35),
             "die": [one(C2 + "die_01", pitch=1.35)]},
-    "human": {"aggro": v(C2 + "grunt_", [7, 9]), "attack": v(C2 + "human_", [5, 6]), "hurt": v(C2 + "human_", [7, 8]),
-              "die": v(C2 + "die_", [2, 3])},
-    "gnome": {"aggro": v(C2 + "grunt_", [7, 9], pitch=1.4), "attack": v(C2 + "human_", [5, 6], pitch=1.4),
-              "hurt": v(C2 + "human_", [7, 8], pitch=1.45), "die": v(C2 + "die_", [3], pitch=1.35)},
-    "witch": {"aggro": [one(C2 + "human_08", pitch=1.45)], "attack": v(C2 + "human_", [6], pitch=1.5),
-              "hurt": v(C2 + "human_", [5, 7], pitch=1.55), "die": [one(C2 + "die_02", pitch=1.5)]},
+    "human": {"aggro": [one(EXE + "8"), one(EXE + "10")], "attack": [one(EXE + "3", pitch=0.92), one(EXE + "7", pitch=0.9)],
+              "hurt": [one(DP, cut=(6.9, 7.4)), one(DP, cut=(38.8, 39.5)), one(EXE + "4")],
+              "die": [one(DP, cut=(23.9, 25.7)), one(DP, cut=(47.4, 49.1)), one(EXE + "6")]},
+    "gnome": {"aggro": [one(EXE + "8", pitch=1.4), one(EXE + "10", pitch=1.4)], "attack": [one(EXE + "3", pitch=1.4), one(EXE + "7", pitch=1.4)],
+              "hurt": [one(DP, cut=(6.9, 7.4), pitch=1.45), one(EXE + "4", pitch=1.45)], "die": [one(DP, cut=(23.9, 25.7), pitch=1.35)]},
+    "witch": {"aggro": [one(FH, cut=(0.3, 1.2))], "attack": [one(FH, cut=(3.7, 4.1)), one(FH, cut=(2.1, 2.7))],
+              "hurt": [one(FH, cut=(7.3, 8.1)), one(FH, cut=(11.7, 12.6))], "die": [one(FD + "HIgh dying noise")]},
     "dragon": {"aggro": [one(C2 + "roar_05", pitch=0.8), one(C2 + "roar_04", pitch=0.75)], "attack": raw(M3 + "Monster-", [1, 2], pitch=0.75),
                "hurt": raw(M3 + "Monster-", [3, 8], pitch=0.8), "die": [one("dl/roar/monster_roar", cut=(0.1, 3.0), pitch=0.8)]},
     "construct": {"aggro": [mix(S2 + "metal_01", (G + "stones_02", {"pitch": 0.6}))], "attack": [one(S2 + "metal_02", pitch=0.8)],
@@ -363,6 +377,10 @@ MUSIC = {
     "dungeon": "dl/music/dungeon002_0",
     "boss_1": "dl/music/Juhani Junkala - Epic Boss Battle [Seamlessly Looping]",
     "boss_2": "dl/music/CleytonRX - Battle RPG Theme_1",
+    "swamp": "dl_voices2/swamp_in_game",
+    "ice": "dl_voices2/theme-loop",
+    "battle_a": "dl_voices2/battleThemeA",
+    "battle_b": "dl_voices2/battleThemeB",
 }
 
 # ---------------------------------------------------------------------------
@@ -412,7 +430,10 @@ def part(rel, kw):
         x[:a] *= np.linspace(0, 1, a)
         x[len(x) - b:] *= np.linspace(1, 0, b)
     x = x / (np.max(np.abs(x)) or 1.0)
-    return x * 10 ** (kw.get("gain", 0.0) / 20)
+    x = x * 10 ** (kw.get("gain", 0.0) / 20)
+    if kw.get("delay"):
+        x = np.concatenate([np.zeros(int(kw["delay"] * RATE)), x])
+    return x
 
 
 def trim(x, floor_db=-46):

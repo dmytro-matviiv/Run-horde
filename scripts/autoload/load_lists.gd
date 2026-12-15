@@ -1,6 +1,6 @@
 extends RefCounted
 
-## Згенеровано dev_scripts/world/make_load_lists.gd — руками не правити.
+## Згенеровано dev_scripts/world/make_load_lists.py — руками не правити.
 ## Що тягне за собою велика сцена. PURE — без жодного скрипту, вантажиться у фонових потоках.
 ## STEPS — скрипти й сцени зі скриптами: головний потік, по черзі (спершу залежності).
 ## Неповний список нічого не ламає — решта довантажиться разом зі сценою.
@@ -163,6 +163,7 @@ const STEPS := {
 	"res://scenes/world/open/open_world.tscn": [
 		"res://scenes/ui/virtual_joystick.gd",
 		"res://scenes/ui/virtual_joystick.tscn",
+		"res://scripts/systems/control_settings.gd",
 		"res://scenes/ui/camera_touch.gd",
 		"res://scenes/ui/camera_touch.tscn",
 		"res://scripts/systems/art_slots.gd",
@@ -498,6 +499,7 @@ const STEPS := {
 		"res://scenes/ui/level_up_choice.tscn",
 		"res://scenes/ui/credits.gd",
 		"res://scenes/ui/achievements_dialog.gd",
+		"res://scripts/systems/control_settings.gd",
 		"res://scenes/ui/settings_dialog.gd",
 		"res://scenes/ui/pause_menu.gd",
 		"res://scenes/ui/pause_menu.tscn",
@@ -960,6 +962,7 @@ const STEPS := {
 		"res://scenes/ui/ornate_dialog.gd",
 		"res://scenes/ui/credits.gd",
 		"res://scenes/ui/achievements_dialog.gd",
+		"res://scripts/systems/control_settings.gd",
 		"res://scenes/ui/settings_dialog.gd",
 		"res://scenes/ui/pause_menu.gd",
 		"res://scenes/ui/pause_menu.tscn",
@@ -1253,6 +1256,7 @@ const STEPS := {
 		"res://scenes/ui/ornate_dialog.gd",
 		"res://scenes/ui/credits.gd",
 		"res://scenes/ui/achievements_dialog.gd",
+		"res://scripts/systems/control_settings.gd",
 		"res://scenes/ui/settings_dialog.gd",
 		"res://scenes/ui/pause_menu.gd",
 		"res://scenes/ui/pause_menu.tscn",

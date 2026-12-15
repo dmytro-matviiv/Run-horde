@@ -3001,6 +3001,7 @@ func take_damage(amount: float) -> bool:
 	else:
 		AudioManager.play(_gendered("hurt"))
 		AudioManager.play(&"hurt_body")
+		ControlSettings.buzz(35 + int(clampf(amount / maxf(max_hp, 1.0), 0.0, 0.5) * 120.0), 0.45)
 	_on_hurt_procs()
 	_invulnerable_left = HURT_INVULNERABLE
 	_combat_left = COMBAT_MEMORY
@@ -3088,6 +3089,7 @@ func _die() -> void:
 		_target_marker.visible = false
 	animation_tree.set("parameters/Dead/blend_amount", 1.0)
 	AudioManager.play(_gendered("death"))
+	ControlSettings.buzz(320, 1.0)
 	if form != &"" and _form_anim != null and _form_anim.has_animation(&"Death"):
 		_form_anim.speed_scale = 1.0
 		_form_anim.play(&"Death", 0.1)

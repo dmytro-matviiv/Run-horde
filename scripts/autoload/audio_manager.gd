@@ -121,8 +121,14 @@ const MUSIC := {
 	&"forest": ["forest"],
 	&"dungeon": ["dungeon"],
 	&"boss": ["boss_1", "boss_2"],
+	# Свої теми окремим підземеллям (SoundMap.dungeon_music).
+	&"dungeon_swamp": ["swamp"],
+	&"dungeon_ice": ["ice"],
+	&"dungeon_forge": ["battle_a"],
+	&"dungeon_abyss": ["battle_b"],
 }
-const MUSIC_DB := {&"town": -12.0, &"forest": -12.0, &"dungeon": -10.0, &"boss": -9.0}
+const MUSIC_DB := {&"town": -12.0, &"forest": -12.0, &"dungeon": -10.0, &"boss": -9.0,
+	&"dungeon_swamp": -10.0, &"dungeon_ice": -10.0, &"dungeon_forge": -11.0, &"dungeon_abyss": -11.0}
 const MUSIC_FADE := 1.6
 
 ## Фон місцевості: петля, її гучність і чи співають птахи.
@@ -159,6 +165,9 @@ var _music_id: StringName = &""
 var _music_track: Dictionary = {}      # група -> номер наступного треку
 var _music_on := true
 var _sound_on := true
+## Гучність від 0 до 1 (повзунки в налаштуваннях): окремо музика й решта звуків.
+var _music_volume := 1.0
+var _sound_volume := 1.0
 var _music_tween: Tween
 
 var _amb: Array[AudioStreamPlayer] = []
@@ -172,7 +181,8 @@ func _ready() -> void:
 	_load_settings()
 	# Дві окремі шини, щоб музику й звуки можна було вимикати нарізно.
 	_make_bus(MUSIC_BUS)
-	AudioServer.set_bus_mute(_make_bus(SOUND_BUS), not _sound_on)
+	_make_bus(SOUND_BUS)
+	_apply_volumes()
 	for i in VOICES:
 		var player := AudioStreamPlayer.new()
 		player.bus = SOUND_BUS
@@ -346,10 +356,41 @@ func is_music_enabled() -> bool:
 func is_sound_enabled() -> bool:
 	return _sound_on
 
+func get_music_volume() -> float:
+	return _music_volume
+
+func get_sound_volume() -> float:
+	return _sound_volume
+
+## Повзунок музики: 0 — вимкнено зовсім, далі — тихіше/гучніше. Файл не
+## пишемо щокадру перетягування — це робить save_settings() у кінці жесту.
+func set_music_volume(value: float) -> void:
+	_music_volume = clampf(value, 0.0, 1.0)
+	_apply_volumes()
+	if (_music_volume > 0.001) != _music_on:
+		set_music_enabled(_music_volume > 0.001)
+
+func set_sound_volume(value: float) -> void:
+	_sound_volume = clampf(value, 0.0, 1.0)
+	_sound_on = _sound_volume > 0.001
+	_apply_volumes()
+
+func save_settings() -> void:
+	_save_settings()
+
+func _apply_volumes() -> void:
+	var music_bus := AudioServer.get_bus_index(MUSIC_BUS)
+	var sound_bus := AudioServer.get_bus_index(SOUND_BUS)
+	AudioServer.set_bus_volume_db(music_bus, linear_to_db(maxf(_music_volume, 0.001)))
+	AudioServer.set_bus_volume_db(sound_bus, linear_to_db(maxf(_sound_volume, 0.001)))
+	AudioServer.set_bus_mute(sound_bus, not _sound_on)
+
 ## Звуки — це все, крім музики: ефекти, голоси, кроки, фон місцевості, меню.
 func set_sound_enabled(enabled: bool) -> void:
 	_sound_on = enabled
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(SOUND_BUS), not enabled)
+	if enabled and _sound_volume <= 0.001:
+		_sound_volume = 1.0
+	_apply_volumes()
 	_save_settings()
 
 func _make_bus(title: StringName) -> int:
@@ -367,18 +408,28 @@ func _load_settings() -> void:
 		return
 	_music_on = config.get_value("audio", "music", true)
 	_sound_on = config.get_value("audio", "sound", true)
+	# Старі збереження знали лише «увімкнено/вимкнено»: це 100 % чи 0 %.
+	_music_volume = clampf(float(config.get_value("audio", "music_volume", 1.0 if _music_on else 0.0)), 0.0, 1.0)
+	_sound_volume = clampf(float(config.get_value("audio", "sound_volume", 1.0 if _sound_on else 0.0)), 0.0, 1.0)
+	_music_on = _music_volume > 0.001
+	_sound_on = _sound_volume > 0.001
 
 ## Окремий файл: settings.cfg переписує PerfSettings.
 func _save_settings() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "music", _music_on)
 	config.set_value("audio", "sound", _sound_on)
+	config.set_value("audio", "music_volume", _music_volume)
+	config.set_value("audio", "sound_volume", _sound_volume)
 	config.save(SETTINGS_PATH)
 
 # --- музика ---
 
 func set_music_enabled(enabled: bool) -> void:
 	_music_on = enabled
+	if enabled and _music_volume <= 0.001:
+		_music_volume = 1.0
+		_apply_volumes()
 	_save_settings()
 	var player := _music[_music_now]
 	if enabled and not player.playing and player.stream != null:

@@ -453,7 +453,7 @@ func _smithy() -> void:
 	for p: Array in [[29.8, 53.9], [30.7, 54.0], [42.0, 53.8]]:
 		put("Barrel", p[0], p[1], 0.0, 1.0, "cyl")
 	put("Crate_Metal", 31.7, 54.0, 10.0, 0.9, "box")
-	put("WeaponStand", 41.0, 54.2, 0.0, 1.0, "box", {"center": true})
+	t.weapon_stand(41.0, 54.2, 0.0, ["sword", "axe", "sword", "sword", "pick", "axe"])
 	put("Whetstone", 31.0, 56.0, 60.0, 1.0, "box", {"center": true})
 
 # ------------------------------------------------------------------ тренувальний двір перед казармою
@@ -461,8 +461,8 @@ func _smithy() -> void:
 func _training_yard() -> void:
 	for p: Array in [[-40.8, 55.8], [-43.8, 56.2], [-28.0, 55.8]]:
 		put("Dummy", p[0], p[1], rng.randf_range(-20.0, 20.0), 1.0, "cyl")
-	put("WeaponStand", -41.4, 53.9, 0.0, 1.0, "box", {"center": true})
-	put("WeaponStand", -30.6, 53.9, 0.0, 1.0, "box", {"center": true})
+	t.weapon_stand(-41.4, 53.9, 0.0, ["sword", "sword", "axe", "sword", "axe", "sword"])
+	t.weapon_stand(-30.6, 53.9, 0.0, ["axe", "sword", "sword", "sword", "sword", "axe"])
 	put("Barrel", -29.4, 53.8, 0.0, 1.0, "cyl")
 	_target(-45.8, 54.6)
 	_target(-45.8, 57.4)

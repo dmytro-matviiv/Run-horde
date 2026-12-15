@@ -14,7 +14,8 @@ signal rotate_requested(amount: float)
 signal pitch_requested(amount: float)
 signal attack_held_changed(held: bool)
 
-## Скільки радіанів повороту дає один піксель протягування.
+## Скільки радіанів повороту дає один піксель протягування (множиться на
+## чутливість з налаштувань, ControlSettings).
 ## Вертикаль трохи млявіша за горизонталь: нахил має бути точним, бо
 ## його діапазон куди менший, ніж повний оберт навколо героя.
 const ROTATE_PER_PIXEL := 0.006
@@ -38,8 +39,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		_handle_mouse_button(event)
 	elif event is InputEventMouseMotion and _mouse_rotating:
-		rotate_requested.emit(-event.relative.x * ROTATE_PER_PIXEL)
-		pitch_requested.emit(-event.relative.y * PITCH_PER_PIXEL)
+		var gain := ControlSettings.camera_sensitivity()
+		rotate_requested.emit(-event.relative.x * ROTATE_PER_PIXEL * gain)
+		pitch_requested.emit(-event.relative.y * PITCH_PER_PIXEL * gain)
 
 ## На паузі дотики сюди не доходять — скидаємо стан, щоб після паузи
 ## не лишився "затиснутий" удар чи оберт камери.
@@ -68,8 +70,9 @@ func _handle_drag(position: Vector2) -> void:
 	_last_position = position
 	# Один палець робить обидва рухи: вбік — оберт навколо героя,
 	# вгору-вниз — нахил камери.
-	rotate_requested.emit(-shift.x * ROTATE_PER_PIXEL)
-	pitch_requested.emit(-shift.y * PITCH_PER_PIXEL)
+	var gain := ControlSettings.camera_sensitivity()
+	rotate_requested.emit(-shift.x * ROTATE_PER_PIXEL * gain)
+	pitch_requested.emit(-shift.y * PITCH_PER_PIXEL * gain)
 
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index == MOUSE_BUTTON_RIGHT:

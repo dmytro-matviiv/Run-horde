@@ -9,6 +9,7 @@ class_name QuestBook
 ##
 ## ДОРУЧЕННЯ ДНЯ. Коли навчання позаду, Старійшина щодня має нове доручення (QuestData.DAILY_POOL,
 ## по колу) — за нього дають геми. Його id завжди "daily"; наступного дня воно оновлюється саме.
+## ТИЖНЕВЕ ДОРУЧЕННЯ. Те саме, але в Сотника й на тиждень (QuestData.WEEKLY_POOL), id "weekly".
 
 ## Скільки завдань можна тримати одночасно.
 const MAX_ACTIVE := 12
@@ -28,19 +29,42 @@ static func daily() -> Dictionary:
 		"wait": "Загляни завтра — вправа нова.", "done_text": "Добра робота. Завтра приходь знову — справи в Прихистку не закінчуються.",
 		"objectives": [pick.objective], "gold": pick.reward, "gems": pick.gems, "xp": 120, "lv": 3, "zone": "town"}
 
-## Усі квести: постійні й сьогоднішнє доручення. Учорашнє доручення (взяте чи здане) тут же забувається.
+## Поточний тиждень (номер; тиждень починається в понеділок) — для тижневого доручення.
+static func week() -> int:
+	return int((Time.get_unix_time_from_system() / 86400.0 + 3.0) / 7.0)
+
+## Тижневе доручення Сотника як звичайний квест. Його id завжди "weekly".
+static func weekly() -> Dictionary:
+	var pick: Dictionary = QuestData.WEEKLY_POOL[week() % QuestData.WEEKLY_POOL.size()]
+	var quest := {"id": "weekly", "giver": &"captain", "after": QuestData.DAILY_AFTER, "title": pick.title, "text": pick.text,
+		"wait": "Тиждень ще не скінчився — повертайся, коли впораєшся.", "done_text": pick.done,
+		"objectives": [pick.objective], "gold": pick.reward, "gems": pick.gems, "xp": 500,
+		"lv": clampi(GameState.max_dungeon_level + 1, 3, 15), "zone": "town"}
+	for key: String in ["random", "jewel"]:
+		if pick.has(key):
+			quest[key] = pick[key]
+	return quest
+
+## Усі квести: постійні, сьогоднішнє й тижневе доручення. Учорашнє доручення (взяте чи здане)
+## і торішнього тижня тут же забувається.
 static func all_quests() -> Array:
 	var entry: Dictionary = GameState.quests.get("daily", {})
 	if not entry.is_empty() and int(entry.get("day", -1)) != today():
 		GameState.quests.erase("daily")
+	var weekly_entry: Dictionary = GameState.quests.get("weekly", {})
+	if not weekly_entry.is_empty() and int(weekly_entry.get("week", -1)) != week():
+		GameState.quests.erase("weekly")
 	var result: Array = StoryChapters.QUESTS.duplicate()
 	result.append_array(QuestData.QUESTS)
 	result.append(daily())
+	result.append(weekly())
 	return result
 
 static func get_quest(id: String) -> Dictionary:
 	if id == "daily":
 		return daily()
+	if id == "weekly":
+		return weekly()
 	if _index.is_empty():
 		for quest: Dictionary in StoryChapters.QUESTS + QuestData.QUESTS:
 			_index[String(quest.id)] = quest
@@ -117,7 +141,7 @@ static func accept(id: String) -> bool:
 	var progress := []
 	for objective: Dictionary in quest.objectives:
 		progress.append(0)
-	GameState.quests[id] = {"state": "active", "progress": progress, "day": today()}
+	GameState.quests[id] = {"state": "active", "progress": progress, "day": today(), "week": week()}
 	_sync_state_objectives(quest)
 	_check(id)
 	GameState.quests_changed.emit()

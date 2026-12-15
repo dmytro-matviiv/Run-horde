@@ -902,6 +902,71 @@ static func upgrade(uid: String) -> bool:
 	SaveManager.save_game()
 	return true
 
+## ПЕРЕКУВАННЯ: та сама річ (рідкість, рівень, +покращення, uid) отримує нові
+## випадкові числа й властивості. Попередній вигляд лишається в "previous" —
+## повернути його можна один раз безкоштовно (reforge_undo).
+const REFORGE_COST := 0.45
+
+static func reforge_cost(item: Dictionary) -> int:
+	return int(buy_price(String(item.get("base", ""))) * REFORGE_COST * (1.0 + 0.1 * plus_of(item)))
+
+## Перекувати можна зброю, броню й прикраси; усе, що має числа.
+static func can_reforge(item: Dictionary) -> bool:
+	return not item.is_empty() and not (item.get("stats", {}) as Dictionary).is_empty() and BASES.has(String(item.get("base", "")))
+
+static func reforge(uid: String) -> bool:
+	var item := find(uid)
+	if not can_reforge(item):
+		return false
+	var cost := reforge_cost(item)
+	if GameState.gold < cost:
+		AudioManager.play(&"ui_error")
+		return false
+	GameState.gold -= cost
+	AudioManager.play(&"forge")
+	AudioManager.play_later(0.55, &"forge_done")
+	item["previous"] = {"stats": (item.stats as Dictionary).duplicate(), "raw": (item.get("raw", {}) as Dictionary).duplicate(),
+		"had_raw": item.has("raw")}
+	var fresh := roll(String(item.base), String(item.rarity), int(item.get("level", 1)))
+	_apply_fresh_stats(item, fresh.stats)
+	item["reforged"] = int(item.get("reforged", 0)) + 1
+	item["upgrade_spent"] = int(item.get("upgrade_spent", 0)) + int(cost * 0.5)
+	GameState.equipment_changed.emit()
+	SaveManager.save_game()
+	return true
+
+## Ставить нові числа так, ніби річ давно мала їх: з урахуванням її +покращення.
+static func _apply_fresh_stats(item: Dictionary, fresh: Dictionary) -> void:
+	var plus := plus_of(item)
+	if plus <= 0:
+		item["stats"] = fresh
+		item.erase("raw")
+		return
+	item["raw"] = fresh
+	var stats := {}
+	for stat: String in fresh:
+		stats[stat] = maxi(int(fresh[stat]) + 1, roundi(float(fresh[stat]) * stat_power(stat, 1.0 + PLUS_STEP * plus, slot_of(item) == "weapon")))
+	item["stats"] = stats
+
+static func has_previous(item: Dictionary) -> bool:
+	return item.has("previous")
+
+## Повертає числа до перекування (раз, безкоштовно).
+static func reforge_undo(uid: String) -> bool:
+	var item := find(uid)
+	if item.is_empty() or not item.has("previous"):
+		return false
+	var old: Dictionary = item["previous"]
+	item["stats"] = old["stats"]
+	if bool(old.get("had_raw", false)):
+		item["raw"] = old["raw"]
+	else:
+		item.erase("raw")
+	item.erase("previous")
+	GameState.equipment_changed.emit()
+	SaveManager.save_game()
+	return true
+
 ## Купити в Коваля: нова річ 1-го рівня без покращень, числа нижче середніх
 ## (сильніші речі падають у данжах).
 static func buy(base_id: String) -> Dictionary:
