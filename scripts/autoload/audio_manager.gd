@@ -11,6 +11,7 @@ extends Node
 ## (play_at) тихшають із відстанню від героя.
 
 const SoundBank := preload("res://scripts/systems/sound_bank.gd")
+const StoryBank := preload("res://scripts/systems/story_bank.gd")
 const Map := preload("res://scripts/systems/sound_map.gd")
 
 const SFX_PATH := "res://assets/audio/sfx/%s_%d.wav"
@@ -113,6 +114,13 @@ const RULES := {
 	"boss_": {"db": -4.0, "gap": 1.5, "voices": 1, "priority": true, "pitch": 0.0},
 	"boss_step": {"db": -10.0, "gap": 0.3, "priority": false},
 	"birds": {"db": -19.0, "voices": 2, "pitch": 0.1},
+	# Звуки прологу: удари, грім, серцебиття, наростання.
+	"story_": {"db": -4.0, "gap": 0.1, "voices": 3, "pitch": 0.0},
+	"story_thunder": {"db": -3.0, "gap": 0.5, "voices": 2},
+	"story_heart": {"db": -7.0, "gap": 0.2, "voices": 2},
+	"story_impact": {"db": -1.0, "gap": 0.15, "voices": 2, "priority": true},
+	"story_rumble": {"db": -3.0, "gap": 0.3, "voices": 2},
+	"story_riser": {"db": -6.0, "gap": 0.5, "voices": 1},
 }
 
 ## Музика за місцем: кілька треків — по черзі, один — петлею.
@@ -126,9 +134,21 @@ const MUSIC := {
 	&"dungeon_ice": ["ice"],
 	&"dungeon_forge": ["battle_a"],
 	&"dungeon_abyss": ["battle_b"],
+	# Пролог: титульна тема, брама Ока, вихід Вія, два бойових шари, хор, барабани Орди.
+	&"story_title": ["story_title"],
+	&"story_gate": ["story_gate"],
+	&"story_reveal": ["story_reveal"],
+	&"story_battle1": ["story_battle1"],
+	&"story_battle2": ["story_battle2"],
+	&"story_choir": ["story_choir"],
+	&"story_drums": ["story_drums"],
 }
 const MUSIC_DB := {&"town": -12.0, &"forest": -12.0, &"dungeon": -10.0, &"boss": -9.0,
-	&"dungeon_swamp": -10.0, &"dungeon_ice": -10.0, &"dungeon_forge": -11.0, &"dungeon_abyss": -11.0}
+	&"dungeon_swamp": -10.0, &"dungeon_ice": -10.0, &"dungeon_forge": -11.0, &"dungeon_abyss": -11.0,
+	&"story_title": -7.0, &"story_gate": -8.0, &"story_reveal": -7.0, &"story_battle1": -8.0,
+	&"story_battle2": -8.0, &"story_choir": -7.0, &"story_drums": -9.0}
+## Ці теми звучать один раз і не повторюються (інші грають петлею).
+const MUSIC_ONCE := [&"story_title", &"story_gate"]
 const MUSIC_FADE := 1.6
 
 ## Фон місцевості: петля, її гучність і чи співають птахи.
@@ -141,6 +161,7 @@ const AMBIENT := {
 	&"lava": {"loop": "amb_lava", "db": -14.0},
 	&"water": {"loop": "amb_water", "db": -16.0},
 	&"swamp": {"loop": "amb_water", "db": -19.0},
+	&"storm": {"loop": "amb_storm", "db": -13.0},
 }
 const AMBIENT_FADE := 2.0
 
@@ -169,6 +190,10 @@ var _sound_on := true
 var _music_volume := 1.0
 var _sound_volume := 1.0
 var _music_tween: Tween
+var _music_fade := MUSIC_FADE
+## Окремий шар музики (барабани) поверх основної теми.
+var _layer: AudioStreamPlayer
+var _layer_tween: Tween
 
 var _amb: Array[AudioStreamPlayer] = []
 var _amb_now := 0
@@ -203,6 +228,10 @@ func _ready() -> void:
 		ambient.bus = SOUND_BUS
 		add_child(ambient)
 		_amb.append(ambient)
+	_layer = AudioStreamPlayer.new()
+	_layer.volume_db = SILENT_DB
+	_layer.bus = MUSIC_BUS
+	add_child(_layer)
 	# Щоб у гущі бою сума звуків не "хрипіла".
 	if AudioServer.get_bus_effect_count(0) == 0:
 		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
@@ -307,7 +336,7 @@ func _list(event: StringName) -> Array:
 	if cached != null:
 		return cached
 	var list: Array = []
-	for i in int(SoundBank.COUNTS.get(event, 0)):
+	for i in int(SoundBank.COUNTS.get(event, StoryBank.COUNTS.get(event, 0))):
 		var stream := load(SFX_PATH % [event, i + 1]) as AudioStream
 		if stream != null:
 			list.append(stream)
@@ -440,13 +469,55 @@ func set_music_enabled(enabled: bool) -> void:
 			_music_tween.kill()
 		for music in _music:
 			music.stop()
+		_layer.stop()
 
 ## Перемикає музику плавним переходом. Та сама група не перезапускається.
-func play_music(id: StringName) -> void:
+func play_music(id: StringName, fade_time: float = MUSIC_FADE) -> void:
 	if id == _music_id or not MUSIC.has(id):
 		return
 	_music_id = id
+	_music_fade = fade_time
 	_start_track(true)
+
+## Музика стихає й зупиняється (пауза перед ударом, обрив теми).
+func stop_music(fade_time: float = 1.0) -> void:
+	_music_id = &""
+	if _music_tween != null:
+		_music_tween.kill()
+	_music_tween = create_tween().set_parallel(true)
+	for music in _music:
+		if music.playing:
+			_music_tween.tween_property(music, "volume_db", SILENT_DB, maxf(fade_time, 0.01))
+	_music_tween.chain().tween_callback(func() -> void:
+		for music in _music:
+			if music.volume_db <= SILENT_DB + 0.5:
+				music.stop())
+
+## Додатковий шар (барабани) поверх теми: з'являється плавно й так само зникає.
+func play_layer(id: StringName, db: float = -10.0, fade_time: float = 2.0) -> void:
+	if not _music_on:
+		return
+	var stream := load(MUSIC_PATH % id) as AudioStreamOggVorbis
+	if stream == null:
+		return
+	stream.loop = true
+	if _layer_tween != null:
+		_layer_tween.kill()
+	if _layer.stream != stream or not _layer.playing:
+		_layer.stream = stream
+		_layer.volume_db = SILENT_DB
+		_layer.play()
+	_layer_tween = create_tween()
+	_layer_tween.tween_property(_layer, "volume_db", db, maxf(fade_time, 0.01))
+
+func stop_layer(fade_time: float = 1.5) -> void:
+	if not _layer.playing:
+		return
+	if _layer_tween != null:
+		_layer_tween.kill()
+	_layer_tween = create_tween()
+	_layer_tween.tween_property(_layer, "volume_db", SILENT_DB, maxf(fade_time, 0.01))
+	_layer_tween.tween_callback(_layer.stop)
 
 func current_music() -> StringName:
 	return _music_id
@@ -458,7 +529,7 @@ func _start_track(fade: bool) -> void:
 	var stream := load(MUSIC_PATH % tracks[index % tracks.size()]) as AudioStreamOggVorbis
 	if stream == null:
 		return
-	stream.loop = tracks.size() == 1
+	stream.loop = tracks.size() == 1 and not MUSIC_ONCE.has(_music_id)
 	if _music_tween != null:
 		_music_tween.kill()
 	var old := _music[_music_now]
@@ -474,12 +545,12 @@ func _start_track(fade: bool) -> void:
 	if not old.playing:
 		return
 	_music_tween = create_tween().set_parallel(true)
-	_music_tween.tween_property(player, "volume_db", target, MUSIC_FADE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_music_tween.tween_property(old, "volume_db", SILENT_DB, MUSIC_FADE).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	_music_tween.tween_property(player, "volume_db", target, _music_fade).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_music_tween.tween_property(old, "volume_db", SILENT_DB, _music_fade).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	_music_tween.chain().tween_callback(old.stop)
 
 func _on_music_finished(player: AudioStreamPlayer) -> void:
-	if player == _music[_music_now] and _music_on:
+	if player == _music[_music_now] and _music_on and _music_id != &"" and not MUSIC_ONCE.has(_music_id):
 		_start_track(false)
 
 # --- фон місцевості ---

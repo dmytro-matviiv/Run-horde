@@ -27,6 +27,19 @@ const HINTS := [
 	"За кожен рівень героя в данжі — нова здібність на вибір.",
 ]
 
+## Легенди Орди: читаються на екрані завантаження між порадами.
+const LORE := [
+	"Вій спить під горою вже тисячу літ. Повіки його з каменю, а погляд — смерть.",
+	"Чотири печаті Варти тримають Орду. Тріснула остання — і ніч не мине.",
+	"Руна на твоїй долоні пам'ятає кожного Стража, що ходив до тебе.",
+	"Святослав каже: «Я тримаю — ти б'єш». Ще жодного разу він не схибив.",
+	"Лада палить не ворогів, а страх. Решту доробляє вогонь.",
+	"Северин стріляє з тіні: ворог ще шукає його, а стріла вже в дорозі.",
+	"Повіконоші тягнуть гачками важкі повіки Вія. Він ще не прокинувся, а вже дивиться.",
+	"Таранник Орди ходить так, що здригається земля під самою Вартою.",
+	"Кажуть, у Прихистку завжди світиться вогнище. Хто його запалив — ніхто не пам'ятає.",
+]
+
 ## Підказки для відкритого світу: там герой керується торканням землі.
 const WORLD_HINTS := [
 	"Торкнись землі — герой піде туди. Торкнись ворога — вдарить.",
@@ -62,13 +75,13 @@ var _holds := 0
 var _timer := 0.0
 var _frames_after_change := 0
 var _shown_progress := 0.0
-var _hint_text := ""
+var _status_key := ""
+var _warned := false
 var _note := ""
 var _load_time := 0.0
 var _stall := 0.0
 var _last_real := -1.0
 var _next_report := STALL_REPORT_FIRST
-var _shown_seconds := -1
 ## Черга фонових ресурсів, ті, що вже вантажаться, і сходинки головного потоку (остання — сама сцена).
 var _queue: Array = []
 var _in_flight: Array = []
@@ -83,8 +96,11 @@ var stall_report_first := STALL_REPORT_FIRST
 var _root: Control
 var _title_label: Label
 var _hint_label: Label
-var _bar: ProgressBar
-var _logo: TextureRect
+const LoadingView := preload("res://scripts/ui/loading_view.gd")
+const RuneBar := preload("res://scripts/ui/rune_bar.gd")
+
+var _view: LoadingView
+var _bar: RuneBar
 ## Перший перехід після старту гри (з main.tscn у меню).
 var first_boot := false
 
@@ -104,25 +120,25 @@ func change_scene(path: String, title: String = "") -> void:
 	_shown_progress = 0.0
 	_bar.value = 0.0
 	_title_label.text = title if title != "" else "Завантаження"
-	_hint_text = _pick_hint(path)
+	_status_key = ""
+	_warned = false
+	_view.set_hints(_tips_for(path), LORE)
+	_view.set_status("Збираю світ")
 	# Перший запуск гри — одразу видно, без проявлення (до цього лише
 	# темний екран Godot).
 	if first_boot:
 		first_boot = false
 		_root.modulate.a = 1.0
 		visible = true
-		_hint_label.text = _hint_text
 		_start_loading()
 		return
-	_hint_label.text = _hint_text
 	_root.modulate.a = 0.0
 	visible = true
 	_state = State.FADING_IN
 
 ## Нова сцена просить потримати екран, поки вона готується.
-func _pick_hint(path: String) -> String:
-	var pool: Array = WORLD_HINTS if path.contains("open_world") else HINTS
-	return pool[randi() % pool.size()]
+func _tips_for(path: String) -> Array:
+	return WORLD_HINTS if path.contains("open_world") else HINTS
 
 func hold() -> void:
 	_holds += 1
@@ -134,9 +150,6 @@ func is_busy() -> bool:
 	return _state != State.IDLE
 
 func _process(delta: float) -> void:
-	# Логотип ледь "дихає", поки вантажиться.
-	if _logo != null and _state != State.IDLE:
-		_logo.scale = Vector2.ONE * (1.0 + 0.025 * sin(Time.get_ticks_msec() * 0.0028))
 	match _state:
 		State.FADING_IN:
 			_timer += delta
@@ -171,7 +184,7 @@ func _start_loading() -> void:
 	_stall = 0.0
 	_last_real = -1.0
 	_next_report = stall_report_first
-	_shown_seconds = -1
+	_status_key = ""
 	# Скрипти НЕ можна вантажити у фонових потоках: коли два потоки компілюють їх одночасно,
 	# Godot 4.7 зависає назавжди (дамп: один тримає dungeon.gd і чекає вікно здібностей, а
 	# другий вантажить це вікно й чекає на перший). Тому у фоні — лише ресурси без скриптів,
@@ -192,8 +205,7 @@ func _start_loading() -> void:
 			fresh += 1
 	# Попередження має встигнути намалюватись до довгої сходинки.
 	_note = Loc.t(FIRST_TIME_NOTE) if fresh >= FIRST_TIME_SCRIPTS else ""
-	if _note != "":
-		_hint_label.text = "%s\n%s" % [Loc.t(_hint_text), _note]
+	_view.set_status("Завантажую ресурси", -1, _note)
 	_state = State.LOADING
 
 func _poll_loading(delta: float) -> void:
@@ -269,19 +281,17 @@ func _load_steps() -> bool:
 	_after_scene_change()
 	return false
 
-## Під підказкою — лічильник секунд очікування (щоб відрізнити повільне завантаження від зависання).
+## Під смужкою — що саме робиться і, коли довго, лічильник секунд (щоб відрізнити повільне завантаження від зависання).
 func _show_wait_text() -> void:
-	if _load_time < WAIT_TEXT_AFTER:
-		return
-	var seconds := int(_load_time)
-	if seconds == _shown_seconds:
-		return
-	_shown_seconds = seconds
-	_hint_label.text = Loc.t("%s\nГотую світ… %d с") % [Loc.t(_hint_text), seconds]
-	if _note != "":
-		_hint_label.text += "\n" + _note
-	if _stall >= LONG_WAIT_AFTER:
-		_hint_label.text += "\n" + Loc.t("Завантаження триває довше, ніж зазвичай. Якщо нічого не змінюється — закрий гру й запусти знову.")
+	var stage := "Завантажую ресурси" if (not _queue.is_empty() or not _in_flight.is_empty()) else "Готую світ"
+	var seconds := int(_load_time) if _load_time >= WAIT_TEXT_AFTER else -1
+	var key := "%s|%d" % [stage, seconds]
+	if key != _status_key:
+		_status_key = key
+		_view.set_status(stage, seconds, _note)
+	if _stall >= LONG_WAIT_AFTER and not _warned:
+		_warned = true
+		_view.set_warning(Loc.t("Завантаження триває довше, ніж зазвичай. Якщо нічого не змінюється — закрий гру й запусти знову."))
 
 ## Діагностика: смужка стоїть — що саме ще вантажиться. Через printerr, щоб рядок одразу потрапив у журнал гри.
 func _report_stall(real: float) -> void:
@@ -297,6 +307,7 @@ static func _dependency_path(dependency: String) -> String:
 	return ""
 
 func _after_scene_change() -> void:
+	_view.set_status("Запускаю")
 	_frames_after_change = 0
 	_state = State.WAITING_SCENE
 
@@ -307,78 +318,9 @@ func _set_progress(value: float) -> void:
 # --- вигляд ---
 
 func _build_ui() -> void:
-	_root = Control.new()
-	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# Екран завантаження ловить усі дотики: поки він на екрані, гравець
-	# не має випадково натиснути щось у сцені під ним.
-	_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_root)
-
-	# Заставка «Рунічної казки»: картина селища з порталом, притемнена знизу,
-	# логотип, назва місця на золотій стрічці й бірюзова рунічна смужка.
-	var background := ColorRect.new()
-	background.color = UiTheme.BG_DARK
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(background)
-	if ResourceLoader.exists(UiTheme.SPLASH):
-		var art := TextureRect.new()
-		art.texture = load(UiTheme.SPLASH)
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		art.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_root.add_child(art)
-		var shade := TextureRect.new()
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color(0, 0, 0, 0.0))
-		gradient.set_color(1, Color(0.04, 0.02, 0.03, 0.85))
-		var ramp := GradientTexture2D.new()
-		ramp.gradient = gradient
-		ramp.fill_from = Vector2(0.5, 0.35)
-		ramp.fill_to = Vector2(0.5, 1.0)
-		shade.texture = ramp
-		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_root.add_child(shade)
-
-	if ResourceLoader.exists(UiTheme.LOGO):
-		_logo = TextureRect.new()
-		_logo.texture = load(UiTheme.LOGO)
-		_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_logo.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		_logo.custom_minimum_size = Vector2(300, 300)
-		_logo.size = Vector2(300, 300)
-		_logo.position = Vector2(-150, 18)
-		_logo.pivot_offset = Vector2(150, 150)
-		_root.add_child(_logo)
-
-	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	column.custom_minimum_size = Vector2(560, 0)
-	column.position = Vector2(-280, -200)
-	column.add_theme_constant_override("separation", 12)
-	_root.add_child(column)
-
-	_title_label = Label.new()
-	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_label.add_theme_font_size_override("font_size", 30)
-	column.add_child(_title_label)
-	var ribbon := UiTheme.add_dividers(_title_label)
-	_title_label.add_theme_font_override("font", UiTheme.font(900))
-	_title_label.add_theme_color_override("font_color", UiTheme.RIBBON_TEXT)
-	_title_label.add_theme_color_override("font_outline_color", Color(1.0, 0.93, 0.7, 0.85))
-	_title_label.add_theme_constant_override("outline_size", 3)
-	ribbon.custom_minimum_size = Vector2(380, 84)
-
-	_bar = ProgressBar.new()
-	_bar.show_percentage = false
-	_bar.custom_minimum_size = Vector2(0, 28)
-	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_bar)
-
-	_hint_label = Label.new()
-	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint_label.add_theme_font_size_override("font_size", 18)
-	_hint_label.add_theme_color_override("font_color", UiTheme.TEXT_DIM)
-	column.add_child(_hint_label)
+	_view = LoadingView.new()
+	add_child(_view)
+	_root = _view
+	_title_label = _view.title_label
+	_hint_label = _view.hint_label
+	_bar = _view.bar

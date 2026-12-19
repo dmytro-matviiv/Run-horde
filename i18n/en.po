@@ -8663,3 +8663,54 @@ msgstr "The town needs metal and good gear. Gather what you find on the enemy."
 
 msgid "Скарбниця поповнилась. Кузня гудітиме цілий тиждень."
 msgstr "The treasury is full again. The forge will roar all week."
+
+msgid "Збираю світ"
+msgstr "Gathering the world"
+
+msgid "Завантажую ресурси"
+msgstr "Loading resources"
+
+msgid "Готую світ"
+msgstr "Preparing the world"
+
+msgid "Запускаю"
+msgstr "Starting"
+
+msgid "с"
+msgstr "s"
+
+msgid "ПОРАДА"
+msgstr "TIP"
+
+msgid "ЛЕГЕНДА ОРДИ"
+msgstr "LEGEND OF THE HORDE"
+
+msgid "УВАГА"
+msgstr "WARNING"
+
+msgid "Вій спить під горою вже тисячу літ. Повіки його з каменю, а погляд — смерть."
+msgstr "Viy has slept under the mountain for a thousand years. His eyelids are stone, and his gaze is death."
+
+msgid "Чотири печаті Варти тримають Орду. Тріснула остання — і ніч не мине."
+msgstr "Four seals of the Watch hold the Horde. When the last one cracks, the night will never end."
+
+msgid "Руна на твоїй долоні пам'ятає кожного Стража, що ходив до тебе."
+msgstr "The rune on your palm remembers every Warden who walked before you."
+
+msgid "Святослав каже: «Я тримаю — ти б'єш». Ще жодного разу він не схибив."
+msgstr "Sviatoslav says: \"I hold — you strike.\" He has never once failed."
+
+msgid "Лада палить не ворогів, а страх. Решту доробляє вогонь."
+msgstr "Lada does not burn enemies, but fear. The fire does the rest."
+
+msgid "Северин стріляє з тіні: ворог ще шукає його, а стріла вже в дорозі."
+msgstr "Severyn shoots from the shadows: the enemy is still searching, and the arrow is already flying."
+
+msgid "Повіконоші тягнуть гачками важкі повіки Вія. Він ще не прокинувся, а вже дивиться."
+msgstr "The Lid-bearers drag Viy's heavy eyelids with hooks. He has not woken yet, but he is already watching."
+
+msgid "Таранник Орди ходить так, що здригається земля під самою Вартою."
+msgstr "The Horde's ram-giant walks so that the ground shakes under the Watch itself."
+
+msgid "Кажуть, у Прихистку завжди світиться вогнище. Хто його запалив — ніхто не пам'ятає."
+msgstr "They say a fire always burns in the Haven. No one remembers who lit it."

@@ -49,6 +49,11 @@ const DEAD_PYRO := {"name": "Мертвий палій", "model": "res://assets/
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
 
 var cine: Cinematic
+var fx: EpicFx
+var _wisps: MultiMeshInstance3D
+var _music_t0 := 0
+var _heart_left := 0.0
+var _danger := 0.0
 var _zones := {}
 var _field := {}
 var _corridor := {}
@@ -87,7 +92,7 @@ var _tune_left := 0.0
 
 func _ready() -> void:
 	SceneLoader.hold()
-	AudioManager.play_music(&"dungeon")
+	AudioManager.stop_music(0.2)
 	_female = Story.female()
 	Enemy3D.smart = false
 	Enemy3D.danger_color = Color(0, 0, 0, 0)
@@ -97,6 +102,9 @@ func _ready() -> void:
 	player.current_hp = player.max_hp
 	player.mana = player.max_mana
 	_build_hud()
+	fx = EpicFx.new()
+	add_child(fx)
+	fx.setup($Moon, world_environment.environment)
 	_build_world()
 	cine = Cinematic.new()
 	cine.sharp = true
@@ -105,6 +113,7 @@ func _ready() -> void:
 	cine.female = _female
 	cine.started.connect(func() -> void: _set_controls(false))
 	cine.finished.connect(func() -> void: _set_controls(true))
+	cine.skipped.connect(fx.reset)
 	_build_cast()
 	player.died.connect(_on_player_died)
 	await get_tree().process_frame
@@ -116,6 +125,7 @@ func _ready() -> void:
 	_run()
 
 func _exit_tree() -> void:
+	AudioManager.stop_layer(0.3)
 	Story.unequip_hero()
 
 func _run() -> void:
@@ -143,6 +153,8 @@ func _build_world() -> void:
 		nav.add_child(zone)
 		_zones[id] = zone
 	_field = PrologueWorld.field(_zones.field)
+	_wisps = fx.wisps(_zones.field, PrologueWorld.FIELD + Vector3(0, 0, -9.0), 15.0, 20.0, PerfSettings.scaled_count(110))
+	_wisps.visible = false
 	_corridor = PrologueWorld.corridor(_zones.corridor)
 	_hall = PrologueWorld.hall(_zones.hall)
 
@@ -161,7 +173,7 @@ func _enter_zone(id: String) -> void:
 			env.ambient_light_energy = 1.35
 			sun.light_color = Color(0.7, 0.8, 1.0)
 			sun.light_energy = 1.35
-			AudioManager.set_ambient(&"wind")
+			AudioManager.set_ambient(&"storm")
 		"corridor":
 			env.background_color = Color(0.03, 0.025, 0.06)
 			env.fog_light_color = Color(0.09, 0.08, 0.18)
@@ -491,6 +503,10 @@ func _process(delta: float) -> void:
 			_assign_targets()
 	if _phase == "corridor" and not cine.active:
 		_tick_eyes(delta)
+		_heart_left -= delta
+		if _heart_left <= 0.0:
+			_heart_left = 1.5 - 0.8 * _danger
+			fx.beat(0.15 + 0.3 * _danger)
 	if _viy != null and _boss_panel.visible:
 		_boss_bar.max_value = _viy.max_hp
 		_boss_bar.value = _viy.current_hp
@@ -567,21 +583,34 @@ func _intro() -> void:
 	_enter_zone("hall")
 	_spawn_viy()
 	_viy.sleep_pose()
+	AudioManager.stop_music(0.2)
 	cine.begin(0.0)
 	cine.set_fade(1.0)
 	# Голова опускається разом із позою сну — камера наводиться вже після.
-	await _pause_for(0.6)
+	await _pause_for(0.8)
 	var face := _viy.face_parts.gaze_origin()
+
+	# А. СЕРЦЕ. Темрява, повіка у промені, три удари, що наростають.
 	cine.cut(face + Vector3(0.9, -0.3, 3.4), face + Vector3(0, -0.2, 0), 40.0)
-	# Кадр 1: повіка здригається в темряві.
-	cine.shot(face + Vector3(0.9, -0.4, 5.4), face + Vector3(0, 0.05, 0), face + Vector3(0.3, -0.2, 4.2), face + Vector3(0, 0.1, 0), 6.5, 40.0)
-	await cine.fade(0.0, 2.2)
-	_twitch(0.16)
+	cine.shot(face + Vector3(0.9, -0.4, 6.4), face + Vector3(0, 0.05, 0), face + Vector3(0.2, -0.2, 3.7), face + Vector3(0, 0.1, 0), 9.5, 40.0, 33.0)
+	await cine.fade(0.0, 1.4)
+	for i in 3:
+		if not cine.skipping:
+			fx.beat(0.3 + 0.2 * i)
+			cine.punch(1.4 + i, 0.35)
+		_twitch(0.07 + 0.07 * i, true)
+		await cine.wait(1.3 - 0.25 * i)
 	await cine.say("in_viy_wait")
-	await cine.fade(1.0, 0.7)
+	# Четвертий удар — блискавка: спалах ховає стик із наступним кадром.
+	if not cine.skipping:
+		fx.lightning(0.9, 0.35)
+		cine.shake(0.35, 0.7)
+		cine.punch(5.0, 0.5, 2.0)
+	await cine.wait(0.25)
+	await cine.fade(1.0, 0.12, Color.WHITE)
 	_viy.face_parts.lift = 0.0
 
-	# Кадр 2: фортеця, печаті тріскають одна за одною.
+	# Б. ПЕЧАТІ. Низький кадр над долиною, під дощем; чотири стовпи рвуться по черзі.
 	_enter_zone("field")
 	player.global_position = field + Vector3(0, 0.1, 8)
 	player.story_face(field + Vector3(0, 0, -20))
@@ -590,67 +619,113 @@ func _intro() -> void:
 	_severyn.place(field + Vector3(-3.6, 0, 9.8), field + Vector3(0, 0, -20))
 	for soldier: StoryFighter in _soldiers:
 		soldier.place(field + soldier.post + Vector3(0, 0, 4.0), field + Vector3(soldier.post.x, 0, -20))
-	cine.shot(field + Vector3(-13, 9.5, 24), field + Vector3(0, 3.0, 4), field + Vector3(-2, 4.2, 14), field + Vector3(3, 2.5, -10), 9.0, 52.0)
-	await cine.fade(0.0, 0.8)
+	cine.shot(field + Vector3(-15, 2.0, 24), field + Vector3(0, 3.8, 2), field + Vector3(-9, 3.4, 12), field + Vector3(0, 4.2, -9), 8.0, 60.0, 50.0)
+	await cine.fade(0.0, 0.5, Color.WHITE)
 	cine.say("in_seals")
 	var pillars: Array = _field.pillars
 	for i in pillars.size():
-		await cine.wait(1.0)
+		await cine.wait(1.25 if i == 0 else 1.05)
 		PrologueWorld.crack_pillar(pillars[i], self)
-		cine.shake(0.14)
-	await cine.wait(1.0)
+		if not cine.skipping:
+			fx.seal_burst(self, (pillars[i].node as Node3D).global_position, 0.8 + 0.2 * i)
+			cine.shake(0.16 + 0.12 * i, 0.8)
+			cine.punch(2.5 + i, 0.4, -1.5 if i % 2 == 0 else 1.5)
+		if i == 1:
+			cine.shot(field + Vector3(13, 1.3, 9), field + Vector3(-9, 4.0, -9), field + Vector3(7, 2.0, 1), field + Vector3(-10, 4.5, -14), 5.5, 52.0)
+		if i == 3 and not cine.skipping:
+			fx.lightning(1.3, 0.3)
+			fx.slowmo(0.3, 0.55)
+	await cine.wait(1.4)
 	# Пропущена сцена: печаті все одно тріснуті.
 	for pillar: Dictionary in pillars:
 		if (pillar.top as Node3D).rotation.z < 0.1:
 			PrologueWorld.crack_pillar(pillar, self)
 
-	# Кадр 3: орда лізе з землі.
+	# В. ОРДА. Кран: від тріщини в землі вгору й назад, над головами героїв, на всю долину.
+	AudioManager.play_music(&"story_title", 0.6)
+	_music_t0 = Time.get_ticks_msec()
+	AudioManager.play_layer(&"story_drums", -14.0, 5.0)
 	var horde := _wave([ORC, BONE, ORC, BONE, ORC, BONE, ORC, BONE, ORC, ORC], -12.0, 20.0)
 	for enemy: Enemy3D in horde:
 		enemy.set_physics_process(false)
 		enemy.face_point(player.global_position)
-	cine.shot(field + Vector3(9, 1.1, -7), field + Vector3(-3, 1.6, -13), field + Vector3(3.5, 2.4, -5.5), field + Vector3(-2, 1.0, -14), 5.0, 48.0)
+	if _wisps != null:
+		_wisps.visible = true
+	AudioManager.play(&"story_rumble", -1.0, 1.0)
+	AudioManager.play(&"story_riser")
+	cine.shake(0.3, 3.0)
+	cine.shot(field + Vector3(5.0, 0.45, -3.5), field + Vector3(-1.0, 0.6, -12.0), field + Vector3(-1.5, 10.0, 22.0), field + Vector3(0, 3.2, -16.0), 8.5, 64.0, 46.0)
 	await cine.say("in_horde")
 
-	# Кадр 4: четверо.
+	# Г. ЧЕТВЕРО. Кожен — своїм ударом і з власного ракурсу.
 	await cine.say("in_four")
-	await _hero_moment(_sviat, "Святослав", "щит Варти", "Shield_OneShot")
-	await _hero_moment(_lada, "Лада", "вогонь у долонях", "Spell_Simple_Shoot")
-	await _hero_moment(_severyn, "Северин", "стріла з тіні", "Pistol_Aim_Neutral")
+	await _hero_moment(_sviat, "Святослав", "щит Варти", "Shield_OneShot", horde)
+	await _hero_moment(_lada, "Лада", "вогонь у долонях", "Spell_Simple_Shoot", horde)
+	await _hero_moment(_severyn, "Северин", "стріла з тіні", "Pistol_Aim_Neutral", horde)
 	await _rune_moment()
 	cine.say("in_night")
+	# Музика зростає: зіткнення має припасти на її гребінь.
+	await _wait_music(17.0, 6.0)
 
-	# Кадр 5: дві стіни.
-	cine.shot(field + Vector3(17, 6.5, 2), field + Vector3(0, 1.0, -1), field + Vector3(12, 3.6, 2.0), field + Vector3(-2, 1.4, -4), 5.0, 55.0)
+	# Д. ДВІ СТІНИ. Низько над дорогою, на рівні грудей, і — в ударі.
+	cine.shot(field + Vector3(16, 1.1, 5.0), field + Vector3(0, 1.4, -1.5), field + Vector3(9.0, 1.7, 3.0), field + Vector3(-1.0, 1.6, -5.0), 6.0, 52.0, 38.0)
+	AudioManager.play(&"story_riser")
 	for soldier: StoryFighter in _soldiers:
-		soldier.walk_to(field + Vector3(soldier.post.x, 0, 1.0), 3.6)
-	_sviat.walk_to(field + Vector3(-2.0, 0, 2.0), 3.6)
+		soldier.walk_to(field + Vector3(soldier.post.x, 0, -1.2), 3.6)
+	_sviat.walk_to(field + Vector3(-2.0, 0, -0.8), 3.8)
+	var last_run: Tween = null
 	for enemy: Enemy3D in horde:
-		var to := field + Vector3(enemy.global_position.x, 0, -6.0)
+		var to := field + Vector3(enemy.global_position.x, 0, -3.6)
 		enemy.play_loop("Run")
-		enemy.create_tween().tween_property(enemy, "global_position", to, 2.6)
-	await cine.say("in_charge")
-	await cine.fade(1.0, 0.5)
+		last_run = enemy.create_tween()
+		last_run.tween_property(enemy, "global_position", to, 3.6)
+	cine.say("in_charge")
+	await cine.wait(3.0)
+	# Е. ЗІТКНЕННЯ. Час тягнеться, кадр стискається — і удар.
+	if not cine.skipping:
+		fx.slowmo(0.25, 1.5, 0.1, 0.3)
+		cine.punch(-6.0, 1.6)
+	if last_run != null and last_run.is_valid() and not cine.skipping:
+		await last_run.finished
+	if not cine.skipping:
+		AudioManager.play(&"story_impact", -1.0, 3.0)
+		AudioManager.play(&"story_impact", -1.0, 0.0, 0.8)
+		CombatVfx.shockwave(self, field + Vector3(0, 0.1, -2.4), 16.0, Color(1.0, 0.92, 0.72, 0.95), 0.9)
+		for i in PerfSettings.scaled_count(6):
+			Fx.puff(self, field + Vector3(randf_range(-9, 9), 0.3, randf_range(-4.5, -1.5)), Color(0.55, 0.5, 0.45), 3.0, 0.9)
+		cine.shake(0.8, 1.2)
+	await cine.fade(1.0, 0.08, Color.WHITE)
+	AudioManager.stop_layer(0.3)
+	AudioManager.stop_music(0.2)
+	if _wisps != null:
+		_wisps.visible = false
 
-	# Кадр 6: брама під горою, ланцюги.
+	# Ж. ПОВІКА. Ланцюги рвуться, Вій дивиться — і лише тоді назва.
 	_enter_zone("hall")
 	_attach_bearers(false)
 	var throne: Vector3 = _hall.throne
-	cine.shot(throne + Vector3(0, 1.2, 17), throne + Vector3(0, 3.0, 0), throne + Vector3(0, 3.2, 12), throne + Vector3(0, 6.0, 0), 4.5, 55.0)
+	cine.shot(throne + Vector3(0, 1.2, 17), throne + Vector3(0, 3.0, 0), throne + Vector3(0, 3.2, 12), throne + Vector3(0, 6.0, 0), 5.0, 55.0)
 	AudioManager.play(&"ab_chain", -1.0, 4.0, 0.6)
-	await cine.fade(0.0, 0.8)
+	await cine.fade(0.0, 0.7, Color.WHITE)
 	_viy.clip("Wake", 0.8)
-	await cine.wait(2.4)
+	if not cine.skipping:
+		fx.beat(0.6)
+	await cine.wait(1.7)
 	AudioManager.play(&"ab_chain", -1.0, 4.0, 0.7)
-	await cine.wait(1.0)
-
-	# Кадр 7: повіка сіпається — і назва.
+	if not cine.skipping:
+		fx.beat(0.7)
+		AudioManager.play(&"story_riser")
+	await cine.wait(1.1)
 	face = _viy.face_parts.gaze_origin()
-	cine.shot(face + Vector3(0.3, -0.4, 5.2), face + Vector3(0, 0.1, 0), face + Vector3(0.15, -0.2, 4.3), face + Vector3(0, 0.15, 0), 2.6, 38.0)
-	_twitch(0.3)
+	cine.shot(face + Vector3(0.3, -0.4, 5.2), face + Vector3(0, 0.1, 0), face + Vector3(0.15, -0.2, 4.0), face + Vector3(0, 0.15, 0), 3.0, 38.0, 30.0)
+	_twitch(0.34)
 	await cine.say("in_viy_lift", 1.8)
-	await cine.fade(1.0, 0.15)
-	await cine.title("РУННА ОРДА", "Пролог · Ніч, яку забули", 2.2)
+	await cine.fade(1.0, 0.1)
+	if not cine.skipping:
+		AudioManager.play(&"story_impact", -1.0, 3.0)
+		fx.flash(Color.WHITE, 0.7, 0.9)
+		fx.lightning(1.0, 0.2)
+	await cine.title("РУННА ОРДА", "Пролог · Ніч, яку забули", 3.4, true)
 	_viy.face_parts.lift = 0.0
 	_drop_bearers()
 
@@ -669,37 +744,63 @@ func _intro() -> void:
 	cine.end(rig.get_node("SpringArm3D/Camera3D"))
 	await cine.fade(0.0, 0.6)
 
-func _twitch(amount: float) -> void:
+func _twitch(amount: float, quiet: bool = false) -> void:
 	var tween := _viy.face_parts.create_tween()
 	tween.tween_property(_viy.face_parts, "lift", amount, 0.12)
 	tween.tween_property(_viy.face_parts, "lift", amount * 0.3, 0.25)
 	tween.tween_property(_viy.face_parts, "lift", amount, 0.1)
 	tween.tween_property(_viy.face_parts, "lift", 0.0, 0.7)
-	AudioManager.play(&"stone_break", -1.0, -4.0, 0.45)
+	if not quiet:
+		AudioManager.play(&"stone_break", -1.0, -4.0, 0.45)
 
-## Крупний план одного з четверки з його рухом та ім'ям.
-func _hero_moment(who: StoryFighter, title: String, sub: String, clip: String) -> void:
+## Крупний план одного з четверки з його рухом, ударом-«візиткою» та ім'ям.
+func _hero_moment(who: StoryFighter, title: String, sub: String, clip: String, horde: Array = []) -> void:
 	if cine.skipping:
 		return
 	var at := who.global_position
-	cine.shot(at + Vector3(-1.7, 1.55, -2.6), at + Vector3(0, 1.35, 0), at + Vector3(-0.8, 1.6, -2.1), at + Vector3(0, 1.45, 0), 2.0, 38.0)
+	match who.role:
+		StoryFighter.Role.SHIELD:
+			# Знизу вгору: щитоносець виростає над кадром.
+			cine.shot(at + Vector3(-1.9, 0.3, -2.4), at + Vector3(0, 1.7, 0), at + Vector3(-1.3, 0.6, -1.8), at + Vector3(0, 1.85, 0), 2.6, 36.0, 32.0)
+		StoryFighter.Role.MAGE:
+			# Камера обходить її з-за плеча й спиняється просто перед полум'ям.
+			cine.shot(at + Vector3(2.6, 1.0, 2.2), at + Vector3(0, 1.4, 0), at + Vector3(-0.4, 1.8, -2.4), at + Vector3(0, 1.4, 0), 2.8, 42.0, 34.0)
+		_:
+			# Збоку, вслід за стрілою.
+			cine.shot(at + Vector3(-2.9, 1.5, -0.2), at + Vector3(0.8, 1.55, -2.0), at + Vector3(-2.2, 1.7, -1.2), at + Vector3(0.6, 1.7, -4.5), 2.8, 40.0)
 	who.act(clip, 0.8)
+	var blow := get_tree().create_timer(0.75)
 	match who.role:
 		StoryFighter.Role.MAGE:
-			var flame := Fx.make_particles("flame_01", Color(1.0, 0.55, 0.2), 14, 0.5, 0.45, true)
+			var flame := Fx.make_particles("flame_01", Color(1.0, 0.55, 0.2), PerfSettings.scaled_count(14), 0.5, 0.45, true)
 			flame.position = Vector3(-0.32, 1.25, 0.45)
 			flame.direction = Vector3.UP
 			flame.gravity = Vector3.ZERO
 			flame.initial_velocity_max = 0.7
 			who.model.add_child(flame)
 			flame.emitting = true
-			AudioManager.play(&"fire_burst")
-			get_tree().create_timer(2.2, false).timeout.connect(flame.queue_free)
+			get_tree().create_timer(2.4, false).timeout.connect(flame.queue_free)
+			blow.timeout.connect(func() -> void:
+				if not cine.skipping:
+					fx.fire_ring(self, who.global_position, 11.0, 1.0)
+					cine.shake(0.25, 0.6)
+					cine.punch(3.0, 0.4))
 		StoryFighter.Role.SHIELD:
-			AudioManager.play(&"ab_metal")
+			blow.timeout.connect(func() -> void:
+				if not cine.skipping:
+					fx.shield_wave(self, who.global_position + Vector3(0, 0, -1.2), 9.0)
+					cine.shake(0.3, 0.6)
+					cine.punch(3.5, 0.4))
 		StoryFighter.Role.ARCHER:
-			AudioManager.play(&"bow_shot", -1.0, 0.0, 0.7)
-	await cine.title(title, sub, 1.5)
+			blow.timeout.connect(func() -> void:
+				if cine.skipping:
+					return
+				var spots: Array = []
+				for i in mini(horde.size(), 9):
+					spots.append((horde[i] as Enemy3D).global_position + Vector3(0, 1.0, 0))
+				fx.arrow_volley(self, who.global_position + Vector3(0, 1.7, 0), spots, 0.9)
+				fx.slowmo(0.5, 0.6, 0.1, 0.4))
+	await cine.title(title, sub, 1.7)
 
 ## Долоня героя з руною, що спалахує.
 func _rune_moment() -> void:
@@ -717,6 +818,9 @@ func _rune_moment() -> void:
 	light.light_energy = 0.0
 	rune.add_child(light)
 	light.create_tween().tween_property(light, "light_energy", 3.0, 0.8)
+	AudioManager.play(&"story_riser")
+	fx.column(self, at, Color(1.0, 0.82, 0.35), 18.0, 2.2, 1.4)
+	fx.pulse(Color(0.5, 0.35, 0.05), 0.4, 0.8)
 	cine.shot(at + Vector3(-1.4, 1.5, -2.2), at + Vector3(-0.3, 1.15, 0), at + Vector3(-0.9, 1.25, -1.4), at + Vector3(-0.38, 1.05, 0), 2.2, 36.0)
 	AudioManager.play(&"ab_holy")
 	await cine.title(String(GameState.character.get("name", "Страж")), "Страж руни", 1.7)
@@ -726,31 +830,62 @@ func _rune_moment() -> void:
 
 func _battle() -> void:
 	_phase = "battle"
-	AudioManager.play_music(&"boss")
+	AudioManager.play_music(&"story_battle1", 0.3)
 	_goal("Прорви стрій Орди")
+	fx.banner("ПРОРИВ", "Прорви стрій Орди", 1.9)
 	_set_fighting(true)
 	_assign_targets()
 	_bark("b_start")
+	await _until(func() -> bool: return _alive() <= 6)
+	await _episode_volley()
 	await _until(func() -> bool: return _alive() <= 3)
+
+	# Друга стіна: щитоносці й палії, музика міцнішає, під нею — барабани.
 	_goal("Друга стіна: щитоносці")
+	fx.banner("ДРУГА СТІНА", "Щитоносці й палії", 1.9, UiTheme.DANGER)
+	AudioManager.play_music(&"story_battle2", 1.0)
+	AudioManager.play_layer(&"story_drums", -15.0, 3.0)
+	AudioManager.play(&"story_rumble", -1.0, 0.0)
+	fx.lightning(0.7, 0.5)
+	rig.shake(0.3)
 	_wave([SHIELD_ORC, ORC, SHIELD_ORC, ORC, SHIELD_ORC, ORC, PYRO, ORC, PYRO], -22.0, 18.0)
 	_set_fighting(true)
 	_assign_targets()
 	_bark("b_wave2")
+	await _until(func() -> bool: return _alive() <= 5)
+	await _episode_storm()
 	await _until(func() -> bool: return _alive() <= 3)
+
+	# Таранник: земля горбом, хвиля за хвилею, кадр знизу.
 	_goal("Повали таранника")
 	_bark("b_wave3")
 	_wave([ORC, BONE, BONE], -20.0, 14.0)
-	var giant := _spawn(GIANT, PrologueWorld.FIELD + Vector3(0, 0.1, -27))
-	giant.emerge(1.6)
+	fx.banner("ТАРАННИК", "Земля здригається", 2.3, UiTheme.DANGER)
+	AudioManager.play_layer(&"story_drums", -11.0, 2.5)
+	AudioManager.play(&"story_riser")
+	cine.begin(0.25)
+	var mouth := PrologueWorld.FIELD
+	cine.shot(mouth + Vector3(3.0, 0.9, -13.0), mouth + Vector3(0, 2.5, -27.0), mouth + Vector3(1.2, 1.5, -15.0), mouth + Vector3(0, 5.5, -27.0), 4.6, 55.0, 42.0)
+	var giant := _spawn(GIANT, mouth + Vector3(0, 0.1, -27))
+	giant.emerge(2.6)
+	_set_fighting(false)
+	AudioManager.play(&"story_rumble", -1.0, 3.0)
+	cine.shake(0.5, 2.8)
+	for i in PerfSettings.scaled_count(6):
+		Fx.puff(self, mouth + Vector3(randf_range(-4, 4), 0.3, -27.0 + randf_range(-3, 3)), Color(0.5, 0.44, 0.36), 3.0, 1.0)
+	await cine.wait(2.2)
+	AudioManager.play(&"boss_roar", -1.0, 3.0, 0.7)
+	fx.lightning(1.0, 0.25)
+	fx.slowmo(0.4, 0.5, 0.1, 0.4)
+	cine.punch(6.0, 0.6, 2.0)
+	await _real(1.3)
+	cine.end(rig.get_node("SpringArm3D/Camera3D"))
 	_wave([BONE, ORC, BONE], -18.0, 18.0)
 	_set_fighting(true)
 	_assign_targets()
 	giant.retarget(player)
 	_enemies.erase(giant)
-	rig.shake(0.3)
-	AudioManager.play(&"boss_roar", -1.0, 2.0, 0.8)
-	await _pause_for(2.0)
+	await _pause_for(1.2)
 	_bark("b_ram")
 	# Слабке посилання: загиблий таранник зникає з пам'яті.
 	var ram: WeakRef = weakref(giant)
@@ -758,18 +893,28 @@ func _battle() -> void:
 	_bark("b_ram_dead")
 	if ram.get_ref() != null:
 		_enemies.append(ram.get_ref())
+	await _episode_shield()
 	await _until(func() -> bool: return _alive() == 0)
 	await _pause_for(1.2)
 	_barked.erase("b_count")
 	_bark("b_count")
 	await _pause_for(2.0)
-	# Окремий кадр: Око над брамою розплющується й рве ланцюги.
-	var mouth := PrologueWorld.FIELD
+
+	# Брама: музика обривається, лишається гул — і Око розплющується, рвуться ланцюги.
+	AudioManager.stop_layer(0.6)
+	AudioManager.stop_music(0.35)
+	AudioManager.play(&"story_riser")
 	cine.begin()
 	cine.shot(mouth + Vector3(0, 3.4, -11.0), mouth + Vector3(0, 9.6, -34.0), mouth + Vector3(0, 4.6, -15.0),
-		mouth + Vector3(0, 9.0, -34.0), 5.0, 58.0)
-	await cine.wait(0.7)
+		mouth + Vector3(0, 9.0, -34.0), 6.0, 58.0, 46.0)
+	await cine.wait(1.4)
 	PrologueWorld.open_gate(_field, 2.4)
+	AudioManager.play_music(&"story_gate", 0.4)
+	fx.seal_burst(self, mouth + Vector3(0, 0.1, -33.0), 1.5)
+	fx.column(self, mouth + Vector3(0, 0.0, -34.6), Color(0.5, 1.0, 0.85), 24.0, 3.6, 2.4)
+	AudioManager.play(&"ab_chain", -1.0, 4.0, 0.6)
+	AudioManager.play(&"ab_chain", -1.0, 3.0, 0.8)
+	cine.punch(5.0, 0.8, 1.5)
 	_bark("b_gate")
 	rig.shake(0.35)
 	await cine.wait(4.4)
@@ -777,6 +922,95 @@ func _battle() -> void:
 	_goal("Увійди в браму під горою")
 	var gate: Vector3 = _field.gate
 	await _until(func() -> bool: return player.global_position.z < gate.z + 2.5 and absf(player.global_position.x - gate.x) < 4.5)
+
+## Режисерські епізоди бою: усе завмирає, камера — на героєві, удар — і бій триває.
+func _episode_begin() -> void:
+	_set_fighting(false)
+	cine.begin(0.25)
+
+func _episode_end() -> void:
+	cine.end(rig.get_node("SpringArm3D/Camera3D"))
+	_set_fighting(true)
+	_assign_targets()
+
+## Живі вороги, найближчі до героя.
+func _nearest_enemies(count: int) -> Array:
+	var list: Array = []
+	for enemy: Enemy3D in _enemies:
+		if is_instance_valid(enemy) and enemy.is_alive():
+			list.append(enemy)
+	var origin := player.global_position
+	list.sort_custom(func(a: Enemy3D, b: Enemy3D) -> bool:
+		return origin.distance_squared_to(a.global_position) < origin.distance_squared_to(b.global_position))
+	return list.slice(0, count)
+
+## Северин: град стріл по передніх рядах.
+func _episode_volley() -> void:
+	_episode_begin()
+	var at := _severyn.global_position
+	cine.shot(at + Vector3(-2.3, 1.3, 3.2), at + Vector3(0.6, 1.5, -3.0), at + Vector3(-1.7, 1.9, 2.4), at + Vector3(1.0, 1.7, -10.0), 4.2, 48.0, 40.0)
+	_severyn.act("Pistol_Aim_Neutral", 0.9)
+	await cine.wait(0.8)
+	var victims := _nearest_enemies(12)
+	var spots: Array = []
+	for enemy: Enemy3D in victims:
+		spots.append(enemy.global_position + Vector3(0, 1.0, 0))
+	fx.arrow_volley(self, at + Vector3(0, 1.7, 0), spots, 0.9)
+	await cine.wait(1.45)
+	for enemy: Enemy3D in victims:
+		if is_instance_valid(enemy) and enemy.is_alive():
+			enemy.take_damage(170.0, Vector3.ZERO, true)
+	fx.slowmo(0.35, 0.5, 0.1, 0.4)
+	cine.shake(0.3, 0.5)
+	cine.punch(3.0, 0.4)
+	await _real(1.3)
+	_episode_end()
+
+## Лада: вогняний шторм кільцем від неї.
+func _episode_storm() -> void:
+	_episode_begin()
+	var at := _lada.global_position
+	cine.shot(at + Vector3(1.8, 0.7, 2.6), at + Vector3(0, 1.5, -1.0), at + Vector3(0.6, 2.3, 3.4), at + Vector3(0, 1.6, -6.0), 4.0, 44.0, 36.0)
+	_lada.act("Spell_Simple_Shoot", 0.7)
+	await cine.wait(0.9)
+	fx.fire_ring(self, at, 15.0, 1.1)
+	cine.shake(0.35, 0.9)
+	cine.punch(4.0, 0.5)
+	await cine.wait(0.4)
+	for enemy: Enemy3D in EpicFx.in_radius(_enemies, at, 15.0):
+		enemy.take_damage(150.0, (enemy.global_position - at).normalized() * 4.0, true)
+	await cine.wait(1.7)
+	_episode_end()
+
+## Святослав: щитова хвиля, що відкидає натовп.
+func _episode_shield() -> void:
+	_episode_begin()
+	var at := _sviat.global_position
+	cine.shot(at + Vector3(-2.0, 0.4, -2.8), at + Vector3(0, 1.7, 0), at + Vector3(-1.4, 0.7, -2.0), at + Vector3(0, 1.9, 0), 3.4, 36.0, 32.0)
+	_sviat.act("Shield_OneShot", 0.8)
+	await cine.wait(0.8)
+	fx.shield_wave(self, at + Vector3(0, 0, -1.2), 12.0)
+	cine.shake(0.5, 0.8)
+	cine.punch(4.0, 0.5)
+	for enemy: Enemy3D in EpicFx.in_radius(_enemies, at, 12.0):
+		var away := (enemy.global_position - at).normalized()
+		enemy.take_damage(120.0, away * 9.0, true, true)
+	await cine.wait(1.9)
+	_episode_end()
+
+## Справжній час, не залежний від сповільнення.
+func _real(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
+
+## Скільки секунд грає титульна тема (щоб припасувати удар до її гребеня).
+func _music_elapsed() -> float:
+	return (Time.get_ticks_msec() - _music_t0) / 1000.0
+
+func _wait_music(at: float, limit: float = 6.0) -> void:
+	var waited := 0.0
+	while _music_elapsed() < at and waited < limit and not cine.skipping:
+		var delta: float = await cine.ticked
+		waited += delta
 
 # --- 3. коридор очей ---
 
@@ -787,6 +1021,7 @@ func _corridor_walk() -> void:
 	_clear_enemies()
 	_set_fighting(false)
 	_enter_zone("corridor")
+	AudioManager.play_music(&"dungeon", 3.0)
 	var start: Vector3 = _corridor.start
 	player.global_position = start + Vector3(0, 0.1, 0)
 	player.story_face(start + Vector3(0, 0, -10))
@@ -836,6 +1071,7 @@ func _corridor_walk() -> void:
 func _tick_eyes(delta: float) -> void:
 	_eye_time += delta
 	var eyes: Array = _corridor.eyes
+	var watched := 0.0
 	for i in eyes.size():
 		var eye: Dictionary = eyes[i]
 		var cycle := fmod(_eye_time + i * 1.35, 5.4)
@@ -856,19 +1092,25 @@ func _tick_eyes(delta: float) -> void:
 			var dir: Vector3 = eye.dir
 			cone.rotation.y = atan2(dir.x, dir.z)
 			eye["cone"] = cone
+			AudioManager.play_at(&"story_riser", at, -9.0)
 			eye["hit"] = false
 		elif cycle <= 2.2 and cone != null:
 			cone.queue_free()
 			eye["cone"] = null
 		if cone != null:
 			CombatVfx.set_param(cone, &"progress", clampf((cycle - 2.2) / 1.1, 0.0, 1.0))
+			if cycle > 2.6 and cycle < 5.1 and _sees(eye, player.global_position):
+				watched = 1.0
 			if cycle > 3.3 and cycle < 5.1 and not bool(eye.hit) and _sees(eye, player.global_position):
 				eye["hit"] = true
 				player.take_damage(player.max_hp * 0.1)
 				player.stun(1.3)
 				CombatVfx.flash_model(player, Color(0.55, 0.6, 0.6), 1.2)
 				AudioManager.play(&"ice_shatter", -1.0, 0.0, 0.6)
+				AudioManager.play(&"story_impact", -1.0, -4.0)
+				fx.pulse(Color(0.1, 0.5, 0.45), 0.7, 0.8)
 				_bark("c_caught")
+	_danger = lerpf(_danger, watched, clampf(delta * 3.0, 0.0, 1.0))
 
 ## Чи бачить око точку: у конусі, не далі 12 м і не за колоною.
 func _sees(eye: Dictionary, point: Vector3) -> bool:
@@ -974,7 +1216,7 @@ func _throne() -> void:
 	player.health_changed.emit(player.current_hp, player.max_hp)
 	_attach_bearers(true)
 	_viy.sleep_pose()
-	AudioManager.play_music(&"dungeon")
+	AudioManager.play_music(&"dungeon", 2.5)
 	# Повільний хід до трону.
 	cine.shot(entry + Vector3(0, 5.5, 1.5), throne + Vector3(0, 2.0, 0), entry + Vector3(2.5, 2.2, -2.5), throne + Vector3(0, 4.0, 0), 6.5, 55.0)
 	player.story_walk(entry + Vector3(0, 0.1, -5.0), 4.0)
@@ -987,7 +1229,9 @@ func _throne() -> void:
 	_viy.clip("Wake")
 	cine.shot(throne + Vector3(5.5, 1.5, 11.5), throne + Vector3(0, 6.2, 0), face + Vector3(1.6, 0.0, 6.4), face, 4.5, 46.0)
 	AudioManager.play(&"stone_break", -1.0, 2.0, 0.4)
-	cine.shake(0.2, 1.2)
+	AudioManager.play(&"story_rumble", -1.0, 0.0)
+	fx.beat(0.7)
+	cine.shake(0.3, 1.4)
 	await cine.wait(1.4)
 	await cine.say("t_small")
 	var side := _severyn.global_position
@@ -1007,6 +1251,8 @@ func _throne() -> void:
 	cine.shot(hero_at + Vector3(1.6, 1.7, -2.6), hero_at + Vector3(0, 1.4, 0), hero_at + Vector3(0.9, 1.7, -2.0), hero_at + Vector3(0, 1.45, 0), 3.0, 40.0)
 	await cine.say("t_answer")
 	# «Підніміть мені повіки».
+	AudioManager.play_music(&"story_reveal", 0.4)
+	AudioManager.play(&"story_riser")
 	face = _viy.face_parts.gaze_origin()
 	cine.shot(face + Vector3(1.4, -0.6, 6.0), face, face + Vector3(0.4, -0.3, 4.6), face + Vector3(0, 0.1, 0), 4.0, 42.0)
 	await cine.say("t_lift")
@@ -1014,10 +1260,16 @@ func _throne() -> void:
 	_viy.clip("Roar")
 	AudioManager.play(&"boss_intro")
 	AudioManager.play(&"ab_chain", -1.0, 4.0, 0.6)
-	cine.shake(0.35, 1.4)
+	AudioManager.play(&"story_impact", -1.0, 2.0)
+	if not cine.skipping:
+		fx.flash(Color(0.8, 1.0, 0.92), 0.8, 0.9)
+		fx.lightning(1.0, 0.25)
+		fx.slowmo(0.35, 0.7, 0.1, 0.5)
+		cine.punch(7.0, 0.7, 3.0)
+	cine.shake(0.5, 1.6)
 	_viy.face_parts.create_tween().tween_property(_viy.face_parts, "lift", 0.42, 1.4)
-	await cine.wait(1.6)
-	await cine.title("ВІЙ", "Той, чий погляд кам'янить", 1.8)
+	await cine.wait(1.0)
+	await cine.title("ВІЙ", "Той, чий погляд кам'янить", 2.4, true)
 	# Якщо сцену пропустили — усе на своїх місцях.
 	player.global_position = entry + Vector3(0, 0.1, -5.0)
 	_sviat.place(entry + Vector3(-2.2, 0, -4.4), throne)
@@ -1031,7 +1283,7 @@ func _throne() -> void:
 
 func _boss_fight() -> void:
 	_phase = "boss"
-	AudioManager.play_music(&"boss")
+	AudioManager.play_music(&"story_reveal", 1.0)
 	_goal("Здолай Вія")
 	_start_boss_camera()
 	_boss_panel.visible = true
@@ -1081,6 +1333,7 @@ func _boss_fight() -> void:
 		if _next_phase > 0:
 			var next := _next_phase
 			_next_phase = 0
+			_phase_hit(next)
 			if next == 2:
 				await _trial_dead()
 			else:
@@ -1120,6 +1373,20 @@ func _on_viy_attack(kind: String) -> void:
 			_barked.erase("f_hall")
 			_bark("f_hall")
 			_goal("Ставай у золоте коло за колоною!")
+
+## Зміна фази: новий шар музики, напис, удар грому й спалах.
+func _phase_hit(next: int) -> void:
+	AudioManager.play(&"story_impact", -1.0, 1.0)
+	fx.lightning(0.9, 0.3)
+	fx.slowmo(0.45, 0.5, 0.1, 0.4)
+	if next == 2:
+		AudioManager.play_music(&"story_battle2", 1.2)
+		AudioManager.play_layer(&"story_drums", -13.0, 2.0)
+		fx.banner("МЕРЦІ ВІЯ", "Вій велить мертвим вставати", 2.0, UiTheme.RUNE)
+	else:
+		AudioManager.stop_layer(1.0)
+		AudioManager.play_music(&"story_choir", 1.2)
+		fx.banner("ПОГЛЯД ВІЯ", "Ховайся за колонами", 2.0, UiTheme.DANGER)
 
 ## Між першою та другою фазою: мерці, яких треба перебити.
 func _trial_dead() -> void:
@@ -1238,6 +1505,8 @@ func _fall() -> void:
 	_sviat.place(center + Vector3(-4.0, 0, 2.0), throne)
 	_lada.place(center + Vector3(-2.2, 0, 3.6), throne)
 	_severyn.place(center + Vector3(-2.0, 0, 7.0), throne)
+	AudioManager.stop_layer(1.5)
+	AudioManager.play_music(&"dungeon", 2.0)
 	await cine.say("s_enough")
 	# Два тупоти: підлогою біжать тріщини, але вона ще тримає.
 	var rng := RandomNumberGenerator.new()
@@ -1262,6 +1531,7 @@ func _fall() -> void:
 	_sviat.walk_to(hero_at + Vector3(0, 0, -1.3), 6.0)
 	await cine.say("s_hold")
 	_sviat.place(hero_at + Vector3(0, 0, -1.3), hero_at)
+	AudioManager.stop_music(1.2)
 	# Щит угору — і саме в цій позі камінь його наздоганяє.
 	var raise := _sviat.act("Shield_OneShot", 0.9)
 	await get_tree().create_timer(raise * 0.35, false).timeout
@@ -1272,6 +1542,11 @@ func _fall() -> void:
 	gaze.look_at(aim, Vector3.UP, true)
 	Fx.set_beam(gaze, gaze.global_position.distance_to(aim), 1.6, 1.0)
 	AudioManager.play(&"ab_dark", -1.0, 4.0, 0.6)
+	if not cine.skipping:
+		fx.flash(Color(1.0, 0.9, 0.6), 0.6, 0.8)
+		fx.slowmo(0.3, 1.2, 0.15, 0.6)
+		cine.punch(-5.0, 1.4)
+		AudioManager.play(&"story_impact", -1.0, 0.0, 0.8)
 	_to_stone(_sviat)
 	await cine.say("s_live")
 	await cine.say("s_no", 1.6)
@@ -1282,7 +1557,12 @@ func _fall() -> void:
 	await cine.wait(long * 0.62)
 	_stomp(3, throne, center)
 	AudioManager.play(&"stone_break", -1.0, 8.0, 0.5)
-	cine.shake(0.6, 2.4)
+	AudioManager.play(&"story_impact", -1.0, 4.0, 0.7)
+	AudioManager.play(&"story_rumble", -1.0, 3.0, 0.8)
+	if not cine.skipping:
+		fx.lightning(1.4, 0.2)
+		fx.slowmo(0.3, 1.2, 0.1, 0.7)
+	cine.shake(0.8, 2.6)
 	_collapse(throne, cracks)
 	cine.shot(hero_at + Vector3(0.5, 9.0, 6.0), hero_at, hero_at + Vector3(0.0, 2.0, 3.0), hero_at + Vector3(0, -22.0, -1.0), 3.2, 60.0)
 	var falling: Array = [player, _sviat, _lada, _severyn]
@@ -1297,16 +1577,19 @@ func _fall() -> void:
 		friend.act("Death01", 0.6)
 	_sviat.collision_mask = 0
 	player.collision_mask = 0
-	await cine.wait(2.0)
-	AudioManager.play_music(&"town")
-	await cine.fade(1.0, 1.0, Color.WHITE)
-	await cine.wait(0.6)
+	await cine.wait(1.6)
+	await cine.fade(1.0, 0.7, Color.WHITE)
+	AudioManager.stop_music(0.1)
+	await cine.wait(1.4)
 	await cine.fade(1.0, 1.4, Color.BLACK)
-	await cine.title("Сорок років потому", "…а пам'ятаєш ти лише темряву", 3.0)
+	AudioManager.play_music(&"town", 4.0)
+	await cine.title("Сорок років потому", "…а пам'ятаєш ти лише темряву", 3.4)
 
 func _stomp(beat: int, throne: Vector3, center: Vector3) -> void:
 	cine.shake(0.25 + beat * 0.14, 0.8)
 	AudioManager.play(&"slam", -1.0, 4.0 + beat * 2.0, 0.55)
+	AudioManager.play(&"story_impact", -1.0, -2.0 + beat * 2.0, 0.9)
+	cine.punch(2.0 + beat * 1.5, 0.4)
 	CombatVfx.ground_hit(self, throne + Vector3(0, 0, 3.0), 5.0 + beat * 3.0)
 	CombatVfx.shockwave(self, throne, 9.0 + beat * 6.0, Color(0.6, 0.95, 0.85, 0.8), 0.6)
 	for i in 5 + beat * 2:
@@ -1370,8 +1653,22 @@ func _warm_up() -> void:
 		sample.set_physics_process(false)
 		samples.append(sample)
 		spot.x += 3.2
+	# Ефекти режисури теж показуємо раз заздалегідь: стовп світла, вогняне кільце,
+	# хвиля й душі-вогні, щоб їхні шейдери не готувались посеред сцени.
+	var warm := PrologueWorld.FIELD + Vector3(0, 0.2, 2.0)
+	if _wisps != null:
+		_wisps.visible = true
+	fx.column(self, warm, Color(0.5, 1.0, 0.85), 8.0, 0.4, 1.0)
+	var wall := Fx.make_fire_wall()
+	add_child(wall)
+	wall.global_position = warm
+	Fx.update_fire_wall(wall, 4.0, 2.0, 1.0)
+	CombatVfx.shockwave(self, warm, 6.0, Color(1.0, 0.6, 0.2, 0.9), 0.3)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	wall.queue_free()
+	if _wisps != null:
+		_wisps.visible = false
 	for sample: Enemy3D in samples:
 		_enemies.erase(sample)
 		sample.queue_free()

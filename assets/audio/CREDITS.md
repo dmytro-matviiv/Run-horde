@@ -60,3 +60,16 @@
 - **Battle Theme A / B** — cynicmusic, `battleThemeA.mp3`, `battleThemeB.mp3` → `music/battle_a.ogg`, `music/battle_b.ogg`.
 
 Файли лежать у `D:\RuneHorde_work\sounds\dl_voices2` (не в проєкті).
+
+Музика й звуки епічного прологу (19.12.2026), усе CC0, з opengameart.org. Файли лежать у `D:\RuneHorde_work\sounds\dl_epic` (не в проєкті), у гру пішли перекодовані й оброблені `dev_scripts/make_story_audio.py`:
+
+- **Adventure Theme Intro** — nene, `Adventure Theme Intro.wav` → `music/story_title.ogg` (титульна тема, наростання до удару);
+- **Production Theme Intro [Epic Orchestra]** — nene, `Production_Intro_Theme.wav` → `music/story_gate.ogg` (брама Ока);
+- **Dramatic Boss Encounter** — cynicmusic, `Heavy Concept A Bass Master.wav` → `music/story_reveal.ogg` (вихід Вія, перша фаза);
+- **Storm Chasers** — Eldritch Grim, `the_storm_chasers.wav` → `music/story_battle1.ogg` (перша хвиля, петля);
+- **Bloody Tribute** — Eldritch Grim, `bloody_tribute.wav` → `music/story_battle2.ogg` (друга хвиля й мерці Вія, петля);
+- **Epic Endgame Cinematic** — cynicmusic, `ChoirChordsBassMaster.wav` → `music/story_choir.ogg` (хор, третя фаза);
+- **Horde War Drums loop** — William Hector, `horde_war_drums_by_william_hector.wav` → `music/story_drums.ogg` (барабани Орди, шар під музикою);
+- **Rain + Long Thunder** — WuxiaScrub, `rain-thunder.ogg` → `amb/amb_storm.ogg` (дощ) і `sfx/story_thunder_*.wav` (грім).
+
+Удари `story_impact`, гул `story_rumble`, серцебиття `story_heart` і наростання `story_riser` зібрано з уже наявних записів гри (`boss_step`, `slam`, `explosion`, `stone_break`, `ab_dark`, `ab_arcane`): уповільнені, приглушені чи розвернуті.

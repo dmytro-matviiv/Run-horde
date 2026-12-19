@@ -53,6 +53,12 @@ var _move_at := 0.0
 var _shake := 0.0
 var _shake_left := 0.0
 var _shake_time := 0.0
+## Короткий «удар» камери: поле зору різко розширюється й повертається, камера
+## на мить нахиляється (кут у градусах).
+var _punch := 0.0
+var _punch_roll := 0.0
+var _punch_time := 0.1
+var _punch_left := 0.0
 var _advance := false
 var _reveal := 0.0
 var _clock := 0.0
@@ -232,6 +238,13 @@ func shake(strength: float, seconds: float = 0.4) -> void:
 	_shake_left = seconds
 	_shake_time = seconds
 
+## Різкий поштовх кадру: fov_kick градусів розширення й нахил roll, що гаснуть за seconds.
+func punch(fov_kick: float, seconds: float = 0.35, roll: float = 0.0) -> void:
+	_punch = fov_kick
+	_punch_roll = roll
+	_punch_time = maxf(seconds, 0.05)
+	_punch_left = _punch_time
+
 func _place_camera() -> void:
 	if camera == null:
 		return
@@ -247,7 +260,10 @@ func _place_camera() -> void:
 	camera.global_position = position + sway
 	if position.distance_to(look) > 0.05:
 		camera.look_at(look + sway * 0.5, Vector3.UP)
-	camera.fov = lerpf(_fov_from, _fov_to, eased)
+	var kick := pow(_punch_left / _punch_time, 2.0) if _punch_left > 0.0 else 0.0
+	camera.fov = lerpf(_fov_from, _fov_to, eased) + _punch * kick
+	if kick > 0.0 and _punch_roll != 0.0:
+		camera.rotate_object_local(Vector3.FORWARD, deg_to_rad(_punch_roll * kick))
 
 # --- голос і текст ---
 
@@ -311,13 +327,19 @@ func bark(line_id: String) -> void:
 var _bark_left := 0.0
 
 ## Великий напис посеред екрана (назва, ім'я героя).
-func title(text: String, sub: String, seconds: float) -> void:
+## big — гігантський напис, що «влітає» ударом (назва гри, ім'я боса).
+func title(text: String, sub: String, seconds: float, big: bool = false) -> void:
 	if skipping:
 		return
 	_title.text = text
 	_title_sub.text = sub
-	var tween := create_tween()
-	tween.tween_property(_title_box, "modulate:a", 1.0, 0.35)
+	_title.add_theme_font_size_override("font_size", 104 if big else 58)
+	_title_box.pivot_offset = _title_box.size * 0.5
+	_title_box.scale = Vector2.ONE * (1.6 if big else 1.0)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(_title_box, "modulate:a", 1.0, 0.12 if big else 0.35)
+	if big:
+		tween.tween_property(_title_box, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await wait(seconds)
 	tween.kill()
 	create_tween().tween_property(_title_box, "modulate:a", 0.0, 0.3)
@@ -354,6 +376,8 @@ func _process(delta: float) -> void:
 	if active:
 		_move_at += delta
 		_shake_left = maxf(_shake_left - delta, 0.0)
+		# Поштовх лічимо за справжнім часом: у сповільненні він не розтягується.
+		_punch_left = maxf(_punch_left - delta / maxf(Engine.time_scale, 0.05), 0.0)
 		_place_camera()
 		if _sub_box.visible and _text.visible_ratio < 1.0:
 			_reveal = minf(_reveal + delta * 42.0 / maxf(_text.text.length(), 1.0), 1.0)
