@@ -22,6 +22,12 @@ var _goal_clip := "Jog_Fwd"
 var _face_yaw := 0.0
 var _one_shot_left := 0.0
 var _down := false
+## Анімацію крутимо самі: поза кадром її не рахуємо, а на слабкому телефоні
+## решту оновлюємо через кадр (кожне оновлення скелета — це перерахунок усіх
+## вершин броні, а героїв, вартових і ворогів у бою десятки).
+var _on_screen := true
+var _anim_time := 0.0
+var _anim_frame := 0
 
 signal arrived
 
@@ -72,11 +78,35 @@ func setup(body: Node3D, body_height: float = 1.85) -> void:
 	if not players.is_empty():
 		anim = players[0]
 		anim.animation_finished.connect(_on_clip_finished)
+		anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		_add_screen_notifier()
 	for clip in LOOPED:
 		var name := _clip(clip)
 		if name != "":
 			anim.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 	play(idle_clip)
+
+## Відеокарта й так знає, що потрапляє в кадр; цей вузол просто повідомляє нам.
+func _add_screen_notifier() -> void:
+	var notifier := VisibleOnScreenNotifier3D.new()
+	notifier.aabb = AABB(Vector3(-1.0, 0.0, -1.0), Vector3(2.0, height + 0.6, 2.0))
+	notifier.screen_entered.connect(func() -> void: _on_screen = true)
+	notifier.screen_exited.connect(func() -> void: _on_screen = false)
+	add_child(notifier)
+
+func _process(delta: float) -> void:
+	if anim == null:
+		return
+	# Невидимого не анімуємо: час накопичується й "доганяється" одним кроком.
+	_anim_time += delta
+	if not _on_screen:
+		return
+	if PerfSettings.quality == PerfSettings.Quality.LOW:
+		_anim_frame += 1
+		if _anim_frame % 2 != 0:
+			return
+	anim.advance(_anim_time)
+	_anim_time = 0.0
 
 ## Назва кліпу з урахуванням бібліотеки жителя ("war/...").
 func _clip(clip: String) -> String:

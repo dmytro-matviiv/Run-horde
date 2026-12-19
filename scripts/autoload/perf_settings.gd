@@ -40,6 +40,8 @@ const SETTINGS_PATH := "user://settings.cfg"
 ## Що міняє кожен рівень якості.
 ##   max_fps          — стеля кадрів.
 ##   render_scale_*   — межі динамічної роздільності 3D.
+##   cine_scale_*     — те саме, поки йде кінокадр (обличчя крупним планом,
+##                      зала в темряві): кадр там дешевий, а різкість видно.
 ##   shadows          — тіні від сонця.
 ##   lod_threshold    — наскільки охоче далекі моделі спрощуються.
 ##   terrain          — шейдер землі світу: lite (2 вибірки текстур на
@@ -64,6 +66,8 @@ const PROFILES := {
 		"max_fps": 60,
 		"render_scale_max": 0.6,
 		"render_scale_min": 0.45,
+		"cine_scale_max": 0.85,
+		"cine_scale_min": 0.7,
 		"shadows": false,
 		"lod_threshold": 4.0,
 		"terrain": "lite",
@@ -84,6 +88,8 @@ const PROFILES := {
 		"max_fps": 60,
 		"render_scale_max": 0.75,
 		"render_scale_min": 0.55,
+		"cine_scale_max": 1.0,
+		"cine_scale_min": 0.8,
 		"shadows": true,
 		"lod_threshold": 2.0,
 		"terrain": "mid",
@@ -104,6 +110,8 @@ const PROFILES := {
 		"max_fps": 60,
 		"render_scale_max": 1.0,
 		"render_scale_min": 0.7,
+		"cine_scale_max": 1.0,
+		"cine_scale_min": 0.85,
 		"shadows": true,
 		"lod_threshold": 1.0,
 		"terrain": "full",
@@ -149,6 +157,8 @@ var persist_settings := true
 var benching := false
 
 var _render_scale := 1.0
+## Іде кінокадр (див. set_cinematic): межі роздільності вищі.
+var _cinematic := false
 var _fps_cap := 60
 var _adaptive := false
 var _gpu_timing_ready := false
@@ -198,6 +208,30 @@ func scaled_count(count: int) -> int:
 	var factor: float = PROFILES[quality].particles
 	return maxi(1, ceili(count * factor))
 
+## Кінокадр: поки камеру веде режисер, роздільність вища (на слабкому
+## телефоні її тримали на 45–60 %, і обличчя боса в темряві розпливалось).
+## Автоматика далі підлаштовується, але не нижче cine_scale_min.
+func set_cinematic(on: bool) -> void:
+	if _cinematic == on:
+		return
+	_cinematic = on
+	_struggle_seconds = 0
+	_comfort_seconds = 0
+	_settle_left = maxf(_settle_left, 1.0)
+	if on:
+		_render_scale = _scale_max()
+	else:
+		_render_scale = minf(_render_scale, _scale_max())
+	_apply_render_scale()
+
+func _scale_max() -> float:
+	var profile: Dictionary = PROFILES[quality]
+	return maxf(float(profile.cine_scale_max), float(profile.render_scale_max)) if _cinematic else float(profile.render_scale_max)
+
+func _scale_min() -> float:
+	var profile: Dictionary = PROFILES[quality]
+	return maxf(float(profile.cine_scale_min), float(profile.render_scale_min)) if _cinematic else float(profile.render_scale_min)
+
 func get_fps_cap() -> int:
 	return _fps_cap
 
@@ -241,7 +275,7 @@ func apply_quality(level: int, save: bool = true) -> void:
 	quality = clampi(level, Quality.LOW, Quality.HIGH)
 	var profile: Dictionary = PROFILES[quality]
 	_apply_fps_cap()
-	_render_scale = profile.render_scale_max
+	_render_scale = _scale_max()
 	_apply_render_scale()
 	get_tree().root.mesh_lod_threshold = profile.lod_threshold
 	for light in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
@@ -454,8 +488,8 @@ func _on_struggling(profile: Dictionary, budget_ms: float, gpu_ms: float) -> voi
 	# Зменшувати роздільність має сенс, лише коли не встигає відеочип.
 	# Якщо не встигає процесор, менша картинка не допоможе.
 	var gpu_bound := not _gpu_timing_ready or gpu_ms > budget_ms * 0.65
-	if gpu_bound and _render_scale > profile.render_scale_min + 0.001:
-		_render_scale = maxf(_render_scale - SCALE_STEP_DOWN, profile.render_scale_min)
+	if gpu_bound and _render_scale > _scale_min() + 0.001:
+		_render_scale = maxf(_render_scale - SCALE_STEP_DOWN, _scale_min())
 		_apply_render_scale()
 		return
 	if _struggle_seconds < DOWNGRADE_AFTER_SEC:
@@ -468,9 +502,9 @@ func _on_comfortable(profile: Dictionary, cost_ms: float, gpu_ms: float, budget_
 	_struggle_seconds = 0
 	_comfort_seconds += 1
 	_just_upscaled = false
-	if _render_scale < profile.render_scale_max - 0.001:
+	if _render_scale < _scale_max() - 0.001:
 		if _comfort_seconds >= _upscale_wait and (not _gpu_timing_ready or gpu_ms < budget_ms * 0.7):
-			_render_scale = minf(_render_scale + SCALE_STEP_UP, profile.render_scale_max)
+			_render_scale = minf(_render_scale + SCALE_STEP_UP, _scale_max())
 			_apply_render_scale()
 			_comfort_seconds = 0
 			_just_upscaled = true

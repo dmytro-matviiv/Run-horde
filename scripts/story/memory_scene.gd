@@ -46,6 +46,7 @@ func _ready() -> void:
 			StoryCast.loop(model, clip, randf() * 1.5)
 		_actors[who] = model
 	_cine = Cinematic.new()
+	_cine.sharp = true
 	add_child(_cine)
 	_cine.setup(_root)
 	_cine.female = Story.female()

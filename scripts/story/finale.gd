@@ -47,6 +47,7 @@ func _ready() -> void:
 	_build_action()
 	_build_world()
 	cine = Cinematic.new()
+	cine.sharp = true
 	add_child(cine)
 	cine.setup(self)
 	cine.female = _female

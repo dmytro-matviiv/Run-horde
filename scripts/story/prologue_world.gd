@@ -269,6 +269,7 @@ static func rune_pillar(parent: Node3D, at: Vector3, light: bool) -> Dictionary:
 		lamp.light_energy = 1.6
 		lamp.position = Vector3(0, 3.0, 0)
 		holder.add_child(lamp)
+		lamp.add_to_group(StoryPerf.LAMP_GROUP)
 	merge(holder, top)
 	merge(top)
 	return {"node": holder, "top": top, "light": lamp, "glow": shine}
@@ -295,7 +296,7 @@ static func brazier(parent: Node3D, at: Vector3, light: bool) -> void:
 	cylinder(parent, 0.08, 0.12, 1.1, at + Vector3(0, 0.55, 0), iron, 7)
 	cylinder(parent, 0.42, 0.22, 0.34, at + Vector3(0, 1.22, 0), iron, 8)
 	cylinder(parent, 0.34, 0.34, 0.06, at + Vector3(0, 1.38, 0), glow(Color(1.0, 0.45, 0.1)), 8)
-	var fire := Fx.make_particles("flame_01", Color(1.0, 0.6, 0.22), 12, 0.6, 0.75, true)
+	var fire := Fx.make_particles("flame_01", Color(1.0, 0.6, 0.22), PerfSettings.scaled_count(12), 0.6, 0.75, true)
 	fire.position = at + Vector3(0, 1.55, 0)
 	fire.direction = Vector3.UP
 	fire.spread = 14.0
@@ -311,6 +312,7 @@ static func brazier(parent: Node3D, at: Vector3, light: bool) -> void:
 		lamp.light_energy = 2.2
 		lamp.position = at + Vector3(0, 2.0, 0)
 		parent.add_child(lamp)
+		lamp.add_to_group(StoryPerf.LAMP_GROUP)
 
 # --- майданчики ---
 
@@ -420,7 +422,7 @@ static func _dress_field(parent: Node3D, fixed: Node3D) -> void:
 		# Багаття з іскрами й теплим світлом на землі.
 		var fire_at := FIELD + Vector3(side * 12.5, 0, 6.0 if side < 0 else -5.0)
 		prop(parent, "res://assets/models/village/bonfire.glb", fire_at, 0.0, 0.7)
-		var fire := Fx.make_particles("flame_01", Color(1.0, 0.6, 0.22), 16, 0.7, 1.15, true)
+		var fire := Fx.make_particles("flame_01", Color(1.0, 0.6, 0.22), PerfSettings.scaled_count(16), 0.7, 1.15, true)
 		fire.position = fire_at + Vector3(0, 0.55, 0)
 		fire.direction = Vector3.UP
 		fire.spread = 16.0

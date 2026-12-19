@@ -83,6 +83,7 @@ var _done := false
 var _half := false
 var _kneeling_wait := false
 var _boss_view: Node3D
+var _tune_left := 0.0
 
 func _ready() -> void:
 	SceneLoader.hold()
@@ -98,6 +99,7 @@ func _ready() -> void:
 	_build_hud()
 	_build_world()
 	cine = Cinematic.new()
+	cine.sharp = true
 	add_child(cine)
 	cine.setup(self)
 	cine.female = _female
@@ -178,6 +180,7 @@ func _enter_zone(id: String) -> void:
 			sun.light_color = Color(0.8, 0.78, 1.0)
 			sun.light_energy = 0.85
 			AudioManager.set_ambient(&"cave")
+	StoryPerf.tune_lamps(get_tree())
 
 func _model(path: String) -> PackedScene:
 	if not _models.has(path):
@@ -194,7 +197,8 @@ func _build_cast() -> void:
 	_severyn = _fighter(StoryActor.character({"gender": "male", "skin": 2, "hair": 2, "hair_color": 0, "eyes": 3},
 		_gear("Archer4", Color(0.55, 0.5, 0.72))), StoryFighter.Role.ARCHER, "Северин")
 	_arm(_severyn, "storm_bow")
-	for i in 6:
+	var guards := StoryPerf.soldier_count()
+	for i in guards:
 		var soldier := StoryFighter.new()
 		soldier.role = StoryFighter.Role.SOLDIER
 		soldier.mortal = true
@@ -207,7 +211,7 @@ func _build_cast() -> void:
 		add_child(soldier)
 		soldier.setup(StoryActor.townsman("guard_a" if i % 2 == 0 else "guard_b"), 1.85)
 		soldier.leader = player
-		soldier.post = Vector3(-7.5 + 3.0 * i, 0, 1.2 + (i % 2) * 1.6)
+		soldier.post = Vector3(-7.5 + 15.0 * i / float(guards - 1), 0, 1.2 + (i % 2) * 1.6)
 		_soldiers.append(soldier)
 
 func _gear(family: String, tint: Color) -> Dictionary:
@@ -285,8 +289,9 @@ func _clear_enemies() -> void:
 	_enemies.clear()
 
 ## Хвиля з-під землі: рядами біля брами.
-func _wave(list: Array, z: float, width: float, rise: bool = true) -> Array[Enemy3D]:
+func _wave(wanted: Array, z: float, width: float, rise: bool = true) -> Array[Enemy3D]:
 	var spawned: Array[Enemy3D] = []
+	var list := StoryPerf.crowd(wanted)
 	var count := list.size()
 	for i in count:
 		var row := i / 7
@@ -475,6 +480,10 @@ func _on_player_died() -> void:
 # --- щокадрове ---
 
 func _process(delta: float) -> void:
+	_tune_left -= delta
+	if _tune_left <= 0.0:
+		_tune_left = 0.5
+		_tune_load()
 	if _phase in ["battle", "corridor", "boss"]:
 		_retarget_left -= delta
 		if _retarget_left <= 0.0:
@@ -494,6 +503,12 @@ func _process(delta: float) -> void:
 			_boss_note.text = Loc.t("Фаза %d · Вій беззахисний!") % _viy.phase
 	if _boss_view != null and not cine.active:
 		_aim_boss_camera(clampf(delta * 4.0, 0.0, 1.0))
+
+## Бюджет якості: далекі ліхтарі гаснуть, ворогів на слабкому телефоні
+## анімуємо через кадр.
+func _tune_load() -> void:
+	StoryPerf.tune_lamps(get_tree())
+	StoryPerf.tune_enemies(_enemies)
 
 # --- камера бою з Вієм ---
 
@@ -1343,5 +1358,22 @@ func _warm_up() -> void:
 		camera.look_at(at, Vector3.UP)
 		await get_tree().process_frame
 		await get_tree().process_frame
+	# Кожен вид ворога раз показуємо ще під екраном завантаження: інакше його
+	# модель і шейдери готуються посеред бою, і телефон на мить зависає.
+	_enter_zone("field")
+	camera.global_position = PrologueWorld.FIELD + Vector3(0, 12, 18)
+	camera.look_at(PrologueWorld.FIELD + Vector3(0, 0, 4), Vector3.UP)
+	var samples: Array[Enemy3D] = []
+	var spot := PrologueWorld.FIELD + Vector3(-7.0, 0.1, 4.0)
+	for definition: Dictionary in [ORC, BONE, SHIELD_ORC, PYRO, GIANT]:
+		var sample := _spawn(definition, spot)
+		sample.set_physics_process(false)
+		samples.append(sample)
+		spot.x += 3.2
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for sample: Enemy3D in samples:
+		_enemies.erase(sample)
+		sample.queue_free()
 	camera.queue_free()
 	(rig.get_node("SpringArm3D/Camera3D") as Camera3D).current = true

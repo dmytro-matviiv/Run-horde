@@ -50,6 +50,7 @@ func _ready() -> void:
 	_info.offset_top = 118.0
 	add_child(_info)
 	_cine = Cinematic.new()
+	_cine.sharp = true
 	add_child(_cine)
 	_cine.setup(_root)
 	_cine.female = Story.female()

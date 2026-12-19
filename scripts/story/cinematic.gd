@@ -26,6 +26,9 @@ var camera: Camera3D
 var active := false
 var skipping := false
 var female := false
+## Закриті сюжетні сцени (пролог, фінал, спогади) — кадр дешевий, тож у кінокадрі
+## роздільність вища. Відкритий світ це не вмикає: там місцевість важка.
+var sharp := false
 
 var _top: ColorRect
 var _bottom: ColorRect
@@ -58,6 +61,9 @@ var _line := 0
 
 func _init() -> void:
 	layer = 20
+
+func _exit_tree() -> void:
+	PerfSettings.set_cinematic(false)
 
 func setup(world: Node3D) -> void:
 	camera = Camera3D.new()
@@ -155,6 +161,9 @@ func begin(bars_time: float = BAR_TIME) -> void:
 	if active:
 		return
 	active = true
+	# Крупний план обличчя — кадр дешевий, а різкість видно: роздільність вища.
+	if sharp:
+		PerfSettings.set_cinematic(true)
 	var current := camera.get_viewport().get_camera_3d()
 	if current != null and current != camera:
 		camera.global_transform = current.global_transform
@@ -178,6 +187,7 @@ func end(rig_camera: Camera3D = null) -> void:
 	if not active:
 		return
 	active = false
+	PerfSettings.set_cinematic(false)
 	_skip.visible = false
 	_sub_box.visible = false
 	_voice.stop()

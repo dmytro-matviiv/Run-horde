@@ -106,7 +106,7 @@ static func motes(parent: Node3D, at: Vector3, extents: Vector3, color: Color, a
 	quad.material = material
 	var dust := CPUParticles3D.new()
 	dust.mesh = quad
-	dust.amount = amount
+	dust.amount = PerfSettings.scaled_count(amount)
 	dust.lifetime = 9.0
 	dust.preprocess = 9.0
 	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
