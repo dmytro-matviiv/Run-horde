@@ -119,6 +119,21 @@ static func _bounds(node: Node3D) -> AABB:
 		first = false
 	return total
 
+## Те саме, що prop(), але з колізією за габаритом моделі: герой і друзі не заходять
+## у візки, діжки, башти. cap — найбільша висота колізії; shrink — яку частку габариту
+## займає перешкода (щоб не чіплялось за краї).
+static func prop_solid(parent: Node3D, path: String, at: Vector3, yaw: float, height: float, shrink: float = 0.85, cap: float = 3.0) -> Node3D:
+	var node := prop(parent, path, at, yaw, height)
+	if node == null:
+		return null
+	var bounds := _bounds(node)
+	var size := bounds.size * node.scale
+	var tall := minf(maxf(size.y, 0.5), cap)
+	var middle := (bounds.position + bounds.size * 0.5) * node.scale
+	var body := solid(parent, Vector3(maxf(size.x * shrink, 0.3), tall, maxf(size.z * shrink, 0.3)), at, yaw)
+	body.global_position = node.global_position + Basis(Vector3.UP, yaw) * Vector3(middle.x, 0.0, middle.z) + Vector3(0, tall * 0.5, 0)
+	return node
+
 ## Нерухомі шматки з однаковим матеріалом зливаються в одну сітку: замість
 ## сотень команд малювання — по одній на матеріал (важливо для телефона).
 static func merge(holder: Node3D, skip: Node = null) -> void:
@@ -293,6 +308,7 @@ static func crack_pillar(pillar: Dictionary, fx_parent: Node3D) -> void:
 ## Жаровня з вогнем.
 static func brazier(parent: Node3D, at: Vector3, light: bool) -> void:
 	var iron := rough(Color(0.18, 0.16, 0.15), 0.2)
+	solid(parent, Vector3(0.9, 1.5, 0.9), at + Vector3(0, 0.75, 0))
 	cylinder(parent, 0.08, 0.12, 1.1, at + Vector3(0, 0.55, 0), iron, 7)
 	cylinder(parent, 0.42, 0.22, 0.34, at + Vector3(0, 1.22, 0), iron, 8)
 	cylinder(parent, 0.34, 0.34, 0.06, at + Vector3(0, 1.38, 0), glow(Color(1.0, 0.45, 0.1)), 8)
@@ -328,22 +344,21 @@ static func field(parent: Node3D) -> Dictionary:
 		solid(parent, Vector3(2, 6, 70), FIELD + Vector3(side * 19.0, 3, -4))
 		for i in 9:
 			var z := 24.0 - i * 7.2
-			var thing := prop(parent, GRAVE + ("dead_tree.glb" if i % 2 == 0 else "rocks.glb"),
-				FIELD + Vector3(side * (19.5 + (i % 3)), 0, z), i * 1.7, 4.5 if i % 2 == 0 else 1.8)
-			if thing != null and i % 2 == 1:
-				for part: Node in thing.find_children("*", "MeshInstance3D", true, false):
-					(part as MeshInstance3D).material_override = StoryDecor.textured("rock", 2.6, Color(0.72, 0.76, 0.92))
+			# Раніше тут стояли ще й «rocks.glb», розтягнуті до 30 м плит: вони накривали
+			# півполя, жаровні стояли всередині каменя. Лишаємо тільки сухі дерева.
+			if i % 2 == 0:
+				prop(parent, GRAVE + "dead_tree.glb", FIELD + Vector3(side * (19.5 + (i % 3)), 0, z), i * 1.7, 4.5)
 	# Фортеця за спиною: брама, стіни, вежі, стяги.
 	prop(parent, ENV + "Wooden Fortress Gate.glb", FIELD + Vector3(0, 0, 27), PI, 7.5)
 	for side: float in [-1.0, 1.0]:
 		prop(parent, ENV + "Wooden Wall.glb", FIELD + Vector3(side * 8.5, 0, 27.5), 0.0, 3.6)
 		prop(parent, ENV + "Wooden Wall.glb", FIELD + Vector3(side * 14.5, 0, 26.5), side * 0.35, 3.6)
-		prop(parent, ENV + "Watch Tower.glb", FIELD + Vector3(side * 17.0, 0, 23), -side * 0.6, 8.0)
+		prop_solid(parent, ENV + "Watch Tower.glb", FIELD + Vector3(side * 17.0, 0, 23), -side * 0.6, 8.0)
 		banner(fixed, FIELD + Vector3(side * 5.2, 0, 23.0), PI, 5.2)
 		banner(fixed, FIELD + Vector3(side * 12.0, 0, 21.0), PI + side * 0.2, 4.4)
 		brazier(fixed, FIELD + Vector3(side * 7.0, 0, 16.0), true)
 		brazier(fixed, FIELD + Vector3(side * 9.0, 0, -16.0), true)
-	solid(parent, Vector3(42, 6, 2), FIELD + Vector3(0, 3, 29))
+	solid(parent, Vector3(42, 6, 2), FIELD + Vector3(0, 3, 27.0))
 	# Рунні стовпи-печаті.
 	var pillars := []
 	for spot: Vector3 in [Vector3(-9, 0, 4), Vector3(9, 0, -2), Vector3(-11, 0, -13), Vector3(11, 0, -17)]:
@@ -413,15 +428,15 @@ static func _dress_field(parent: Node3D, fixed: Node3D) -> void:
 				cylinder(fixed, 0.02, 0.16, rng.randf_range(1.5, 2.2), at + Vector3(0, 0.8, 0), stake, 7, lean)
 		for i in 7:
 			prop(parent, ENV + "Pine Trees.glb", FIELD + Vector3(side * (25.0 + (i % 3) * 2.5), 0, 22.0 - i * 9.0), i * 2.1, 8.0 + (i % 3) * 1.6)
-		prop(parent, ENV + "Logs.glb", FIELD + Vector3(side * 13.0, 0, 14.0), side * 0.7, 1.1)
-		prop(parent, "res://assets/models/village/cart.glb", FIELD + Vector3(side * 10.5, 0, 19.0), side * 2.2, 1.7)
+		prop_solid(parent, ENV + "Logs.glb", FIELD + Vector3(side * 13.0, 0, 14.0), side * 0.7, 1.1)
+		prop_solid(parent, "res://assets/models/village/cart.glb", FIELD + Vector3(side * 10.5, 0, 19.0), side * 2.2, 1.7)
 		for i in 3:
-			prop(parent, "res://assets/models/village/barrel.glb", FIELD + Vector3(side * (8.6 + i * 0.75), 0, 21.6 + (i % 2) * 0.7), i * 1.3, 1.05)
-			prop(parent, "res://assets/models/village/crate.glb", FIELD + Vector3(side * (13.4 + i * 0.8), 0, 18.0 - (i % 2) * 0.9), i * 0.9, 0.8)
-		prop(parent, PROPS + "WeaponStand.gltf", FIELD + Vector3(side * 6.4, 0, 20.0), side * 1.3, 1.5)
+			prop_solid(parent, "res://assets/models/village/barrel.glb", FIELD + Vector3(side * (8.6 + i * 0.75), 0, 21.6 + (i % 2) * 0.7), i * 1.3, 1.05)
+			prop_solid(parent, "res://assets/models/village/crate.glb", FIELD + Vector3(side * (13.4 + i * 0.8), 0, 18.0 - (i % 2) * 0.9), i * 0.9, 0.8)
+		prop_solid(parent, PROPS + "WeaponStand.gltf", FIELD + Vector3(side * 6.4, 0, 20.0), side * 1.3, 1.5)
 		# Багаття з іскрами й теплим світлом на землі.
 		var fire_at := FIELD + Vector3(side * 12.5, 0, 6.0 if side < 0 else -5.0)
-		prop(parent, "res://assets/models/village/bonfire.glb", fire_at, 0.0, 0.7)
+		prop_solid(parent, "res://assets/models/village/bonfire.glb", fire_at, 0.0, 0.7)
 		var fire := Fx.make_particles("flame_01", Color(1.0, 0.6, 0.22), PerfSettings.scaled_count(16), 0.7, 1.15, true)
 		fire.position = fire_at + Vector3(0, 0.55, 0)
 		fire.direction = Vector3.UP
@@ -443,7 +458,7 @@ static func _dress_field(parent: Node3D, fixed: Node3D) -> void:
 		banner(fixed, FIELD + Vector3(side * 13.6, 0, -27.0), -side * 0.2, 5.6, dread)
 		banner(fixed, FIELD + Vector3(side * 14.5, 0, -18.0), side * 0.4, 4.6, dread)
 		for i in 3:
-			prop(parent, GRAVE + "post_skull.glb", FIELD + Vector3(side * (10.6 + i * 2.6), 0, -24.0 + (i % 2) * 3.0 - i * 1.5), -side * 1.2, 3.0)
+			prop_solid(parent, GRAVE + "post_skull.glb", FIELD + Vector3(side * (10.6 + i * 2.6), 0, -24.0 + (i % 2) * 3.0 - i * 1.5), -side * 1.2, 3.0)
 			prop(parent, GRAVE + "ribcage.glb", FIELD + Vector3(side * (6.5 + i * 3.1), 0, -19.0 - i * 3.0), i * 1.9, 0.75)
 		StoryDecor.crystals(fixed, FIELD + Vector3(side * 16.5, 0, -30.0), StoryDecor.VIOLET, 2.4)
 		StoryDecor.crystals(fixed, FIELD + Vector3(side * 17.5, 0, -6.0), StoryDecor.TEAL, 1.5)
@@ -836,14 +851,14 @@ static func _dress_hall(parent: Node3D, fixed: Node3D, throne: Vector3) -> void:
 		StoryDecor.pool(fixed, HALL + Vector3(at.x, 0, at.z), 5.2, Color(1.0, 0.66, 0.26, 0.42))
 	# Клітки з тими, хто чекав милості.
 	for at: Vector3 in [Vector3(-13.0, 5.2, -8.0), Vector3(13.0, 5.2, -8.0), Vector3(-13.6, 4.6, 10.0), Vector3(13.6, 4.6, 10.0)]:
-		prop(parent, PROPS + "Cage_Small.gltf", HALL + at, at.z * 0.3, 2.2)
+		prop_solid(parent, PROPS + "Cage_Small.gltf", HALL + at, at.z * 0.3, 2.2)
 		prop(parent, GRAVE + "ribcage.glb", HALL + at + Vector3(0, 0.15, 0), at.x, 1.1)
 		StoryDecor.chain(parent, HALL + at + Vector3(0, 2.2, 0), HALL + at + Vector3(0, 11.0, 0), 0.0, 1.6)
 	# Скарби біля трону.
 	for side: float in [-1.0, 1.0]:
 		StoryDecor.coins(parent, throne + Vector3(side * 4.9, 0, 0.2), 1.6, 150)
 		StoryDecor.coins(parent, throne + Vector3(side * 3.9, 0, 1.9), 0.8, 50)
-		prop(parent, "res://assets/models/dungeon/Chest_Gold.fbx", throne + Vector3(side * 5.6, 0, 1.6), -side * 2.2, 1.1)
+		prop_solid(parent, "res://assets/models/dungeon/Chest_Gold.fbx", throne + Vector3(side * 5.6, 0, 1.6), -side * 2.2, 1.1)
 		StoryDecor.pool(fixed, throne + Vector3(side * 5.2, 0, 0.6), 2.6, Color(1.0, 0.78, 0.3, 0.45))
 		StoryDecor.candles(fixed, throne + Vector3(side * 3.6, 0, 2.6), 9)
 		StoryDecor.candles(fixed, HALL + Vector3(side * 8.8, 0, 9.0), 8)

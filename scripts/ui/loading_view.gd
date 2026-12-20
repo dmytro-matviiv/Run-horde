@@ -34,7 +34,7 @@ var _hint_time := 0.0
 var _hint_phase := 0   # 0 — читається, 1 — гасне, 2 — з'являється
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Екран ловить усі дотики: поки він на екрані, гравець не має
 	# випадково натиснути щось у сцені під ним.
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -43,26 +43,23 @@ func _ready() -> void:
 func _build() -> void:
 	var background := ColorRect.new()
 	background.color = Color(0.045, 0.03, 0.06)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
 	# Сцена над смужкою: тут світіння, кола й логотип.
 	var stage := Control.new()
-	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
-	stage.offset_bottom = -250.0
+	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.offset_bottom = -300.0
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stage)
 
 	_glow = _radial(Color(1.0, 0.72, 0.3, 0.5), Color(0.5, 0.25, 0.7, 0.0), Vector2(0.5, 0.5), Vector2(0.5, 0.0), true)
-	_glow.set_anchors_preset(Control.PRESET_CENTER)
-	_glow.size = Vector2(760, 520)
-	_glow.position = -_glow.size * 0.5
-	_glow.pivot_offset = _glow.size * 0.5
+	_pin_center(_glow, Vector2(760, 520))
 	stage.add_child(_glow)
 
-	_ring_outer = _make_ring(0, 400.0)
+	_ring_outer = _make_ring(0, 340.0)
 	stage.add_child(_ring_outer)
-	_ring_inner = _make_ring(1, 270.0)
+	_ring_inner = _make_ring(1, 230.0)
 	stage.add_child(_ring_inner)
 
 	if ResourceLoader.exists(UiTheme.LOGO):
@@ -70,19 +67,16 @@ func _build() -> void:
 		logo.texture = load(UiTheme.LOGO)
 		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.set_anchors_preset(Control.PRESET_CENTER)
-		logo.size = Vector2(260, 260)
-		logo.position = -logo.size * 0.5
-		logo.pivot_offset = logo.size * 0.5
+		_pin_center(logo, Vector2(220, 220))
 		stage.add_child(logo)
 
 	var embers := EmberField.new()
-	embers.set_anchors_preset(Control.PRESET_FULL_RECT)
+	embers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(embers)
 
 	# Темні краї: погляд іде до центру й до смужки.
 	var vignette := _radial(Color(0, 0, 0, 0.0), Color(0.02, 0.01, 0.03, 0.82), Vector2(0.5, 0.45), Vector2(1.0, 0.45), false)
-	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(vignette)
 
 	var column := VBoxContainer.new()
@@ -169,11 +163,21 @@ func _radial(inner: Color, outer: Color, from: Vector2, to: Vector2, additive: b
 func _make_ring(kind: int, diameter: float) -> Control:
 	var ring := RuneRing.new()
 	ring.kind = kind
-	ring.set_anchors_preset(Control.PRESET_CENTER)
-	ring.size = Vector2(diameter, diameter)
-	ring.position = -ring.size * 0.5
-	ring.pivot_offset = ring.size * 0.5
+	_pin_center(ring, Vector2(diameter, diameter))
 	return ring
+
+## Поставити елемент точно в центр батька. Якорі по центру + симетричні відступи:
+## виставляти position = -size/2 НЕ МОЖНА, бо тоді елемент іде в лівий верхній кут.
+func _pin_center(node: Control, box: Vector2) -> void:
+	node.anchor_left = 0.5
+	node.anchor_right = 0.5
+	node.anchor_top = 0.5
+	node.anchor_bottom = 0.5
+	node.offset_left = -box.x * 0.5
+	node.offset_right = box.x * 0.5
+	node.offset_top = -box.y * 0.5
+	node.offset_bottom = box.y * 0.5
+	node.pivot_offset = box * 0.5
 
 ## Підказки на цей перехід: practical (поради) і lore (легенди) чергуються.
 func set_hints(tips: Array, lore: Array) -> void:

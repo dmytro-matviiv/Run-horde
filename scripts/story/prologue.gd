@@ -89,6 +89,9 @@ var _half := false
 var _kneeling_wait := false
 var _boss_view: Node3D
 var _tune_left := 0.0
+## Прямокутник (x, z), усередині якого лишається камера гри в поточній зоні.
+var _zone_box := Rect2()
+var _arm_wish := 10.5
 
 func _ready() -> void:
 	SceneLoader.hold()
@@ -192,6 +195,11 @@ func _enter_zone(id: String) -> void:
 			sun.light_color = Color(0.8, 0.78, 1.0)
 			sun.light_energy = 0.85
 			AudioManager.set_ambient(&"cave")
+	# Де камері дозволено бути (всередині стін майданчика).
+	var center: Vector3 = {"field": PrologueWorld.FIELD, "corridor": PrologueWorld.CORRIDOR, "hall": PrologueWorld.HALL}[id]
+	var half: Vector2 = {"field": Vector2(16.8, 30.0), "corridor": Vector2(5.6, 26.0), "hall": Vector2(18.0, 18.0)}[id]
+	var mid: Vector2 = {"field": Vector2(0, -3.0), "corridor": Vector2.ZERO, "hall": Vector2.ZERO}[id]
+	_zone_box = Rect2(Vector2(center.x, center.z) + mid - half, half * 2.0)
 	StoryPerf.tune_lamps(get_tree())
 
 func _model(path: String) -> PackedScene:
@@ -519,6 +527,27 @@ func _process(delta: float) -> void:
 			_boss_note.text = Loc.t("Фаза %d · Вій беззахисний!") % _viy.phase
 	if _boss_view != null and not cine.active:
 		_aim_boss_camera(clampf(delta * 4.0, 0.0, 1.0))
+	_keep_camera_inside()
+
+## Камера гри ніколи не виїжджає за стіни майданчика: рейка вкорочується рівно
+## настільки, щоб камера лишалась усередині. Раніше (біля бічної стіни поля й у
+## коридорі) камера опинялась ЗА стіною чи всередині скелі, і в кадрі був
+## лише камінь.
+func _keep_camera_inside() -> void:
+	if cine == null or cine.active or _zone_box.size == Vector2.ZERO:
+		return
+	var wish: float = _arm_wish if _boss_view != null else rig.distance
+	var arm: Node3D = rig.spring_arm
+	var back: Vector3 = arm.global_transform.basis.z
+	var origin: Vector3 = rig.global_position
+	var reach := wish
+	if absf(back.x) > 0.001:
+		var edge := _zone_box.end.x if back.x > 0.0 else _zone_box.position.x
+		reach = minf(reach, (edge - origin.x) / back.x)
+	if absf(back.z) > 0.001:
+		var edge_z := _zone_box.end.y if back.z > 0.0 else _zone_box.position.y
+		reach = minf(reach, (edge_z - origin.z) / back.z)
+	rig.spring_arm.spring_length = clampf(reach, 3.5, wish)
 
 ## Бюджет якості: далекі ліхтарі гаснуть, ворогів на слабкому телефоні
 ## анімуємо через кадр.
@@ -548,6 +577,7 @@ func _start_boss_camera() -> void:
 	_boss_view = Node3D.new()
 	add_child(_boss_view)
 	_boss_view.global_position = player.global_position
+	_arm_wish = 10.5
 	rig.spring_arm.spring_length = 10.5
 	rig.camera.fov = 62.0
 	_aim_boss_camera(1.0)
