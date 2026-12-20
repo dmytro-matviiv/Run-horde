@@ -282,7 +282,7 @@ func say(line_id: String, hold: float = -1.0) -> void:
 	_reveal = 0.0
 	_sub_box.visible = true
 	var length := hold if hold > 0.0 else 1.5 + line.length() * 0.055
-	var path := StoryLines.voice_path(line_id)
+	var path := StoryLines.voice_path(line_id, female)
 	if ResourceLoader.exists(path):
 		_voice.stream = load(path) as AudioStream
 		_voice.play()
@@ -319,7 +319,7 @@ func bark(line_id: String) -> void:
 	_sub_box.offset_bottom = -74.0
 	_sub_box.offset_top = -190.0
 	_bark_left = 1.6 + line.length() * 0.05
-	var path := StoryLines.voice_path(line_id)
+	var path := StoryLines.voice_path(line_id, female)
 	if ResourceLoader.exists(path):
 		_voice.stream = load(path) as AudioStream
 		_voice.play()

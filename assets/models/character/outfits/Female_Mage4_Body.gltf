@@ -1489,14 +1489,14 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":15940,
+			"count":15732,
 			"max":[
-				0.6128695607185364,
+				0.605077862739563,
 				1.6601289510726929,
 				0.22819864749908447
 			],
 			"min":[
-				-0.6145541667938232,
+				-0.6048873662948608,
 				0.40350601077079773,
 				-0.2345050871372223
 			],
@@ -1505,65 +1505,65 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":15940,
+			"count":15732,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":15940,
+			"count":15732,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5126,
-			"count":15940,
+			"count":15732,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":4,
 			"componentType":5121,
-			"count":15940,
+			"count":15732,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":5,
 			"componentType":5123,
-			"count":15940,
+			"count":15732,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":6,
 			"componentType":5123,
-			"count":15940,
+			"count":15732,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":7,
 			"componentType":5123,
-			"count":15940,
+			"count":15732,
 			"normalized":true,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":8,
 			"componentType":5121,
-			"count":15940,
+			"count":15732,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":9,
 			"componentType":5126,
-			"count":15940,
+			"count":15732,
 			"type":"VEC4"
 		},
 		{
 			"bufferView":10,
 			"componentType":5123,
-			"count":72177,
+			"count":70569,
 			"type":"SCALAR"
 		},
 		{
@@ -1576,74 +1576,74 @@
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":191280,
+			"byteLength":188784,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":191280,
-			"byteOffset":191280,
+			"byteLength":188784,
+			"byteOffset":188784,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":127520,
-			"byteOffset":382560,
+			"byteLength":125856,
+			"byteOffset":377568,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":255040,
-			"byteOffset":510080,
+			"byteLength":251712,
+			"byteOffset":503424,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":63760,
-			"byteOffset":765120,
+			"byteLength":62928,
+			"byteOffset":755136,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":127520,
-			"byteOffset":828880,
+			"byteLength":125856,
+			"byteOffset":818064,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":127520,
-			"byteOffset":956400,
+			"byteLength":125856,
+			"byteOffset":943920,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":127520,
-			"byteOffset":1083920,
+			"byteLength":125856,
+			"byteOffset":1069776,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":63760,
-			"byteOffset":1211440,
+			"byteLength":62928,
+			"byteOffset":1195632,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":255040,
-			"byteOffset":1275200,
+			"byteLength":251712,
+			"byteOffset":1258560,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":144354,
-			"byteOffset":1530240,
+			"byteLength":141138,
+			"byteOffset":1510272,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":4160,
-			"byteOffset":1674596
+			"byteOffset":1651412
 		}
 	],
 	"samplers":[
@@ -1654,7 +1654,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":1678756,
+			"byteLength":1655572,
 			"uri":"Female_Mage4_Body.bin"
 		}
 	]

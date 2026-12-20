@@ -7,7 +7,7 @@ extends RefCounted
 ## видно лише той, де зараз герой.
 
 const FIELD := Vector3(0, 0, 0)
-const CORRIDOR := Vector3(200, 0, 0)
+const COURT := Vector3(200, 0, 0)
 const HALL := Vector3(400, 0, 0)
 
 const ENV := "res://assets/models/environment/"
@@ -303,7 +303,7 @@ static func crack_pillar(pillar: Dictionary, fx_parent: Node3D) -> void:
 		tween.parallel().tween_property(pillar.light, "light_energy", 0.0, 0.5)
 	var at: Vector3 = (pillar.node as Node3D).global_position
 	Fx.puff(fx_parent, at + Vector3.UP * 2.8, Color(0.7, 0.75, 0.72), 2.6)
-	AudioManager.play_at(&"stone_break", at, 6.0, 0.8)
+	AudioManager.play_at(&"story_crack", at, 6.0, 0.8)
 
 ## Жаровня з вогнем.
 static func brazier(parent: Node3D, at: Vector3, light: bool) -> void:
@@ -521,7 +521,7 @@ static func open_gate(data: Dictionary, seconds: float) -> void:
 		if i == 0:
 			tween.tween_callback(func() -> void:
 				(data.door_body as StaticBody3D).collision_layer = 0
-				AudioManager.play(&"stone_break", -1.0, 2.0, 0.5))
+				AudioManager.play(&"story_crack", -1.0, 2.0, 0.5))
 		tween.tween_property(hinge, "rotation:y", -side * 1.9, seconds) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
@@ -572,93 +572,6 @@ static func set_eye(eye: Dictionary, open: float) -> void:
 	var lids: Array = eye.lids
 	(lids[0] as Node3D).rotation.x = -open * 1.35
 	(lids[1] as Node3D).rotation.x = open * 1.35
-
-## Коридор очей. Повертає {"eyes": [{eye..., "at", "dir"}], "cover": [Vector3], "start", "end"}.
-static func corridor(parent: Node3D) -> Dictionary:
-	var floor_stone := StoryDecor.textured("flagstone", 6.0, Color(0.92, 0.94, 1.0))
-	var wall := StoryDecor.textured("wall", 5.0, Color(0.86, 0.86, 1.0))
-	var trim := StoryDecor.textured("wall", 3.0, Color(0.6, 0.58, 0.72))
-	var fixed := still(parent)
-	box(fixed, Vector3(13, 1, 58), CORRIDOR + Vector3(0, -0.5, 0), floor_stone)
-	solid(parent, Vector3(13, 1, 58), CORRIDOR + Vector3(0, -0.5, 0))
-	for side: float in [-1.0, 1.0]:
-		box(fixed, Vector3(1.6, 6.5, 58), CORRIDOR + Vector3(side * 6.9, 3.25, 0), wall)
-		solid(parent, Vector3(1.6, 6.5, 58), CORRIDOR + Vector3(side * 6.9, 3.25, 0))
-		for i in 10:
-			var at := CORRIDOR + Vector3(side * 5.95, 0, 27.0 - i * 6.0)
-			box(fixed, Vector3(0.7, 6.8, 1.1), at + Vector3(0, 3.4, 0), trim)
-			box(fixed, Vector3(1.0, 0.5, 1.5), at + Vector3(0, 0.25, 0), trim)
-			box(fixed, Vector3(1.0, 0.4, 1.5), at + Vector3(0, 6.7, 0), trim)
-		for i in 4:
-			brazier(fixed, CORRIDOR + Vector3(side * 5.2, 0, 22.0 - i * 13.0), i % 2 == (0 if side < 0 else 1))
-	for z: float in [29.6, -29.6]:
-		solid(parent, Vector3(13, 6, 1), CORRIDOR + Vector3(0, 3, z))
-	box(fixed, Vector3(13, 6.5, 1), CORRIDOR + Vector3(0, 3.25, 29.6), wall)
-	var eyes := []
-	var cover: Array[Vector3] = []
-	var places := [[12.0, -1.0], [3.0, 1.0], [-7.0, -1.0], [-16.0, 1.0]]
-	for i in places.size():
-		var z: float = places[i][0]
-		var side: float = places[i][1]
-		var at := CORRIDOR + Vector3(side * 5.9, 2.4, z)
-		var eye := stone_eye(parent, at, -side * PI * 0.5)
-		eye["at"] = at
-		eye["dir"] = Vector3(-side, 0, 0)
-		set_eye(eye, 0.0)
-		eyes.append(eye)
-		# Укриття: колона посеред коридору навпроти ока.
-		var spot := CORRIDOR + Vector3(side * 1.6, 0, z + 1.0)
-		cylinder(fixed, 0.8, 0.95, 3.4, spot + Vector3(0, 1.7, 0), wall, 12)
-		cylinder(fixed, 1.1, 1.1, 0.35, spot + Vector3(0, 3.55, 0), trim, 12)
-		cylinder(fixed, 1.15, 1.2, 0.3, spot + Vector3(0, 0.15, 0), trim, 12)
-		solid(parent, Vector3(1.6, 3.4, 1.6), spot + Vector3(0, 1.7, 0))
-		cover.append(spot)
-	rune_glyph(fixed, CORRIDOR + Vector3(0, 3.6, -28.9), 0.0, 2.6, 2, glow(RUNE_COLOR, 0.8))
-	_dress_corridor(parent, fixed)
-	merge(fixed)
-	return {"eyes": eyes, "cover": cover, "start": CORRIDOR + Vector3(0, 0, 25), "end": CORRIDOR + Vector3(0, 0, -25)}
-
-## Оздоба коридору: статуї тих, хто зазирнув в очі, кристали, ланцюги,
-## черепи, свічки, стяги з оком і стовпи світла.
-static func _dress_corridor(parent: Node3D, fixed: Node3D) -> void:
-	var specs: Array = []
-	var poses := [[1.0, 24.0, "hit"], [-1.0, 18.0, "archer"], [1.0, 12.0, "mage"], [-1.0, 0.0, "shield"],
-		[1.0, -6.0, "strike"], [-1.0, -18.0, "roll"], [1.0, -24.0, "plea"]]
-	var base := StoryDecor.textured("wall", 2.0, Color(0.7, 0.68, 0.82))
-	for pose: Array in poses:
-		var at := CORRIDOR + Vector3(float(pose[0]) * 5.1, 0, float(pose[1]))
-		box(fixed, Vector3(1.3, 0.35, 1.3), at + Vector3(0, 0.17, 0), base)
-		solid(parent, Vector3(1.3, 3, 1.3), at + Vector3(0, 1.5, 0))
-		specs.append({"id": pose[2], "at": at + Vector3(0, 0.35, 0), "yaw": -float(pose[0]) * PI * 0.5 + 0.2, "size": 1.12})
-		StoryDecor.pool(fixed, at, 1.9, Color(0.35, 0.8, 1.0, 0.35))
-	StoryDecor.statues(parent, specs, Color(0.9, 0.96, 1.0))
-	var dread := embroidery(Color(0.2, 0.08, 0.3), Color(0.9, 0.72, 0.3), Color(0.35, 0.95, 0.8))
-	var bones := [GRAVE + "skull_candle.glb", PROPS + "Vase_Rubble_Medium.gltf", GRAVE + "ribcage.glb", PROPS + "Chain_Coil.gltf", GRAVE + "candles.glb"]
-	var heights := [0.55, 0.35, 0.7, 0.18, 0.6]
-	var k := 0
-	for side: float in [-1.0, 1.0]:
-		for i in 9:
-			var z := 24.0 - i * 6.0
-			k += 1
-			prop(parent, bones[k % bones.size()], CORRIDOR + Vector3(side * 5.3, 0, z + (1.9 if k % 2 == 0 else -1.9)), k * 1.3, heights[k % heights.size()])
-			# Ланцюги гірляндами між пілястрами.
-			StoryDecor.chain(parent, CORRIDOR + Vector3(side * 5.55, 6.3, z + 3.0), CORRIDOR + Vector3(side * 5.55, 6.3, z - 3.0), 1.1)
-			if i % 3 == 1:
-				banner(fixed, CORRIDOR + Vector3(side * 5.55, 0, z), -side * PI * 0.5, 5.6, dread)
-			if i % 2 == 0:
-				StoryDecor.crystals(fixed, CORRIDOR + Vector3(side * 5.6, 0, z - 2.6), StoryDecor.TEAL if (i / 2) % 2 == 0 else StoryDecor.VIOLET, 0.9)
-		StoryDecor.candles(fixed, CORRIDOR + Vector3(side * 4.9, 0, 27.0), 7)
-		StoryDecor.candles(fixed, CORRIDOR + Vector3(side * 4.9, 0, -27.0), 7)
-		StoryDecor.crystals(fixed, CORRIDOR + Vector3(side * 4.6, 0, -28.4), StoryDecor.TEAL, 1.8)
-	var stones: Array = []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3107
-	for i in 26:
-		stones.append(CORRIDOR + Vector3((-1.0 if i % 2 == 0 else 1.0) * rng.randf_range(4.2, 5.8), 0, rng.randf_range(-27.0, 27.0)))
-	StoryDecor.rubble(parent, stones, 0.17, StoryDecor.textured("rock", 1.6, Color(0.88, 0.86, 1.0)), 5)
-	for z: float in [16.0, -2.0, -22.0]:
-		StoryDecor.shaft(fixed, CORRIDOR + Vector3(-1.5 if z > 0 else 1.5, 0, z), 1.8, 9.0, Color(0.55, 0.8, 1.0, 0.16))
-	StoryDecor.motes(parent, CORRIDOR + Vector3(0, 3.0, 0), Vector3(5.5, 2.6, 27), Color(0.5, 1.0, 0.85, 0.75), 90)
 
 ## Корінь: вигнута труба, що тоншає.
 static func root(parent: Node3D, points: Array, radius: float, material: Material) -> void:
@@ -892,7 +805,7 @@ static func restore_pillar(entry: Dictionary, fx_parent: Node3D) -> void:
 	tween.tween_property(node, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(node, "rotation:z", 0.0, 0.5)
 	Fx.puff(fx_parent, node.global_position + Vector3.UP * 0.5, Color(0.55, 0.45, 0.35), 2.6, 1.0)
-	AudioManager.play_at(&"stone_break", node.global_position, -4.0, 0.6)
+	AudioManager.play_at(&"story_crack", node.global_position, -4.0, 0.6)
 
 ## Світна тріщина в підлозі: ламана смуга від from у бік yaw.
 static func crack(parent: Node3D, from: Vector3, yaw: float, length: float, rng: RandomNumberGenerator) -> Node3D:
@@ -916,7 +829,7 @@ static func damage_pillar(entry: Dictionary, fx_parent: Node3D) -> void:
 	var node := entry.node as Node3D
 	var at := node.global_position
 	Fx.puff(fx_parent, at + Vector3.UP * 2.5, Color(0.65, 0.65, 0.68), 2.0)
-	AudioManager.play_at(&"stone_break", at, 2.0, 0.9 + 0.1 * int(entry.hits))
+	AudioManager.play_at(&"story_crack", at, 2.0, 0.9 + 0.1 * int(entry.hits))
 	if int(entry.hits) > 0:
 		var tween := node.create_tween()
 		tween.tween_property(node, "rotation:z", 0.04 * (3 - int(entry.hits)), 0.08)

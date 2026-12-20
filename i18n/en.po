@@ -8714,3 +8714,99 @@ msgstr "The Horde's ram-giant walks so that the ground shakes under the Watch it
 
 msgid "Кажуть, у Прихистку завжди світиться вогнище. Хто його запалив — ніхто не пам'ятає."
 msgstr "They say a fire always burns in the Haven. No one remembers who lit it."
+
+msgid "Є імена, які не можна забувати. Бо забуте — прокидається."
+msgstr "Some names must never be forgotten. What is forgotten wakes."
+
+msgid "Щити — до мене! Стоїмо!"
+msgstr "Shields to me! Hold the line!"
+
+msgid "Хай горить усе, що йде на нас!"
+msgstr "Let everything that comes for us burn!"
+
+msgid "Дихайте рівно. Я бачу кожного."
+msgstr "Breathe slow. I can see every one of them."
+
+msgid "ПРОРИВ"
+msgstr "BREAKTHROUGH"
+
+msgid "ДРУГА СТІНА"
+msgstr "SECOND WALL"
+
+msgid "Щитоносці й палії"
+msgstr "Shieldbearers and firebrands"
+
+msgid "ТАРАННИК"
+msgstr "THE RAM"
+
+msgid "Земля здригається"
+msgstr "The ground trembles"
+
+msgid "МЕРЦІ ВІЯ"
+msgstr "VIY'S DEAD"
+
+msgid "Вій велить мертвим вставати"
+msgstr "Viy commands the dead to rise"
+
+msgid "ПОГЛЯД ВІЯ"
+msgstr "VIY'S GAZE"
+
+msgid "Ховайся за колонами"
+msgstr "Hide behind the pillars"
+
+msgid "Вартовий стояв там сорок років. Він ніколи не питав, кого впускає, — лише кого випускає."
+msgstr "The Guardian stood there for forty years. He never asked who he let in — only who he let out."
+
+msgid "Плити під ногами гріються. Рахуйте удари — і ступайте між ними."
+msgstr "The plates are heating under your feet. Count the bursts — and step between them."
+
+msgid "Леза йдуть хвилею. Прослизай, коли вони розходяться."
+msgstr "The blades swing in a wave. Slip through when they part."
+
+msgid "Господар двору, здається, не радий гостям."
+msgstr "The lord of the court doesn't seem happy to have guests."
+
+msgid "Ланцюги тримають його кам'яну шкіру. Рубайте якорі навколо!"
+msgstr "The chains hold his stone skin. Cut down the anchors around him!"
+
+msgid "Якір тріснув! Ланцюг слабне!"
+msgstr "An anchor cracked! The chain is weakening!"
+
+msgid "Вільний! Тепер він лютий — не стійте на місці!"
+msgstr "He's loose! Now he's furious — keep moving!"
+
+msgid "Він влетів у колону! Бийте, поки гуде!"
+msgstr "He hit a pillar! Strike while he's ringing!"
+
+msgid "Перейди міст: плити й леза"
+msgstr "Cross the bridge: plates and blades"
+
+msgid "Розбий рунні якорі Вартового"
+msgstr "Smash the Guardian's rune anchors"
+
+msgid "Якорів лишилось: %d"
+msgstr "Anchors left: %d"
+
+msgid "Вартовий оглушений — бий!"
+msgstr "The Guardian is stunned — strike!"
+
+msgid "Кам'яна шкіра: ланцюгів %d — розбий якорі"
+msgstr "Stone skin: %d chains — smash the anchors"
+
+msgid "Вартовий у люті"
+msgstr "The Guardian is enraged"
+
+msgid "Здолай Вартового"
+msgstr "Defeat the Guardian"
+
+msgid "Увійди в Браму"
+msgstr "Enter the Gate"
+
+msgid "Вартовий Брами"
+msgstr "Gate Guardian"
+
+msgid "Рунний якір"
+msgstr "Rune anchor"
+
+msgid "Вартовий падає. Двір мовчить… і Брама відчиняється без нічиєї руки."
+msgstr "The Guardian falls. The court is silent… and the Gate opens by no one's hand."

@@ -206,7 +206,7 @@ static func boulder(parent: Node3D, at: Vector3, radius: float, warn: float, on_
 	fall.tween_callback(func() -> void:
 		marker.queue_free()
 		Fx.puff(parent, at + Vector3.UP * 0.3, Color(0.6, 0.55, 0.5), radius * 1.7, 1.0)
-		AudioManager.play_at(&"stone_break", at, -3.0, randf_range(0.8, 1.2))
+		AudioManager.play_at(&"story_crack", at, -3.0, randf_range(0.8, 1.2))
 		crater(parent, at, radius * 1.15, 1.6)
 		_debris(parent, at, radius, kind)
 		if on_hit.is_valid():

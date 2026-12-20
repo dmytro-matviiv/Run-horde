@@ -184,6 +184,7 @@ rain = level(np.concatenate([head, rain[n:-n]]), -22.0)
 save_ogg(os.path.join(AMB_OUT, "amb_storm.ogg"), rain[:, None], 80000)
 print("дощ", round(len(rain) / RATE, 1), "с")
 
+counts["story_crack"] = 3  # м'які версії справжніх записів каменю: dev_scripts/make_story_crack.py
 with open(os.path.join(PROJECT, "scripts/systems/story_bank.gd"), "w", encoding="utf-8", newline="\n") as f:
     f.write("extends RefCounted\n\n## Звуки прологу: assets/audio/sfx/<подія>_<n>.wav, n = 1..кількість.\n"
             "## Файл створено dev_scripts/make_story_audio.py — руками не редагувати.\n\nconst COUNTS := {\n")

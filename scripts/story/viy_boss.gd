@@ -255,7 +255,7 @@ func kneel() -> void:
 		if _kneel_left > 0.0:
 			clip("KneelIdle"))
 	create_tween().tween_property(face_parts, "lift", 0.0, 0.5)
-	AudioManager.play_at(&"stone_break", global_position, 4.0, 0.7)
+	AudioManager.play_at(&"story_crack", global_position, 4.0, 0.7)
 	knelt.emit()
 
 func _physics_process(delta: float) -> void:
@@ -553,7 +553,7 @@ func _eruption(spot: Vector3, warn: float) -> void:
 	_warn_allies(at, ROOT_RADIUS, warn)
 	_later(warn, func() -> void:
 		ViyHazards.roots(get_parent(), at)
-		AudioManager.play_at(&"stone_break", at, -2.0, 0.8)
+		AudioManager.play_at(&"story_crack", at, -2.0, 0.8)
 		_hit_area(at, ROOT_RADIUS, HIT.roots))
 
 ## Брили зі склепіння: третина — прямо на героя, решта — довкола.
@@ -614,7 +614,7 @@ func _spawn_cage() -> void:
 		if _cage == cage:
 			_cage = null
 			hero.call("unroot"))
-	AudioManager.play_at(&"stone_break", hero.global_position, 0.0, 1.3)
+	AudioManager.play_at(&"story_crack", hero.global_position, 0.0, 1.3)
 	attack_started.emit("caged")
 
 func _tick_cage(delta: float) -> void:
@@ -719,7 +719,7 @@ func _petrify(victim: Node3D, part: float, seconds: float) -> void:
 	if victim.has_method("stun"):
 		victim.call("stun", seconds)
 	CombatVfx.flash_model(victim, Color(0.6, 0.65, 0.65), 1.2)
-	AudioManager.play_at(&"ice_shatter", victim.global_position, 0.0, 0.6)
+	AudioManager.play_at(&"story_crack", victim.global_position, 0.0, 0.6)
 
 ## Перша колона на шляху погляду: {"entry", "along"} або порожньо.
 func _first_pillar(direction: Vector3, length: float) -> Dictionary:

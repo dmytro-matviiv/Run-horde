@@ -2,8 +2,9 @@ class_name StoryLines
 extends RefCounted
 
 ## Репліки сюжету (docs/СЮЖЕТ.md). Кожна має ідентифікатор: якщо в
-## assets/voice/ лежить <id>.ogg із записаним голосом, сцена програє його
-## разом із титрами. Штучно голоси не генеруються.
+## assets/voice/<мова>/ лежить <id>.ogg (для героїні — <id>_f.ogg), сцена програє
+## його разом із титрами. Озвучка пролога — нейроголоси Microsoft, обробка
+## у dev_scripts/voice (tts + DSP); решта сюжету поки без голосу.
 ##
 ## [хто, текст, текст для героїні (необов'язково)]
 
@@ -43,12 +44,25 @@ const SPEAKERS := {
 const LINES := {
 	# --- вступ ---
 	"in_viy_wait": ["viy", "Сорок років я чекав… доки ти забудеш."],
+	"in_rule": ["ostap", "Є імена, які не можна забувати. Бо забуте — прокидається."],
 	"in_seals": ["ostap", "Коли тріскає печать, земля згадує свого господаря."],
 	"in_horde": ["ostap", "Орда не знає втоми. Тільки голод."],
 	"in_four": ["ostap", "Їх було четверо."],
 	"in_night": ["ostap", "І вони вірили, що впораються за одну ніч."],
+	"in_sviat": ["sviat", "Щити — до мене! Стоїмо!"],
+	"in_lada": ["lada", "Хай горить усе, що йде на нас!"],
+	"in_sev": ["severyn", "Дихайте рівно. Я бачу кожного."],
 	"in_charge": ["sviat", "Я тримаю! Ти — бий!"],
 	"in_viy_lift": ["viy", "Підніміть…"],
+	"g_wake": ["ostap", "Вартовий стояв там сорок років. Він ніколи не питав, кого впускає, — лише кого випускає."],
+	"g_plates": ["severyn", "Плити під ногами гріються. Рахуйте удари — і ступайте між ними."],
+	"g_blades": ["sviat", "Леза йдуть хвилею. Прослизай, коли вони розходяться."],
+	"g_guard": ["lada", "Господар двору, здається, не радий гостям."],
+	"g_chain": ["severyn", "Ланцюги тримають його кам'яну шкіру. Рубайте якорі навколо!"],
+	"g_anchor": ["lada", "Якір тріснув! Ланцюг слабне!"],
+	"g_free": ["severyn", "Вільний! Тепер він лютий — не стійте на місці!"],
+	"g_crash": ["lada", "Він влетів у колону! Бийте, поки гуде!"],
+	"g_down": ["sviat", "Вартовий падає. Двір мовчить… і Брама відчиняється без нічиєї руки."],
 	# --- битва біля брами ---
 	"b_start": ["lada", "Ну що, рахуємо? Хто вб'є менше — той миє казан."],
 	"b_wave2": ["severyn", "Друга стіна! Щитоносці по центру!"],
@@ -318,5 +332,13 @@ static func text(line_id: String, female: bool = false) -> String:
 		value = entry[2]
 	return Loc.t(value)
 
-static func voice_path(line_id: String) -> String:
-	return VOICE_DIR + line_id + ".ogg"
+static func voice_path(line_id: String, female: bool = false) -> String:
+	# Озвучка лише англійська (20.12.2026: українські нейроголоси звучали неприродно);
+	# титри лишаються мовою гри.
+	return voice_path_for("en", line_id, female)
+
+## Шлях до голосу в певній мові (для знімання відеосцен обома мовами).
+static func voice_path_for(lang: String, line_id: String, female: bool = false) -> String:
+	if female and ResourceLoader.exists(VOICE_DIR + lang + "/" + line_id + "_f.ogg"):
+		return VOICE_DIR + lang + "/" + line_id + "_f.ogg"
+	return VOICE_DIR + lang + "/" + line_id + ".ogg"

@@ -116,6 +116,7 @@ const RULES := {
 	"birds": {"db": -19.0, "voices": 2, "pitch": 0.1},
 	# Звуки прологу: удари, грім, серцебиття, наростання.
 	"story_": {"db": -4.0, "gap": 0.1, "voices": 3, "pitch": 0.0},
+	"story_crack": {"db": -2.0, "gap": 0.12, "voices": 3, "pitch": 0.06},
 	"story_thunder": {"db": -3.0, "gap": 0.5, "voices": 2},
 	"story_heart": {"db": -7.0, "gap": 0.2, "voices": 2},
 	"story_impact": {"db": -1.0, "gap": 0.15, "voices": 2, "priority": true},
